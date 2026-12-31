@@ -1,0 +1,21 @@
+﻿A. Multiple choice,Model,ARC-E,ARC-C,OBQA,SciQ,QuaRTz,CSQA,Hella.,Wino.,PIQA,SIQA,COPA,BoolQ,RTE,MMLU,TQA,AQuA,Hits,%
+A. Multiple choice,Items,96,96,96,96,96,96,96,96,96,96,96,96,96,96,96,96,1536,
+A. Multiple choice,Qwen2.5-0.5B-Instruct,55,33,26,85,53,40,57,56,68,39,70,69,58,36,21,32,798,52.0
+A. Multiple choice,SmolLM2-360M-Instruct,51,35,31,63,48,34,52,55,72,39,75,42,50,20,19,31,717,46.7
+A. Multiple choice,SmolLM-360M-Instruct,55,33,33,73,57,41,49,50,73,39,72,44,47,17,17,38,738,48.0
+A. Multiple choice,Cawl Inferior (374 KB core),52,27,22,82,61,27,28,57,45,42,54,51,55,31,19,28,681,44.3
+
+B. Solving and generation,Model,PROSE,SyGuS,New,BBH,bAbI,SCAN,Verbs,SVAMP,GSM8K,HumanEval,MBPP,IFEval,SmolTalk,EN/ZH,MT
+B. Solving and generation,Items,351,88,96,276,320,128,120,800,96,164,96,64,160,48,24
+B. Solving and generation,Qwen2.5-0.5B-Instruct,202,61,34,94,159,49,35,513,48,52,37,16,59,12,1
+B. Solving and generation,SmolLM2-360M-Instruct,182,60,29,104,144,42,37,232,9,31,28,20,62,8,1
+B. Solving and generation,SmolLM-360M-Instruct,179,62,23,97,132,37,32,56,1,25,22,4,66,2,0
+B. Solving and generation,Cawl Inferior (374 KB core),209,66,42,194,320,128,100,450,12,54,27,14,30,4,0
+
+C. Language understanding,Model,SICK,PAWS,COCO,WN,Flickr,STS $rho$,Daily,Event,Role,Equiv.,All,Give,Recv.,Box,Time,All,Pairs
+C. Language understanding,Items,512,512,320,256,512,1379,36,36,36,36,144,40,40,40,40,160,80
+C. Language understanding,Qwen2.5-1.5B-Instruct,,,,,,,,,,,,40,7,37,14,98,39
+C. Language understanding,Qwen2.5-0.5B-Instruct,374,374,255,245,235,0.586,14,13,22,16,65,34,24,22,14,94,28
+C. Language understanding,SmolLM2-360M-Instruct,306,279,256,224,239,0.565,12,16,18,19,65,16,14,13,14,57,5
+C. Language understanding,SmolLM-360M-Instruct,305,279,235,230,202,0.537,11,9,21,20,61,0,0,0,0,0,0
+C. Language understanding,Cawl Inferior (374 KB core),411,406,276,191,264.17,0.736,18,16,17,10,61,40,40,40,0,120,60

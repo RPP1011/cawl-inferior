@@ -1,0 +1,52 @@
+{
+ "asked": [
+  {
+   "i": 1,
+   "candidate": [
+    "bound",
+    "exchanged"
+   ],
+   "affected": 96,
+   "changed": true
+  },
+  {
+   "i": 10,
+   "candidate": [
+    "bound",
+    "inspected"
+   ],
+   "affected": 96,
+   "changed": false
+  }
+ ],
+ "program": [
+  [
+   "bound",
+   "swapped"
+  ],
+  [
+   "identity",
+   "different"
+  ],
+  [
+   "near",
+   "not"
+  ],
+  [
+   "bound",
+   "exchanged"
+  ]
+ ],
+ "retained": [
+  288,
+  288
+ ],
+ "remaining": [
+  1342,
+  1342
+ ],
+ "other": [
+  960,
+  960
+ ]
+}

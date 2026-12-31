@@ -1,0 +1,55 @@
+"""Standard input JSON Lines interface for independent inference, with no benchmark fields.
+Start python3 solve.py and send one {"text":"..."} or {"question":"...","options":[...]}.
+Send {"pool":["b","w","b do","w do"]}, then {"reply":"..."} per question, or send {"teach":[["b","B"]],"run":"b"}.
+Use {"examples":[[["a"],"A"],[["b"],"B"]],"rows":[["c"]]} to infer a transformation.
+"""
+import sys,json
+from chat import Chat
+from policy import Portfolio
+from fill import describe
+import ranker,reason,discover
+from rulelab import unified
+from rulelab.notebook import Notebook
+class Session:
+    def __init__(self):
+        self.chat=Chat();self.notebook=Notebook()
+    def submit(self,d):
+        if not isinstance(d,dict):raise ValueError("Expected an object")
+        if d.get('reset'):self.chat=Chat();self.notebook=Notebook()
+        if any(k in d for k in ('pool','reply','teach','run','stories','assignment','select','explain')):
+            return self.notebook.submit(d)
+        if 'understand' in d:
+            return unified.solve(d['understand']) or dict(answer=None)
+        if 'story' in d:
+            return unified.compare(d['story'],d['question'],d.get('remove',[]))
+        if 'teach_action' in d:
+            return discover.demo(d.get('observed'),d['teach_action'])
+        if 'text' in d:
+            answer,source=self.chat.answer(d['text'])
+            return dict(answer=answer,source=source)
+        if 'examples' in d:
+            ex=d['examples'];rows=d['rows']
+            if not 1<=len(ex)<=12 or not 1<=len(rows)<=50000:raise ValueError("Expected 1–12 examples and 1–50000 rows.")
+            n=len(ex[0][0])
+            if not 1<=n<=12 or any(not isinstance(y,str) or len(y)>128 for x,y in ex):raise ValueError("Invalid example")
+            if any(not isinstance(x,list) or len(x)!=n or any(t is not None and (not isinstance(t,str) or len(t)>256) for t in x) for x in rows+[x for x,y in ex]):raise ValueError("Check the column count and string lengths.")
+            model=Portfolio(ex)
+            predictions=[model.predict(x) for x in rows]
+            out=dict(answers=[p[0] for p in predictions],sources=[p[-1] for p in predictions])
+            if model.invented and model.invented[0][1][0]=='number' and not model.primary:
+                out['formula']=describe(model.invented[0][1][1],[f'x{i+1}' for i in range(n)])
+            return out
+        if 'options' in d:
+            q,v=d['question'],d['options']
+            if not isinstance(q,str) or not isinstance(v,list) or len(q)>10000 or not 2<=len(v)<=36 or any(not isinstance(t,str) or len(t)>2000 for t in v):raise ValueError('Check question and options')
+            scores,src,_=ranker.rank(q,v)
+            i=reason.predict(q,v,scores)
+            return dict(answer=v[i],index=i,source=src)
+        if d.get('reset'):return dict(reset=True)
+        raise ValueError("Use text, examples + rows, or question + options.")
+if __name__=='__main__':
+    session=Session()
+    for line in sys.stdin:
+        try:output=session.submit(json.loads(line))
+        except (ValueError,KeyError,AttributeError,TypeError,IndexError,ArithmeticError,RecursionError) as e:output=dict(error=str(e))
+        print(json.dumps(output,ensure_ascii=False,allow_nan=False),flush=True)

@@ -1,0 +1,76 @@
+% Run pdflatex twice. Individual blocks require booktabs, array and graphicx.
+\documentclass[11pt]{article}
+\usepackage[paperwidth=320mm,paperheight=211mm,left=13mm,right=13mm,top=10mm,bottom=7mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{tgtermes,mathptmx}
+\usepackage{booktabs,multirow,graphicx,caption,array}
+\captionsetup[table]{labelfont=it,labelsep=period,justification=raggedright,singlelinecheck=false,skip=7pt}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{document}
+\begin{table*}[!ht]
+\centering
+\caption{\textbf{Cawl Inferior and small instruction-tuned language models.}}
+\label{tab:cawl}
+\setlength{\tabcolsep}{4.1pt}
+
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}l*{18}{r}@{}}
+\toprule
+\multicolumn{1}{@{}l}{\textit{A. Multiple choice}} & \multicolumn{5}{c}{Science} & \multicolumn{6}{c}{Commonsense} & \multicolumn{5}{c}{Reading and knowledge} & \multicolumn{2}{c}{Overall} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-12}\cmidrule(lr){13-17}\cmidrule(lr){18-19}
+Model & ARC-E & ARC-C & OBQA & SciQ & QuaRTz & CSQA & Hella. & Wino. & PIQA & SIQA & COPA & BoolQ & RTE & MMLU & TQA & AQuA & Hits & \% \\
+\textit{Items} & {\small\itshape 96} & {\small\itshape 96} & {\small\itshape 96} & {\small\itshape 96} & {\small\itshape 96} & {\small\itshape 96} & {\small\itshape 96} & {\small\itshape 96} & {\small\itshape 96} & {\small\itshape 96} & {\small\itshape 96} & {\small\itshape 96} & {\small\itshape 96} & {\small\itshape 96} & {\small\itshape 96} & {\small\itshape 96} & {\small\itshape 1536} & {\small\itshape } \\
+\midrule
+Qwen2.5-0.5B-Instruct & \textbf{55} & 33 & 26 & \textbf{85} & 53 & 40 & \textbf{57} & 56 & 68 & 39 & 70 & \textbf{69} & \textbf{58} & \textbf{36} & \textbf{21} & 32 & \textbf{798} & \textbf{52.0} \\
+SmolLM2-360M-Instruct & 51 & \textbf{35} & 31 & 63 & 48 & 34 & 52 & 55 & 72 & 39 & \textbf{75} & 42 & 50 & 20 & 19 & 31 & 717 & 46.7 \\
+SmolLM-360M-Instruct & \textbf{55} & 33 & \textbf{33} & 73 & 57 & \textbf{41} & 49 & 50 & \textbf{73} & 39 & 72 & 44 & 47 & 17 & 17 & \textbf{38} & 738 & 48.0 \\
+\midrule
+\textbf{Cawl Inferior} \textnormal{(374 KB core)} & 52 & 27 & 22 & 82 & \textbf{61} & 27 & 28 & \textbf{57} & 45 & \textbf{42} & 54 & 51 & 55 & 31 & \textbf{19}\rlap{$^{\dagger}$} & 28 & 681 & 44.3 \\
+\bottomrule
+\end{tabular}%
+}
+\par\vspace{11pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}l*{15}{r}@{}}
+\toprule
+\multicolumn{1}{@{}l}{\textit{B. Solving and generation}} & \multicolumn{3}{c}{Induction} & \multicolumn{4}{c}{Structured reasoning} & \multicolumn{2}{c}{Arithmetic} & \multicolumn{2}{c}{Code} & \multicolumn{4}{c}{Instructions and dialogue} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}\cmidrule(lr){13-16}
+Model & PROSE & SyGuS & New & BBH & bAbI & SCAN & Verbs & SVAMP & GSM8K & HumanEval & MBPP & IFEval & SmolTalk & EN/ZH & MT \\
+\textit{Items} & {\small\itshape 351} & {\small\itshape 88} & {\small\itshape 96} & {\small\itshape 276} & {\small\itshape 320} & {\small\itshape 128} & {\small\itshape 120} & {\small\itshape 800} & {\small\itshape 96} & {\small\itshape 164} & {\small\itshape 96} & {\small\itshape 64} & {\small\itshape 160} & {\small\itshape 48} & {\small\itshape 24} \\
+\midrule
+Qwen2.5-0.5B-Instruct & 202 & 61 & 34 & 94 & 159 & 49 & 35 & \textbf{513} & \textbf{48} & 52 & \textbf{37} & 16 & 59 & \textbf{12} & \textbf{1} \\
+SmolLM2-360M-Instruct & 182 & 60 & 29 & 104 & 144 & 42 & 37 & 232 & 9 & 31 & 28 & \textbf{20} & 62 & 8 & \textbf{1} \\
+SmolLM-360M-Instruct & 179 & 62 & 23 & 97 & 132 & 37 & 32 & 56 & 1 & 25 & 22 & 4 & \textbf{66} & 2 & 0 \\
+\midrule
+\textbf{Cawl Inferior} \textnormal{(374 KB core)} & \textbf{209} & \textbf{66} & \textbf{42} & \textbf{194} & \textbf{320} & \textbf{128} & \textbf{100} & 450 & 12 & \textbf{54} & 27 & 14 & 30 & 4 & \textbf{0}\rlap{$^{\dagger}$} \\
+\bottomrule
+\end{tabular}%
+}
+\par\vspace{11pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}l*{17}{r}@{}}
+\toprule
+\multicolumn{1}{@{}l}{\textit{C. Language understanding}} & \multicolumn{6}{c}{Sentence and lexical tasks} & \multicolumn{5}{c}{Held-out English} & \multicolumn{6}{c}{Object transfer} \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-12}\cmidrule(lr){13-18}
+Model & SICK & PAWS & COCO & WN & Flickr & STS $\rho$ & Daily & Event & Role & Equiv. & All & Give & Recv. & Box & Time & All & Pairs \\
+\textit{Items} & {\small\itshape 512} & {\small\itshape 512} & {\small\itshape 320} & {\small\itshape 256} & {\small\itshape 512} & {\small\itshape 1379} & {\small\itshape 36} & {\small\itshape 36} & {\small\itshape 36} & {\small\itshape 36} & {\small\itshape 144} & {\small\itshape 40} & {\small\itshape 40} & {\small\itshape 40} & {\small\itshape 40} & {\small\itshape 160} & {\small\itshape 80} \\
+\midrule
+Qwen2.5-1.5B-Instruct & --- & --- & --- & --- & --- & --- & --- & --- & --- & --- & --- & \textbf{40} & 7 & 37 & \textbf{14} & 98 & 39 \\
+Qwen2.5-0.5B-Instruct & 374 & 374 & 255 & \textbf{245} & 235 & 0.586 & 14 & 13 & \textbf{22} & 16 & \textbf{65} & 34 & 24 & 22 & \textbf{14} & 94 & 28 \\
+SmolLM2-360M-Instruct & 306 & 279 & 256 & 224 & 239 & 0.565 & 12 & \textbf{16} & 18 & 19 & \textbf{65} & 16 & 14 & 13 & \textbf{14} & 57 & 5 \\
+SmolLM-360M-Instruct & 305 & 279 & 235 & 230 & 202 & 0.537 & 11 & 9 & 21 & \textbf{20} & 61 & 0 & 0 & 0 & 0 & 0 & 0 \\
+\midrule
+\textbf{Cawl Inferior} \textnormal{(374 KB core)} & \textbf{411} & \textbf{406} & \textbf{276} & 191 & \textbf{264.17} & \textbf{0.736} & \textbf{18} & \textbf{16} & 17 & 10 & \textbf{61}\rlap{$^{\dagger}$} & \textbf{40} & \textbf{40} & \textbf{40} & \textbf{0}\rlap{$^{\dagger}$} & \textbf{120} & \textbf{60} \\
+\bottomrule
+\end{tabular}%
+}
+\par\vspace{7pt}
+\begin{minipage}{\linewidth}\small
+\textit{Scores.} Correct counts except STS ($\rho$). Bold marks column leaders. $^{\dagger}$ marks additional ties with either 360M model. Dashes indicate missing runs.
+\par
+\textit{Scope.} Cawl Inferior uses additional solvers, learned tables, local retrieval and PyBot as needed.
+\end{minipage}
+\end{table*}
+\end{document}

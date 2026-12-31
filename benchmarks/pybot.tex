@@ -1,0 +1,38 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=193mm,paperheight=174mm,left=11mm,right=11mm,top=10mm,bottom=8mm]{geometry}
+\usepackage{fontspec,booktabs,array}
+\setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf]
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\begin{document}
+{\large\bfseries PyBot vs. Cawl Inferior}\par\vspace{9pt}
+\renewcommand{\arraystretch}{1.44}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rr@{}}
+\toprule
+\textbf{Capability} & \textbf{PyBot} & \textbf{Cawl Inferior}\\
+\midrule
+Everyday conversation (SmolTalkBench) & Yes\makebox[3.85em][r]{25/160} & \textbf{Yes}\makebox[3.85em][r]{\textbf{30/160}}\\
+Remembering the user's name & \textbf{Yes}\makebox[3.85em][r]{\textbf{8/8}} & \textbf{Yes}\makebox[3.85em][r]{\textbf{8/8}}\\
+Looking up national capitals & \textbf{Yes}\makebox[3.85em][r]{\textbf{24/24}} & \textbf{Yes}\makebox[3.85em][r]{\textbf{24/24}}\\
+Carrying context across turns & \textbf{Yes}\makebox[3.85em][r]{\textbf{24/24}} & \textbf{Yes}\makebox[3.85em][r]{\textbf{24/24}}\\
+Answering follow-up questions about sights in a capital & No\makebox[3.85em][r]{0/24} & \textbf{Yes}\makebox[3.85em][r]{\textbf{24/24}}\\
+Answering direct questions about city sights & \textbf{Yes}\makebox[3.85em][r]{\textbf{24/24}} & Yes\makebox[3.85em][r]{23/24}\\
+Converting Celsius to Fahrenheit (English prompts) & \textbf{Yes}\makebox[3.85em][r]{\textbf{8/8}} & No\makebox[3.85em][r]{0/8}\\
+\midrule
+Tracking changes in stories (bAbI) & No\makebox[3.85em][r]{0/40} & \textbf{Yes}\makebox[3.85em][r]{\textbf{40/40}}\\
+Learning invented verbs from examples & No\makebox[3.85em][r]{0/24} & \textbf{Yes}\makebox[3.85em][r]{\textbf{24/24}}\\
+Solving math word problems (SVAMP) & No\makebox[3.85em][r]{0/24} & \textbf{Yes}\makebox[3.85em][r]{\textbf{15/24}}\\
+Logical and commonsense reasoning (BBH) & No\makebox[3.85em][r]{0/46} & \textbf{Yes}\makebox[3.85em][r]{\textbf{32/46}}\\
+\midrule
+Inferring formulas from examples & No\makebox[3.85em][r]{0/12} & \textbf{Yes}\makebox[3.85em][r]{\textbf{12/12}}\\
+Choosing examples to learn new commands & No\makebox[3.85em][r]{0/12} & \textbf{Yes}\makebox[3.85em][r]{\textbf{12/12}}\\
+Learning how unfamiliar commands combine & No\makebox[3.85em][r]{0/12} & \textbf{Yes}\makebox[3.85em][r]{\textbf{12/12}}\\
+Discovering synonyms in simulated scenes & No\makebox[3.85em][r]{0/12} & \textbf{Yes}\makebox[3.85em][r]{\textbf{12/12}}\\
+Recovering replaced words from multiple captions & No\makebox[3.85em][r]{0/12} & \textbf{Yes}\makebox[3.85em][r]{\textbf{6/12}}\\
+Writing Python functions that pass hidden tests & No\makebox[3.85em][r]{0/8} & \textbf{Yes}\makebox[3.85em][r]{\textbf{6/8}}\\
+Asking questions to resolve ambiguity & No\makebox[3.85em][r]{0/12} & \textbf{Yes}\makebox[3.85em][r]{\textbf{12/12}}\\
+\bottomrule
+\end{tabular*}
+\par\vspace{6pt}
+{\small Each system used its own workflow. “Yes” means at least one test passed. Scores show passes / total.}
+\end{document}

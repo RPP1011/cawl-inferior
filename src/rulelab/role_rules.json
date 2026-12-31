@@ -1,0 +1,180 @@
+{
+ "initial": [
+  [
+   [
+    "identity",
+    "different"
+   ],
+   [
+    "near",
+    "not"
+   ],
+   [
+    "pronoun",
+    "swapped"
+   ]
+  ],
+  [
+   [
+    "global",
+    "not"
+   ],
+   [
+    "identity",
+    "different"
+   ],
+   [
+    "pronoun",
+    "swapped"
+   ]
+  ],
+  [
+   [
+    "global",
+    "not"
+   ],
+   [
+    "global",
+    "swapped"
+   ],
+   [
+    "identity",
+    "different"
+   ]
+  ],
+  [
+   [
+    "global",
+    "swapped"
+   ],
+   [
+    "identity",
+    "different"
+   ],
+   [
+    "near",
+    "not"
+   ]
+  ],
+  [
+   [
+    "adjacent",
+    "swapped"
+   ],
+   [
+    "identity",
+    "different"
+   ],
+   [
+    "near",
+    "not"
+   ]
+  ],
+  [
+   [
+    "adjacent",
+    "swapped"
+   ],
+   [
+    "global",
+    "not"
+   ],
+   [
+    "identity",
+    "different"
+   ]
+  ],
+  [
+   [
+    "after",
+    "swapped"
+   ],
+   [
+    "identity",
+    "different"
+   ],
+   [
+    "near",
+    "not"
+   ]
+  ],
+  [
+   [
+    "after",
+    "swapped"
+   ],
+   [
+    "global",
+    "not"
+   ],
+   [
+    "identity",
+    "different"
+   ]
+  ],
+  [
+   [
+    "bound",
+    "swapped"
+   ],
+   [
+    "identity",
+    "different"
+   ],
+   [
+    "near",
+    "not"
+   ]
+  ],
+  [
+   [
+    "bound",
+    "swapped"
+   ],
+   [
+    "global",
+    "not"
+   ],
+   [
+    "identity",
+    "different"
+   ]
+  ]
+ ],
+ "active": [
+  {
+   "change": "other_event",
+   "before": 10,
+   "left": 5
+  },
+  {
+   "change": "different_actors",
+   "before": 5,
+   "left": 3
+  },
+  {
+   "change": "delay",
+   "before": 3,
+   "left": 2
+  },
+  {
+   "change": "resolve_names",
+   "before": 2,
+   "left": 1
+  }
+ ],
+ "chosen": [
+  [
+   "bound",
+   "swapped"
+  ],
+  [
+   "identity",
+   "different"
+  ],
+  [
+   "near",
+   "not"
+  ]
+ ]
+}

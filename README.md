@@ -1,0 +1,18 @@
+[English](README.md) · [简体中文](README.zh-CN.md)
+
+[![Open the Cawl Inferior source folder with Guilliman](docs/assets/cover.png)](src/)
+
+# introducing Cawl Inferior.
+
+our first purely heuristic language system with a [374 KB core](docs/usage.md). it learns grammars, tracks events, solves word problems and writes Python.
+
+on our [BBH, bAbI, SCAN, SICK, PAWS and HumanEval tests](docs/evaluation.md), it beat SmolLM-360M, SmolLM2-360M and Qwen2.5-0.5B.
+
+[![Cawl Inferior and small instruction-tuned language models](docs/assets/benchmarks.png)](docs/assets/benchmarks.png)
+
+<details>
+<summary>PyBot vs. Cawl Inferior</summary>
+
+[![PyBot and Cawl Inferior on 18 capabilities](docs/assets/pybot.png)](docs/assets/pybot.png)
+
+</details>

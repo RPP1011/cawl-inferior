@@ -1,0 +1,16 @@
+Cawl Inferior
+
+The software and original test tools in this repository are offered under
+the Apache License, Version 2.0. See LICENSE.
+
+This is an independent, unofficial research project. The project name and
+cover illustration refer to Warhammer 40,000 and the Cawl Inferior in Guy
+Haley's Dark Imperium. Warhammer 40,000 and its characters belong to Games
+Workshop. This project has no affiliation with or endorsement from Games
+Workshop. The fan illustration in docs/assets/cover.png is excluded from
+the software license. The illustration was generated with OpenAI image
+generation.
+
+Optional third-party dependencies, datasets, model weights and source
+materials retain their respective licenses. See docs/resources.md and
+docs/evaluation.md for sources, attribution and evaluation protocols.
