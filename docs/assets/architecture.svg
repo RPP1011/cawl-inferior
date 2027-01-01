@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="696" viewBox="0 0 1080 696" role="img" aria-labelledby="title desc">
+  <title id="title">Cawl Inferior architecture</title>
+  <desc id="desc">Session routes requests to RuleLab, the shared world and the Python planner. Learned rewrites, observed columns and typed arguments feed relation search and Flow. Tables evaluate plans directly. Python candidates are checked against examples.</desc>
+  <defs>
+    <style>
+      text { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 17px; fill: #263d51; }
+      .title { font-size: 22px; font-weight: bold; fill: #142e44; }
+      .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 16px; }
+      .label { font-size: 14px; font-weight: bold; letter-spacing: 1.3px; fill: #49667b; }
+      .light { fill: #fff; }
+      .teal { fill: #08655a; }
+      .edge { stroke: #506c83; stroke-width: 2.3; fill: none; marker-end: url(#arrow); }
+      .card { fill: #fff; stroke: #c4d3dd; stroke-width: 1.5; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#506c83"/>
+    </marker>
+  </defs>
+  <rect width="1080" height="696" rx="16" fill="#f3f7fa"/>
+  <rect x="26" y="24" width="1028" height="76" rx="12" fill="#142e44"/>
+  <text class="title light" x="50" y="70">Session.submit</text>
+  <text class="light" x="267" y="69">Routes each request and keeps the current world and notebook</text>
+  <path class="edge" d="M190 100V151"/>
+  <path class="edge" d="M540 100V151"/>
+  <path class="edge" d="M890 100V151"/>
+  <text class="mono" x="204" y="131">teach / run</text>
+  <text class="mono" x="554" y="131">world</text>
+  <text class="mono" x="904" y="131">text</text>
+  <rect class="card" x="26" y="156" width="328" height="140" rx="12"/>
+  <rect class="card" x="376" y="156" width="328" height="140" rx="12"/>
+  <rect class="card" x="726" y="156" width="328" height="140" rx="12"/>
+  <g text-anchor="middle">
+    <text class="title" x="190" y="192">RuleLab</text>
+    <text x="190" y="225">Learns token rewrites and</text>
+    <text x="190" y="249">operand order from examples</text>
+    <text class="mono teal" x="190" y="279">kel → $2 $1</text>
+    <text class="title" x="540" y="192">Shared world</text>
+    <text x="540" y="225">Tracks facts, scenes, plans,</text>
+    <text x="540" y="249">source code and observations</text>
+    <text class="mono teal" x="540" y="279">signals.v = [2, 4, 6]</text>
+    <text class="title" x="890" y="192">Python planner</text>
+    <text x="890" y="225">Parses the function request</text>
+    <text x="890" y="249">and infers argument types</text>
+    <text class="mono teal" x="890" y="279">sequence[number] → number</text>
+  </g>
+  <path class="edge" d="M190 296V353"/>
+  <path class="edge" d="M540 296V353"/>
+  <path class="edge" d="M890 296V353"/>
+  <text class="label" x="204" y="330">RULES</text>
+  <text class="label" x="554" y="330">COLUMNS</text>
+  <text class="label" x="904" y="330">GOALS</text>
+  <rect x="26" y="358" width="1028" height="147" rx="12" fill="#e1f4ee" stroke="#8ac3b4" stroke-width="1.6"/>
+  <text class="label teal" x="52" y="391">SHARED INTERPRETATION</text>
+  <text class="title teal" x="52" y="427">Relation grammar</text>
+  <text x="52" y="457">Binds phrases to known operations</text>
+  <text x="52" y="480">and checks the requested domain</text>
+  <path class="edge" d="M404 436H495"/>
+  <text class="title teal" x="524" y="427">Flow and relation search</text>
+  <text x="524" y="457">Build typed plans and record their evidence</text>
+  <text class="mono teal" x="524" y="481">dax kel average → square(mean(arg1))</text>
+  <path class="edge" d="M279 505V551"/>
+  <path class="edge" d="M801 505V551"/>
+  <rect class="card" x="26" y="556" width="505" height="114" rx="12"/>
+  <rect class="card" x="549" y="556" width="505" height="114" rx="12"/>
+  <text class="title" x="51" y="591">Table answer</text>
+  <text x="51" y="620">Evaluate the plan over observed values.</text>
+  <text class="mono teal" x="51" y="648">mean = 4  →  square = 16</text>
+  <text class="title" x="574" y="591">Python verification</text>
+  <text x="574" y="620">Check candidates against the given examples.</text>
+  <text class="mono teal" x="574" y="648">return (statistics.mean(a))**2</text>
+</svg>

@@ -2,11 +2,38 @@
 
 [![Open the Cawl Inferior source folder with Guilliman](docs/assets/cover.png)](src/)
 
-# introducing Cawl Inferior.
+# Cawl Inferior
 
-our first purely heuristic language system with a [374 KB core](docs/usage.md). it learns grammars, tracks events, solves word problems and writes Python.
+Cawl is a heuristic language system that learns grammars, tracks events, solves word problems and writes Python. The original **374 KB** figure covers the [frozen release files](benchmarks/core.sha256) only. The current system also includes the shared world, typed expressions, program search and other extensions.
 
-on our [BBH, bAbI, SCAN, SICK, PAWS and HumanEval tests](docs/evaluation.md), it beat SmolLM-360M, SmolLM2-360M and Qwen2.5-0.5B.
+## How Cawl works
+
+[![How a RuleLab lesson influences a table answer and a Python function through the shared world, relation grammar and Flow](docs/assets/architecture.svg)](docs/assets/architecture.svg)
+
+[Session.submit](src/solve.py) routes each request. [RuleLab](src/rulelab/) can run a taught rewrite directly or track events in a story. The diagram follows two paths that also use its learned rules.
+
+1. The [shared world](src/shared_world.py) holds the session notebook and observations. The [relation grammar](src/relations/grammar.py) matches phrases to known operations. [RuleLab](src/rulelab/composition.py) supplies the order of operations linked by a connector.
+2. [Flow](src/flow/) builds a tree of typed expressions. For example, it can square a computed mean or square each item before taking the mean. The [relation algebra](src/relations/algebra.py) defines what each operation does and which types it accepts.
+3. A table query evaluates the plan on observed columns. For a function request, the [Python planner](src/synthesis/) checks candidates against the examples and records the evidence for each step in the world. Other solvers can answer directly.
+
+### Teach one rule and use it twice
+
+Run `python3 -BS src/solve.py` and paste these four lines into the same session.
+
+```jsonl
+{"teach":[["dax","square"],["zup","sum"],["dax kel zup","sum square"],["zup kel dax","square sum"]],"run":"dax kel zup"}
+{"world":{"observe":{"signals":[{"v":2},{"v":4},{"v":6}]},"relation":{"from":"signals","fields":["v"],"intent":"Dax kel average","goal":"number","render":"python"}}}
+{"text":"def score(entries):\n    \"\"\"Dax kel average.\n    score([2,2]) == 4\n    score([3,3]) == 9\n    \"\"\""}
+{"text":"Select rewrite from synthesis_obligations where role = apply"}
+```
+
+The lesson teaches `dax` as square and `kel` as “do the right side first.” It never mentions `average`. The table answer is **16**. The generated function returns `(statistics.mean(a))**2`. The last query shows the rule that determined the order, `kel → $2 $1`.
+
+In a fresh session, swap `sum square` and `square sum` in the lesson. Both Python examples still fit, but the table and the function now return **56/3** on `[2, 4, 6]`. The [integration test](tests/test_rulelab_flow.py) runs both versions and compares their records. [See the measured effects and remaining limits](docs/typed-flow.md).
+
+## Evaluation
+
+The chart shows the [original BBH, bAbI, SCAN, SICK, PAWS and HumanEval samples](docs/evaluation.md).
 
 [![Cawl Inferior and small instruction-tuned language models](docs/assets/benchmarks.png)](docs/assets/benchmarks.png)
 
