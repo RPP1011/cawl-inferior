@@ -63,4 +63,3 @@ def eligible(groups):
         except ValueError:
             continue
     return options[0] if len(options)==1 else None
-

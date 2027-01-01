@@ -44,4 +44,3 @@ def fresh_reports():
     fresh = [r for r in data if all(r[k] not in seen[k] for k in keys)]
     assert len(fresh) == 1542
     return fresh
-

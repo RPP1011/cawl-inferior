@@ -79,4 +79,3 @@ class SearchTests(unittest.TestCase):
         self.assertIn("patterns",s.world.tables)
         s.submit({"reset":True})
         self.assertNotIn("patterns",s.world.tables)
-

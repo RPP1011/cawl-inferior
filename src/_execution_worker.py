@@ -111,4 +111,3 @@ def isolated(job):
 if __name__ == "__main__":
     for line in sys.stdin:
         print(isolated(json.loads(line)), flush=True)
-

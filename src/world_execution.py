@@ -105,4 +105,3 @@ class Sandbox:
             finally:
                 self.proc.kill()
                 self.proc.wait()
-

@@ -35,4 +35,3 @@ class ContractTests(unittest.TestCase):
         for bad in ([a,a], [a], [a,dict(b, other=True)], [a,dict(b,expect=float("inf"))]):
             with self.assertRaises(ValueError):
                 examples(bad)
-

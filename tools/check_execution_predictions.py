@@ -36,4 +36,3 @@ if __name__=="__main__":
                         row["errors"][key] = row["errors"].get(key,0)+1
             summary[name] = row
     print(json.dumps(summary,sort_keys=True,indent=2))
-

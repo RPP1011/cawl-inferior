@@ -34,4 +34,3 @@ def run():
 if __name__=="__main__":
     for row in run():
         print(json.dumps(row,allow_nan=False),flush=True)
-

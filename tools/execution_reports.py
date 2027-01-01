@@ -41,4 +41,3 @@ if __name__=="__main__":
     with out.open("x") as f:
         for report in fresh_reports():
             print(json.dumps(infer(report),sort_keys=True),file=f,flush=True)
-

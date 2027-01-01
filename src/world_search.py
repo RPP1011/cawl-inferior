@@ -146,4 +146,3 @@ def experiment(session, task):
     trace.update(status=status, tested=len(rows)-1, scope=site.scope, path=source.path,
                  checks=checks, branches=rows, contracts=rules, queries=site.queries)
     return dict(source="experiment",answer=patch, trace=deepcopy(trace))
-

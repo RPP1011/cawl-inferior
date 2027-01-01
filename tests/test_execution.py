@@ -40,4 +40,3 @@ class ExecutionTests(unittest.TestCase):
             for i in range(2):
                 self.assertEqual(box.call("def f(x=[]):\n x.append(1)\n return x", "f",
                                           {"args":[]})["value"], [1])
-

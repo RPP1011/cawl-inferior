@@ -153,4 +153,3 @@ def distinct(site, observations, failed_lines):
                 yield branch
         except (SyntaxError, ValueError, RecursionError):
             continue
-

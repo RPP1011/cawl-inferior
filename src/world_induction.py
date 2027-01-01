@@ -32,4 +32,3 @@ def remember(world, source, cases, rules, trials):
                 rows.append(dict(example=evidence, shape=shape, rule=rule,
                                  wins=int("selected" in results), losses=int(results == {"rejected"})))
     return Table.observe("patterns", rows[-256:], "execution/examples")
-

@@ -18,4 +18,3 @@ class LiteralTests(unittest.TestCase):
     def test_not_code_execution(self):
         self.assertEqual(calls("assert f(eval('x'))==0\nassert x.f(1)==2\nf(1) # prints 0\n"
                                "assert g(1) == 0 == 2\nassert f(1)==len(x)\nassert f(1) != 2"),{})
-

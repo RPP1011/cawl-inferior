@@ -106,4 +106,3 @@ def violations(case, rules, result):
     failures.extend(r["op"]+"("+r["argument"]+")" for r in rules
                     if not satisfies(r["op"], r["argument"], result))
     return failures
-
