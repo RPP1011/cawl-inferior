@@ -6,6 +6,7 @@ import re
 from uuid import uuid4
 
 from tool_intent import infer
+from action_grammar import Lexicon, folded, taught, tokens
 
 NAME = re.compile(r"[a-zA-Z_][a-zA-Z_0-9-]{0,63}")
 TYPES = {"string": (str,), "integer": (int,), "number": (int, float), "boolean": (bool,)}
@@ -88,19 +89,23 @@ def _arguments(fields, required, args, from_text):
     return result
 
 
-def _defaults(name, fields):
-    if name in ("weather", "get_weather"):
-        location = "city" if "city" in fields else "location"
-        if location in fields:
-            slot = "{" + location + "}"
-            return ["weather", "what's the weather", "what is the weather",
-                    "weather in " + slot, "what is the weather in " + slot,
-                    "what's the weather in " + slot, "get the weather in " + slot]
-    if name in ("calculator", "calculate") and "expression" in fields:
-        return ["calculate {expression}", "compute {expression}"]
-    if name in ("search", "web_search") and "query" in fields:
-        return ["search for {query}", "look up {query}"]
-    return []
+# Native English aliases teach copied arguments. Host-provided literal
+# patterns and explicit /call remain exact protocol contracts.
+WEATHER = Lexicon([("city",p,"Paris") for p in ("weather in Paris","what is the weather in Paris",
+                     "what's the weather in Paris","get the weather in Paris")]+
+                  [("missing",p,"") for p in ("weather","what's the weather","what is the weather")])
+CALC = Lexicon([("expression","calculate five","five"),("expression","compute five","five")])
+SEARCH = Lexicon([("query","search for books","books"),("query","look up books","books")])
+
+
+def _default(name,fields):
+    for names,keys,model in ((("weather","get_weather"),("city","location"),WEATHER),
+                             (("calculator","calculate"),("expression",),CALC),
+                             (("search","web_search"),("query",),SEARCH)):
+        if name in names:
+            for key in keys:
+                if key in fields:
+                    return model,key
 
 
 def _match(pattern, fields, text):
@@ -122,7 +127,7 @@ def _clarify(message):
     return {"answer": message, "source": "clarify-tool"}
 
 
-def _select(text, tools):
+def _select(text, tools, world=None):
     if not isinstance(tools, list) or len(tools) > 32:
         raise ValueError("Expected a list of at most 32 tools.")
     if not isinstance(text, str) or len(text) > 10000:
@@ -138,15 +143,40 @@ def _select(text, tools):
         if name in catalog:
             raise ValueError(f"Duplicate tool {name}.")
         catalog[name] = (fields, required)
-        patterns = tool["patterns"] if "patterns" in tool else _defaults(name, fields)
+        if "patterns" not in tool:
+            default=_default(name,fields)
+            if not default:
+                unpatterned.append(tool["function"])
+            elif not direct:
+                model,key=default
+                pair=model.match(phrase)
+                if pair:
+                    candidates.append((name,{key:pair[1][0]} if pair[1] else {}))
+            continue
+        patterns = tool["patterns"]
         if not isinstance(patterns, list) or len(patterns) > 16:
             raise ValueError("Supply at most 16 phrase patterns per tool.")
-        if not patterns and "patterns" not in tool:
-            unpatterned.append(tool["function"])
         for pattern in patterns:
             args = _match(pattern, fields, "" if direct else phrase)
             if args is not None and (name, args) not in candidates:
                 candidates.append((name, args))
+    if not direct and {"not","never","don't","unless","without"} & set(tokens(folded(phrase))):
+        return None
+    grammar=None if direct or not tools else taught(world,phrase)
+    if grammar:
+        if not grammar["known"]:
+            return _clarify("Teach an unambiguous interpretation first.")
+        outputs=grammar["answer"].split()
+        allowed={t["function"]["name"] for t in tools if "patterns" not in t}
+        if not outputs or outputs[0] not in allowed:
+            return _clarify("The learned command must name an available tool without host patterns.")
+        name,*values=outputs
+        fields,required=catalog[name]
+        if len(values)!=len(required) or any(v in catalog for v in values):
+            return _clarify("The learned command must supply one value per required field.")
+        if world and any(a.get("tool")==name or verb==name for verb,a in world.actions.items()):
+            return _clarify("Use the registered action plan to check its prerequisites.")
+        candidates=[(name,dict(zip(required,values)))]
     # Only phrase captures need conversion. JSON and inferred arguments are typed.
     from_text = bool(candidates)
     if direct:
@@ -169,7 +199,10 @@ def _select(text, tools):
         args = _arguments(*catalog[name], args, from_text=from_text)
     except ValueError as exc:
         return _clarify(str(exc))
-    return {"name": name, "arguments": json.dumps(args, ensure_ascii=False, allow_nan=False)}
+    result={"name": name, "arguments": json.dumps(args, ensure_ascii=False, allow_nan=False)}
+    if grammar:
+        result["grammar"]=grammar
+    return result
 
 
 class ToolCalls:
@@ -178,11 +211,15 @@ class ToolCalls:
     def __init__(self):
         self.pending = None
 
-    def plan(self, text, tools):
-        plan = _select(text, tools)
+    def plan(self, text, tools, world=None):
+        plan = _select(text, tools, world)
         if plan is None or "answer" in plan:
             return plan
-        return self._issue(plan)
+        grammar=plan.pop("grammar",None)
+        result=self._issue(plan)
+        if grammar:
+            result["grammar"]=grammar
+        return result
 
     def issue(self, tool, arguments):
         """Validate already typed calls without formatting them as user text."""

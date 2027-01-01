@@ -123,7 +123,7 @@ class Session:
             if d.keys() - {'text', 'tools', 'reset', 'remember'}:
                 raise ValueError("Offer tools with a text request only.")
             name = world_data.user_name(d["remember"]) if "remember" in d else None
-            response = self.tools.plan(d.get('text'), d['tools'])
+            response = self.tools.plan(d.get('text'), d['tools'], self.world)
             if response is not None:
                 if response.get("tool_calls"):
                     self.pending_table = name

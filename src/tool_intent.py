@@ -3,6 +3,8 @@
 import re
 
 from reason import bag
+from action_grammar import folded, Lexicon
+from offered_words import fit, rank
 
 
 GENERIC = bag("please calculate compute determine return retrieve provide information data "
@@ -11,18 +13,46 @@ NUMBER = re.compile(r"(?<![\w.])[-+]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][-+]?\d+)?(?!
 QUOTED = re.compile(r"""(?<!\w)(["'])(.+?)\1(?!\w)""")
 
 
-def _words(text):
-    return bag(re.sub(r"(?<=[a-z])(?=[A-Z])", " ", text)) - GENERIC
+
+# Learn the argument projection from small demonstrations. The schema supplies
+# the field name and type. Only value tokenization uses regular expressions.
+NUM_LABELS = Lexicon(("field", text, "width") for text in (
+    "width of", "width is", "width =", "width :", "width to"))
+NAMED = Lexicon(("named", text, "name Rome") for text in (
+    "name = Rome", "name : Rome", "name is Rome", "name of Rome"))
+LOCATIONS = Lexicon(("proper", text, "Rome") for text in (
+    "in Rome", "of Rome", "for Rome", "from Rome", "at Rome", "to Rome", "about Rome", "on Rome"))
 
 
-def _score(query, fn):
-    name = _words(fn["name"])
-    description = _words(fn.get("description", ""))
-    shared = len(name & query)
-    detail = len(description & query)
-    if not shared and detail < 2:
-        return 0
-    return 3 * shared + detail + shared / max(1, len(name))
+def _label(prefix, keys):
+    words=folded(prefix).replace("="," = ").replace(":"," : ").split()
+    labels=[]
+    for key in keys:
+        expected=folded(key).replace("_"," ").split()
+        for suffix in (words[-len(expected):],words[-len(expected)-1:]):
+            match=NUM_LABELS.match(" ".join(suffix))
+            candidate=match[1][0].split() if match else suffix
+            if candidate==expected:
+                labels.append(key)
+                break
+    return labels
+
+
+def _named(text,field):
+    words=text.replace("="," = ").replace(":"," : ").split()
+    words=[w.strip(".,;?!") for w in words]
+    places=[]
+    for i,word in enumerate(words):
+        if word.casefold()==field.split("_")[0].casefold():
+            pair=NAMED.match(" ".join(words[i:]))
+            if pair and folded(pair[1][0])==folded(field.replace("_"," ")):
+                return pair[1][1]
+        if i+1<len(words) and words[i+1][:1].isupper() and LOCATIONS.match(" ".join(words[i:i+2])):
+            end=i+2
+            while end<len(words) and words[end][:1].isupper():
+                end+=1
+            places.append(" ".join(words[i+1:end]))
+    return places[0] if len(places)==1 else None
 
 
 def _number(s):
@@ -40,8 +70,7 @@ def _numbers(text, keys):
         value = _number(match[0])
         prefix = text[start:match.start()].strip()
         start = match.end()
-        labels = [k for k in keys if re.search(
-            r"\b" + re.escape(k.replace("_", " ")) + r"\s*(?:of|is|=|:|to)?$", prefix, re.I)]
+        labels = _label(prefix,keys)
         if len(labels) > 1 or (labels and labels[0] in values):
             return {}
         if labels:
@@ -71,14 +100,8 @@ def _extract(text, fields, required):
     if quoted and len(quoted) == len(strings):
         values.update(zip(strings, quoted))
     elif len(strings) == 1 and not quoted:
-        # Prefer a proper name or an explicit field label, e.g. "in Buenos Aires".
-        label = re.escape(strings[0].replace("_", " "))
-        named = re.search(r"\b" + label + r"\s*(?:=|:|is\b|of\b)\s*([^,;?!.]+)", text, re.I)
-        places = re.findall(r"\b(?:in|of|for|from|at|to|about|on) ([A-Z][\w'-]*(?: [A-Z][\w'-]*)*)", text)
-        if named:
-            values[strings[0]] = named[1].strip()
-        elif len(places) == 1:
-            values[strings[0]] = places[0]
+        if value:=_named(plain,strings[0]):
+            values[strings[0]]=value
 
     arrays = [k for k in required if fields[k]["type"] == "array"]
     if len(arrays) == 1:
@@ -94,18 +117,14 @@ def _extract(text, fields, required):
 
 
 def infer(text, functions):
-    """Return equally ranked candidates so the caller can decline a tie."""
-    if not functions or re.search(r"\b(?:don['’]t|do not|never)\b", text, re.I):
+    """Use the shared learned vocabulary, with ties preserved for clarification."""
+    if not functions:
         return []
-    query = _words(text)
-    scored = [(_score(query, fn), fn) for fn in functions]
-    best = max(score for score, fn in scored)
-    if not best:
-        return []
-    candidates = []
-    for score, fn in scored:
-        if score == best:
-            schema = fn.get("parameters", {})
-            args = _extract(text, schema.get("properties", {}), schema.get("required", []))
-            candidates.append((fn["name"], args))
+    offered={f["name"]:f for f in functions}
+    model=fit(tuple((name,fn.get("description","")) for name,fn in offered.items()))
+    candidates=[]
+    for score,name,shared in rank(text,model,ignore=GENERIC):
+        schema=offered[name].get("parameters",{})
+        args=_extract(text,schema.get("properties",{}),schema.get("required",[]))
+        candidates.append((name,args))
     return candidates

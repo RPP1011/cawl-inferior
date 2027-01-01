@@ -44,3 +44,23 @@ class RouteTests(unittest.TestCase):
             self.assertEqual(r["name"],"job")
             self.assertEqual("Review → Publish" in r["answer"],meaning=="remaining")
             self.assertTrue(r["question_grammar"]["trace"])
+
+    def test_taught_single_calls_remain_schema_checked(self):
+        def tool(name):
+            fields={"id":{"type":"integer"}}
+            return {"type":"function","function":{"name":name,
+                    "parameters":{"type":"object","properties":fields,"required":["id"]}}}
+        offered=[tool("lookup"),tool("fetch")]
+        for name in ("fetch","lookup"):
+            session=Session()
+            session.submit({"teach":[["dax",name],["blue","24"],["red","35"],
+                                     ["dax blue",name+" 24"]]})
+            request={"text":"dax red","tools":offered}
+            self.assertNotIn("tool_calls",session.submit(dict(request,text="never dax red")))
+            explicit=[dict(t,patterns=[]) for t in offered]
+            self.assertNotIn("tool_calls",session.submit(dict(request,tools=explicit)))
+            reply=session.submit(request)
+            fn=reply["tool_calls"][0]["function"]
+            self.assertEqual(fn["name"],name)
+            self.assertEqual(json.loads(fn["arguments"]),{"id":35})
+            self.assertTrue(reply["grammar"]["trace"])

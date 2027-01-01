@@ -12,7 +12,24 @@ import pyarrow.parquet as pq
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"src"))
 from solve import Session
-from tool_intent import _score, _words
+from reason import bag
+import re
+
+# Historical single-tool baseline frozen before the grammar migration.
+GENERIC = bag("please calculate compute determine return retrieve provide information data "
+              "function method lookup check show tell given value number list math api")
+def _words(text):
+    return bag(re.sub(r"(?<=[a-z])(?=[A-Z])", " ", text)) - GENERIC
+
+
+def _score(query, fn):
+    name = _words(fn["name"])
+    description = _words(fn.get("description", ""))
+    shared = len(name & query)
+    detail = len(description & query)
+    if not shared and detail < 2:
+        return 0
+    return 3 * shared + detail + shared / max(1, len(name))
 
 REVISION="d12764a8fa650f49f50507a02c3e707c71c67621"
 DATA=ROOT/"data/taskbench"

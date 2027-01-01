@@ -31,7 +31,8 @@ def rank(text,model,*,context=frozenset(),ignore=frozenset()):
         detail = (query & body)-title
         if not direct and len(detail)<2 and not (detail and query==body):
             continue
-        if not detail and len(direct)==1 and len(title)>1 and weights[next(iter(direct))]<1.5:
+        if (len(docs)>1 and not detail and len(direct)==1 and len(title)>1
+                and weights[next(iter(direct))]==1):
             continue
         def weight(matches):
             return sum(weights[t] for t in sorted(matches))
