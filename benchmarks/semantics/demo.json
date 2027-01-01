@@ -1,0 +1,387 @@
+{
+  "goal_plan": [
+    "scan folder",
+    "dispatch folder"
+  ],
+  "instruction_plan": [
+    "scan folder",
+    "dispatch folder"
+  ],
+  "models": {
+    "dispatch": {
+      "action": "dispatch",
+      "candidates": [
+        "approved",
+        "checked $item"
+      ],
+      "conflicts": [],
+      "probes": [],
+      "rejections": 4,
+      "rules": {
+        "adds": [
+          "sent $item"
+        ],
+        "removes": [
+          "checked $item"
+        ],
+        "requires": [
+          "approved",
+          "checked $item"
+        ]
+      },
+      "source": "action_model",
+      "status": "learned",
+      "successes": 2,
+      "witnesses": {
+        "adds": {
+          "sent $item": [
+            "observation3",
+            "observation8"
+          ]
+        },
+        "removes": {
+          "checked $item": [
+            "observation3",
+            "observation8"
+          ]
+        },
+        "requires": {
+          "approved": [
+            "observation5",
+            "observation10"
+          ],
+          "checked $item": [
+            "observation4",
+            "observation9"
+          ]
+        }
+      }
+    },
+    "scan": {
+      "action": "scan",
+      "candidates": [
+        "new $item"
+      ],
+      "conflicts": [],
+      "probes": [],
+      "rejections": 2,
+      "rules": {
+        "adds": [
+          "checked $item"
+        ],
+        "removes": [
+          "new $item"
+        ],
+        "requires": [
+          "new $item"
+        ]
+      },
+      "source": "action_model",
+      "status": "learned",
+      "successes": 2,
+      "witnesses": {
+        "adds": {
+          "checked $item": [
+            "observation1",
+            "observation6"
+          ]
+        },
+        "removes": {
+          "new $item": [
+            "observation1",
+            "observation6"
+          ]
+        },
+        "requires": {
+          "new $item": [
+            "observation2",
+            "observation7"
+          ]
+        }
+      }
+    }
+  },
+  "observations": [
+    {
+      "action": "scan",
+      "after": [
+        "checked lamp"
+      ],
+      "arguments": {
+        "item": "lamp"
+      },
+      "before": [
+        "new lamp"
+      ],
+      "id": "observation1"
+    },
+    {
+      "action": "scan",
+      "applicable": false,
+      "arguments": {
+        "item": "lamp"
+      },
+      "before": [],
+      "id": "observation2"
+    },
+    {
+      "action": "dispatch",
+      "after": [
+        "sent lamp",
+        "approved"
+      ],
+      "arguments": {
+        "item": "lamp"
+      },
+      "before": [
+        "checked lamp",
+        "approved"
+      ],
+      "id": "observation3"
+    },
+    {
+      "action": "dispatch",
+      "applicable": false,
+      "arguments": {
+        "item": "lamp"
+      },
+      "before": [
+        "approved"
+      ],
+      "id": "observation4"
+    },
+    {
+      "action": "dispatch",
+      "applicable": false,
+      "arguments": {
+        "item": "lamp"
+      },
+      "before": [
+        "checked lamp"
+      ],
+      "id": "observation5"
+    },
+    {
+      "action": "scan",
+      "after": [
+        "checked parcel"
+      ],
+      "arguments": {
+        "item": "parcel"
+      },
+      "before": [
+        "new parcel"
+      ],
+      "id": "observation6"
+    },
+    {
+      "action": "scan",
+      "applicable": false,
+      "arguments": {
+        "item": "parcel"
+      },
+      "before": [],
+      "id": "observation7"
+    },
+    {
+      "action": "dispatch",
+      "after": [
+        "sent parcel",
+        "approved"
+      ],
+      "arguments": {
+        "item": "parcel"
+      },
+      "before": [
+        "checked parcel",
+        "approved"
+      ],
+      "id": "observation8"
+    },
+    {
+      "action": "dispatch",
+      "applicable": false,
+      "arguments": {
+        "item": "parcel"
+      },
+      "before": [
+        "approved"
+      ],
+      "id": "observation9"
+    },
+    {
+      "action": "dispatch",
+      "applicable": false,
+      "arguments": {
+        "item": "parcel"
+      },
+      "before": [
+        "checked parcel"
+      ],
+      "id": "observation10"
+    }
+  ],
+  "proposed_tool": {
+    "arguments": {
+      "item": "folder"
+    },
+    "name": "barcode"
+  },
+  "question": {
+    "ask": "Can you confirm “approved”?",
+    "collection": null,
+    "fact": "approved",
+    "inferred": true,
+    "origin": null,
+    "otherwise": null,
+    "status": "unknown",
+    "tool": null
+  },
+  "reading": {
+    "answer": "scan folder dispatch folder",
+    "grounded": [
+      "folder"
+    ],
+    "input": "send folder after review folder",
+    "known": true,
+    "source": "grammar",
+    "trace": [
+      {
+        "emits": [
+          "dispatch",
+          "folder"
+        ],
+        "pattern": [
+          0,
+          1
+        ],
+        "program": [
+          0,
+          1
+        ]
+      },
+      {
+        "emits": [
+          "scan",
+          "folder"
+        ],
+        "pattern": [
+          0,
+          1
+        ],
+        "program": [
+          0,
+          1
+        ]
+      },
+      {
+        "emits": [
+          "scan",
+          "folder",
+          "dispatch",
+          "folder"
+        ],
+        "pattern": [
+          0,
+          "after",
+          1
+        ],
+        "program": [
+          1,
+          0
+        ]
+      }
+    ]
+  },
+  "signatures": {
+    "dispatch": {
+      "parameters": [
+        {
+          "field": "id",
+          "from": "inventory",
+          "name": "item"
+        }
+      ]
+    },
+    "scan": {
+      "parameters": [
+        {
+          "field": "id",
+          "from": "inventory",
+          "name": "item"
+        }
+      ],
+      "tool": "barcode"
+    }
+  },
+  "teach": [
+    [
+      "review",
+      "scan"
+    ],
+    [
+      "send",
+      "dispatch"
+    ],
+    [
+      "red",
+      "lamp"
+    ],
+    [
+      "blue",
+      "parcel"
+    ],
+    [
+      "review red",
+      "scan lamp"
+    ],
+    [
+      "send blue",
+      "dispatch parcel"
+    ],
+    [
+      "send after review",
+      "scan dispatch"
+    ],
+    [
+      "review after send",
+      "dispatch scan"
+    ],
+    [
+      "send red after review",
+      "scan dispatch lamp"
+    ],
+    [
+      "send after review red",
+      "scan lamp dispatch"
+    ]
+  ],
+  "transitions": [
+    {
+      "action": "scan folder",
+      "after": [
+        "checked folder",
+        "finished 1"
+      ],
+      "basis": "reported",
+      "before": [
+        "new folder"
+      ],
+      "status": "ready"
+    },
+    {
+      "action": "dispatch folder",
+      "after": [
+        "finished 1",
+        "finished 2",
+        "sent folder"
+      ],
+      "basis": "reported",
+      "before": [
+        "checked folder",
+        "finished 1"
+      ],
+      "status": "complete"
+    }
+  ]
+}
