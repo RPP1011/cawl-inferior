@@ -18,6 +18,8 @@ on our [BBH, bAbI, SCAN, SICK, PAWS and HumanEval tests](docs/evaluation.md), it
 
 [Inspect aliases, data flow, inheritance and behavioral constraints on fresh SWE-bench tasks](docs/semantic-world.md).
 
+[Trace executable Python repairs in the shared world](docs/executable-world.md) and [review the held-out QuixBugs trial](docs/execution-trial.md).
+
 [Ask questions over Simple English Wikipedia](docs/wikipedia.md) and [follow cited facts across articles](docs/wiki-facts.md).
 
 [Keep a shared world across turns](docs/world.md) and [review the image and story benchmarks](docs/world-evaluation.md).
