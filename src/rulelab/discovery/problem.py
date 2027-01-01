@@ -2,7 +2,7 @@
 from __future__ import annotations
 import re
 from rulelab.construction import Construction
-from rulelab.composition import apply, arguments, primitive, signature
+from rulelab.composition import apply, arguments, compose, primitive, signature
 from rulelab.flow.expression import Expr, Flow
 from rulelab.proposal import Proposal
 from rulelab.relational.algebra import NUMBER, TEXT, FLAG, UNKNOWN, Type, seq
@@ -68,17 +68,24 @@ class Problem:
         return inferred in types or inferred is None
 
     def operation(self,op,cue):
-        """Use the ordinary composer for an operation on the input or a column."""
-        try:
-            if self.n == 1:
-                root = self.args[0]
-                for step in (op if isinstance(op,tuple) else (op,)):
-                    root = apply(root,step)
-            else:
-                root = Expr(op,self.args)
-        except ValueError:
+        steps = op if isinstance(op,tuple) else (op,)
+        if self.n==1:
+            self.build(cue,lambda a:compose(a,steps))
+        else:
+            self.build(cue,lambda *args:Expr(op,args))
+
+    def build(self,cue,builder,weight=5,*,extra=()):
+        """Instantiate one typed recipe over the current arguments."""
+        cues = [(cue,weight),*extra]
+        if len(self.cases)<2 and not any(self.score(k) for k,_ in cues):
             return
-        self.propose(Flow(root,self.inputs,op if isinstance(op,tuple) else (op,)),[(cue,5)])
+        try:
+            root = builder(*self.args)
+            flow = Flow(root,self.inputs,(root.describe()[:512],))
+        except ValueError:
+            # A rule for a different operand type is inapplicable here.
+            return
+        return self.propose(flow,cues)
 
     def offer(self, pattern, expr, fn, weight=5, body=False):
         self.leaf(expr,fn,[(pattern,weight)],body=body)

@@ -13,6 +13,14 @@ def signature(values):
     return tuple(common(map(shape,col)) for col in zip(*values))
 
 
+def literal(value):
+    if isinstance(value,str):
+        return Expr('string',value=value)
+    if type(value) is int and value<0:
+        return apply(Expr('literal',value=-value),'negate')
+    return Expr('literal',value=value)
+
+
 def primitive(label,operands,pattern,fn,output=UNKNOWN,*,statements=False):
     """Specialized operations supply only their leaf semantics and a fixed spelling."""
     spec = Primitive(tuple(t.type for t in operands),output,fn,pattern,statements)

@@ -1,10 +1,12 @@
 """Checked expressions over the shared relation algebra and its learned definitions."""
 from dataclasses import dataclass, field, replace
 import itertools
+import math
 import operator
+import statistics
 import re
 
-from rulelab.relational.algebra import (OPS, FLAG, NUMBER, UNKNOWN, SCALARS, SERIES, Operation,
+from rulelab.relational.algebra import (OPS, FLAG, NUMBER, TEXT, UNKNOWN, SCALARS, SERIES, ROWS, Operation,
                               Program, Type, bounded, common, element, numeric, position, seq, shape)
 from rulelab.relational.domains import Grouping, LAYOUTS
 
@@ -17,7 +19,21 @@ REDUCE = {'any','all','sum','mean','product','high','low','size'}
 OPS_FLOW = dict(OPS, fourth=position(3),
     cube=Operation(SCALARS,NUMBER,lambda x:x**3,'(@ ** 3)'),
     digits=Operation(SCALARS,NUMBER,lambda x:len(str(abs(x))),'len(str(abs(@)))'),
+    truncate=Operation(SCALARS,NUMBER,int,'int(@)'),
+    negate=Operation(SCALARS,NUMBER,operator.neg,'(-@)'),
+    stringify=Operation(SCALARS+('text',),TEXT,str,'str(@)'),
+    decimal=Operation(('text',),NUMBER,int,'int(@)'),
+    ordinal=Operation(('text',),NUMBER,ord,'ord(@)'),
+    character=Operation(SCALARS,TEXT,chr,'chr(@)'),
+    bit_length=Operation(SCALARS,NUMBER,int.bit_length,'(@).bit_length()'),
+    binary=Operation(SCALARS,TEXT,bin,'bin(@)'),
+    hexadecimal=Operation(SCALARS,TEXT,hex,'hex(@)'),
+    isqrt=Operation(SCALARS,NUMBER,math.isqrt,'math.isqrt(@)'),
+    median=Operation(ROWS,numeric,statistics.median,'statistics.median(@)'),
     integer=Operation(SCALARS,FLAG,lambda x:type(x) is int,'(type(@) is int)'))
+for name in ('isupper','islower','isdigit','isalpha','isalnum','casefold','swapcase','strip'):
+    OPS_FLOW[name] = Operation(('text',),FLAG if name.startswith('is') else TEXT,
+                               getattr(str,name),f'(@).{name}()')
 for name,(fn,suffix) in SCANS.items():
     OPS_FLOW[name] = Operation(('sequence',),seq(NUMBER),
         lambda xs,f=fn:list(itertools.accumulate(xs,f)),f'itertools.accumulate(@{suffix})')
@@ -72,7 +88,14 @@ BOUNDS = {('at','most'):('<=',operator.le),('at','least'):('>=',operator.ge),
 
 
 COMPARISONS = dict(BOUNDS.values())
-ARITHMETIC = {'+':operator.add,'-':operator.sub,'*':operator.mul,'/':operator.truediv}
+def bounded_power(x,n):
+    if type(n) is not int or not 0<=n<=128:
+        raise ValueError('Exponent exceeds budget')
+    return x**n
+
+
+ARITHMETIC = {'+':operator.add,'-':operator.sub,'*':operator.mul,'/':operator.truediv,
+              '//':operator.floordiv,'%':operator.mod,'**':bounded_power}
 KEYS = {'by low':min,'by high':max,'by ascending':sorted,'by descending':sorted}
 
 
@@ -108,7 +131,7 @@ class Expr:
     children: tuple = ()
     # Only leaves can introduce types. Other types are inferred bottom up.
     declared: Type | None = None
-    value: int | None = None
+    value: int | str | None = None
     program: Scan | None = None
     binding: Binding | None = None
     primitive: Primitive | None = None
@@ -133,6 +156,10 @@ class Expr:
                 return spec.output
             return None
         if not ts:
+            if op=='string' and type(self.value) is str and len(self.value)<=64:
+                return TEXT
+            if op=='missing' and self.value is None:
+                return UNKNOWN
             if op=='literal' and type(self.value) is int and 0<=self.value<=9999:
                 return NUMBER
             if op=='item' or (op=='argument' and type(self.value) is int and self.value>=0):
@@ -152,6 +179,24 @@ class Expr:
             return common(ts[1:]) if len(ts)==3 and ts[0]==FLAG else None
         if op in ARITHMETIC:
             return NUMBER if ts==(NUMBER,NUMBER) else None
+        if op=='range':
+            return seq(NUMBER) if ts==(NUMBER,NUMBER) else None
+        if op=='replace':
+            return TEXT if ts==(TEXT,TEXT,TEXT) else None
+        if op=='join_by':
+            return TEXT if t.kind in SERIES and TEXT.accepts(element(t)) and ts[1:]==(TEXT,) else None
+        if op in ('index','contains','count'):
+            if t.kind not in SERIES or len(ts)!=2 or not element(t).accepts(ts[1]):
+                return None
+            return FLAG if op=='contains' else NUMBER
+        if op in ('before','after'):
+            if t.kind in SERIES and ts[1:]==(NUMBER,):
+                return t if t.kind!='record' else Type('record')
+            return None
+        if op=='concat':
+            if len(ts)==2 and t.kind in SERIES and t.kind==ts[1].kind:
+                return Type('record',t.fields+ts[1].fields) if t.kind=='record' else common(ts)
+            return None
         if op=='record':
             return Type('record',ts)
         if op=='stack':
@@ -163,7 +208,7 @@ class Expr:
         if op=='flags':
             return seq(FLAG) if all(v==FLAG for v in ts) else None
         if op in COMPARISONS:
-            return FLAG if ts==(NUMBER,NUMBER) else None
+            return FLAG if ts in ((NUMBER,NUMBER),(TEXT,TEXT)) else None
         if op in ('take','tail'):
             return t if t.kind=='sequence' and ts[1:]==(NUMBER,) else None
         if op in ('map','filter') or op in KEYS:
@@ -216,8 +261,8 @@ class Expr:
     def describe(self):
         if self.op=='argument':
             return f'arg{self.value+1}'
-        if self.op=='literal':
-            return str(self.value)
+        if self.op in ('literal','string','missing'):
+            return repr(self.value)
         if self.op=='item':
             return 'item'
         return self.op+'('+', '.join(c.describe() for c in self.children)+')'
@@ -238,7 +283,7 @@ class Expr:
             if history is not None and self.type.kind=='sequence':
                 history.start(x)
             return x
-        if op=='literal':
+        if op in ('literal','string','missing'):
             return self.value
         if op=='item':
             return item
@@ -298,7 +343,31 @@ class Expr:
                 if history is not None:
                     history.update(i,before=repr(previous)[:64],after=repr(state)[:64],value=repr(y)[:64])
             return values
-        if op in ARITHMETIC:
+        if op=='range':
+            values = range(*operands)
+            if len(values)>2048:
+                raise ValueError('Range exceeds budget')
+            result = list(values)
+        elif op=='replace':
+            _,old,new = operands
+            if len(x)+x.count(old)*(len(new)-len(old))>4096:
+                raise ValueError('Replacement exceeds budget')
+            result = x.replace(old,new)
+        elif op=='join_by':
+            result = operands[1].join(x)
+        elif op=='index':
+            result = x.index(operands[1])
+        elif op=='contains':
+            result = operands[1] in x
+        elif op=='count':
+            result = x.count(operands[1])
+        elif op=='before':
+            result = x[:operands[1]]
+        elif op=='after':
+            result = x[operands[1]:]
+        elif op=='concat':
+            result = x+operands[1]
+        elif op in ARITHMETIC:
             result = ARITHMETIC[op](*operands)
         elif op in COMPARISONS:
             result = COMPARISONS[op](*operands)
@@ -344,8 +413,8 @@ class Expr:
             return f'({yes} if {condition} else {no})'
         if op=='argument':
             return names[self.value]
-        if op=='literal':
-            return str(self.value)
+        if op in ('literal','string','missing'):
+            return repr(self.value)
         if op=='item':
             return 'x'
         if op in LAYOUTS:
@@ -386,6 +455,23 @@ class Expr:
         if op in ('all','any') and child.op=='flags' and len(child.children)==1:
             return child.children[0].python(names)
         x = child.python(names)
+        if op=='range':
+            values = f'range({x}, {self.children[1].python(names)})'
+            return values if stream else f'list({values})'
+        if op=='replace':
+            return f'{x}.replace({self.children[1].python(names)}, {self.children[2].python(names)})'
+        if op=='join_by':
+            return f'{self.children[1].python(names)}.join({x})'
+        if op in ('index','count'):
+            return f'{x}.{op}({self.children[1].python(names)})'
+        if op=='contains':
+            return f'({self.children[1].python(names)} in {x})'
+        if op=='before':
+            return f'{x}[:{self.children[1].python(names)}]'
+        if op=='after':
+            return f'{x}[{self.children[1].python(names)}:]'
+        if op=='concat':
+            return f'({x} + {self.children[1].python(names)})'
         if op in COMPARISONS or op in ARITHMETIC:
             return f'({x} {op} {self.children[1].python(names)})'
         if op in ('take','tail'):
