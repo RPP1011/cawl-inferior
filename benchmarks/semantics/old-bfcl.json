@@ -1,0 +1,32 @@
+{
+  "revision": "61fc0608cfd831fcfbbaa676ebdfef0ed963eeda",
+  "splits": {
+    "simple": {
+      "total": 400,
+      "supported": 391,
+      "calls": 131,
+      "match": 77,
+      "wrong_arguments": 54,
+      "no_call": 260,
+      "unsupported": 9
+    },
+    "multiple": {
+      "total": 200,
+      "supported": 188,
+      "calls": 60,
+      "match": 41,
+      "no_call": 128,
+      "unsupported": 12,
+      "wrong_function": 1,
+      "wrong_arguments": 18
+    },
+    "irrelevance": {
+      "total": 240,
+      "supported": 231,
+      "calls": 10,
+      "correct_abstention": 221,
+      "false_call": 10,
+      "unsupported": 9
+    }
+  }
+}

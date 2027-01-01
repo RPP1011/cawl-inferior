@@ -1,0 +1,623 @@
+[
+  {
+    "applicability_correct": 100,
+    "applicable": 56,
+    "atoms": 71,
+    "exact": 100,
+    "model": {
+      "action": "alpha",
+      "candidates": [
+        "x12",
+        "x66",
+        "x69"
+      ],
+      "conflicts": [],
+      "probes": [],
+      "rejections": 3,
+      "rules": {
+        "adds": [
+          "x13"
+        ],
+        "removes": [
+          "x12",
+          "x66",
+          "x69"
+        ],
+        "requires": [
+          "x12",
+          "x66",
+          "x69"
+        ]
+      },
+      "source": "action_model",
+      "status": "learned",
+      "successes": 2,
+      "witnesses": {
+        "adds": {
+          "x13": [
+            "probe0"
+          ]
+        },
+        "removes": {
+          "x12": [
+            "probe0",
+            "probe1"
+          ],
+          "x66": [
+            "probe0",
+            "probe1"
+          ],
+          "x69": [
+            "probe0",
+            "probe1"
+          ]
+        },
+        "requires": {
+          "x12": [
+            "probe2"
+          ],
+          "x66": [
+            "probe3"
+          ],
+          "x69": [
+            "probe4"
+          ]
+        }
+      }
+    },
+    "n": 100,
+    "operator": "(pick-up a)",
+    "queries": 25,
+    "task": "blocks/task11",
+    "training": 5
+  },
+  {
+    "applicability_correct": 100,
+    "applicable": 56,
+    "atoms": 71,
+    "exact": 100,
+    "model": {
+      "action": "alpha",
+      "candidates": [
+        "x42",
+        "x69",
+        "x9"
+      ],
+      "conflicts": [],
+      "probes": [],
+      "rejections": 3,
+      "rules": {
+        "adds": [
+          "x31"
+        ],
+        "removes": [
+          "x42",
+          "x69",
+          "x9"
+        ],
+        "requires": [
+          "x42",
+          "x69",
+          "x9"
+        ]
+      },
+      "source": "action_model",
+      "status": "learned",
+      "successes": 2,
+      "witnesses": {
+        "adds": {
+          "x31": [
+            "probe0"
+          ]
+        },
+        "removes": {
+          "x42": [
+            "probe0",
+            "probe1"
+          ],
+          "x69": [
+            "probe0",
+            "probe1"
+          ],
+          "x9": [
+            "probe0",
+            "probe1"
+          ]
+        },
+        "requires": {
+          "x42": [
+            "probe3"
+          ],
+          "x69": [
+            "probe2"
+          ],
+          "x9": [
+            "probe4"
+          ]
+        }
+      }
+    },
+    "n": 100,
+    "operator": "(pick-up b)",
+    "queries": 32,
+    "task": "blocks/task11",
+    "training": 5
+  },
+  {
+    "applicability_correct": 100,
+    "applicable": 60,
+    "atoms": 100,
+    "exact": 100,
+    "model": {
+      "action": "alpha",
+      "candidates": [
+        "x20",
+        "x28"
+      ],
+      "conflicts": [],
+      "probes": [],
+      "rejections": 2,
+      "rules": {
+        "adds": [
+          "x33",
+          "x82"
+        ],
+        "removes": [
+          "x28"
+        ],
+        "requires": [
+          "x20",
+          "x28"
+        ]
+      },
+      "source": "action_model",
+      "status": "learned",
+      "successes": 2,
+      "witnesses": {
+        "adds": {
+          "x33": [
+            "probe0"
+          ],
+          "x82": [
+            "probe0"
+          ]
+        },
+        "removes": {
+          "x28": [
+            "probe0",
+            "probe1"
+          ]
+        },
+        "requires": {
+          "x20": [
+            "probe2"
+          ],
+          "x28": [
+            "probe3"
+          ]
+        }
+      }
+    },
+    "n": 100,
+    "operator": "(drop ball1 rooma left)",
+    "queries": 20,
+    "task": "gripper/task11",
+    "training": 4
+  },
+  {
+    "applicability_correct": 100,
+    "applicable": 62,
+    "atoms": 100,
+    "exact": 100,
+    "model": {
+      "action": "alpha",
+      "candidates": [
+        "x14",
+        "x80"
+      ],
+      "conflicts": [],
+      "probes": [],
+      "rejections": 2,
+      "rules": {
+        "adds": [
+          "x24",
+          "x30"
+        ],
+        "removes": [
+          "x80"
+        ],
+        "requires": [
+          "x14",
+          "x80"
+        ]
+      },
+      "source": "action_model",
+      "status": "learned",
+      "successes": 2,
+      "witnesses": {
+        "adds": {
+          "x24": [
+            "probe0"
+          ],
+          "x30": [
+            "probe0"
+          ]
+        },
+        "removes": {
+          "x80": [
+            "probe0",
+            "probe1"
+          ]
+        },
+        "requires": {
+          "x14": [
+            "probe2"
+          ],
+          "x80": [
+            "probe3"
+          ]
+        }
+      }
+    },
+    "n": 100,
+    "operator": "(drop ball1 rooma right)",
+    "queries": 24,
+    "task": "gripper/task11",
+    "training": 4
+  },
+  {
+    "applicability_correct": 100,
+    "applicable": 73,
+    "atoms": 114,
+    "exact": 100,
+    "model": {
+      "action": "alpha",
+      "candidates": [
+        "x33"
+      ],
+      "conflicts": [],
+      "probes": [],
+      "rejections": 1,
+      "rules": {
+        "adds": [],
+        "removes": [],
+        "requires": [
+          "x33"
+        ]
+      },
+      "source": "action_model",
+      "status": "learned",
+      "successes": 2,
+      "witnesses": {
+        "adds": {},
+        "removes": {},
+        "requires": {
+          "x33": [
+            "probe2"
+          ]
+        }
+      }
+    },
+    "n": 100,
+    "operator": "(drive-truck tru1 apt1 apt1 cit1)",
+    "queries": 12,
+    "task": "logistics/task11",
+    "training": 3
+  },
+  {
+    "applicability_correct": 100,
+    "applicable": 80,
+    "atoms": 114,
+    "exact": 100,
+    "model": {
+      "action": "alpha",
+      "candidates": [
+        "x62"
+      ],
+      "conflicts": [],
+      "probes": [],
+      "rejections": 1,
+      "rules": {
+        "adds": [
+          "x51"
+        ],
+        "removes": [
+          "x62"
+        ],
+        "requires": [
+          "x62"
+        ]
+      },
+      "source": "action_model",
+      "status": "learned",
+      "successes": 2,
+      "witnesses": {
+        "adds": {
+          "x51": [
+            "probe0"
+          ]
+        },
+        "removes": {
+          "x62": [
+            "probe0",
+            "probe1"
+          ]
+        },
+        "requires": {
+          "x62": [
+            "probe2"
+          ]
+        }
+      }
+    },
+    "n": 100,
+    "operator": "(drive-truck tru1 apt1 pos1 cit1)",
+    "queries": 12,
+    "task": "logistics/task11",
+    "training": 3
+  },
+  {
+    "applicability_correct": 100,
+    "applicable": 76,
+    "atoms": 44,
+    "exact": 100,
+    "model": {
+      "action": "alpha",
+      "candidates": [
+        "x6"
+      ],
+      "conflicts": [],
+      "probes": [],
+      "rejections": 1,
+      "rules": {
+        "adds": [
+          "x33"
+        ],
+        "removes": [],
+        "requires": [
+          "x6"
+        ]
+      },
+      "source": "action_model",
+      "status": "learned",
+      "successes": 2,
+      "witnesses": {
+        "adds": {
+          "x33": [
+            "probe0"
+          ]
+        },
+        "removes": {},
+        "requires": {
+          "x6": [
+            "probe2"
+          ]
+        }
+      }
+    },
+    "n": 100,
+    "operator": "(board f0 p3)",
+    "queries": 10,
+    "task": "miconic/task11",
+    "training": 3
+  },
+  {
+    "applicability_correct": 100,
+    "applicable": 71,
+    "atoms": 44,
+    "exact": 100,
+    "model": {
+      "action": "alpha",
+      "candidates": [
+        "x39"
+      ],
+      "conflicts": [],
+      "probes": [],
+      "rejections": 1,
+      "rules": {
+        "adds": [
+          "x12"
+        ],
+        "removes": [],
+        "requires": [
+          "x39"
+        ]
+      },
+      "source": "action_model",
+      "status": "learned",
+      "successes": 2,
+      "witnesses": {
+        "adds": {
+          "x12": [
+            "probe0"
+          ]
+        },
+        "removes": {},
+        "requires": {
+          "x39": [
+            "probe2"
+          ]
+        }
+      }
+    },
+    "n": 100,
+    "operator": "(board f1 p2)",
+    "queries": 12,
+    "task": "miconic/task11",
+    "training": 3
+  },
+  {
+    "applicability_correct": 100,
+    "applicable": 100,
+    "atoms": 7,
+    "exact": 100,
+    "model": {
+      "action": "alpha",
+      "candidates": [],
+      "conflicts": [],
+      "probes": [],
+      "rejections": 0,
+      "rules": {
+        "adds": [
+          "x4"
+        ],
+        "removes": [],
+        "requires": []
+      },
+      "source": "action_model",
+      "status": "learned",
+      "successes": 2,
+      "witnesses": {
+        "adds": {
+          "x4": [
+            "probe0"
+          ]
+        },
+        "removes": {},
+        "requires": {}
+      }
+    },
+    "n": 100,
+    "operator": "(get-cheese z1)",
+    "queries": 2,
+    "task": "movie/task11",
+    "training": 2
+  },
+  {
+    "applicability_correct": 100,
+    "applicable": 100,
+    "atoms": 7,
+    "exact": 100,
+    "model": {
+      "action": "alpha",
+      "candidates": [],
+      "conflicts": [],
+      "probes": [],
+      "rejections": 0,
+      "rules": {
+        "adds": [
+          "x3"
+        ],
+        "removes": [],
+        "requires": []
+      },
+      "source": "action_model",
+      "status": "learned",
+      "successes": 2,
+      "witnesses": {
+        "adds": {
+          "x3": [
+            "probe0"
+          ]
+        },
+        "removes": {},
+        "requires": {}
+      }
+    },
+    "n": 100,
+    "operator": "(get-cheese z10)",
+    "queries": 2,
+    "task": "movie/task11",
+    "training": 2
+  },
+  {
+    "applicability_correct": 100,
+    "applicable": 59,
+    "atoms": 223,
+    "exact": 100,
+    "model": {
+      "action": "alpha",
+      "candidates": [
+        "x144",
+        "x71"
+      ],
+      "conflicts": [],
+      "probes": [],
+      "rejections": 2,
+      "rules": {
+        "adds": [
+          "x2"
+        ],
+        "removes": [],
+        "requires": [
+          "x144",
+          "x71"
+        ]
+      },
+      "source": "action_model",
+      "status": "learned",
+      "successes": 2,
+      "witnesses": {
+        "adds": {
+          "x2": [
+            "probe0"
+          ]
+        },
+        "removes": {},
+        "requires": {
+          "x144": [
+            "probe3"
+          ],
+          "x71": [
+            "probe2"
+          ]
+        }
+      }
+    },
+    "n": 100,
+    "operator": "(calibrate satellite0 instrument0 star0)",
+    "queries": 26,
+    "task": "satellite/task11",
+    "training": 4
+  },
+  {
+    "applicability_correct": 100,
+    "applicable": 61,
+    "atoms": 223,
+    "exact": 100,
+    "model": {
+      "action": "alpha",
+      "candidates": [
+        "x103",
+        "x12"
+      ],
+      "conflicts": [],
+      "probes": [],
+      "rejections": 2,
+      "rules": {
+        "adds": [
+          "x94"
+        ],
+        "removes": [],
+        "requires": [
+          "x103",
+          "x12"
+        ]
+      },
+      "source": "action_model",
+      "status": "learned",
+      "successes": 2,
+      "witnesses": {
+        "adds": {
+          "x94": [
+            "probe0"
+          ]
+        },
+        "removes": {},
+        "requires": {
+          "x103": [
+            "probe3"
+          ],
+          "x12": [
+            "probe2"
+          ]
+        }
+      }
+    },
+    "n": 100,
+    "operator": "(calibrate satellite1 instrument1 groundstation3)",
+    "queries": 27,
+    "task": "satellite/task11",
+    "training": 4
+  }
+]
