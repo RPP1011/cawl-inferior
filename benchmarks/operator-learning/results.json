@@ -1,0 +1,745 @@
+{
+  "mbpp": {
+    "dataset_sha256": "b54e762755248ca411b523c917fa9f93c07b5ff2966bf60b3917b853926a3dad",
+    "image": "sha256:1c2d48de407bf4a3e092b22db0e407d29e43d27f5565a8e71c529ec344a4a539",
+    "seconds": 253.402,
+    "unique_pairs": 552,
+    "arms": {
+      "frozen": {
+        "commit": "ab911decc0c1ddf1b3b7590d66ac544a3b153241",
+        "submitted": 0,
+        "abstained": 378,
+        "seconds": 0.5401,
+        "predictions_sha256": "d76f86dcec6736c3d0d84f9d5adbdeca908e0a1e83a71cd398e0af7cc8247e0b",
+        "errors": 0,
+        "checked_searches": 0,
+        "checked_programs": 0,
+        "selected": 0,
+        "passed": {
+          "base": 0,
+          "plus": 0
+        },
+        "pass_at_1": {
+          "base": 0.0,
+          "plus": 0.0
+        },
+        "timeouts": []
+      },
+      "disabled": {
+        "commit": "25e3deb4a13b2fdf8d555a61dc99d31c3414c7ab",
+        "submitted": 164,
+        "abstained": 214,
+        "seconds": 1.5723,
+        "predictions_sha256": "bc883db14d424ee086332eb19269ef63d040e08924dc9859fe2f451e293dad03",
+        "errors": 0,
+        "checked_searches": 0,
+        "checked_programs": 0,
+        "selected": 0,
+        "passed": {
+          "base": 112,
+          "plus": 87
+        },
+        "pass_at_1": {
+          "base": 0.2962962962962963,
+          "plus": 0.23015873015873015
+        },
+        "timeouts": [],
+        "replayed_at": "95de1b7937367524d2cfe45ef40160d3f4444ec2"
+      },
+      "uniform": {
+        "commit": "25e3deb4a13b2fdf8d555a61dc99d31c3414c7ab",
+        "submitted": 164,
+        "abstained": 214,
+        "seconds": 1.637,
+        "predictions_sha256": "bc883db14d424ee086332eb19269ef63d040e08924dc9859fe2f451e293dad03",
+        "errors": 0,
+        "checked_searches": 30,
+        "checked_programs": 720,
+        "selected": 0,
+        "passed": {
+          "base": 112,
+          "plus": 87
+        },
+        "pass_at_1": {
+          "base": 0.2962962962962963,
+          "plus": 0.23015873015873015
+        },
+        "timeouts": [],
+        "replayed_at": "95de1b7937367524d2cfe45ef40160d3f4444ec2"
+      },
+      "learned": {
+        "commit": "25e3deb4a13b2fdf8d555a61dc99d31c3414c7ab",
+        "submitted": 166,
+        "abstained": 212,
+        "seconds": 2.0356,
+        "predictions_sha256": "9aba9f60c2ba371a281c99f4e5cb00021476bc8c90c62f03c85709f82bd7a5f7",
+        "errors": 0,
+        "checked_searches": 26,
+        "checked_programs": 182,
+        "selected": 7,
+        "passed": {
+          "base": 114,
+          "plus": 88
+        },
+        "pass_at_1": {
+          "base": 0.30158730158730157,
+          "plus": 0.2328042328042328
+        },
+        "timeouts": [],
+        "replayed_at": "95de1b7937367524d2cfe45ef40160d3f4444ec2"
+      },
+      "adapted-frozen": {
+        "commit": "ab911decc0c1ddf1b3b7590d66ac544a3b153241",
+        "submitted": 169,
+        "abstained": 209,
+        "seconds": 1.2351,
+        "predictions_sha256": "ac569c0479c734749951b76d12c44717fe88f70fb47776a783c3aa2451c0a4c8",
+        "errors": 0,
+        "checked_searches": 0,
+        "checked_programs": 0,
+        "selected": 0,
+        "passed": {
+          "base": 112,
+          "plus": 87
+        },
+        "pass_at_1": {
+          "base": 0.2962962962962963,
+          "plus": 0.23015873015873015
+        },
+        "timeouts": []
+      },
+      "adapted-learned": {
+        "commit": "25e3deb4a13b2fdf8d555a61dc99d31c3414c7ab",
+        "submitted": 171,
+        "abstained": 207,
+        "seconds": 1.4717,
+        "predictions_sha256": "419af80cf20ace737e993362935ee15c226931094750463f6a068596ee357d25",
+        "errors": 0,
+        "checked_searches": 26,
+        "checked_programs": 182,
+        "selected": 7,
+        "passed": {
+          "base": 114,
+          "plus": 88
+        },
+        "pass_at_1": {
+          "base": 0.30158730158730157,
+          "plus": 0.2328042328042328
+        },
+        "timeouts": [],
+        "replayed_at": "95de1b7937367524d2cfe45ef40160d3f4444ec2"
+      }
+    },
+    "comparisons": {
+      "frozen_to_disabled": {
+        "changed_programs": [
+          "Mbpp/3",
+          "Mbpp/4",
+          "Mbpp/8",
+          "Mbpp/9",
+          "Mbpp/11",
+          "Mbpp/12",
+          "Mbpp/16",
+          "Mbpp/18",
+          "Mbpp/19",
+          "Mbpp/56",
+          "Mbpp/61",
+          "Mbpp/62",
+          "Mbpp/63",
+          "Mbpp/66",
+          "Mbpp/68",
+          "Mbpp/69",
+          "Mbpp/70",
+          "Mbpp/71",
+          "Mbpp/79",
+          "Mbpp/88",
+          "Mbpp/91",
+          "Mbpp/93",
+          "Mbpp/95",
+          "Mbpp/97",
+          "Mbpp/99",
+          "Mbpp/104",
+          "Mbpp/105",
+          "Mbpp/118",
+          "Mbpp/119",
+          "Mbpp/120",
+          "Mbpp/127",
+          "Mbpp/129",
+          "Mbpp/131",
+          "Mbpp/132",
+          "Mbpp/133",
+          "Mbpp/138",
+          "Mbpp/141",
+          "Mbpp/145",
+          "Mbpp/161",
+          "Mbpp/166",
+          "Mbpp/168",
+          "Mbpp/172",
+          "Mbpp/222",
+          "Mbpp/224",
+          "Mbpp/227",
+          "Mbpp/234",
+          "Mbpp/235",
+          "Mbpp/239",
+          "Mbpp/242",
+          "Mbpp/250",
+          "Mbpp/253",
+          "Mbpp/256",
+          "Mbpp/269",
+          "Mbpp/270",
+          "Mbpp/281",
+          "Mbpp/282",
+          "Mbpp/283",
+          "Mbpp/284",
+          "Mbpp/290",
+          "Mbpp/292",
+          "Mbpp/294",
+          "Mbpp/296",
+          "Mbpp/305",
+          "Mbpp/309",
+          "Mbpp/394",
+          "Mbpp/395",
+          "Mbpp/397",
+          "Mbpp/398",
+          "Mbpp/404",
+          "Mbpp/405",
+          "Mbpp/406",
+          "Mbpp/409",
+          "Mbpp/412",
+          "Mbpp/414",
+          "Mbpp/415",
+          "Mbpp/418",
+          "Mbpp/421",
+          "Mbpp/422",
+          "Mbpp/424",
+          "Mbpp/426",
+          "Mbpp/428",
+          "Mbpp/433",
+          "Mbpp/435",
+          "Mbpp/436",
+          "Mbpp/446",
+          "Mbpp/447",
+          "Mbpp/450",
+          "Mbpp/451",
+          "Mbpp/454",
+          "Mbpp/455",
+          "Mbpp/456",
+          "Mbpp/457",
+          "Mbpp/458",
+          "Mbpp/459",
+          "Mbpp/460",
+          "Mbpp/470",
+          "Mbpp/471",
+          "Mbpp/472",
+          "Mbpp/474",
+          "Mbpp/476",
+          "Mbpp/477",
+          "Mbpp/478",
+          "Mbpp/479",
+          "Mbpp/554",
+          "Mbpp/557",
+          "Mbpp/558",
+          "Mbpp/559",
+          "Mbpp/562",
+          "Mbpp/566",
+          "Mbpp/567",
+          "Mbpp/569",
+          "Mbpp/572",
+          "Mbpp/573",
+          "Mbpp/577",
+          "Mbpp/587",
+          "Mbpp/588",
+          "Mbpp/589",
+          "Mbpp/594",
+          "Mbpp/598",
+          "Mbpp/599",
+          "Mbpp/600",
+          "Mbpp/602",
+          "Mbpp/604",
+          "Mbpp/605",
+          "Mbpp/611",
+          "Mbpp/612",
+          "Mbpp/614",
+          "Mbpp/615",
+          "Mbpp/616",
+          "Mbpp/624",
+          "Mbpp/629",
+          "Mbpp/635",
+          "Mbpp/643",
+          "Mbpp/728",
+          "Mbpp/733",
+          "Mbpp/741",
+          "Mbpp/743",
+          "Mbpp/744",
+          "Mbpp/748",
+          "Mbpp/749",
+          "Mbpp/755",
+          "Mbpp/757",
+          "Mbpp/759",
+          "Mbpp/760",
+          "Mbpp/762",
+          "Mbpp/763",
+          "Mbpp/764",
+          "Mbpp/766",
+          "Mbpp/771",
+          "Mbpp/775",
+          "Mbpp/782",
+          "Mbpp/784",
+          "Mbpp/785",
+          "Mbpp/790",
+          "Mbpp/792",
+          "Mbpp/793",
+          "Mbpp/796",
+          "Mbpp/797",
+          "Mbpp/798",
+          "Mbpp/800",
+          "Mbpp/805",
+          "Mbpp/807",
+          "Mbpp/808",
+          "Mbpp/809"
+        ],
+        "base": {
+          "net": 112,
+          "gains": [
+            "Mbpp/104",
+            "Mbpp/11",
+            "Mbpp/118",
+            "Mbpp/119",
+            "Mbpp/120",
+            "Mbpp/127",
+            "Mbpp/129",
+            "Mbpp/132",
+            "Mbpp/133",
+            "Mbpp/138",
+            "Mbpp/141",
+            "Mbpp/145",
+            "Mbpp/16",
+            "Mbpp/161",
+            "Mbpp/168",
+            "Mbpp/18",
+            "Mbpp/224",
+            "Mbpp/227",
+            "Mbpp/234",
+            "Mbpp/242",
+            "Mbpp/250",
+            "Mbpp/253",
+            "Mbpp/256",
+            "Mbpp/269",
+            "Mbpp/281",
+            "Mbpp/282",
+            "Mbpp/284",
+            "Mbpp/290",
+            "Mbpp/292",
+            "Mbpp/294",
+            "Mbpp/309",
+            "Mbpp/394",
+            "Mbpp/395",
+            "Mbpp/397",
+            "Mbpp/4",
+            "Mbpp/404",
+            "Mbpp/405",
+            "Mbpp/406",
+            "Mbpp/409",
+            "Mbpp/412",
+            "Mbpp/418",
+            "Mbpp/421",
+            "Mbpp/422",
+            "Mbpp/424",
+            "Mbpp/426",
+            "Mbpp/428",
+            "Mbpp/435",
+            "Mbpp/436",
+            "Mbpp/446",
+            "Mbpp/447",
+            "Mbpp/450",
+            "Mbpp/451",
+            "Mbpp/454",
+            "Mbpp/456",
+            "Mbpp/457",
+            "Mbpp/458",
+            "Mbpp/459",
+            "Mbpp/460",
+            "Mbpp/470",
+            "Mbpp/471",
+            "Mbpp/474",
+            "Mbpp/477",
+            "Mbpp/478",
+            "Mbpp/479",
+            "Mbpp/554",
+            "Mbpp/557",
+            "Mbpp/562",
+            "Mbpp/566",
+            "Mbpp/567",
+            "Mbpp/569",
+            "Mbpp/573",
+            "Mbpp/587",
+            "Mbpp/589",
+            "Mbpp/599",
+            "Mbpp/600",
+            "Mbpp/604",
+            "Mbpp/605",
+            "Mbpp/612",
+            "Mbpp/614",
+            "Mbpp/615",
+            "Mbpp/62",
+            "Mbpp/624",
+            "Mbpp/629",
+            "Mbpp/63",
+            "Mbpp/635",
+            "Mbpp/66",
+            "Mbpp/68",
+            "Mbpp/71",
+            "Mbpp/728",
+            "Mbpp/733",
+            "Mbpp/743",
+            "Mbpp/749",
+            "Mbpp/760",
+            "Mbpp/763",
+            "Mbpp/764",
+            "Mbpp/766",
+            "Mbpp/785",
+            "Mbpp/79",
+            "Mbpp/792",
+            "Mbpp/796",
+            "Mbpp/797",
+            "Mbpp/798",
+            "Mbpp/8",
+            "Mbpp/800",
+            "Mbpp/805",
+            "Mbpp/808",
+            "Mbpp/88",
+            "Mbpp/91",
+            "Mbpp/93",
+            "Mbpp/95",
+            "Mbpp/97",
+            "Mbpp/99"
+          ],
+          "losses": []
+        },
+        "plus": {
+          "net": 87,
+          "gains": [
+            "Mbpp/104",
+            "Mbpp/127",
+            "Mbpp/133",
+            "Mbpp/141",
+            "Mbpp/161",
+            "Mbpp/168",
+            "Mbpp/18",
+            "Mbpp/224",
+            "Mbpp/227",
+            "Mbpp/234",
+            "Mbpp/242",
+            "Mbpp/250",
+            "Mbpp/253",
+            "Mbpp/256",
+            "Mbpp/269",
+            "Mbpp/281",
+            "Mbpp/282",
+            "Mbpp/284",
+            "Mbpp/292",
+            "Mbpp/294",
+            "Mbpp/309",
+            "Mbpp/394",
+            "Mbpp/395",
+            "Mbpp/397",
+            "Mbpp/4",
+            "Mbpp/404",
+            "Mbpp/405",
+            "Mbpp/406",
+            "Mbpp/409",
+            "Mbpp/412",
+            "Mbpp/421",
+            "Mbpp/422",
+            "Mbpp/424",
+            "Mbpp/426",
+            "Mbpp/428",
+            "Mbpp/435",
+            "Mbpp/436",
+            "Mbpp/447",
+            "Mbpp/450",
+            "Mbpp/456",
+            "Mbpp/458",
+            "Mbpp/460",
+            "Mbpp/470",
+            "Mbpp/474",
+            "Mbpp/477",
+            "Mbpp/478",
+            "Mbpp/479",
+            "Mbpp/554",
+            "Mbpp/557",
+            "Mbpp/562",
+            "Mbpp/566",
+            "Mbpp/567",
+            "Mbpp/569",
+            "Mbpp/573",
+            "Mbpp/587",
+            "Mbpp/589",
+            "Mbpp/600",
+            "Mbpp/604",
+            "Mbpp/605",
+            "Mbpp/612",
+            "Mbpp/615",
+            "Mbpp/62",
+            "Mbpp/624",
+            "Mbpp/629",
+            "Mbpp/63",
+            "Mbpp/635",
+            "Mbpp/66",
+            "Mbpp/68",
+            "Mbpp/71",
+            "Mbpp/733",
+            "Mbpp/743",
+            "Mbpp/749",
+            "Mbpp/760",
+            "Mbpp/764",
+            "Mbpp/766",
+            "Mbpp/785",
+            "Mbpp/79",
+            "Mbpp/796",
+            "Mbpp/797",
+            "Mbpp/798",
+            "Mbpp/8",
+            "Mbpp/808",
+            "Mbpp/88",
+            "Mbpp/91",
+            "Mbpp/93",
+            "Mbpp/95",
+            "Mbpp/97"
+          ],
+          "losses": []
+        }
+      },
+      "disabled_to_uniform": {
+        "changed_programs": [],
+        "base": {
+          "net": 0,
+          "gains": [],
+          "losses": []
+        },
+        "plus": {
+          "net": 0,
+          "gains": [],
+          "losses": []
+        }
+      },
+      "disabled_to_learned": {
+        "changed_programs": [
+          "Mbpp/8",
+          "Mbpp/12",
+          "Mbpp/64",
+          "Mbpp/94",
+          "Mbpp/562"
+        ],
+        "base": {
+          "net": 2,
+          "gains": [
+            "Mbpp/12",
+            "Mbpp/64"
+          ],
+          "losses": []
+        },
+        "plus": {
+          "net": 1,
+          "gains": [
+            "Mbpp/12"
+          ],
+          "losses": []
+        }
+      },
+      "uniform_to_learned": {
+        "changed_programs": [
+          "Mbpp/8",
+          "Mbpp/12",
+          "Mbpp/64",
+          "Mbpp/94",
+          "Mbpp/562"
+        ],
+        "base": {
+          "net": 2,
+          "gains": [
+            "Mbpp/12",
+            "Mbpp/64"
+          ],
+          "losses": []
+        },
+        "plus": {
+          "net": 1,
+          "gains": [
+            "Mbpp/12"
+          ],
+          "losses": []
+        }
+      },
+      "adapted-frozen_to_adapted-learned": {
+        "changed_programs": [
+          "Mbpp/8",
+          "Mbpp/12",
+          "Mbpp/64",
+          "Mbpp/94",
+          "Mbpp/562"
+        ],
+        "base": {
+          "net": 2,
+          "gains": [
+            "Mbpp/12",
+            "Mbpp/64"
+          ],
+          "losses": []
+        },
+        "plus": {
+          "net": 1,
+          "gains": [
+            "Mbpp/12"
+          ],
+          "losses": []
+        }
+      }
+    }
+  },
+  "humaneval": {
+    "dataset_sha256": "42526ec0e7d5f3ee0b06d6ced98f8c8bae3d76519151bfb3d36f79010645bd7f",
+    "image": "sha256:1c2d48de407bf4a3e092b22db0e407d29e43d27f5565a8e71c529ec344a4a539",
+    "seconds": 85.793,
+    "unique_pairs": 164,
+    "arms": {
+      "frozen": {
+        "commit": "ab911decc0c1ddf1b3b7590d66ac544a3b153241",
+        "submitted": 111,
+        "abstained": 53,
+        "seconds": 4.2636,
+        "predictions_sha256": "d7ba450020de3ca0c4b4d6e2f7ac2c1cc70215da80cfc2f801f4395509d7e315",
+        "errors": 0,
+        "checked_searches": 0,
+        "checked_programs": 0,
+        "selected": 0,
+        "passed": {
+          "base": 70,
+          "plus": 65
+        },
+        "pass_at_1": {
+          "base": 0.4268292682926829,
+          "plus": 0.39634146341463417
+        },
+        "timeouts": []
+      },
+      "disabled": {
+        "commit": "25e3deb4a13b2fdf8d555a61dc99d31c3414c7ab",
+        "submitted": 111,
+        "abstained": 53,
+        "seconds": 4.8641,
+        "predictions_sha256": "d7ba450020de3ca0c4b4d6e2f7ac2c1cc70215da80cfc2f801f4395509d7e315",
+        "errors": 0,
+        "checked_searches": 0,
+        "checked_programs": 0,
+        "selected": 0,
+        "passed": {
+          "base": 70,
+          "plus": 65
+        },
+        "pass_at_1": {
+          "base": 0.4268292682926829,
+          "plus": 0.39634146341463417
+        },
+        "timeouts": [],
+        "replayed_at": "95de1b7937367524d2cfe45ef40160d3f4444ec2"
+      },
+      "uniform": {
+        "commit": "25e3deb4a13b2fdf8d555a61dc99d31c3414c7ab",
+        "submitted": 111,
+        "abstained": 53,
+        "seconds": 4.3732,
+        "predictions_sha256": "d7ba450020de3ca0c4b4d6e2f7ac2c1cc70215da80cfc2f801f4395509d7e315",
+        "errors": 0,
+        "checked_searches": 13,
+        "checked_programs": 312,
+        "selected": 0,
+        "passed": {
+          "base": 70,
+          "plus": 65
+        },
+        "pass_at_1": {
+          "base": 0.4268292682926829,
+          "plus": 0.39634146341463417
+        },
+        "timeouts": [],
+        "replayed_at": "95de1b7937367524d2cfe45ef40160d3f4444ec2"
+      },
+      "learned": {
+        "commit": "25e3deb4a13b2fdf8d555a61dc99d31c3414c7ab",
+        "submitted": 111,
+        "abstained": 53,
+        "seconds": 4.0511,
+        "predictions_sha256": "d7ba450020de3ca0c4b4d6e2f7ac2c1cc70215da80cfc2f801f4395509d7e315",
+        "errors": 0,
+        "checked_searches": 11,
+        "checked_programs": 54,
+        "selected": 0,
+        "passed": {
+          "base": 70,
+          "plus": 65
+        },
+        "pass_at_1": {
+          "base": 0.4268292682926829,
+          "plus": 0.39634146341463417
+        },
+        "timeouts": [],
+        "replayed_at": "95de1b7937367524d2cfe45ef40160d3f4444ec2"
+      }
+    },
+    "comparisons": {
+      "frozen_to_disabled": {
+        "changed_programs": [],
+        "base": {
+          "net": 0,
+          "gains": [],
+          "losses": []
+        },
+        "plus": {
+          "net": 0,
+          "gains": [],
+          "losses": []
+        }
+      },
+      "disabled_to_uniform": {
+        "changed_programs": [],
+        "base": {
+          "net": 0,
+          "gains": [],
+          "losses": []
+        },
+        "plus": {
+          "net": 0,
+          "gains": [],
+          "losses": []
+        }
+      },
+      "disabled_to_learned": {
+        "changed_programs": [],
+        "base": {
+          "net": 0,
+          "gains": [],
+          "losses": []
+        },
+        "plus": {
+          "net": 0,
+          "gains": [],
+          "losses": []
+        }
+      },
+      "uniform_to_learned": {
+        "changed_programs": [],
+        "base": {
+          "net": 0,
+          "gains": [],
+          "losses": []
+        },
+        "plus": {
+          "net": 0,
+          "gains": [],
+          "losses": []
+        }
+      }
+    }
+  }
+}

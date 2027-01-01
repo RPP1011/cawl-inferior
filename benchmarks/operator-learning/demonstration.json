@@ -1,0 +1,262 @@
+[
+  {
+    "source": "operator",
+    "answer": "field1",
+    "revision": 1,
+    "trace": {
+      "phrase": "dax",
+      "role": "transform",
+      "operation": "field1",
+      "items": 2,
+      "trials": 15
+    }
+  },
+  {
+    "source": "operator",
+    "answer": "ascending",
+    "revision": 2,
+    "trace": {
+      "phrase": "wug",
+      "role": "finish",
+      "operation": "ascending",
+      "items": 3,
+      "trials": 8
+    }
+  },
+  {
+    "answer": "def f(a):\n    return sorted(a, key=lambda x: x[1])",
+    "source": "code",
+    "trace": {
+      "revision": 3,
+      "function": "f",
+      "examples": 1,
+      "considered": 1,
+      "exact": 1,
+      "finalists": [
+        0
+      ],
+      "selection": [
+        {
+          "id": 0,
+          "op": "read",
+          "inputs": [],
+          "type": "records",
+          "collection": "synthesis_plans",
+          "origin": "python/synthesis",
+          "observed": 1
+        },
+        {
+          "id": 1,
+          "op": "filter",
+          "inputs": [
+            0
+          ],
+          "type": "records",
+          "predicate": [
+            "matched",
+            "=",
+            1
+          ],
+          "observed": 1
+        },
+        {
+          "id": 2,
+          "op": "filter",
+          "inputs": [
+            1
+          ],
+          "type": "records",
+          "predicate": [
+            "support",
+            "=",
+            2.9774
+          ],
+          "observed": 1,
+          "matched": [
+            "/tables/synthesis_plans/0"
+          ]
+        },
+        {
+          "id": 3,
+          "op": "project",
+          "inputs": [
+            2
+          ],
+          "type": "values",
+          "field": "candidate",
+          "observed": 1
+        },
+        {
+          "id": 4,
+          "op": "select",
+          "inputs": [
+            3
+          ],
+          "type": "values",
+          "observed": 1
+        }
+      ],
+      "policy": "learned",
+      "incumbent": false,
+      "first_choice": {
+        "candidate": 0,
+        "steps": "field1 / ascending",
+        "matched": 1,
+        "checks": "1",
+        "support": 2.9774,
+        "probability": 1.0
+      },
+      "signals": [
+        {
+          "operation": "field1",
+          "log_prior": -1.3218,
+          "terms": {
+            "dax": 3.1135
+          }
+        },
+        {
+          "operation": "ascending",
+          "log_prior": -1.2993,
+          "terms": {
+            "wug": 2.4849
+          }
+        }
+      ],
+      "chosen": {
+        "candidate": 0,
+        "steps": "field1 / ascending",
+        "matched": 1,
+        "checks": "1",
+        "support": 2.9774,
+        "probability": 1.0
+      }
+    }
+  },
+  {
+    "source": "world",
+    "revision": 3,
+    "program": {
+      "from": "operator_history",
+      "where": [],
+      "op": "select",
+      "field": "operation"
+    },
+    "graph": [
+      {
+        "id": 0,
+        "op": "read",
+        "inputs": [],
+        "type": "records",
+        "collection": "operator_history",
+        "origin": "python/demonstration",
+        "observed": 2,
+        "matched": [
+          "/tables/operator_history/0",
+          "/tables/operator_history/1"
+        ]
+      },
+      {
+        "id": 1,
+        "op": "project",
+        "inputs": [
+          0
+        ],
+        "type": "values",
+        "field": "operation",
+        "observed": 2
+      },
+      {
+        "id": 2,
+        "op": "select",
+        "inputs": [
+          1
+        ],
+        "type": "values",
+        "observed": 2
+      }
+    ],
+    "positions": {},
+    "groundings": {},
+    "answer": [
+      "field1",
+      "ascending"
+    ],
+    "status": "computed",
+    "evidence": [
+      "/tables/operator_history/0",
+      "/tables/operator_history/1"
+    ]
+  },
+  {
+    "source": "world",
+    "revision": 3,
+    "program": {
+      "from": "synthesis_plans",
+      "where": [
+        [
+          "matched",
+          "=",
+          1
+        ]
+      ],
+      "op": "select",
+      "field": "steps"
+    },
+    "graph": [
+      {
+        "id": 0,
+        "op": "read",
+        "inputs": [],
+        "type": "records",
+        "collection": "synthesis_plans",
+        "origin": "python/synthesis",
+        "observed": 1
+      },
+      {
+        "id": 1,
+        "op": "filter",
+        "inputs": [
+          0
+        ],
+        "type": "records",
+        "predicate": [
+          "matched",
+          "=",
+          1
+        ],
+        "observed": 1,
+        "matched": [
+          "/tables/synthesis_plans/0"
+        ]
+      },
+      {
+        "id": 2,
+        "op": "project",
+        "inputs": [
+          1
+        ],
+        "type": "values",
+        "field": "steps",
+        "observed": 1
+      },
+      {
+        "id": 3,
+        "op": "select",
+        "inputs": [
+          2
+        ],
+        "type": "values",
+        "observed": 1
+      }
+    ],
+    "positions": {},
+    "groundings": {},
+    "answer": [
+      "field1 / ascending"
+    ],
+    "status": "computed",
+    "evidence": [
+      "/tables/synthesis_plans/0"
+    ]
+  }
+]

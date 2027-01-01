@@ -1,0 +1,339 @@
+[
+  {
+    "trace": {
+      "chosen": {
+        "candidate": 0,
+        "checks": "1",
+        "matched": 1,
+        "probability": 0.970746,
+        "steps": "sum / ascending",
+        "support": 7.4957
+      },
+      "considered": 3,
+      "exact": 1,
+      "examples": 1,
+      "finalists": [
+        0
+      ],
+      "first_choice": {
+        "candidate": 0,
+        "checks": "1",
+        "matched": 1,
+        "probability": 0.970746,
+        "steps": "sum / ascending",
+        "support": 7.4957
+      },
+      "function": "sort_matrix",
+      "incumbent": true,
+      "policy": "learned",
+      "revision": 1,
+      "selection": [
+        {
+          "collection": "synthesis_plans",
+          "id": 0,
+          "inputs": [],
+          "observed": 3,
+          "op": "read",
+          "origin": "python/synthesis",
+          "type": "records"
+        },
+        {
+          "id": 1,
+          "inputs": [
+            0
+          ],
+          "observed": 1,
+          "op": "filter",
+          "predicate": [
+            "matched",
+            "=",
+            1
+          ],
+          "type": "records"
+        },
+        {
+          "id": 2,
+          "inputs": [
+            1
+          ],
+          "matched": [
+            "/tables/synthesis_plans/0"
+          ],
+          "observed": 1,
+          "op": "filter",
+          "predicate": [
+            "support",
+            "=",
+            7.4957
+          ],
+          "type": "records"
+        },
+        {
+          "field": "candidate",
+          "id": 3,
+          "inputs": [
+            2
+          ],
+          "observed": 1,
+          "op": "project",
+          "type": "values"
+        },
+        {
+          "id": 4,
+          "inputs": [
+            3
+          ],
+          "observed": 1,
+          "op": "select",
+          "type": "values"
+        }
+      ],
+      "signals": [
+        {
+          "log_prior": -1.9459,
+          "operation": "sum",
+          "terms": {
+            "sum": 4.5109
+          }
+        },
+        {
+          "log_prior": -1.6094,
+          "operation": "ascending",
+          "terms": {
+            "ascending": 2.5719,
+            "order": 1.9841,
+            "sort": 1.9841
+          }
+        }
+      ]
+    },
+    "task_id": "Mbpp/12",
+    "solution": "def sort_matrix(arg0):\n    a = arg0\n    return sorted(a, key=lambda x: sum(x))"
+  },
+  {
+    "trace": {
+      "chosen": {
+        "candidate": 2,
+        "checks": "1",
+        "matched": 1,
+        "probability": 0.018049,
+        "steps": "field1 / magnitude / ascending",
+        "support": 3.5885
+      },
+      "considered": 10,
+      "exact": 2,
+      "examples": 1,
+      "finalists": [
+        2
+      ],
+      "first_choice": {
+        "candidate": 0,
+        "checks": "0",
+        "matched": 0,
+        "probability": 0.689367,
+        "steps": "field1 / magnitude / map",
+        "support": 7.2311
+      },
+      "function": "subject_marks",
+      "incumbent": false,
+      "policy": "learned",
+      "revision": 2,
+      "selection": [
+        {
+          "collection": "synthesis_plans",
+          "id": 0,
+          "inputs": [],
+          "observed": 10,
+          "op": "read",
+          "origin": "python/synthesis",
+          "type": "records"
+        },
+        {
+          "id": 1,
+          "inputs": [
+            0
+          ],
+          "observed": 2,
+          "op": "filter",
+          "predicate": [
+            "matched",
+            "=",
+            1
+          ],
+          "type": "records"
+        },
+        {
+          "id": 2,
+          "inputs": [
+            1
+          ],
+          "matched": [
+            "/tables/synthesis_plans/2"
+          ],
+          "observed": 1,
+          "op": "filter",
+          "predicate": [
+            "support",
+            "=",
+            3.5885
+          ],
+          "type": "records"
+        },
+        {
+          "field": "candidate",
+          "id": 3,
+          "inputs": [
+            2
+          ],
+          "observed": 1,
+          "op": "project",
+          "type": "values"
+        },
+        {
+          "id": 4,
+          "inputs": [
+            3
+          ],
+          "observed": 1,
+          "op": "select",
+          "type": "values"
+        }
+      ],
+      "signals": [
+        {
+          "log_prior": -1.5404,
+          "operation": "field1",
+          "terms": {
+            "second": 3.7297
+          }
+        },
+        {
+          "log_prior": -0.6931,
+          "operation": "magnitude",
+          "terms": {
+            "value": 1.7177
+          }
+        },
+        {
+          "log_prior": -1.6094,
+          "operation": "ascending",
+          "terms": {
+            "sort": 1.9841
+          }
+        }
+      ]
+    },
+    "task_id": "Mbpp/64",
+    "solution": "def subject_marks(arg0):\n    a = arg0\n    return sorted(a, key=lambda x: abs(x[1]))"
+  },
+  {
+    "trace": {
+      "chosen": {
+        "candidate": 17,
+        "checks": "1",
+        "matched": 1,
+        "probability": 0.002449,
+        "steps": "field0 / highest",
+        "support": 5.1299
+      },
+      "considered": 24,
+      "exact": 1,
+      "examples": 1,
+      "finalists": [
+        17
+      ],
+      "first_choice": {
+        "candidate": 0,
+        "checks": "0",
+        "matched": 0,
+        "probability": 0.597137,
+        "steps": "field0 / field1 / lowest",
+        "support": 10.6264
+      },
+      "function": "index_minimum",
+      "incumbent": false,
+      "policy": "learned",
+      "revision": 1,
+      "selection": [
+        {
+          "collection": "synthesis_plans",
+          "id": 0,
+          "inputs": [],
+          "observed": 24,
+          "op": "read",
+          "origin": "python/synthesis",
+          "type": "records"
+        },
+        {
+          "id": 1,
+          "inputs": [
+            0
+          ],
+          "observed": 1,
+          "op": "filter",
+          "predicate": [
+            "matched",
+            "=",
+            1
+          ],
+          "type": "records"
+        },
+        {
+          "id": 2,
+          "inputs": [
+            1
+          ],
+          "matched": [
+            "/tables/synthesis_plans/17"
+          ],
+          "observed": 1,
+          "op": "filter",
+          "predicate": [
+            "support",
+            "=",
+            5.1299
+          ],
+          "type": "records"
+        },
+        {
+          "field": "candidate",
+          "id": 3,
+          "inputs": [
+            2
+          ],
+          "observed": 1,
+          "op": "project",
+          "type": "values"
+        },
+        {
+          "id": 4,
+          "inputs": [
+            3
+          ],
+          "observed": 1,
+          "op": "select",
+          "type": "values"
+        }
+      ],
+      "signals": [
+        {
+          "log_prior": -1.9459,
+          "operation": "field0",
+          "terms": {
+            "first": 4.3175,
+            "index": 1.273
+          }
+        },
+        {
+          "log_prior": -0.6931,
+          "operation": "highest",
+          "terms": {
+            "value": 2.1785
+          }
+        }
+      ]
+    },
+    "task_id": "Mbpp/94",
+    "solution": "def index_minimum(arg0):\n    a = arg0\n    return max(x[0] for x in a)"
+  }
+]
