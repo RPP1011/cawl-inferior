@@ -8,6 +8,9 @@
       "receipt2",
       "receipt3"
     ],
+    "missing_alternatives": [
+      "available folder"
+    ],
     "revision": 7,
     "source": "action_prediction",
     "status": "rejected",
@@ -328,6 +331,9 @@
       "receipt1",
       "receipt2",
       "what_if"
+    ],
+    "missing_alternatives": [
+      "available folder"
     ],
     "revision": 6,
     "source": "action_prediction",
