@@ -94,3 +94,11 @@ class RuleLabFlowTests(unittest.TestCase):
         self.assertNotIn(('word',),g.lexicon)  # Ambiguous target.
         self.assertNotIn(('rep',),g.connectors)  # Repeats a slot.
         self.assertEqual(table(s,'square of sum')['answer'],144)
+
+    def test_grouping_accepts_session_predicates_without_stream_type_filters(self):
+        s = Session()
+        self.assertTrue(s.submit({'teach':[['vask','different']]})['accepted'])
+        for noun in ('integers','numbers'):
+            for predicate in ('different','vask'):
+                text = f'Count unordered pairs of {noun} where the entries are {predicate}'
+                self.assertEqual(table(s,text)['answer'],3)

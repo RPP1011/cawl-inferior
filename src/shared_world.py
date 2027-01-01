@@ -267,7 +267,12 @@ class SharedWorld(Grounding):
         self.last = deepcopy(response)
         return response
 
-    def relation_grammar(self):
+    def relation_grammar(self,*,grouping=False):
+        # The grouping language predates numeric stream predicates. Importing
+        # those readings here can turn a type noun into an extra operation.
+        if grouping:
+            from relations.grammar import trained
+            return trained().for_session(self.notebook)
         from flow.binder import vocabulary
         return vocabulary().for_session(self.notebook)
 
@@ -300,15 +305,15 @@ class SharedWorld(Grounding):
         columns = [[r[f] for r in rows] for f in fields]
         types = tuple(map(shape,columns))
         target = Type(spec['goal'])
-        grammar = self.relation_grammar()
-        requirements = read_goal(spec['intent'],types,target,grammar,constructions=self.constructions)
+        requirements = read_goal(spec['intent'],types,target,self.relation_grammar(grouping=True),
+                                 constructions=self.constructions)
         if requirements:
             response['requirements'] = requirements.describe()
             if requirements.bindings:
                 response['grounding'] = requirements.trace()
         else:
             from flow.binder import compile_flow
-            flow = compile_flow(spec['intent'],types,target,grammar=grammar)
+            flow = compile_flow(spec['intent'],types,target,grammar=self.relation_grammar())
             if flow:
                 states = []
                 response.update(obligations=flow.obligations(),states=states)

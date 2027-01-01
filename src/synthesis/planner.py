@@ -120,14 +120,15 @@ class Planner:
         from relations.goals import read_goal
         from world_construction import encode
         signature = self.signature(search)
-        grammar = self.world.relation_grammar()
-        goal = read_goal(*signature,grammar,constructions=self.world.constructions)
+        goal = read_goal(*signature,self.world.relation_grammar(grouping=True),
+                         constructions=self.world.constructions)
         if search.review:
             intent,inputs,result = signature
             search.review.encoding = encode(intent,search.params,inputs,result,goal)
         if not goal and search.review:
             from flow.binder import compile_flow
-            flow = compile_flow(*signature,search.params,audit=search.review.encoding,grammar=grammar)
+            flow = compile_flow(*signature,search.params,audit=search.review.encoding,
+                                grammar=self.world.relation_grammar())
             if flow:
                 search.review.verify(search,flow)
                 search.review.encoding['route'] = ('contradicted flow' if '0' in search.review.checks
