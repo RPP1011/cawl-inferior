@@ -13,6 +13,7 @@ PROCEDURE = {"procedure_steps", "procedure_links", "procedure_inputs"}
 LIBRARY = {"libraries", "imports", "apis", "api_calls", "dependencies"}
 RESERVED = {*VIEWS, *TRIAL, *PROCEDURE, *LIBRARY, "action_rules","action_models","action_evidence",
             "raw_entities","raw_relations","raw_patterns","raw_summary",
+            "causal_rules","causal_trials","causal_sites","causal_checks",
             "patterns", "operations", "artifacts", "output", "goals", "buckets", "sources",
             "symbols", "parameters", "calls", "assignments", "references", "bases", "conditions", "repairs",
             "identities", "flows", "inheritance", "constraints", "wiki_facts"}

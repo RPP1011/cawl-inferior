@@ -300,7 +300,8 @@ def request(session, data):
     if not isinstance(data, dict) or not data or data.keys() - {
             "clear", "scene", "facts", "question", "run", "start", "inspect", "options",
             "observe", "collection", "program", "save", "expect", "python", "learn", "source", "knowledge", "library",
-            "actions","transitions","action_model","action_scope","hypotheses","predict_action","watch","raw"}:
+            "actions","transitions","action_model","action_scope","hypotheses","predict_action","watch","raw",
+            "interventions"}:
         raise ValueError("Unsupported world request.")
     if ("run" in data and "question" in data) or ("start" in data and "run" not in data):
         raise ValueError("Use a question or a learned command with an optional start.")
@@ -333,6 +334,10 @@ def request(session, data):
     if not isinstance(scene, dict):
         raise ValueError("Expected scene geometry or an asset ID.")
     tables = {}
+    if "interventions" in data:
+        from causal_edits import fit
+        tables.update(fit(data["interventions"]))
+        tables.update(causal_sites=None,causal_checks=None)
     if "raw" in data:
         from raw_observations import observe as observe_raw
         batch,raw_tables=observe_raw(data["raw"],old.raw_batch)

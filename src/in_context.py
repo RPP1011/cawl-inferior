@@ -2,7 +2,7 @@
 from copy import copy, deepcopy
 
 
-EXAMPLES = {"teach","extend","actions","transitions","observe","facts","scene","raw"}
+EXAMPLES = {"teach","extend","actions","transitions","observe","facts","scene","raw","interventions"}
 QUERIES = {"predict_action","hypotheses","action_model","action_scope","collection","program","question","run","inspect"}
 
 
