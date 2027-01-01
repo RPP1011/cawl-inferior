@@ -1,0 +1,556 @@
+{
+  "changed_tag": {
+    "action": "scan",
+    "after": [
+      "done crate",
+      "busy hub"
+    ],
+    "arguments": {
+      "item": "crate"
+    },
+    "before": [
+      "ready crate",
+      "open hub",
+      "tag green"
+    ],
+    "id": "e"
+  },
+  "corrected_decision": {
+    "action": "scan",
+    "after": null,
+    "applicable": false,
+    "evidence": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "missing_alternatives": [
+      "open hub"
+    ],
+    "revision": 2,
+    "source": "action_prediction",
+    "status": "rejected",
+    "witness": "d"
+  },
+  "examples": [
+    {
+      "action": "scan",
+      "after": [
+        "done lamp",
+        "busy hub",
+        "tag red"
+      ],
+      "arguments": {
+        "item": "lamp"
+      },
+      "before": [
+        "ready lamp",
+        "open hub",
+        "tag red"
+      ],
+      "id": "a"
+    },
+    {
+      "action": "scan",
+      "after": [
+        "done box",
+        "busy hub",
+        "tag blue"
+      ],
+      "arguments": {
+        "item": "box"
+      },
+      "before": [
+        "ready box",
+        "open hub",
+        "tag blue"
+      ],
+      "id": "b"
+    },
+    {
+      "action": "scan",
+      "applicable": false,
+      "arguments": {
+        "item": "box"
+      },
+      "before": [
+        "open hub"
+      ],
+      "id": "c"
+    }
+  ],
+  "final_scope": {
+    "action": "scan",
+    "changed_patterns": {
+      "busy ?0": {
+        "evidence": "a",
+        "fact": "busy hub"
+      },
+      "done $item": {
+        "evidence": "a",
+        "fact": "done $item"
+      },
+      "open ?0": {
+        "evidence": "a",
+        "fact": "open hub"
+      },
+      "ready $item": {
+        "evidence": "a",
+        "fact": "ready $item"
+      },
+      "tag ?0": {
+        "evidence": "e",
+        "fact": "tag green"
+      }
+    },
+    "complete_successes": 3,
+    "evidence": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "persistence": {},
+    "reads": {
+      "excluded": {
+        "busy hub": "a",
+        "done $item": "a",
+        "tag blue": "a",
+        "tag green": "a",
+        "tag red": "b"
+      },
+      "minimum": {
+        "rejections": {
+          "c": [
+            "ready $item"
+          ],
+          "d": [
+            "open hub"
+          ]
+        },
+        "requires": [
+          "open hub",
+          "ready $item"
+        ]
+      },
+      "possible": [
+        "open hub",
+        "ready $item"
+      ],
+      "required": {
+        "open hub": [
+          "d"
+        ],
+        "ready $item": [
+          "c"
+        ]
+      }
+    },
+    "source": "action_scope",
+    "status": "learned",
+    "writes": {
+      "adds": {
+        "busy hub": [
+          "a",
+          "b",
+          "e"
+        ],
+        "done $item": [
+          "a",
+          "b",
+          "e"
+        ]
+      },
+      "removes": {
+        "open hub": [
+          "a",
+          "b",
+          "e"
+        ],
+        "ready $item": [
+          "a",
+          "b",
+          "e"
+        ],
+        "tag green": [
+          "e"
+        ]
+      }
+    }
+  },
+  "initial_scope": {
+    "action": "scan",
+    "changed_patterns": {
+      "busy ?0": {
+        "evidence": "a",
+        "fact": "busy hub"
+      },
+      "done $item": {
+        "evidence": "a",
+        "fact": "done $item"
+      },
+      "open ?0": {
+        "evidence": "a",
+        "fact": "open hub"
+      },
+      "ready $item": {
+        "evidence": "a",
+        "fact": "ready $item"
+      }
+    },
+    "complete_successes": 2,
+    "evidence": [
+      "a",
+      "b",
+      "c"
+    ],
+    "persistence": {
+      "tag ?0": {
+        "absent": "a",
+        "fact": "tag blue",
+        "present": "b"
+      }
+    },
+    "reads": {
+      "excluded": {
+        "busy hub": "a",
+        "done $item": "a",
+        "tag blue": "a",
+        "tag red": "b"
+      },
+      "minimum": {
+        "rejections": {
+          "c": [
+            "ready $item"
+          ]
+        },
+        "requires": [
+          "ready $item"
+        ]
+      },
+      "possible": [
+        "open hub",
+        "ready $item"
+      ],
+      "required": {
+        "ready $item": [
+          "c"
+        ]
+      }
+    },
+    "source": "action_scope",
+    "status": "needs_data",
+    "writes": {
+      "adds": {
+        "busy hub": [
+          "a",
+          "b"
+        ],
+        "done $item": [
+          "a",
+          "b"
+        ]
+      },
+      "removes": {
+        "open hub": [
+          "a",
+          "b"
+        ],
+        "ready $item": [
+          "a",
+          "b"
+        ]
+      }
+    }
+  },
+  "procedure": [
+    "scan folder"
+  ],
+  "ready_but_hub_closed": {
+    "action": "scan",
+    "after": null,
+    "alternatives": {
+      "accept_if_present": [
+        "ready folder"
+      ],
+      "reject_if_any_absent": [
+        "open hub",
+        "ready folder"
+      ]
+    },
+    "applicable": null,
+    "check": [],
+    "evidence": [
+      "a",
+      "b",
+      "c"
+    ],
+    "minimal_forecast": {
+      "after": [
+        "busy hub",
+        "done folder"
+      ],
+      "applicable": true,
+      "assumptions": [],
+      "requires": [
+        "ready folder"
+      ],
+      "uncertain": [],
+      "unverified": [
+        "open hub"
+      ]
+    },
+    "reason": "The evidence does not decide applicability.",
+    "revision": 1,
+    "source": "action_prediction",
+    "status": "unknown",
+    "unresolved": [
+      "open hub"
+    ]
+  },
+  "registration": {
+    "scan": {
+      "parameters": [
+        {
+          "field": "id",
+          "from": "items",
+          "name": "item"
+        }
+      ],
+      "scope": "learned"
+    }
+  },
+  "rejection": {
+    "action": "scan",
+    "applicable": false,
+    "arguments": {
+      "item": "lamp"
+    },
+    "before": [
+      "ready lamp"
+    ],
+    "id": "d"
+  },
+  "revised_scope": {
+    "action": "scan",
+    "changed_patterns": {
+      "busy ?0": {
+        "evidence": "a",
+        "fact": "busy hub"
+      },
+      "done $item": {
+        "evidence": "a",
+        "fact": "done $item"
+      },
+      "open ?0": {
+        "evidence": "a",
+        "fact": "open hub"
+      },
+      "ready $item": {
+        "evidence": "a",
+        "fact": "ready $item"
+      }
+    },
+    "complete_successes": 2,
+    "evidence": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "persistence": {
+      "tag ?0": {
+        "absent": "a",
+        "fact": "tag blue",
+        "present": "b"
+      }
+    },
+    "reads": {
+      "excluded": {
+        "busy hub": "a",
+        "done $item": "a",
+        "tag blue": "a",
+        "tag red": "b"
+      },
+      "minimum": {
+        "rejections": {
+          "c": [
+            "ready $item"
+          ],
+          "d": [
+            "open hub"
+          ]
+        },
+        "requires": [
+          "open hub",
+          "ready $item"
+        ]
+      },
+      "possible": [
+        "open hub",
+        "ready $item"
+      ],
+      "required": {
+        "open hub": [
+          "d"
+        ],
+        "ready $item": [
+          "c"
+        ]
+      }
+    },
+    "source": "action_scope",
+    "status": "learned",
+    "writes": {
+      "adds": {
+        "busy hub": [
+          "a",
+          "b"
+        ],
+        "done $item": [
+          "a",
+          "b"
+        ]
+      },
+      "removes": {
+        "open hub": [
+          "a",
+          "b"
+        ],
+        "ready $item": [
+          "a",
+          "b"
+        ]
+      }
+    }
+  },
+  "teaching": [
+    [
+      "review",
+      "scan"
+    ],
+    [
+      "red",
+      "lamp"
+    ],
+    [
+      "blue",
+      "box"
+    ],
+    [
+      "review red",
+      "scan lamp"
+    ]
+  ],
+  "unseen_predicate": {
+    "action": "scan",
+    "after": null,
+    "applicable": true,
+    "certain": {
+      "absent": [
+        "open hub",
+        "ready folder",
+        "tag blue",
+        "tag red"
+      ],
+      "present": [
+        "busy hub",
+        "done folder"
+      ]
+    },
+    "evidence": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "revision": 2,
+    "scope": "learned",
+    "source": "action_prediction",
+    "status": "applicable",
+    "uncertain": [
+      "alarm"
+    ]
+  },
+  "unseen_tag": {
+    "action": "scan",
+    "after": null,
+    "applicable": true,
+    "assumptions": [
+      {
+        "fact": "tag green",
+        "pattern": "tag ?0",
+        "present": true,
+        "witness": {
+          "absent": "a",
+          "fact": "tag blue",
+          "present": "b"
+        }
+      }
+    ],
+    "certain": {
+      "absent": [
+        "open hub",
+        "ready folder",
+        "tag blue",
+        "tag red"
+      ],
+      "present": [
+        "busy hub",
+        "done folder"
+      ]
+    },
+    "estimated_after": [
+      "busy hub",
+      "done folder",
+      "tag green"
+    ],
+    "evidence": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "revision": 2,
+    "scope": "learned",
+    "source": "action_prediction",
+    "status": "applicable",
+    "uncertain": [
+      "tag green"
+    ]
+  },
+  "withdrawn_estimate": {
+    "action": "scan",
+    "after": null,
+    "applicable": true,
+    "certain": {
+      "absent": [
+        "open hub",
+        "ready folder",
+        "tag blue",
+        "tag green",
+        "tag red"
+      ],
+      "present": [
+        "busy hub",
+        "done folder"
+      ]
+    },
+    "evidence": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "revision": 3,
+    "scope": "learned",
+    "source": "action_prediction",
+    "status": "applicable",
+    "uncertain": [
+      "tag yellow"
+    ]
+  }
+}
