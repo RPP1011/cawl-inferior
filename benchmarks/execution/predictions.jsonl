@@ -1,0 +1,31 @@
+{"distinct":5,"patch":null,"seconds":7.045,"status":"incomplete_baseline","task":"bitcount","tested":0,"visible":5,"visible_failures":5}
+{"distinct":4,"patch":null,"seconds":5.648,"status":"budget_tie","task":"bucketsort","tested":80,"visible":4,"visible_failures":3}
+{"distinct":4,"patch":null,"seconds":4.487,"status":"incomplete_baseline","task":"find_first_in_sorted","tested":0,"visible":4,"visible_failures":2}
+{"distinct":4,"patch":null,"seconds":4.061,"status":"no_fit","task":"find_in_sorted","tested":7,"visible":4,"visible_failures":1}
+{"distinct":4,"patch":null,"seconds":2.553,"status":"no_fit","task":"flatten","tested":0,"visible":4,"visible_failures":3}
+{"distinct":3,"patch":"--- a/python_programs/gcd.py\n+++ b/python_programs/gcd.py\n@@ -2,7 +2,7 @@\n     if b == 0:\n         return a\n     else:\n-        return gcd(a % b, b)\n+        return (gcd(b, a % b))\n \n \n \"\"\"\n","rule":"swap_arguments","seconds":4.838,"status":"proposed","task":"gcd","tested":29,"visible":3,"visible_failures":2}
+{"distinct":6,"patch":null,"seconds":5.538,"status":"ambiguous","task":"get_factors","tested":80,"visible":6,"visible_failures":5}
+{"distinct":4,"patch":null,"seconds":4.604,"status":"no_fit","task":"hanoi","tested":80,"visible":4,"visible_failures":3}
+{"distinct":2,"patch":null,"seconds":4.009,"status":"already_passes","task":"is_valid_parenthesization","tested":0,"visible":2,"visible_failures":0}
+{"distinct":2,"patch":null,"seconds":4.048,"status":"no_fit","task":"kheapsort","tested":45,"visible":2,"visible_failures":1}
+{"distinct":5,"patch":null,"seconds":3.763,"status":"incomplete_baseline","task":"knapsack","tested":0,"visible":5,"visible_failures":4}
+{"distinct":4,"patch":null,"seconds":4.173,"status":"no_fit","task":"kth","tested":80,"visible":4,"visible_failures":2}
+{"distinct":5,"patch":null,"seconds":4.702,"status":"no_fit","task":"lcs_length","tested":80,"visible":5,"visible_failures":4}
+{"distinct":4,"patch":null,"seconds":3.607,"status":"incomplete_baseline","task":"levenshtein","tested":0,"visible":4,"visible_failures":4}
+{"distinct":6,"patch":null,"seconds":2.611,"status":"already_passes","task":"lis","tested":0,"visible":6,"visible_failures":0}
+{"distinct":5,"patch":null,"seconds":2.424,"status":"incomplete_baseline","task":"longest_common_subsequence","tested":0,"visible":5,"visible_failures":1}
+{"distinct":3,"patch":null,"seconds":2.572,"status":"no_fit","task":"max_sublist_sum","tested":44,"visible":3,"visible_failures":2}
+{"distinct":7,"patch":null,"seconds":4.633,"status":"no_fit","task":"mergesort","tested":60,"visible":7,"visible_failures":6}
+{"distinct":3,"patch":null,"seconds":4.258,"status":"already_passes","task":"next_palindrome","tested":0,"visible":3,"visible_failures":0}
+{"distinct":4,"patch":null,"seconds":2.81,"status":"ambiguous","task":"next_permutation","tested":80,"visible":4,"visible_failures":4}
+{"distinct":3,"patch":null,"seconds":3.35,"status":"no_fit","task":"pascal","tested":80,"visible":3,"visible_failures":2}
+{"distinct":5,"patch":null,"seconds":3.233,"status":"no_fit","task":"possible_change","tested":78,"visible":5,"visible_failures":4}
+{"distinct":3,"patch":null,"seconds":3.134,"status":"no_fit","task":"powerset","tested":46,"visible":3,"visible_failures":3}
+{"distinct":7,"patch":null,"seconds":3.46,"status":"ambiguous","task":"quicksort","tested":80,"visible":7,"visible_failures":1}
+{"distinct":3,"patch":null,"seconds":4.547,"status":"no_fit","task":"rpn_eval","tested":70,"visible":3,"visible_failures":2}
+{"distinct":3,"patch":null,"seconds":4.243,"status":"no_fit","task":"shunting_yard","tested":80,"visible":3,"visible_failures":1}
+{"distinct":3,"patch":"--- a/python_programs/sieve.py\n+++ b/python_programs/sieve.py\n@@ -1,7 +1,7 @@\n def sieve(max):\n     primes = []\n     for n in range(2, max + 1):\n-        if any(n % p > 0 for p in primes):\n+        if all(n % p > 0 for p in primes):\n             primes.append(n)\n     return primes\n \n","rule":"dual_reduction","seconds":2.92,"status":"proposed","task":"sieve","tested":59,"visible":3,"visible_failures":2}
+{"distinct":4,"patch":null,"seconds":2.644,"status":"incomplete_baseline","task":"sqrt","tested":0,"visible":4,"visible_failures":3}
+{"distinct":6,"patch":null,"seconds":2.972,"status":"no_fit","task":"subsequences","tested":80,"visible":6,"visible_failures":4}
+{"distinct":5,"patch":null,"seconds":6.691,"status":"budget_tie","task":"to_base","tested":80,"visible":5,"visible_failures":2}
+{"distinct":3,"patch":null,"seconds":5.527,"status":"no_fit","task":"wrap","tested":80,"visible":3,"visible_failures":3}
