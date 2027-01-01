@@ -10,6 +10,8 @@ on our [BBH, bAbI, SCAN, SICK, PAWS and HumanEval tests](docs/evaluation.md), it
 
 [![Cawl Inferior and small instruction-tuned language models](docs/assets/benchmarks.png)](docs/assets/benchmarks.png)
 
+[Compare two Cawl builds on the original six benchmark samples](docs/headline-rerun.md).
+
 [Try offline tool calling](docs/tools.md) with a calculator and word counter.
 
 [Inspect Cawl's Python synthesis plans and replay the HumanEval+ comparison](docs/humaneval-plus.md).
