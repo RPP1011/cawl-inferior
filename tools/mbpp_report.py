@@ -19,6 +19,15 @@ def delta(left,right):
     return dict(gains=sorted(after-before),regressions=sorted(before-after))
 
 
+def verify_replay(runs,replay):
+    """Allow wall times to vary. All outputs and decisions must be identical."""
+    for key,(meta,trace,keys) in runs.items():
+        other,rows,outputs = replay[key]
+        if (keys!=outputs or meta["hashes"]["predictions.jsonl"]!=other["hashes"]["predictions.jsonl"]
+                or any(dict(a,seconds=0)!=dict(b,seconds=0) for a,b in zip(trace,rows,strict=True))):
+            raise ValueError("Replay differs from the frozen run")
+
+
 def report(root):
     runs,samples = pool(root)
     records = [json.loads((root/name).read_text()) for name in ("grade1.json","grade2.json")]
@@ -31,6 +40,9 @@ def report(root):
                   grading_seconds=[r["seconds"] for r in records],unique_pairs=len(samples),
                   grade_flips=[dict(task=k[0],source_sha256=k[1],first=a[k],second=b[k])
                                for k in samples if a[k]!=b[k]])
+    if (root/"replay").exists():
+        verify_replay(runs,pool(root/"replay")[0])
+        result["reproduced_runs"] = len(runs)
     for mode in MODES:
         arms = {}
         scores = {}
@@ -61,6 +73,8 @@ def report(root):
             before,after = runs[mode,left][2],runs[mode,right][2]
             comparisons[f"{left}_to_{right}"] = dict(
                 changed_predictions=sum(before[k]!=after[k] for k in before),
+                changed_replies=sum(t["reply_sha256"]!=u["reply_sha256"] for t,u in
+                                    zip(runs[mode,left][1],runs[mode,right][1],strict=True)),
                 **{k:delta(v,scores[right][k]) for k,v in scores[left].items()})
         result[mode] = dict(count=len(original),arms=arms,comparisons=comparisons)
     return result

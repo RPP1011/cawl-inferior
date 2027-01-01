@@ -8,6 +8,7 @@ import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
 from mbpp_inputs import inputs, project, with_signature
 from mbpp_grade import statuses
+from mbpp_report import verify_replay
 
 
 class PublicInputs(unittest.TestCase):
@@ -38,6 +39,14 @@ class PublicInputs(unittest.TestCase):
 
 
 class PairedGrades(unittest.TestCase):
+    def test_replay_only_accepts_timing_variation(self):
+        def replay(seconds,route):
+            return {"arm":({"hashes":{"predictions.jsonl":"a"}},
+                           [dict(seconds=seconds,route=route)],{"task":"solution"})}
+        verify_replay(replay(1,"code"),replay(2,"code"))
+        with self.assertRaises(ValueError):
+            verify_replay(replay(1,"code"),replay(1,"clarify-code"))
+
     def test_match_by_id_and_source_digest(self):
         # Identical sources on different tasks still have independent grades.
         samples = {("a","source"):None,("b","source"):None}
