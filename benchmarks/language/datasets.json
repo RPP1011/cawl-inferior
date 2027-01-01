@@ -1,0 +1,8 @@
+{
+  "dailylifeapis/improved.parquet": "06522d03928e4f05d47622adcc84d6e9567fbc86f66d2a73bef786ced11c49c5",
+  "dailylifeapis/tool_desc.json": "64b3ed4f0f3ad199d817695bc3bb7e2f7d9bc2cae2f310821744a62ae41aee13",
+  "huggingface/improved.parquet": "9ed98648428f53856eb63466b043994ce01f328df77ff7337ce5bca46d90cf0d",
+  "huggingface/tool_desc.json": "0eb0654faea9a5f07c0102ca57bfc6de3f9e03d8a00c2776b82e22b1b7c31fbd",
+  "multimedia/improved.parquet": "be7a23d8a28141ef51e9a025d09bdfdee0262b4d7096a9aa79436de9f31de0eb",
+  "multimedia/tool_desc.json": "6300f287ebf7dd04f7e8f4d76462b2fe83b823f1cccf432608818f3df67ed0d7"
+}
