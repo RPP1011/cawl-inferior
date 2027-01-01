@@ -148,6 +148,15 @@ def candidates(text,inputs,goal,grammar=None,limit=48,*,audit=False,requirements
         return []
     requirements = requirements or read_goal(text,inputs,goal,grammar)
     found = {}
+    # The requested output may already be the domain itself. In that case a
+    # zero-step projection still has to satisfy every declared constraint.
+    if requirements and requirements.domain:
+        domain = requirements.domain
+        rows = source_type(domain,inputs)
+        if goal.accepts(rows):
+            program = Program(domain,())
+            found[program] = Candidate(program,1.,requirements.evidence,(rows,),
+                                       requirements.missing(program))
     for path,value in grammar.paths(text):
         evidence = tuple(r.phrase for r in path)
         for source,t,tail,prepare in sources(inputs,path,requirements):

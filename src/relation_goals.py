@@ -90,7 +90,7 @@ def read_goal(text, inputs, result, grammar=None):
         action = 'count'
     elif predicate and result.accepts(FLAG) and len(names & {'any','all'})==1:
         action = next(iter(names & {'any','all'}))
-    elif predicate and result.kind=='sequence':
+    elif result.kind=='sequence' and not names & {'size','sum','any'}:
         action = 'select'
     else:
         unresolved.append('unknown action')

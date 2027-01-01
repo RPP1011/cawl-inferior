@@ -40,6 +40,17 @@ class Obligations(unittest.TestCase):
             self.assertEqual(candidates(text,(seq(NUMBER),),NUMBER),[],text)
         self.assertEqual(candidates('Count ordered pairs',(seq(NUMBER),seq(NUMBER)),NUMBER),[])
 
+    def test_returning_the_domain_requires_no_further_operator(self):
+        for text,expected in [('List unordered triples',[(2,4,6)]),
+                              ('Give all adjacent triples',[(2,4,6)]),
+                              ('Show ordered pairs',[(2,4),(2,6),(4,2),(4,6),(6,2),(6,4)])]:
+            plans = candidates(text,(seq(NUMBER),),seq())
+            self.assertEqual(len(plans),1)
+            self.assertEqual(plans[0].program.steps,())
+            self.assertEqual(plans[0].program.run([2,4,6]),expected)
+        self.assertFalse(candidates('List unordered triples where attributes overlap',
+                                    (seq(NUMBER),),seq()))
+
     def test_count_is_not_arithmetic_on_the_arguments(self):
         self.assertFalse(candidates('count',(NUMBER,NUMBER),NUMBER))
         self.assertFalse(candidates('number',(NUMBER,NUMBER),NUMBER))
