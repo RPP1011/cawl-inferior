@@ -8,13 +8,20 @@ Cawl is a heuristic language system that learns grammars, tracks events, solves 
 
 ## How Cawl works
 
-[![How a RuleLab lesson influences a table answer and a Python function through the shared world, relation grammar and Flow](docs/assets/architecture.svg)](docs/assets/architecture.svg)
+[![Input and the current world enter RuleLab. It produces ordered queries and mutations that lead to an answer and an updated world.](docs/assets/architecture.svg)](docs/assets/architecture.svg)
 
-[Session.submit](src/solve.py) routes each request. [RuleLab](src/rulelab/notebook.py) can run a taught rewrite directly or track events in a story. The diagram follows two paths that also use its learned rules.
+The [RuleLab interpreter](src/rulelab/interpreter.py) reads **the input and the current world**. It produces one or more ordered operations. A query asks for a result. A mutation changes what later steps can see. [Execution](src/rulelab/execution.py) runs the operations against a staged world and publishes the result when the last step succeeds.
 
-1. The [shared world](src/shared_world.py) holds the session notebook and observations. The [relation grammar](src/relations/grammar.py) matches phrases to known operations. [RuleLab](src/rulelab/composition.py) supplies the order of operations linked by a connector.
-2. [Flow](src/flow/binder.py) builds a tree of typed expressions. For example, it can square a computed mean or square each item before taking the mean. The [relation algebra](src/relations/algebra.py) defines what each operation does and which types it accepts.
-3. A table query evaluates the plan on observed columns. For a function request, the [Python planner](src/synthesis/planner.py) checks candidates against the examples and records the evidence for each step in the world. Other solvers can answer directly.
+| Request | Operations in order |
+|---|---|
+| Inspect a saved table | Query the table |
+| Supply values and ask for a calculation | Stage observations → query a relation |
+| Provide a function description and examples | Query and verify candidate programs → record synthesis evidence |
+| Teach a rewrite and try it | Stage the lesson → apply it if accepted |
+
+[Planning](src/rulelab/planner.py) happens within the operation. A table calculation and a Python request use the [same typed interpretation](src/rulelab/binding.py). The [grammar](src/relations/grammar.py) supplies meanings, [RuleLab](src/rulelab/composition.py) supplies learned operand order and [Flow](src/flow/binder.py) builds an expression. The [world](src/shared_world.py) evaluates it on observations. The [Python search](src/synthesis/planner.py) tests candidate programs on examples.
+
+Use `python3 -BS tools/trace_request.py` to see the plan alongside the answer. [Inspect a conflict, a recovery and the paired benchmark results](docs/rulelab-plan.md).
 
 ### Teach one rule and use it twice
 

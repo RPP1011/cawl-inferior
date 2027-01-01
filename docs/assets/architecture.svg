@@ -1,71 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="696" viewBox="0 0 1080 696" role="img" aria-labelledby="title desc">
-  <title id="title">Cawl Inferior architecture</title>
-  <desc id="desc">Session routes requests to RuleLab, the shared world and the Python planner. Learned rewrites, observed columns and typed arguments feed relation search and Flow. Tables evaluate plans directly. Python candidates are checked against examples.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="726" viewBox="0 0 1100 726" role="img" aria-labelledby="title desc">
+  <title id="title">How Cawl interprets and executes a request</title>
+  <desc id="desc">Input and current world enter RuleLab. The interpreter produces one or more ordered queries and mutations. The planner binds typed operations inside a step. The executor runs steps against a staged world. The answer and updated world are published together.</desc>
   <defs>
     <style>
-      text { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 17px; fill: #263d51; }
-      .title { font-size: 22px; font-weight: bold; fill: #142e44; }
-      .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 16px; }
-      .label { font-size: 14px; font-weight: bold; letter-spacing: 1.3px; fill: #49667b; }
-      .light { fill: #fff; }
-      .teal { fill: #08655a; }
-      .edge { stroke: #506c83; stroke-width: 2.3; fill: none; marker-end: url(#arrow); }
-      .card { fill: #fff; stroke: #c4d3dd; stroke-width: 1.5; }
+      text {font-size:18px;font-family:"DejaVu Sans", Arial, sans-serif; fill:#223e54}
+      .heading {font-size:24px;font-weight:bold;fill:#142e44}
+      .mono {font-size:17px;font-family:"DejaVu Sans Mono", monospace}
+      .tag {font-size:15px;font-weight:bold;letter-spacing:1.5px}
+      .paper {fill:white;stroke:#bfd0df;stroke-width:1.5}
+      .white {fill:white}
+      .teal {fill:#05645b}
+      .blue {fill:#235b90}
+      .arrow {stroke:#456882;stroke-width:2.4;fill:none;marker-end:url(#end)}
+      .muted {fill:#476179}
     </style>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-      <path d="M0 0L10 5L0 10Z" fill="#506c83"/>
+    <marker id="end" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#456882"/>
     </marker>
   </defs>
-  <rect width="1080" height="696" rx="16" fill="#f3f7fa"/>
-  <rect x="26" y="24" width="1028" height="76" rx="12" fill="#142e44"/>
-  <text class="title light" x="50" y="70">Session.submit</text>
-  <text class="light" x="267" y="69">Routes each request and keeps the current world and notebook</text>
-  <path class="edge" d="M190 100V151"/>
-  <path class="edge" d="M540 100V151"/>
-  <path class="edge" d="M890 100V151"/>
-  <text class="mono" x="204" y="131">teach / run</text>
-  <text class="mono" x="554" y="131">world</text>
-  <text class="mono" x="904" y="131">text</text>
-  <rect class="card" x="26" y="156" width="328" height="140" rx="12"/>
-  <rect class="card" x="376" y="156" width="328" height="140" rx="12"/>
-  <rect class="card" x="726" y="156" width="328" height="140" rx="12"/>
-  <g text-anchor="middle">
-    <text class="title" x="190" y="192">RuleLab</text>
-    <text x="190" y="225">Learns token rewrites and</text>
-    <text x="190" y="249">operand order from examples</text>
-    <text class="mono teal" x="190" y="279">kel → $2 $1</text>
-    <text class="title" x="540" y="192">Shared world</text>
-    <text x="540" y="225">Tracks facts, scenes, plans,</text>
-    <text x="540" y="249">source code and observations</text>
-    <text class="mono teal" x="540" y="279">signals.v = [2, 4, 6]</text>
-    <text class="title" x="890" y="192">Python planner</text>
-    <text x="890" y="225">Parses the function request</text>
-    <text x="890" y="249">and infers argument types</text>
-    <text class="mono teal" x="890" y="279">sequence[number] → number</text>
-  </g>
-  <path class="edge" d="M190 296V353"/>
-  <path class="edge" d="M540 296V353"/>
-  <path class="edge" d="M890 296V353"/>
-  <text class="label" x="204" y="330">RULES</text>
-  <text class="label" x="554" y="330">COLUMNS</text>
-  <text class="label" x="904" y="330">GOALS</text>
-  <rect x="26" y="358" width="1028" height="147" rx="12" fill="#e1f4ee" stroke="#8ac3b4" stroke-width="1.6"/>
-  <text class="label teal" x="52" y="391">SHARED INTERPRETATION</text>
-  <text class="title teal" x="52" y="427">Relation grammar</text>
-  <text x="52" y="457">Binds phrases to known operations</text>
-  <text x="52" y="480">and checks the requested domain</text>
-  <path class="edge" d="M404 436H495"/>
-  <text class="title teal" x="524" y="427">Flow and relation search</text>
-  <text x="524" y="457">Build typed plans and record their evidence</text>
-  <text class="mono teal" x="524" y="481">dax kel average → square(mean(arg1))</text>
-  <path class="edge" d="M279 505V551"/>
-  <path class="edge" d="M801 505V551"/>
-  <rect class="card" x="26" y="556" width="505" height="114" rx="12"/>
-  <rect class="card" x="549" y="556" width="505" height="114" rx="12"/>
-  <text class="title" x="51" y="591">Table answer</text>
-  <text x="51" y="620">Evaluate the plan over observed values.</text>
-  <text class="mono teal" x="51" y="648">mean = 4  →  square = 16</text>
-  <text class="title" x="574" y="591">Python verification</text>
-  <text x="574" y="620">Check candidates against the given examples.</text>
-  <text class="mono teal" x="574" y="648">return (statistics.mean(a))**2</text>
+  <rect width="1100" height="726" rx="18" fill="#f3f7fa"/>
+  <rect class="paper" x="25" y="24" width="475" height="108" rx="13"/>
+  <rect class="paper" x="520" y="24" width="480" height="108" rx="13"/>
+  <text class="heading" x="49" y="63">Input</text>
+  <text x="49" y="100">“Dax kel average” on [2, 4, 6]</text>
+  <text class="heading" x="544" y="63">Current world</text>
+  <text class="mono teal" x="544" y="100">dax → square</text><text class="mono teal" x="772" y="100">kel → $2 $1</text>
+  <path class="arrow" d="M262 132V171"/>
+  <path class="arrow" d="M760 132V171"/>
+  <rect x="25" y="176" width="975" height="94" rx="13" fill="#142e44"/>
+  <text class="heading white" x="49" y="216">RuleLab interpreter</text>
+  <text class="white" x="49" y="247">Reads the request with the current rules and facts. Produces an ordered list of operations.</text>
+  <path class="arrow" d="M510 270V309"/>
+  <rect x="25" y="314" width="975" height="240" rx="14" class="paper"/>
+  <text class="tag muted" x="49" y="349">EXECUTE EACH STEP IN ORDER</text>
+  <text class="muted" x="450" y="349">Later steps can read earlier changes.</text>
+  <rect x="47" y="371" width="449" height="112" rx="10" fill="#e4effc"/>
+  <rect x="528" y="371" width="450" height="112" rx="10" fill="#ddf3ed"/>
+  <text class="heading blue" x="70" y="407">Mutation</text>
+  <text x="70" y="438">Stage a change to the world.</text>
+  <text class="mono blue" x="70" y="466">observe signals.v = [2, 4, 6]</text>
+  <text class="heading teal" x="550" y="407">Query</text>
+  <text x="550" y="438">Find and evaluate a typed plan.</text>
+  <text class="mono teal" x="550" y="466">square(mean(signals.v)) → 16</text>
+  <text class="heading muted" x="512" y="435" text-anchor="middle">/</text>
+  <text class="tag muted" x="49" y="527">PYTHON</text>
+  <text x="169" y="528">Query and verify candidate programs</text>
+  <path class="arrow" d="M550 521H612"/>
+  <text x="640" y="528">Record evidence in the world</text>
+  <path class="arrow" d="M510 554V575H262V596"/>
+  <path class="arrow" d="M510 575H760V596"/>
+  <rect x="25" y="601" width="475" height="100" rx="13" fill="#142e44"/>
+  <rect x="520" y="601" width="480" height="100" rx="13" class="paper"/>
+  <text class="heading white" x="49" y="641">Answer</text>
+  <text class="white" x="49" y="674">16, with the rule and expression used</text>
+  <text class="heading" x="544" y="641">Updated world</text>
+  <text x="544" y="674">Publish the changes after the final step.</text>
+  <path class="arrow" d="M1000 650H1052V78H1006"/>
+  <rect x="1030" y="280" width="43" height="166" fill="#f3f7fa"/>
+  <text class="tag muted" transform="translate(1058 363) rotate(-90)" text-anchor="middle">NEXT REQUEST</text>
 </svg>
