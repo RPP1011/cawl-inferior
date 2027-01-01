@@ -1,0 +1,89 @@
+{
+  "by_domain": {
+    "blocks/task15": {
+      "all_exact": 60,
+      "bracketed": 66,
+      "distinct": 73,
+      "promoted": 30,
+      "promoted_exact": 30,
+      "required_exact": 30,
+      "spurious_write": 0,
+      "upper_exact": 60,
+      "with_success": 66,
+      "writes_exact": 66
+    },
+    "gripper/task15": {
+      "all_exact": 2,
+      "bracketed": 90,
+      "distinct": 90,
+      "promoted": 2,
+      "promoted_exact": 2,
+      "required_exact": 88,
+      "spurious_write": 0,
+      "upper_exact": 2,
+      "with_success": 90,
+      "writes_exact": 90
+    },
+    "logistics/task15": {
+      "all_exact": 76,
+      "bracketed": 100,
+      "distinct": 100,
+      "promoted": 68,
+      "promoted_exact": 68,
+      "required_exact": 68,
+      "spurious_write": 0,
+      "upper_exact": 76,
+      "with_success": 100,
+      "writes_exact": 100
+    },
+    "miconic/task15": {
+      "all_exact": 114,
+      "bracketed": 114,
+      "distinct": 115,
+      "promoted": 114,
+      "promoted_exact": 114,
+      "required_exact": 114,
+      "spurious_write": 0,
+      "upper_exact": 114,
+      "with_success": 114,
+      "writes_exact": 114
+    },
+    "movie/task15": {
+      "all_exact": 15,
+      "bracketed": 74,
+      "distinct": 74,
+      "promoted": 15,
+      "promoted_exact": 15,
+      "required_exact": 74,
+      "spurious_write": 0,
+      "upper_exact": 15,
+      "with_success": 74,
+      "writes_exact": 74
+    },
+    "satellite/task15": {
+      "all_exact": 0,
+      "bracketed": 122,
+      "distinct": 125,
+      "promoted": 0,
+      "promoted_exact": 0,
+      "required_exact": 121,
+      "spurious_write": 0,
+      "upper_exact": 0,
+      "with_success": 122,
+      "writes_exact": 121
+    }
+  },
+  "context": 256,
+  "total": {
+    "all_exact": 267,
+    "bracketed": 566,
+    "distinct": 577,
+    "promoted": 229,
+    "promoted_exact": 229,
+    "required_exact": 495,
+    "spurious_write": 0,
+    "upper_exact": 267,
+    "with_success": 566,
+    "writes_exact": 565
+  }
+}
