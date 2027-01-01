@@ -1,0 +1,169 @@
+"""Session-local bindings between a visual scene and Cawl's event interpreter."""
+from copy import deepcopy
+import re
+
+import language
+from scene import Frame, World, key
+from spatial import Grounding, _name
+
+LEGEND = re.compile(r"(.+?) (?:represents|marks|stands for|denotes) (.+)")
+TRAVEL = re.compile(r"(?:in )?(?:which|what) direction should (.+?) "
+                    r"(?:travel|move|go|head) (?:to reach|to get to|towards?|to) (.+)")
+FROM = re.compile(r"(?:in )?(?:which|what) direction is (.+?) from (.+)")
+
+
+def clauses(text):
+    if not isinstance(text, str) or len(text) > 12000:
+        raise ValueError("Supply a short string of declarative facts.")
+    parts = language.clauses(text)
+    if not parts or any(len(s) > 320 for s in parts):
+        raise ValueError("Expected nonempty facts of at most 320 characters each.")
+    return tuple(parts)
+
+
+class SharedWorld(Grounding):
+    """One current observation, a named legend, and an ordered text history."""
+
+    def __init__(self, scene=None, facts=()):
+        if len(facts) > 128:
+            raise ValueError("Clear the world before exceeding 128 facts.")
+        self.scene = {} if scene is None else deepcopy(scene)
+        super().__init__(self.scene)
+        self.origin = _name(self.scene.get("origin", "provided")) if self.scene else None
+        self.facts = facts
+        self.story = World()
+        self.legend = {}
+        self._interpret()
+
+    def _interpret(self):
+        lines, paths = [], []
+        for i, fact in enumerate(self.facts):
+            path = f"/facts/{i}"
+            text = language.clean(fact)
+            match = LEGEND.fullmatch(text)
+            if match:
+                marker, place = map(_name, match.groups())
+                if place in self.legend and self.legend[place][0] != marker:
+                    raise ValueError(f"Conflicting symbols for {place}.")
+                self.legend[place] = (marker, path)
+            else:
+                lines.append(re.sub(r"\b(is|was) (?:currently|now) ", r"\1 ", text))
+                paths.append(path)
+
+        # Remap the parser's one-based line numbers after removing the legend.
+        events, missed = language.parse(lines)
+        if missed:
+            raise ValueError(f"Unrecognized world fact at {paths[missed[0]-1]}.")
+        for event in events:
+            if event.op not in {"at", "take", "give", "inside", "put"}:
+                raise ValueError(f"Unsupported world event at {paths[event.line-1]}.")
+            proof = tuple(paths[i-1] for i in event.origins)
+            self.story.apply(Frame(event.line, event.op, event.args, proof))
+        if self.legend.keys() & self.story.parent.keys():
+            raise ValueError("A named landmark cannot also be a moving object.")
+
+        # Rebind descriptions when observations change. A missing or ambiguous
+        # symbol stays unresolved, even if it was unique in an earlier image.
+        self.bindings = {}
+        for place, (marker, path) in self.legend.items():
+            self.steps = []
+            node = super().bind(marker)
+            if node:
+                self.bindings[place] = (node, self.steps + [
+                    dict(query=("represents", marker, place), answer=node,
+                         proof=(path, self.objects[node]["path"]))])
+        self.steps = []
+
+    def bind(self, noun):
+        """Follow movement and custody, then join the current place to its mark."""
+        name = key(noun)
+        visited = set()
+        while name in self.story.parent:
+            if name in visited:
+                return None
+            visited.add(name)
+            parent, relation, proof = self.story.parent[name]
+            self.steps.append(dict(query=(relation, name), answer=parent, proof=proof))
+            name = parent
+        if name in self.legend:
+            if name not in self.bindings:
+                return None
+            node, evidence = self.bindings[name]
+            self.steps.extend(evidence)
+            return node
+        return super().bind(name)
+
+    def landmark(self, node):
+        """Reverse a unique legend binding for navigation and neighbor queries."""
+        if node is None:
+            return None
+        names = [place for place, (found, _) in self.bindings.items() if found == node]
+        if not names:
+            return node
+        if len(names) == 1:
+            self.steps.extend(self.bindings[names[0]][1])
+            return names[0]
+
+    def bearing(self, destination, origin):
+        source, target = self.bind(origin), self.bind(destination)
+        if not source or not target or source == target:
+            return None
+        x, y = self.objects[source]["position"]
+        u, v = self.objects[target]["position"]
+        if (x, y) == (u, v):
+            return None
+        parts = []
+        for a, b, positive, negative in ((y, v, "north", "south"), (x, u, "east", "west")):
+            if a == b:
+                continue
+            result = self.direction(source, target, positive)
+            if result is None:
+                return None
+            parts.append(positive if result == "yes" else negative)
+        return "".join(parts).capitalize()
+
+    def ask(self, question):
+        text = key(question)
+        if match := TRAVEL.fullmatch(text):
+            return self.bearing(match[2], match[1])
+        if match := FROM.fullmatch(text):
+            return self.bearing(match[1], match[2])
+        parsed = language.query(text)
+        if parsed:
+            op, *args = parsed
+            if op == "where" and " relative to " in args[0]:
+                return self.bearing(*args[0].split(" relative to ", 1))
+            if op in {"where", "owner", "container", "transfer", "when", "present"}:
+                return self.resolve(self.story, op, *args)
+            if op == "neighbour":
+                return self.landmark(self.walk(args[0], [args[1]]))
+            if op == "attribute" and args[0] in self.story.parent:
+                # The color of a location's marker says nothing about its occupants.
+                return None
+        return super().ask(text)
+
+    def respond(self, notebook, *, question=None, run=None, start=None):
+        self.steps = []
+        grammar = notebook.predict(run) if run is not None else None
+        if grammar:
+            if not grammar["known"]:
+                return grammar
+            question = grammar["answer"]
+        value = (self.ask(question) if start is None
+                 else self.landmark(self.walk(start, question.split())))
+        used = {path for step in self.steps for path in step["proof"]}
+        evidence = {f"/facts/{i}": fact for i, fact in enumerate(self.facts) if f"/facts/{i}" in used}
+        evidence.update({obj["path"]: obj for obj in self.objects.values() if obj["path"] in used})
+        result = dict(source="world", origin=self.origin, answer=value,
+                      steps=deepcopy(self.steps), evidence=deepcopy(evidence))
+        if grammar:
+            result["grammar"] = grammar
+        if value is None:
+            result["reason"] = "Unsupported question, ambiguous reference or missing evidence."
+        return result
+
+    def snapshot(self):
+        return dict(source="world", origin=self.origin, facts=self.facts,
+                    objects=deepcopy(list(self.objects.values())),
+                    bindings={name: self.bindings[name][0] if name in self.bindings else None
+                              for name in self.legend}, state=self.story.snapshot())
