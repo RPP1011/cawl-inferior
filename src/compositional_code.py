@@ -260,6 +260,7 @@ class Search:
         self.values = [xs for xs, _ in self.cases]
         self.target = [y for _, y in self.cases]
         self.best = None
+        self.review = None
         self.relevance = {}
         if not self.values:
             for i, p in enumerate(self.params):
@@ -317,7 +318,8 @@ class Search:
         complexity = len(expr) * 0.009 + expr.count('\n') * .035
         priority = relevance - complexity
         if self.best and self.best[0] and priority <= self.best[1]:
-            return
+            if self.review is None or not self.review.explore():
+                return
         try:
             exact = bool(self.target) and all(equal(fn(*args), out) for args, out in self.cases)
         except (ArithmeticError, ValueError, IndexError, TypeError, KeyError, AttributeError, StopIteration, RecursionError):
@@ -325,6 +327,8 @@ class Search:
         if self.target and not exact:
             return
         score = exact, priority
+        if self.review and exact:
+            self.review.record(expr if body else 'return '+expr,fn,priority,'expression')
         if self.best is None or score > self.best[:2]:
             self.best = exact, priority, expr if body else 'return ' + expr
 
@@ -989,12 +993,15 @@ def synth(text: str, *, planner=None) -> str | None:
         parsed = parse_prompt(text)
         if parsed:
             search = Search(parsed)
+            if search.cases and hasattr(planner,'start_review'):
+                planner.start_review(search)
             # A grounded domain is a constraint on every hypothesis, including
             # shortcuts the expression grammar could fit to a single example.
             if search.cases and hasattr(planner,"requirements"):
                 requirements = planner.requirements(search)
                 if requirements:
-                    return planner.relate(search,requirements)
+                    result = planner.relate(search,requirements)
+                    return search.review.finish(planner,search,result) if search.review else result
             result = search.generate()
             if planner is not None and search.cases:
                 if result is None:
@@ -1005,7 +1012,7 @@ def synth(text: str, *, planner=None) -> str | None:
                     result = planner.compose(search)
                 if result is None and hasattr(planner, "relate"):
                     result = planner.relate(search)
-            return result
+            return search.review.finish(planner,search,result) if search.review else result
     except (ArithmeticError, ValueError, KeyError, TypeError, SyntaxError, IndexError, RecursionError):
         return None
 

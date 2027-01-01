@@ -92,6 +92,11 @@ class Planner:
         self.trace = None
         self.ranking = ranking
 
+    def start_review(self,search):
+        from synthesis_review import Review
+        if sum(len(repr(case)) for case in search.cases)<=10000:
+            search.review = Review(search)
+
     def compose(self, search):
         """Last resort for unsolved goals. Preserve ambiguous earlier matches."""
         if self.trace and self.trace["exact"]:
@@ -180,10 +185,15 @@ class Planner:
                 rows[-1]['types'] = ' -> '.join(map(str,relations[i].types))[:512]
                 rows[-1]['semantic'] = not relations[i].missing
                 rows[-1]['missing'] = ', '.join(relations[i].missing)[:512]
+            if (search.review and rows[-1]['matched']==len(search.cases)
+                    and rows[-1].get('semantic',True)):
+                stage = 'relations' if relations else 'ranking' if ranked else 'world'
+                search.review.record(plan.body,plan.evaluate,plan.support,stage)
         tables = {name:Table.observe(name,records,"python/synthesis")
                   for name,records in (("synthesis_examples",examples), ("synthesis_plans",rows))}
         tables['synthesis_goals'] = (Table.observe('synthesis_goals',[requirements.describe()],
                                                   'python/synthesis') if requirements else None)
+        tables.update(synthesis_hypotheses=None,synthesis_disagreements=None)
         world = self.world.stage(tables=tables)
         count = world.compute({"op":"count","from":"synthesis_examples"})["answer"]
         eligible = [["matched","=",count]]

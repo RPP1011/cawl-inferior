@@ -15,6 +15,7 @@ REPAIR = {"repair_frames","repair_cases","repair_links","repair_hypotheses","rep
 RESERVED = {*VIEWS, *TRIAL, *PROCEDURE, *LIBRARY, *REPAIR, "broadcasts", "action_rules","action_models","action_evidence",
             "synthesis_examples", "synthesis_plans", "synthesis_goals", "operator_history",
             "comparison_evidence", "comparison_rules",
+            "synthesis_hypotheses", "synthesis_disagreements",
             "raw_entities","raw_relations","raw_patterns","raw_summary",
             "causal_rules","causal_trials","causal_sites","causal_checks","causal_hypotheses",
             "patterns", "operations", "artifacts", "output", "goals", "buckets", "sources",
