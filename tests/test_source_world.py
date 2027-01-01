@@ -129,6 +129,10 @@ class Reader:
                          [[{"at":"/source/library.py#L6:8", "value":6}],
                           [{"at":"/source/library.py#L3:8", "value":3}]])
         self.assertEqual(trace["changes"], self.s.submit({"world":{"collection":"repairs"}})["rows"])
+        call, addition = trace["changes"]
+        self.assertEqual((call["scope"], addition["scope"]), ("Reader.clear", "Cache.reset"))
+        self.assertEqual(body.encode()[call["start"]:call["end"]], b"reset")
+        self.assertEqual(trace["bindings"]["cue"], "same list")
         json.dumps(out)
         self.assertIn("+        self.items.clear()",patch)
         self.assertIn("+        self.cache.clear()",patch)

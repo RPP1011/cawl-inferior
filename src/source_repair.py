@@ -28,7 +28,7 @@ class Site:
                                           zip(locations, result["answer"] or [])]))
         return result["answer"] or []
 
-    def proposal(self, rule, changes, **bindings):
+    def proposal(self, rule, changes, *, scopes=None, **bindings):
         """Use byte spans in descending order. Reparse and compile, never execute."""
         raw = self.source.raw
         limit = len(raw)+1
@@ -36,7 +36,9 @@ class Site:
         for start, end, replacement in sorted(changes, reverse=True):
             if not 0 <= start <= end < limit or len(replacement) > 1024:
                 return None
-            rows.append(dict(rule=rule, scope=self.scope, line=raw.count(b"\n", 0, start)+1,
+            scope = (scopes or {}).get(start, self.scope)
+            rows.append(dict(rule=rule, scope=scope, line=raw.count(b"\n", 0, start)+1,
+                             column=start-raw.rfind(b"\n", 0, start)-1, start=start, end=end,
                              removed=raw[start:end].decode()[:240], inserted=replacement[:240]))
             raw = raw[:start] + replacement.encode() + raw[end:]
             limit = start
@@ -60,7 +62,8 @@ def mentions(problem, name):
 
 def guard(world, source, problem):
     """Infer a guard for an explicitly named nonempty argument."""
-    wanted = set(re.findall(r"\b(?:non[- ]?)?empty\s+[\x60'\"]?([A-Za-z_]\w*)", problem, re.I))
+    cues = list(re.finditer(r"\b(?:non[- ]?)?empty\s+[\x60'\"]?([A-Za-z_]\w*)", problem, re.I))
+    wanted = {match[1] for match in cues}
     if not wanted or "ValueError" not in problem:
         return
     for scope in source.scopes:
@@ -92,7 +95,8 @@ def guard(world, source, problem):
             continue
         message = f"'{param}' may not be empty."
         code = f"{indent}if not {param}:\n{indent}    raise ValueError({message!r})\n\n"
-        yield site.proposal("nonempty_argument", [(start, start, code)], target=target, argument=param)
+        yield site.proposal("nonempty_argument", [(start, start, code)], target=target, argument=param,
+                            cue=next(m[0] for m in cues if m[1] == param), exception="ValueError")
 
 
 def propose(session, problem, files):
@@ -203,7 +207,8 @@ def copy_branch(node):
 
 def mirror(world, source, problem):
     """Detect paired array operations where a constant destroys the second operand."""
-    if not re.search(r"\b(?:matrix|matrices|nested|subarray|arrays?)\b", problem, re.I):
+    cue = re.search(r"\b(?:matrix|matrices|nested|subarray|arrays?)\b", problem, re.I)
+    if not cue:
         return
     for scope in source.scopes:
         fn = source.one(scope)
@@ -225,12 +230,13 @@ def mirror(world, source, problem):
                     continue
                 yield site.proposal("mirror_operand", [(*source.span(value), bad[1])],
                                     copied=good[1], copied_line=good[2].lineno,
-                                    missing=bad[1], constant=value.value)
+                                    missing=bad[1], constant=ast.unparse(value), cue=cue[0])
 
 
 def preserve_alias(world, source, problem):
     """Preserve aliases in an in-place operation while leaving fresh initialization alone."""
-    if not re.search(r"same (?:list|object)|alias|replaced rather than|in[- ]place", problem, re.I):
+    cue = re.search(r"same (?:list|object)|alias|replaced rather than|in[- ]place", problem, re.I)
+    if not cue:
         return
     for scope in source.scopes:
         fn = source.one(scope)
@@ -272,8 +278,10 @@ def preserve_alias(world, source, problem):
                 new = ("\n\n"+" "*target.col_offset+header.decode()
                        +ast.unparse(reset.targets[0])+".clear()"+source.raw[v:b].decode())
                 end = source.span(call.func)[1]
-                yield target_site.proposal("preserve_alias", [(b,b,new),(end-len(name),end,fn.name)],
-                                           caller=scope, target=ast.unparse(reset.targets[0]))
+                start = end-len(name)
+                yield target_site.proposal("preserve_alias", [(b,b,new),(start,end,fn.name)],
+                                           scopes={start:scope}, caller=scope, cue=cue[0],
+                                           target=ast.unparse(reset.targets[0]))
 
 
 LITERAL = r"""(?:True|False|None|-?\d+(?:\.\d+)?|'[\w.-]{0,40}'|"[\w.-]{0,40}")"""
