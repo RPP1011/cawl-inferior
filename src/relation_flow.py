@@ -178,7 +178,7 @@ def measured(words,reading):
                           bound=op,limit=n)
 
 
-def compile_flow(intent,inputs,result,params=()):
+def compile_flow(intent,inputs,result,params=(),*,audit=None):
     """Bind learned operations to semantic roles, without target values."""
     if (not inputs or len(inputs)>2 or inputs[0].kind!='sequence'
             or element(inputs[0]) not in (NUMBER,UNKNOWN)
@@ -186,6 +186,10 @@ def compile_flow(intent,inputs,result,params=()):
         return None
     words = tuple(re.findall(r'[^\W_]+',intent.casefold()))[:160]
     readings = list(vocabulary().read(words))
+    if audit is not None:
+        from world_construction import spans
+        audit['route'] = 'unbound flow'
+        audit['readings'] = list(spans(words,readings))
     # A comparator may itself contain a superlative or a quantifier.
     used = {i for r in readings if r.name=='digits' and (test:=measured(words,r))
             for i in range(r.start-1-len(test.bound),r.start)}

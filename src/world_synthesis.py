@@ -90,6 +90,7 @@ class Planner:
     def __init__(self,world,*,ranking="learned",passes=0,law=None,beam=None):
         self.world = world
         self.trace = None
+        self.diagnostic = None
         self.ranking = ranking
         self.passes,self.law = passes,law
         self.beam = beam
@@ -117,13 +118,19 @@ class Planner:
 
     def requirements(self, search):
         from relation_goals import read_goal
+        from world_construction import encode
         signature = self.signature(search)
         goal = read_goal(*signature,constructions=self.world.constructions)
+        if search.review:
+            intent,inputs,result = signature
+            search.review.encoding = encode(intent,search.params,inputs,result,goal)
         if not goal and search.review:
             from relation_flow import compile_flow
-            flow = compile_flow(*signature,search.params)
+            flow = compile_flow(*signature,search.params,audit=search.review.encoding)
             if flow:
                 search.review.verify(search,flow)
+                search.review.encoding['route'] = ('contradicted flow' if '0' in search.review.checks
+                                                   else 'matched flow')
         return goal
 
     def relate(self, search, requirements=None):
@@ -205,6 +212,7 @@ class Planner:
         tables.update(synthesis_hypotheses=None,synthesis_disagreements=None,
                       synthesis_obligations=None,synthesis_states=None,
                       synthesis_rounds=None,synthesis_votes=None,
+                      synthesis_intent=None,synthesis_readings=None,synthesis_words=None,
                       synthesis_derivation=None,synthesis_construction=Table.observe(
                           'synthesis_construction',[search.construction.summary()],'python/synthesis'))
         world = self.world.stage(tables=tables)

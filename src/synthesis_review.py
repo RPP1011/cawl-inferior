@@ -92,6 +92,7 @@ class Review:
         self.evidence = {}
         self.history = []
         self.checks = ''
+        self.encoding = {}
 
     def verify(self,search,flow):
         """Only a complete derivation may displace an earlier answer.
@@ -173,7 +174,19 @@ class Review:
             # Keep the disagreement inspectable instead of certifying the shortcut.
             preferred = answer = None
         items = sorted(self.items.values(),key=lambda item:-item.support)
-        if not preferred and not self.flow:
+        from world_vocabulary import inspect
+        readings = self.encoding.get('readings',[])
+        report = inspect(planner.world,search.text.removeprefix(search.name_words+' '),search.params,
+                         readings=readings,flow=self.flow,matched=bool(certified))
+        coverage = report.pop('rows')
+        intent = {k:v for k,v in self.encoding.items() if k!='readings'}
+        self.encoding.update(report)
+        if not preferred and not self.flow and planner.trace:
+            planner.world = planner.world.stage(tables={
+                'synthesis_intent':Table.observe('synthesis_intent',[intent],'python/review'),
+                'synthesis_words':Table.observe('synthesis_words',coverage,'python/review'),
+                'synthesis_readings':Table.observe('synthesis_readings',readings,'python/review')})
+            planner.trace.update(encoding=self.encoding,revision=planner.world.revision)
             return answer
         if preferred:
             items.remove(preferred)
@@ -184,7 +197,7 @@ class Review:
                      missing=self.evidence.get(structure(item.body),'unverified') if self.flow else '')
                 for i,item in enumerate(items)]
         loop = None
-        if self.passes:
+        if self.passes and items:
             from synthesis_loop import refine
             loop = refine(items,self)
             for row in rows:
@@ -206,6 +219,8 @@ class Review:
                 loop['revised'] = True
         disagreements = self.distinguish(items,loop.get('active') if loop else None)
         records = dict(synthesis_hypotheses=rows,synthesis_disagreements=disagreements,
+                       synthesis_intent=[intent],synthesis_readings=readings,
+                       synthesis_words=coverage,
                        synthesis_obligations=self.flow.obligations() if self.flow else [],
                        synthesis_construction=[search.construction.summary()],
                        synthesis_derivation=search.paths.get(preferred.body,[]) if preferred else [],
@@ -223,6 +238,7 @@ class Review:
         trace.update(revision=world.revision,review=dict(hypotheses=rows,
                      disagreement=disagreements,probe_count=len(self.probes)))
         trace['construction'] = records['synthesis_construction'][0]
+        trace['encoding'] = self.encoding
         if records['synthesis_derivation']:
             trace['derivation'] = records['synthesis_derivation']
         if self.flow:
@@ -245,5 +261,10 @@ class Review:
         elif original and not answer:
             trace.pop('chosen',None)
             trace.update(policy='obligations',finalists=[],reason='Only an incomplete plan matched.')
-        planner.world,planner.trace = world,trace
+        if not preferred and not self.flow:
+            # The chat router still needs to try its non-program fallback.
+            # Publish the unsuccessful search only once that choice is made.
+            planner.diagnostic = (world,trace)
+        else:
+            planner.world,planner.trace = world,trace
         return answer

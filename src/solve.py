@@ -207,6 +207,8 @@ class Session:
                 return response
             planner = Planner(self.world, ranking=self.ranking, passes=passes, law=law, beam=beam)
             answer,source=self.chat.answer(d['text'],planner=planner)
+            if planner.diagnostic:
+                planner.world,planner.trace = planner.diagnostic
             if planner.trace:
                 self.world = planner.world
                 return dict(answer=answer, source=source, trace=planner.trace)

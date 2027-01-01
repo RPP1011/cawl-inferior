@@ -1093,6 +1093,7 @@ class Witness:
     used: frozenset
     depth: int
     parent: object = None
+    cue: str = ''
 
     @property
     def priority(self):
@@ -1228,7 +1229,7 @@ class Compose:
             stats.equivalent += 1
             return
         w = Witness(expr,lambda a,*xs: fn(parent.fn(a,*xs),*xs),outputs,
-                    prior,parent.used | {label} | hits,parent.depth+1,parent)
+                    prior,parent.used | {label} | hits,parent.depth+1,parent,cue)
         self.consider(w)
         return w
 
@@ -1262,7 +1263,7 @@ class Compose:
         # Reuse the same final verification and rendering as the short grammar.
         self.s.add(w.code,w.fn,weight=w.reward-.72*w.depth+.4)
         if self.s.review:
-            self.s.paths['return '+w.code] = derivation(w)
+            self.s.paths['return '+w.code] = derivation(w,self.s.text)
 
     def seeds(self):
         root = Witness('a',lambda a,*xs:a,tuple(x[0] for x in self.cases),0.,frozenset(),0)

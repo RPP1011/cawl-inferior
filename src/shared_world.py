@@ -387,7 +387,7 @@ def request(session, data):
             "clear", "scene", "facts", "question", "run", "start", "inspect", "options",
             "observe", "collection", "program", "save", "expect", "python", "learn", "source", "knowledge", "library",
             "actions","transitions","action_model","action_scope","hypotheses","predict_action","watch","raw",
-            "interventions","broadcasts","relation","contrasts","html"}:
+            "interventions","broadcasts","relation","contrasts","html","vocabulary"}:
         raise ValueError("Unsupported world request.")
     if ("run" in data and "question" in data) or ("start" in data and "run" not in data):
         raise ValueError("Use a question or a learned command with an optional start.")
@@ -403,7 +403,7 @@ def request(session, data):
             raise ValueError("Supply 2 to 36 choices with a question.")
         command["options"] = tuple(_name(o) for o in options)
     if sum((bool(command), "inspect" in data, "collection" in data, "program" in data, "relation" in data,
-            "learn" in data, "action_model" in data, "action_scope" in data,
+            "learn" in data, "action_model" in data, "action_scope" in data, "vocabulary" in data,
             "hypotheses" in data, "predict_action" in data)) > 1:
         raise ValueError("Use one world query at a time.")
     controls = {k: data[k] for k in ("save", "expect", "python") if k in data}
@@ -484,6 +484,9 @@ def request(session, data):
         response = state.compute(data["program"], **controls)
     elif "relation" in data:
         response = state.relate(data["relation"])
+    elif "vocabulary" in data:
+        from world_vocabulary import request as vocabulary_request
+        state,response = vocabulary_request(state,data["vocabulary"])
     elif "collection" in data:
         response = world_data.inspect_table(state, data["collection"])
     elif "hypotheses" in data:
