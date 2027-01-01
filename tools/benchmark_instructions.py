@@ -84,6 +84,9 @@ def add(count,proposed,links,nodes,edges):
     compatible=proposed==nodes and links==edges
     count["exact_graph"]+=compatible
     for key,pred,truth in [("nodes",proposed,nodes),("links",links,edges)]:
+        if truth is None:
+            count[key+"_malformed"]+=1
+            continue
         count[key+"_tp"]+=len(pred&truth)
         count[key+"_fp"]+=len(pred-truth)
         count[key+"_fn"]+=len(truth-pred)
@@ -98,9 +101,21 @@ def summary(count):
         result[k+"_pct"]=ratio(count[k],count["n"])
     for key in ("nodes","links"):
         tp,fp,fn=(count[key+"_"+s] for s in ("tp","fp","fn"))
-        result[key]=dict(tp=tp,fp=fp,fn=fn,precision=ratio(tp,tp+fp),
+        result[key]=dict(tp=tp,fp=fp,fn=fn,malformed=count[key+"_malformed"],precision=ratio(tp,tp+fp),
                          recall=ratio(tp,tp+fn),f1=ratio(2*tp,2*tp+fp+fn))
     return result
+
+
+def reference(raw,keys):
+    """Nonstandard or numeric annotations cannot establish exact named matches."""
+    try:
+        rows=json.loads(raw)
+        if not isinstance(rows,list) or any(not isinstance(x,dict) or
+                any(not isinstance(x.get(k),str) for k in keys) for x in rows):
+            return None
+        return {x[keys[0]] for x in rows} if len(keys)==1 else {tuple(x[k] for k in keys) for x in rows}
+    except (ValueError,TypeError):
+        return None
 
 
 def grade(out):
@@ -108,7 +123,7 @@ def grade(out):
     digest=sha256(file.read_bytes()).hexdigest()
     if (out/"predictions.sha256").read_text().strip()!=digest:
         raise ValueError("Predictions changed.")
-    totals={k:{g:Counter() for g in (*DOMAINS,"all","multi","single")} for k in ("reader","baseline")}
+    totals={k:{g:Counter() for g in (*DOMAINS,"all","multi","single","unknown")} for k in ("reader","baseline")}
     status=Counter()
     with file.open() as stream,(out/"verdicts.jsonl").open("x") as log:
         for domain in DOMAINS:
@@ -117,13 +132,14 @@ def grade(out):
                 row=json.loads(next(stream))
                 assert (domain,i)==(row["domain"],row["row"])
                 status[row["status"]]+=1
-                nodes={x["task"] for x in json.loads(item["tool_nodes"])}
-                edges={(x["source"],x["target"]) for x in json.loads(item["tool_links"])}
+                nodes=reference(item["tool_nodes"],["task"])
+                edges=reference(item["tool_links"],["source","target"])
                 steps=row["steps"]
                 links=set(map(tuple,row["links"]))
                 assert all(a in steps and b in steps and steps.index(a)<steps.index(b) for a,b in links)
-                verdict=dict(domain=domain,row=i,nodes=len(nodes),links=len(edges))
-                for group in (domain,"all","multi" if len(nodes)>1 else "single"):
+                verdict=dict(domain=domain,row=i,nodes=len(nodes) if nodes is not None else None,
+                             links=len(edges) if edges is not None else None)
+                for group in (domain,"all","unknown" if nodes is None else "multi" if len(nodes)>1 else "single"):
                     verdict["reader"]=add(totals["reader"][group],set(steps),links,nodes,edges)
                     verdict["baseline"]=add(totals["baseline"][group],{row["baseline"]} if row["baseline"] else set(),
                                             set(),nodes,edges)
