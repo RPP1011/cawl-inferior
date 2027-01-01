@@ -164,6 +164,8 @@ def schema(world, name):
         raise Clarify("Declare the action signature.",missing=[name])
     model=world.models.get(name)
     if model is None:
+        if name in world.watches:
+            raise Clarify("No matched observations for this action yet.",action=name)
         return world.actions[name]
     if model["status"]!="learned":
         raise Clarify("Action semantics need more evidence.",action=name,model=deepcopy(model))

@@ -49,6 +49,7 @@ class SharedWorld(Grounding):
         self.actions = {}
         self.transitions = {}
         self.models = {}
+        self.watches = {}
         self.plan_fences = {}
         self._interpret()
 
@@ -66,6 +67,7 @@ class SharedWorld(Grounding):
         state.actions = self.actions
         state.transitions = self.transitions
         state.models = self.models
+        state.watches = self.watches
         state.plan_fences = self.plan_fences.copy()
         state.tables = self.tables.copy()
         state.last = None
@@ -296,7 +298,7 @@ def request(session, data):
     if not isinstance(data, dict) or not data or data.keys() - {
             "clear", "scene", "facts", "question", "run", "start", "inspect", "options",
             "observe", "collection", "program", "save", "expect", "python", "learn", "source", "knowledge", "library",
-            "actions","transitions","action_model","hypotheses","predict_action"}:
+            "actions","transitions","action_model","hypotheses","predict_action","watch"}:
         raise ValueError("Unsupported world request.")
     if ("run" in data and "question" in data) or ("start" in data and "run" not in data):
         raise ValueError("Use a question or a learned command with an optional start.")
@@ -348,10 +350,13 @@ def request(session, data):
         for name, rows in observations.items():
             tables[world_data.user_name(name)] = world_data.Table.observe(name, rows, "user")
     state = old.stage(scene=data.get("scene"), facts=facts if "facts" in data else None,
-                      tables=tables) if "scene" in data or "facts" in data or tables or "transitions" in data else old
+                      tables=tables) if tables or data.keys() & {"scene","facts","transitions","watch"} else old
     if "actions" in data:
         state.actions = actions
-        state.models, state.transitions = {}, {}
+        state.models, state.transitions, state.watches = {}, {}, {}
+    if "watch" in data:
+        from passive import configure
+        configure(state,data["watch"])
     if "transitions" in data:
         from action_semantics import update
         update(state,data["transitions"])

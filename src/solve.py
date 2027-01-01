@@ -29,6 +29,8 @@ class Session:
         self.chat = Chat()
         self.tools = ToolCalls()
         self.pending_table = None
+        self.pending_experience = None
+        self.stale_observations = {}
         self.file_job = None
         self.scene_command = None
         self.world = shared_world.SharedWorld()
@@ -47,8 +49,25 @@ class Session:
         if 'tool_call_id' in d or d.get('role') == 'tool':
             result = self.tools.finish(d)
             name, self.pending_table = self.pending_table, None
+            capture, self.pending_experience = self.pending_experience, None
+            if capture and result["source"]=="tool_error":
+                self.stale_observations[name]=self.world.tables.get(name)
+                result["learning"]=dict(status="skipped",reason="Tool error is not a rejection.")
             if name and result["source"] == "tool_result":
-                self.world = self.world.observe_tool(name, result, d["content"])
+                before=self.world
+                try:
+                    self.world = before.observe_tool(name, result, d["content"])
+                except ValueError:
+                    if capture:
+                        self.stale_observations[name]=before.tables.get(name)
+                    raise
+                if capture:
+                    from passive import record
+                    if name in self.stale_observations and self.stale_observations[name] is before.tables.get(name):
+                        result["learning"]=dict(status="skipped",reason="Need a fresh baseline after tool failure.")
+                    else:
+                        result["learning"]=record(before,self.world,capture,result["tool_call_id"])
+                self.stale_observations.pop(name,None)
                 result["collection"] = name
             if self.file_job is not None:
                 return file_workflow.advance(self, d)
@@ -130,6 +149,9 @@ class Session:
             if response is not None:
                 if response.get("tool_calls"):
                     self.pending_table = name
+                    if self.world.watches:
+                        from passive import capture
+                        self.pending_experience=capture(self.world,name,response["tool_calls"][0])
                 return response
         if any(k in d for k in ('pool','reply','teach','run','stories','assignment','select','explain')):
             before = self.notebook.examples
