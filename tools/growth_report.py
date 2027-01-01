@@ -39,6 +39,19 @@ def transfer(root):
                             timeouts=scores['timeouts'],incomplete=scores['incomplete'])
     results['changes'] = {k:delta(v,passed['candidate'][k]) for k,v in passed['baseline'].items()}
     results['changed_predictions'] = sum(keys['baseline'][k]!=keys['candidate'][k] for k in keys['baseline'])
+    # Audit baseline drift when previous grades are available. These never
+    # supplement or replace a grade from the paired comparison.
+    previous = root/'previous-grades.json'
+    if previous.exists():
+        old = json.loads(previous.read_text())
+        if old['sha256'] != OFFICIAL or old['image'] != record['image']:
+            raise ValueError('Unmatched earlier MBPP grade')
+        original = set(keys['baseline'].values())
+        rows = [row for row in old['grades'] if tuple(row[:2]) in original]
+        prior = statuses(rows, {k:samples[k] for k in original})
+        results['previous_baseline_drift'] = [
+            dict(task=key[0],source_sha256=key[1],before=prior[key],now=pairs[key])
+            for key in keys['baseline'].values() if prior[key]!=pairs[key]]
     return results
 
 
