@@ -6,28 +6,31 @@ from rulelab.discovery.support import limited, prime, digits
 
 def numeric(problem):
     offer = problem.offer
+    for operation,cue in (
+            ('abs', r'absolute|magnitude'),
+            ('round', r'nearest integer|round(?:ed)?\b'),
+            ('square', r'square(?:d)?\b'),
+            ('cube', r'cube(?:d)?\b'),
+            ('sqrt', r'square root|sqrt'),
+            ('positive', r'positive'),
+            ('negative', r'negative'),
+            ('even', r'\beven\b'),
+            ('odd', r'\bodd\b'),
+            ('digits', r'number of digits|digit count|count digits'),
+        ):
+        problem.operation(operation,cue)
     for code, fn, cue in [
-        ('abs(a)', abs, r'absolute|magnitude'),
         ('math.floor(a)', math.floor, r'floor|round down'),
         ('math.ceil(a)', math.ceil, r'ceil|round up'),
-        ('round(a)', round, r'nearest integer|round(?:ed)?\b'),
         ('a - int(a)', lambda a: a - int(a), r'fractional|decimal (?:part|portion)|after (?:the )?decimal'),
         ('a % 1', lambda a: a % 1, r'fractional'),
         ('int(a)', int, r'integer (?:part|portion)|truncate|before (?:the )?decimal'),
-        ('a ** 2', lambda a: a ** 2, r'square(?:d)?\b'),
-        ('a ** 3', lambda a: a ** 3, r'cube(?:d)?\b'),
-        ('math.sqrt(a)', math.sqrt, r'square root|sqrt'),
-        ('a > 0', lambda a: a > 0, r'positive'),
-        ('a < 0', lambda a: a < 0, r'negative'),
-        ('a % 2 == 0', lambda a: a % 2 == 0, r'\beven\b'),
-        ('a % 2 != 0', lambda a: a % 2 != 0, r'\bodd\b'),
         ('a >= 0 and math.isqrt(a) ** 2 == a', lambda a: a>=0 and math.isqrt(a)**2 == a, r'perfect square|square (?:number|of)'),
         ('a >= 2 and all(a % d for d in range(2, math.isqrt(a) + 1))', prime, r'\bprime\b|primality'),
         ('a > 0 and (a & (a - 1)) == 0', lambda a: a>0 and a & (a-1)==0, r'power of (?:two|2)'),
         ('math.factorial(a)', lambda a: math.factorial(limited(a, 500)), r'factorial'),
         ('a * (a + 1) // 2', lambda a: a*(a+1)//2, r'sum.*(?:1 to|first|integers)|triangular'),
         ('a * (a + 1) * (2 * a + 1) // 6', lambda a: a*(a+1)*(2*a+1)//6, r'sum.*squares'),
-        ('len(str(abs(a)))', lambda a: len(str(abs(a))), r'number of digits|digit count|count digits'),
         ('sum(map(int, str(abs(a))))', lambda a: sum(digits(a)), r'sum.*digits|digit sum'),
         ('math.prod(map(int, str(abs(a))))', lambda a: math.prod(digits(a)), r'product.*digits|multiply.*digits'),
         ('int(str(abs(a))[::-1])', lambda a: int(str(abs(a))[::-1]), r'reverse.*digits|reverse.*number'),

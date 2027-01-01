@@ -71,12 +71,14 @@ class Problem:
         """Use the ordinary composer for an operation on the input or a column."""
         try:
             if self.n == 1:
-                root = apply(self.args[0],op)
+                root = self.args[0]
+                for step in (op if isinstance(op,tuple) else (op,)):
+                    root = apply(root,step)
             else:
                 root = Expr(op,self.args)
         except ValueError:
             return
-        self.propose(Flow(root,self.inputs,(op,)),[(cue,5)])
+        self.propose(Flow(root,self.inputs,op if isinstance(op,tuple) else (op,)),[(cue,5)])
 
     def offer(self, pattern, expr, fn, weight=5, body=False):
         self.leaf(expr,fn,[(pattern,weight)],body=body)

@@ -1,23 +1,28 @@
 """String and bracket productions."""
-import collections
 import re
 
 
 def string(problem):
+    for operation,cue in (
+            ('lower', r'lower.?case'),
+            ('upper', r'upper.?case|capital letters'),
+            ('words', r'words|split|whitespace'),
+            (('words', 'join'), r'remove.*spaces?|no spaces?'),
+            (('words', 'size'), r'number of words|word count|count words'),
+            (('ascending', 'join'), r'sort.*(?:letters|characters|alphabet)'),
+            (('unique', 'join'), r'remove duplicate|unique char'),
+            (('words', 'groups'), r'word frequenc|count.*each word'),
+        ):
+        problem.operation(operation,cue)
     for expr, fn, cue in [
-        ('a.lower()', str.lower, r'lower.?case'),
-        ('a.upper()', str.upper, r'upper.?case|capital letters'),
         ('a.swapcase()', str.swapcase, r'swap.?case|toggle.*case|flip.*case|reverse.*case|upper.*lower.*vice versa'),
         ('a.capitalize()', str.capitalize, r'capitalize.*first'),
         ('a.title()', str.title, r'title case|capitalize.*word'),
         ('a.strip()', str.strip, r'trim|strip'),
-        ('a.split()', str.split, r'words|split|whitespace'),
         ('a.splitlines()', str.splitlines, r'lines'),
         ("' '.join(a.split())", lambda a: ' '.join(a.split()), r'normalize|collapse|multiple spaces'),
-        ("''.join(a.split())", lambda a: ''.join(a.split()), r'remove.*spaces?|no spaces?'),
         ("' '.join(a.split()[::-1])", lambda a: ' '.join(a.split()[::-1]), r'reverse.*words'),
         ("''.join(x[0] for x in a.split())", lambda a: ''.join(x[0] for x in a.split()), r'initials|first (?:letter|character) of each|acronym'),
-        ('len(a.split())', lambda a: len(a.split()), r'number of words|word count|count words'),
         ('len(set(a.lower()))', lambda a: len(set(a.lower())), r'distinct characters|different characters|unique characters'),
         ('a.isdigit()', str.isdigit, r'only digits|numeric'),
         ('a.isalpha()', str.isalpha, r'only (?:alphabet|letters)'),
@@ -31,9 +36,6 @@ def string(problem):
         ('max(a.split(), key=len)', lambda a: max(a.split(), key=len), r'longest word'),
         ('min(a.split(), key=len)', lambda a: min(a.split(), key=len), r'shortest word'),
         ("' '.join(sorted(a.split()))", lambda a: ' '.join(sorted(a.split())), r'sort.*words'),
-        ("''.join(sorted(a))", lambda a: ''.join(sorted(a)), r'sort.*(?:letters|characters|alphabet)'),
-        ("''.join(dict.fromkeys(a))", lambda a: ''.join(dict.fromkeys(a)), r'remove duplicate|unique char'),
-        ('dict(collections.Counter(a.split()))', lambda a: dict(collections.Counter(a.split())), r'word frequenc|count.*each word'),
         ("' '.join(x[::-1] for x in a.split())", lambda a: ' '.join(x[::-1] for x in a.split()), r'reverse each word'),
         ("' '.join(''.join(sorted(x)) for x in a.split())", lambda a: ' '.join(''.join(sorted(x)) for x in a.split()), r'sort.*(?:letters|characters).*word'),
     ]:

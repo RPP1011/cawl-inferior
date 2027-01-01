@@ -50,12 +50,18 @@ def multi(problem):
             offer(r'between|within|range', '[x for x in a if b <= x <= c]', lambda a,b,c:[x for x in a if b<=x<=c])
         return
     if problem.supports(0,int,float) and problem.supports(1,int,float):
+        for operation,cue in (
+                ('+', r'add|sum|total|plus'),
+                ('-', r'subtract|difference|minus'),
+                ('*', r'multiply|product|area of.*rectangle'),
+                ('/', r'divide|quotient|ratio'),
+                ('==', r'equal|same'),
+                ('>', r'greater than|larger than'),
+                ('<', r'less than|smaller than'),
+            ):
+            problem.operation(operation,cue)
         for expr, fn, cue in [
-            ('a + b', operator.add, r'add|sum|total|plus'),
-            ('a - b', operator.sub, r'subtract|difference|minus'),
             ('abs(a - b)', lambda a,b: abs(a-b), r'absolute difference|distance'),
-            ('a * b', operator.mul, r'multiply|product|area of.*rectangle'),
-            ('a / b', operator.truediv, r'divide|quotient|ratio'),
             ('a // b', operator.floordiv, r'integer division|floor|quotient'),
             ('a % b', operator.mod, r'remainder|modulo'),
             ('divmod(a,b)', divmod, r'quotient.*remainder'),
@@ -70,9 +76,6 @@ def multi(problem):
             ('a * b / 2', lambda a,b:a*b/2, r'area.*triangle|triangle.*area|base.*height'),
             ('math.hypot(a, b)', math.hypot, r'hypotenuse|euclidean|diagonal|distance'),
             ('2 * (a + b)', lambda a,b:2*(a+b), r'perimeter'),
-            ('a == b', operator.eq, r'equal|same'),
-            ('a > b', operator.gt, r'greater than|larger than'),
-            ('a < b', operator.lt, r'less than|smaller than'),
             ('math.comb(a, b)', lambda a,b:math.comb(limited(a),limited(b)), r'combination|binomial|choose'),
             ('math.perm(a, b)', lambda a,b:math.perm(limited(a,100),limited(b,100)), r'permutation'),
             ('list(range(a, b))', lambda a,b:list(range(a,b)) if b-a<4096 else None, r'from.*to|range'),
