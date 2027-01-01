@@ -426,7 +426,7 @@ class Search:
     def render(self, body):
         aliases = list('abcd'[:self.n])
         imports = []
-        for mod in ('statistics', 'math', 'collections', 'itertools', 're', 'operator'):
+        for mod in ('statistics', 'math', 'collections', 'itertools', 're', 'operator', 'functools'):
             if re.search(r'\b' + mod + r'\.', body):
                 imports.append('import ' + mod)
         defline = f'def {self.name}({", ".join(self.header)}):'

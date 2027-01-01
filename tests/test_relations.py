@@ -70,7 +70,19 @@ class GroundingTests(unittest.TestCase):
             options = candidates('count equal readings',tuple(map(shape,columns)),NUMBER)
             self.assertEqual(options[0].program.run(*columns),2)
             self.assertGreater(options[0].support,options[1].support)
-        self.assertEqual(trained().lessons,35)
+        self.assertEqual(trained().lessons,36)
+
+    def test_bitwise_fold_is_independent_of_grouping(self):
+        g = trained()
+        self.assertEqual(Grammar.identify([[12,10,3],[13,9],[7,7,2,5]],[5,4,7]),['xor'])
+        for phrase in ('xor','bitwise xor','exclusive or'):
+            op, = candidates(phrase,(seq(NUMBER),),NUMBER,g)
+            self.assertEqual(op.program.run([9,2,1]),10)
+            self.assertEqual(op.program.run([]),0)
+            self.assertEqual(op.program.run([-4,1]),-3)
+            with self.assertRaises(TypeError):
+                op.program.run([2.5,3])
+            self.assertFalse(candidates(phrase,(seq(TEXT),),NUMBER,g))
 
 
 class SharedRelationTests(unittest.TestCase):

@@ -1,6 +1,7 @@
 """Typed operations over observations. The evaluator never reads generated code."""
 from dataclasses import dataclass
 from collections import Counter
+from functools import reduce
 import math
 import operator
 import statistics
@@ -134,6 +135,8 @@ def grouped(fn):
 OPS = {
     'size':Operation(SERIES+('mapping',),NUMBER,len,'len(@)'),
     'sum':Operation(ROWS,lambda t:numeric(t,flags=True),sum,'sum(@)'),
+    'xor':Operation(ROWS,numeric,lambda xs:reduce(operator.xor,xs,0),
+                    'functools.reduce(operator.xor, @, 0)'),
     'product':Operation(ROWS,numeric,numeric_product,'math.prod(@)'),
     'mean':Operation(ROWS,numeric,statistics.mean,'statistics.mean(@)'),
     'low':Operation(SERIES,element,min,'min(@)'),

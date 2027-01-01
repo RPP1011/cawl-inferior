@@ -52,6 +52,7 @@
     ]]
   ],
   "contrasts": [
+    [[[12,10,3],[13,9],[7,7,2,5]], [5,4,7], ["xor","bitwise xor","exclusive or"]],
     [[["ash","oak"],["red","red"],["oak","ash"]], [true,false,true], ["unequal","not equal"]],
     [[[false, true], [false, false], [true, true], []], [true, false, true, false], ["any", "some", "at least one"]],
     [[[false, true], [true, true], [false, false], []], [false, true, false, true], ["all", "every", "always"]],
