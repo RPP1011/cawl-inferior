@@ -15,6 +15,32 @@ def search(doc, args='a'):
 
 
 class CompositionTests(unittest.TestCase):
+    def test_numeric_formatting_and_wrappers(self):
+        s = search("""Use a hex numeral with a prefix 'id-'.
+            action(26) # returns "id-1a"
+            action(11) # returns "id-b" """)
+        self.assertIn("'id-' + format(a, 'x')", Planner(SharedWorld()).compose(s))
+        self.assertIsNone(Planner(SharedWorld()).compose(search("""
+            Use hex. action(26) -> "unknown1a" """)))
+
+    def test_guarded_conversion(self):
+        s = search("""If a is less than b, return None. Otherwise floor the midpoint.
+            action(8, 3) -> 5
+            action(3, 9) -> None
+            action(2, 2) -> 2""", 'a, b')
+        code = Planner(SharedWorld()).compose(s)
+        self.assertIn('if a < b', code)
+        self.assertIn('math.floor', code)
+
+    def test_power_predicates(self):
+        s = search("""Test for perfect fourth powers.
+            action(16) -> True
+            action(-16) -> False
+            action(17) -> False""")
+        good = [t for _, t in decompose(s) if fits(t, s.cases)]
+        self.assertEqual([t.run(625) for t in good], [True])
+        self.assertFalse(good[0].run(626))
+
     def test_independent_columns_and_missing_values(self):
         s = search("""Return the smallest odd and largest even readings, default None.
             action([4, 3, 8, 1]) -> (1, 8)

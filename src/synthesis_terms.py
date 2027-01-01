@@ -45,8 +45,8 @@ def guards(s):
                    lambda a, *_: prime(a), 1)
     if s.n >= 2 and s.supports(0, int, float) and s.supports(1, int, float):
         if s.score('greater|exceed|less|larger|smaller|[<>]'):
-            yield Term('a > b', lambda a, b, *_: a > b, 1)
-            yield Term('a < b', lambda a, b, *_: a < b, 1)
+            yield Term('a > b', lambda a, b, *_: a > b, s.score('greater|exceed|larger|>'))
+            yield Term('a < b', lambda a, b, *_: a < b, s.score('less|smaller|<'))
     if s.score('even|odd|parity'):
         values = []
         if s.supports(0, int):
@@ -186,7 +186,96 @@ def branches(s, terms):
 
 def decompose(s):
     terms = list(leaves(s))
+    for t in conversions(s):
+        terms.append(t)
+        yield 'convert', t
+    for t in powers(s):
+        yield 'power', t
+    # A sentinel is a branch result only when explicitly requested.
+    for value in (None, -1, 0):
+        if s.score(rf'\b(?:return|output|yield)s?\s+{str(value).lower()}\b'):
+            terms.append(Term(repr(value), lambda *xs, v=value: v, 1))
     for label, group in [('coordinate', products(s, terms)), ('partition', branches(s, terms))]:
         for t in group:
             if all(re.search(rf'\b{name}\b', t.code) for name in 'abcd'[:s.n]):
                 yield label, t
+
+
+def formatters(s):
+    """A numeral may have a radix prefix and/or explicitly quoted delimiters."""
+    markers = set(re.findall(r"""['"]([a-z0-9_.:!#-]{1,8})['"]""", s.text))
+    wrappers = [('', '')]
+    if len(markers) <= 4 and s.score('prefix|start|begin|suffix|end|surround|wrap'):
+        for x in sorted(markers):
+            wrappers.extend([(x, ''), ('', x), (x, x)])
+    for cue, letter in (('binary|base 2', 'b'), ('hex|base 16', 'x'), ('octal|base 8', 'o')):
+        credit = s.score(cue)
+        if not credit:
+            continue
+        for left, right in wrappers:
+            for spec in (letter, '#'+letter):
+                code = f'format(@, {spec!r})'
+                if left:
+                    code = f'{left!r} + ' + code
+                if right:
+                    code += f' + {right!r}'
+                def render(x, l=left, r=right, fmt=spec):
+                    return l + format(x, fmt) + r
+                yield code, render, credit
+
+
+def conversions(s):
+    if s.n == 1 and s.supports(0, str, int, float):
+        if s.supports(0, str):
+            if not s.score('number|integer|round|float|decimal'):
+                return
+            source = Term('float(a)', float)
+        else:
+            source = Term('a', lambda a: a)
+    elif (s.n == 2 and all(s.supports(i, int, float) for i in (0, 1))
+          and s.score('mean|average|midpoint|middle')):
+        source = Term('((a + b) / 2)', lambda a, b: (a+b)/2, 1)
+        yield source
+    else:
+        return
+    numbers = [source]
+    for cue, code, fn in (
+            ('round|nearest|closest', 'round(@)', round),
+            (r'floor|\bdown\b', 'math.floor(@)', math.floor),
+            (r'ceil|\bup\b', 'math.ceil(@)', math.ceil),
+            ('away from zero|half up', 'int(math.copysign(math.floor(abs(@) + 0.5), @))',
+             lambda x: int(math.copysign(math.floor(abs(x) + 0.5), x)))):
+        if s.score(cue) and not (s.n == 1 and s.supports(0, int)):
+            value = source.map(code, fn, s.score(cue))
+            yield value
+            numbers.append(value)
+    if any(type(y) is str for y in s.target):
+        for number in numbers:
+            for code, fn, credit in formatters(s):
+                yield number.map(code, fn, credit)
+
+
+def powers(s):
+    if not all(s.supports(i, int) for i in range(s.n)):
+        return
+    if all(type(y) is bool for y in s.target):
+        if s.n == 2 and s.score('power|exponent'):
+            for target, base in [('a','b'), ('b','a')]:
+                def holds(a, b, reverse=target=='b'):
+                    n, m = (b, a) if reverse else (a, b)
+                    return any(m**k == n for k in range(abs(n).bit_length()+2))
+                yield Term(f'any({base}**k == {target} for k in range(abs({target}).bit_length()+2))',
+                           holds, 1)
+        if s.n == 1:
+            for degree, cue in enumerate(('squar', 'cub', 'fourth', 'fifth', 'sixth'), 2):
+                if s.score(cue):
+                    def perfect(x, k=degree):
+                        return (k % 2 or x >= 0) and round(abs(x)**(1/k))**k == abs(x)
+                    prefix = '' if degree % 2 else 'a >= 0 and '
+                    yield Term(prefix+f'round(abs(a)**(1/{degree}))**{degree} == abs(a)',
+                               perfect, s.score(cue))
+    if s.n == 2 and s.score(r'\bmod(?:ulo|ulus)?\b|remainder|%'):
+        bases = re.findall(r'\b([0-9]{1,3})\s*(?:\^|\*\*|to the power)', s.text)
+        for base in sorted(set(map(int, bases)))[:4]:
+            yield Term(f'pow({base}, a, b)', lambda a,b,x=base: pow(x,a,b), 1)
+            yield Term(f'pow({base}, b, a)', lambda a,b,x=base: pow(x,b,a), 1)
