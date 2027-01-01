@@ -4,7 +4,7 @@ import ast
 import json
 import re
 
-from compositional_code import infer_header, literal, name_words
+from rulelab.python import infer_header, literal, name_words
 from rulelab.relational.algebra import common, shape
 from spatial import _name
 from world_data import RESERVED

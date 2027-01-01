@@ -6,7 +6,7 @@ and consequences of an explicit caller contract. Predictions are never targets.
 from dataclasses import dataclass
 from itertools import combinations
 
-from compositional_code import equal
+from rulelab.discovery.support import equal
 from rulelab.discovery.review import UNKNOWN, structure
 
 

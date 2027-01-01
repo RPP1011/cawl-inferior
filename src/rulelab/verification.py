@@ -1,5 +1,5 @@
 """Check consequences of a binding. Only labeled observations can eliminate a reading."""
-from compositional_code import equal
+from rulelab.discovery.support import equal
 
 
 UNLABELED = object()

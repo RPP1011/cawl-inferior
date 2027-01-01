@@ -5,7 +5,7 @@ import math
 import operator
 import re
 
-from compositional_code import digits, limited, prime
+from rulelab.discovery.support import digits, limited, prime
 from rulelab.flow.expression import Expr, OPS_FLOW
 from rulelab.relational.algebra import FLAG, TEXT, seq
 from rulelab.composition import apply, arguments, item, primitive, signature

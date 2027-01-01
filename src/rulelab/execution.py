@@ -1,13 +1,11 @@
 """Run interpreted queries against a staged world. Publish mutations after the final step."""
 from copy import copy, deepcopy
 
-import compositional_code
 import shared_world
 import world_data
 from rulelab import unified
 from rulelab.interpreter import Mutation, Query, describe
 from rulelab.planner import Planner
-from rulelab.discovery.planner import Planner as PythonSearch
 
 
 class Execution:
@@ -18,19 +16,18 @@ class Execution:
         self.pending = None
         self.turn = None
         self.plan_store = session.plan_store
-        self.planner = Planner()
 
     def query(self,op,args):
         world = self.world
         if op=='relation':
-            return self.planner.relation(world,args)
+            return Planner(world).relation(world,args)
         if op=='synthesize':
             original,text,parsed,config = args
-            backend = PythonSearch(world,ranking=self.session.ranking,**config)
-            answer = compositional_code.synth(text,planner=backend,parsed=parsed,policy=self.planner)
-            answer,source = self.session.chat.code_answer(text,answer,backend)
+            planner = Planner(world,ranking=self.session.ranking,**config)
+            answer = planner.solve_text(text,parsed)
+            answer,source = self.session.chat.code_answer(text,answer,planner)
             self.turn = original,answer,source
-            state,trace = backend.diagnostic or (backend.world,backend.trace)
+            state,trace = planner.diagnostic or (planner.world,planner.trace)
             response = dict(answer=answer,source=source)
             if trace:
                 self.pending = state

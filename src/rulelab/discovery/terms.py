@@ -9,7 +9,7 @@ from itertools import combinations, product
 import math
 import re
 
-from compositional_code import equal, prime
+from rulelab.discovery.support import equal, prime
 from rulelab.discovery.views import filters
 from rulelab.flow.expression import Expr, Flow
 from rulelab.relational.algebra import FLAG, NUMBER, TEXT

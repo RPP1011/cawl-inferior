@@ -3,8 +3,43 @@ from rulelab.relational.algebra import Type, shape
 from rulelab.binding import bind
 
 
+from itertools import islice
+
+from rulelab.discovery import arguments, collections, numeric, sequence, strings
+from rulelab.discovery.beam import Beam
+from rulelab.discovery.problem import Problem
+from rulelab.discovery.proposals import compositions, proposals
+from rulelab.discovery.ranking import trained
+from rulelab.discovery.terms import Proposal
+from rulelab.python import parse_prompt
+from rulelab.verification import assess
+from world_data import Table
+
+
+def synth(text, *, planner=None, parsed=None):
+    return (planner or Planner()).solve_text(text,parsed)
+
+
 class Planner:
-    """A session's planning policy. Python candidate search is local to a single goal."""
+    """Bind and verify competing programs on a staged world, one query at a time."""
+    def __init__(self,world=None,*,ranking="learned",passes=0,law=None,beam=None):
+        if world is None:
+            from shared_world import SharedWorld
+            world = SharedWorld()
+        self.world = world
+        self.trace = None
+        self.diagnostic = self.selected = None
+        self.ranking = ranking
+        self.passes,self.law = passes,law
+        self.beam = beam
+
+    def solve_text(self,text,parsed=None):
+        try:
+            parsed = parsed or parse_prompt(text)
+            if parsed:
+                return self.synthesize(Problem(parsed))
+        except (ArithmeticError,ValueError,KeyError,TypeError,SyntaxError,IndexError,RecursionError):
+            return None
 
     def bind(self, world, intent, inputs, target, *, params=(), allow_flow=True):
         return bind(world.notebook,intent,inputs,target,params=params,
@@ -15,14 +50,64 @@ class Planner:
         if columns is None:
             return response
         reading = self.bind(world,spec['intent'],tuple(map(shape,columns)),Type(spec['goal']))
-        return world.evaluate_relation(spec,columns,response,reading)
+        return self.evaluate_relation(spec,columns,response,reading)
 
-    def synthesize(self, search, backend):
+    @staticmethod
+    def evaluate_relation(spec,columns,response,interpretation):
+        """Execute the already bound operation on the observed columns."""
+        import json
+        requirements = interpretation.requirements
+        target = interpretation.target
+        response['rulelab'] = interpretation.describe()
+        if requirements:
+            response['requirements'] = requirements.describe()
+            if requirements.bindings:
+                response['grounding'] = requirements.trace()
+        flow = interpretation.flow
+        if flow:
+            chosen = dict(steps=' / '.join(flow.labels))
+            response['trace'] = [chosen]
+        else:
+            options = interpretation.alternatives()
+            response['trace'] = [c.describe() for c in options]
+            if interpretation.variable:
+                from rulelab.verification import assess, UNLABELED
+                for row,branch in zip(response['trace'],options):
+                    row.update(assess(branch.program.run,[(columns,UNLABELED)],
+                                      variable=interpretation.variable,branch=branch))
+                return dict(response,reason='Unresolved '+interpretation.variable+'.')
+            options = [c for c in options if not c.missing]
+            if not options or (len(options)>1 and options[0].support==options[1].support):
+                return dict(response,reason='No unique interpretation.')
+            flow,chosen = options[0].program,options[0].describe()
+        response['rulelab']['expression'] = flow.root.describe()[:512]
+        states = []
+        response.update(obligations=flow.obligations(),states=states)
+        try:
+            value = flow.run(*columns,history=states)
+            if not target.accepts(shape(value)):
+                return dict(response,reason='Result conflicts with the requested type.')
+            json.dumps(value,allow_nan=False)
+        except (ValueError,TypeError,IndexError,ArithmeticError):
+            return dict(response,reason='Operation undefined on observed data.')
+        if 'render' in spec:
+            from rulelab.flow.render import render
+            language = spec['render']
+            try:
+                if language=='javascript' and any(type(x) is not int for x in columns[0]):
+                    raise ValueError('JavaScript rendering requires integer observations.')
+                response[language] = render(flow,language)
+            except ValueError as exc:
+                response['render_error'] = str(exc)
+        return dict(response,answer=value,chosen=chosen)
+
+    def synthesize(self, search):
+        self.trace = self.diagnostic = self.selected = None
         if not search.cases:
-            return search.generate()
-        backend.start_review(search)
+            return self.discover(search)
+        self.start_review(search)
         review = search.review
-        reading = self.bind(backend.world,*backend.signature(search),params=search.params,
+        reading = self.bind(self.world,*self.signature(search),params=search.params,
                             allow_flow=review is not None)
         if review:
             review.encoding = reading.encoding.copy()
@@ -35,22 +120,22 @@ class Planner:
             result = search.render(review.complete)
         elif reading.requirements or reading.variable:
             # A grounded domain constrains every hypothesis, including shortcuts.
-            result = backend.relate(search,reading)
+            result = self.relate(search,reading)
         elif reading.taught:
             # A session instruction takes precedence over a coincidental example fit.
             # A taught Flow is already verified. Review will publish or reject it.
-            result = None if reading.flow else backend.relate(search,reading)
+            result = None if reading.flow else self.relate(search,reading)
         else:
-            result = self.search(search,backend,reading)
+            result = self.search(search,reading)
         if review:
-            if result and backend.selected and backend.trace.get('policy')=='relations':
-                review.verify(search,backend.selected,omissions=False)
-            result = review.finish(backend,search,result)
-        trace = backend.diagnostic[1] if backend.diagnostic else backend.trace
+            if result and self.selected and self.trace.get('policy')=='relations':
+                review.verify(search,self.selected,omissions=False)
+            result = review.finish(self,search,result)
+        trace = self.diagnostic[1] if self.diagnostic else self.trace
         if trace is not None:
             trace['rulelab'] = reading.describe()
             if result:
-                for program in (backend.selected,search.best_program):
+                for program in (self.selected,search.best_program):
                     if program and result==search.render('return '+program.python('abcd')):
                         trace['rulelab']['expression'] = program.root.describe()[:512]
                         break
@@ -61,16 +146,198 @@ class Planner:
                     trace['reason'] = 'The taught expression conflicts with the supplied examples.'
         return result
 
-    @staticmethod
-    def search(search,backend,reading):
+    def search(self,search,reading):
         """Retain the existing bounded search when no explicit lesson forces a path."""
-        result = search.generate()
+        result = self.discover(search)
         if result is None:
-            result = backend(search)
-        if not (backend.trace and backend.trace["exact"]):
-            result = backend.rank(search,result)
+            result = self.bounded(search, proposals)
+        if not (self.trace and self.trace["exact"]):
+            result = self.rank(search,result)
         if result is None:
-            result = backend.compose(search)
+            result = self.compose(search)
         if result is None:
-            result = backend.relate(search,reading)
+            result = self.relate(search,reading)
         return result
+
+    @staticmethod
+    def discover(problem):
+        if problem.n == 1:
+            collections.unary(problem)
+        if problem.n >= 2:
+            arguments.multi(problem)
+        if problem.supports(0, list, tuple, str):
+            sequence.propose(problem)
+        if problem.n == 1 and problem.supports(0, int, float):
+            numeric.numeric(problem)
+        if problem.n == 1 and problem.supports(0, str):
+            strings.string(problem)
+        if problem.cases and (problem.best is None or problem.best[1] < 4.2):
+            try:
+                Beam(problem).search()
+            except (ArithmeticError, ValueError, KeyError, TypeError, IndexError, RecursionError):
+                pass
+        if problem.best is None:
+            return None
+        return problem.render(problem.best[2])
+
+    def start_review(self,search):
+        from rulelab.discovery.review import Review
+        if sum(len(repr(case)) for case in search.cases)<=10000:
+            search.review = Review(search,passes=self.passes,law=self.law,beam=self.beam)
+
+    def compose(self, search):
+        """Last resort for unsolved goals. Preserve ambiguous earlier matches."""
+        if self.trace and self.trace["exact"]:
+            return None
+        return self.bounded(search, compositions)
+
+    @staticmethod
+    def signature(search):
+        from rulelab.relational.algebra import common, shape
+        from rulelab.composition import signature
+        inputs = signature(search.values)
+        goal = common(map(shape,search.target))
+        # Treat identifiers as opaque. A name may accidentally express a
+        # different operation from the description supplied by the caller.
+        intent = search.text.removeprefix(search.name_words+' ')
+        return intent,inputs,goal
+
+    def relate(self, search, interpretation):
+        """Use output types for planning. Keep target values for verification."""
+        requirements = interpretation.requirements
+        if sum(len(repr(item)) for item in search.cases)>10000:
+            if requirements:
+                return self.check(search,[],relations=[],requirements=requirements)
+            return None
+        options = interpretation.alternatives()
+        if not options and not requirements and not interpretation.taught and not interpretation.variable:
+            return None
+        plans = [Proposal.typed(c.program,c.support) for c in options]
+        # An earlier unresolved choice remains inspectable on a failed refinement.
+        earlier = self.world,self.trace
+        source = self.check(search,plans,relations=options,requirements=requirements,
+                            variable=interpretation.variable)
+        if not source and earlier[1] and earlier[1]['exact']:
+            self.world,self.trace = earlier
+        return source
+
+    def __call__(self,search):
+        return self.bounded(search, proposals)
+
+    def bounded(self, search, generate):
+        if sum(len(repr(item)) for item in search.cases) > 10000:
+            return None
+        candidates = {}
+        for index,plan in enumerate(islice(generate(search),129)):
+            if index==128:
+                return None
+            candidates[plan.body] = plan
+        return self.check(search,list(candidates.values())) if candidates else None
+
+    def rank(self,search,incumbent):
+        """An existing answer can only be displaced by a majority first choice
+        that independently verifies every example. The same gate applies in
+        the uniform ablation. A failed refinement keeps the existing answer.
+        """
+        if self.ranking=="disabled" or sum(len(repr(x)) for x in search.cases)>10000:
+            return incumbent
+        model = self.world.operator_policy or trained()
+        ranked = model.rank(search,uniform=self.ranking=="uniform")
+        if not ranked or (incumbent and ranked[0].probability<=0.5):
+            return incumbent
+        _,inputs,_ = self.signature(search)
+        plans,valid = [],[]
+        for r in ranked:
+            try:
+                plans.append(Proposal.typed(r.program.bind(inputs[0]),r.score))
+            except ValueError:
+                if incumbent and not valid:
+                    return incumbent
+                continue
+            valid.append(r)
+        if not plans:
+            return incumbent
+        return self.check(search,plans,ranked=valid,incumbent=incumbent) or incumbent
+
+    def check(self,search,candidates,*,ranked=None,incumbent=None,relations=None,requirements=None,
+              variable=''):
+        examples = [dict(case=i, inputs=repr(args)[:256], expected=repr(target)[:256])
+                    for i,(args,target) in enumerate(search.cases)]
+        rows = []
+        for i,plan in enumerate(candidates):
+            evidence = assess(plan.evaluate,search.cases,variable=variable,
+                              branch=relations[i] if variable else None)
+            rows.append(dict(candidate=i, steps=" / ".join(plan.steps),
+                             support=round(plan.support,4),**evidence))
+            if ranked:
+                rows[-1]["probability"] = round(ranked[i].probability,6)
+            if plan.program:
+                rows[-1]['expression'] = plan.program.root.describe()[:512]
+            if relations:
+                rows[-1]['phrases'] = ' / '.join(relations[i].evidence)[:512]
+                rows[-1]['types'] = ' -> '.join(map(str,relations[i].types))[:512]
+                rows[-1]['semantic'] = not relations[i].missing
+                rows[-1]['missing'] = ', '.join(relations[i].missing)[:512]
+            if (search.review and rows[-1]['matched']==len(search.cases)
+                    and rows[-1].get('semantic',True)):
+                stage = 'relations' if relations else 'ranking' if ranked else 'world'
+                search.review.record(plan.body,plan.evaluate,plan.support,stage,
+                                     binding=evidence.get('binding',''))
+        tables = {name:Table.observe(name,records,"python/synthesis")
+                  for name,records in (("synthesis_examples",examples), ("synthesis_plans",rows))}
+        tables['synthesis_goals'] = (Table.observe('synthesis_goals',[requirements.describe()],
+                                                  'python/synthesis') if requirements else None)
+        tables.update(synthesis_hypotheses=None,synthesis_disagreements=None,
+                      synthesis_obligations=None,synthesis_states=None,
+                      synthesis_rounds=None,synthesis_votes=None,
+                      synthesis_intent=None,synthesis_readings=None,synthesis_words=None,synthesis_phrases=None,
+                      synthesis_derivation=None,synthesis_construction=Table.observe(
+                          'synthesis_construction',[search.construction.summary()],'python/synthesis'))
+        world = self.world.stage(tables=tables)
+        count = world.compute({"op":"count","from":"synthesis_examples"})["answer"]
+        eligible = [["matched","=",count]]
+        if relations is not None:
+            eligible.append(["semantic","=",True])
+        def query(op,field,where):
+            return world.compute({"from":"synthesis_plans","op":op,"field":field,"where":where})
+        if variable:
+            # An undefined competitor still blocks a unique interpretation.
+            eligible = [['status','!=','contradicted'],['semantic','=',True]]
+        else:
+            best = query("max","support",eligible)["answer"]
+            if best is not None:
+                eligible.append(["support","=",best])
+        selection = query("select","candidate",eligible)
+        matches = selection["answer"]
+        trace = dict(revision=world.revision, function=search.name, examples=count,
+                     construction=search.construction.summary(),
+                     considered=len(rows), exact=sum(r["matched"]==count for r in rows),
+                     finalists=matches, selection=selection["graph"])
+        source = None
+        if relations is not None:
+            trace['policy'] = 'relations'
+            trace['rejected_matches'] = [r for r in rows if r['matched']==count and not r['semantic']]
+        if requirements:
+            trace['requirements'] = requirements.describe()
+            if requirements.bindings:
+                trace['grounding'] = requirements.trace()
+        verified = len(matches)==1 and rows[matches[0]]['matched']==count
+        if variable:
+            trace.update(variable=variable,interpretations=rows)
+            if not verified:
+                trace['reason'] = 'No uniquely supported binding for '+variable+'.'
+        if ranked:
+            trace.update(policy=self.ranking, incumbent=bool(incumbent),
+                         first_choice=rows[0], signals=ranked[0].explain())
+        if verified and (not incumbent or matches[0]==0):
+            index = matches[0]
+            plan = candidates[index]
+            source = search.render(plan.body)
+            trace["chosen"] = rows[index]
+            self.selected = plan.program
+            if ranked:
+                trace["signals"] = ranked[index].explain()
+        elif incumbent:
+            trace["retained"] = True
+        self.world, self.trace = world, trace
+        return source

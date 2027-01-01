@@ -4,7 +4,7 @@ from pathlib import Path
 from context import Travel,Notebook,numeric
 from answers import has,cn,card,retrieve,topic,render,format_request
 from rulelab import unified
-import teach, everyday, special, logic, reason, workbench, compositional_code as python_synth, storymath
+import teach, everyday, special, logic, reason, workbench, storymath
 HERE=Path(__file__).resolve().parent
 PYBOT = HERE.parent / 'vendor' / 'pybot'
 HAS_PYBOT = (PYBOT / 'bot' / 'runtime.py').is_file()
@@ -64,7 +64,9 @@ class Chat:
         if len(t)<=10000 and (request:=python_request(t)):
             self.trace=[]
             text,parsed = request
-            answer = python_synth.synth(text,planner=planner,parsed=parsed)
+            from rulelab.planner import Planner
+            planner = planner or Planner()
+            answer = planner.solve_text(text,parsed)
             return self.record(t,*self.code_answer(text,answer,planner))
         return self.dialogue(t)
 

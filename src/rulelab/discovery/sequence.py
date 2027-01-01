@@ -6,7 +6,7 @@ argument scope, key selection, rendering, and evaluation.
 import math
 import re
 
-from compositional_code import Op, digits, fallback_type, prime
+from rulelab.discovery.support import Op, digits, fallback_type, prime
 from rulelab.flow.expression import Expr, Flow, OPS_FLOW
 from rulelab.relational.algebra import FLAG, NUMBER, TEXT, UNKNOWN, seq
 from rulelab.relational.domains import Grouping

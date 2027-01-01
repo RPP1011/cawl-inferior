@@ -5,7 +5,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from itertools import islice
 
-from compositional_code import equal
+from rulelab.discovery.support import equal
 from rulelab.relational.algebra import bounded
 from world_data import Table
 

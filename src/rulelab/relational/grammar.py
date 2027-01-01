@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 import re
 
-from compositional_code import equal
+from rulelab.discovery.support import equal
 from rulelab.relational.algebra import OPS, Program, Step, shape
 from rulelab.relational.domains import learn_domains
 from rulelab import composition
