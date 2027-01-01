@@ -77,6 +77,9 @@ def parse_examples(doc, name, params, defaults=None):
             op = ast.parse('f' + call, mode='eval').body
             if not isinstance(op, ast.Call) or not isinstance(op.func, ast.Name) or op.func.id != 'f':
                 continue
+            supplied = params[:len(op.args)] + [kw.arg for kw in op.keywords]
+            if len(set(supplied)) != len(supplied) or not set(supplied) <= set(params):
+                continue
             args = dict(defaults or {})
             args.update(zip(params, (literal(x) for x in op.args)))
             args.update((kw.arg, literal(kw.value)) for kw in op.keywords)
@@ -119,6 +122,12 @@ def parse_prompt(text):
         doc = doc[3:].split(doc[:3],1)[0].strip()
     defaults_by_name = dict(zip(params[len(params)-len(defaults):], map(literal, node.args.defaults)))
     cases = parse_examples(doc, node.name, params, defaults_by_name)
+    if not cases:
+        # Named arguments in two-line examples can occur in any order.
+        pairs = re.findall(r'(?im)^[ \t]*input\s*:\s*([^\n]+)\n[ \t]*output\s*:\s*([^\n]+)', doc)
+        for inputs, output in pairs[:12]:
+            row = f'{node.name}({inputs}) == {output}'
+            cases.extend(parse_examples(row, node.name, params, defaults_by_name)[:1])
     if not cases:
         # Recover plain example tables, while requiring a literal on both sides.
         for line in doc.splitlines()[:64]:
@@ -293,7 +302,9 @@ class Search:
                 pass
         if self.best is None:
             return None
-        body = self.best[2]
+        return self.render(self.best[2])
+
+    def render(self, body):
         aliases = list('abcd'[:self.n])
         imports = []
         for mod in ('statistics', 'math', 'collections', 'itertools', 're', 'operator'):
@@ -331,7 +342,7 @@ class Search:
             Op('list(dict.fromkeys(a))', lambda a: list(dict.fromkeys(a)), r'dedup|without duplicates|remove duplicates|unique elements'),
             Op('sorted(set(a))', lambda a: sorted(set(a)), r'sorted (?:unique|distinct)|unique sorted'),
             Op('list(itertools.accumulate(a))', lambda a: list(itertools.accumulate(a)), r'prefix sum|running sum|cumulative sum'),
-            Op('list(itertools.accumulate(a, max))', lambda a: list(itertools.accumulate(a, max)), r'running max|largest so far|maximum so far|prefix max'),
+            Op('list(itertools.accumulate(a, max))', lambda a: list(itertools.accumulate(a, max)), r'(?:rolling|running|cumulative|prefix) max|largest so far|maximum so far'),
             Op('a == a[::-1]', lambda a: a == a[::-1], r'palindrom'),
             Op('a[::-1]', lambda a: a[::-1], r'reverse'),
             Op('a[0]', lambda a: a[0], r'first (?:element|character|item)'),
@@ -530,7 +541,7 @@ class Search:
             self.offer(r'(?:normaliz|rescal|scale).*0.*1|unit interval', '[(x - min(a)) / (max(a) - min(a)) for x in a]', lambda a: [(x-min(a))/(max(a)-min(a)) for x in a])
             self.offer(r'even (?:positions|indices|indexes)', 'sum(a[::2])', lambda a: sum(a[::2]))
             self.offer(r'odd (?:positions|indices|indexes)', 'sum(a[1::2])', lambda a: sum(a[1::2]))
-            self.offer(r'prefix|cumulative|running', 'list(itertools.accumulate(a, min))', lambda a: list(itertools.accumulate(a, min)))
+            self.offer(r'prefix|cumulative|running|rolling min', 'list(itertools.accumulate(a, min))', lambda a: list(itertools.accumulate(a, min)))
         if self.n == 2 and nums and self.supports(1, int, float):
             for comparator, op, cue in [('<', operator.lt, r'closer|less than|below'), ('<=', operator.le, r'within|at most|no more than'), ('==', operator.eq, r'equal|exactly')]:
                 expr = f'any(abs(x - y) {comparator} b for x, y in itertools.combinations(a, 2))'
@@ -632,8 +643,14 @@ return factors''', factors, 7, True)
         for xs,out in self.cases:
             if type(out) == int and 0 <= xs[0] <= 5:
                 initial[xs[0]] = out
-        if len(initial) >= 2 and set(initial) == set(range(len(initial))):
-            seeds.insert(0, tuple(initial[i] for i in range(len(initial))))
+        # Stop at the first gap. Later observations test the recurrence, and
+        # must not be copied into its initial state.
+        prefix = []
+        while len(prefix) in initial:
+            prefix.append(initial[len(prefix)])
+        for width in range(2, len(prefix)+1):
+            if any(args[0] >= width for args, _ in self.cases):
+                seeds.insert(0, tuple(prefix[:width]))
         for seed in dict.fromkeys(seeds):
             k = len(seed)
             pattern = r'fibo' if k==2 else (r'tribo' if k==3 else rf'\b{k}\b')
@@ -874,7 +891,7 @@ return sign + (s or '0')""", convert, 7, True)
                 ('[a[i:i+b] for i in range(0, len(a), b)]', lambda a,b:[a[i:i+b] for i in range(0,len(a),b)], r'chunks?|partition|divide into|groups of'),
                 ('[a[i:i+b] for i in range(len(a)-b+1)]', lambda a,b:[a[i:i+b] for i in range(limited(len(a)-b+1))], r'substrings?|windows?|consecutive'),
                 ('sorted(a)[:b]', lambda a,b:sorted(a)[:b], r'smallest|lowest'),
-                ('sorted(a)[-b:]', lambda a,b:sorted(a)[-b:], r'largest|highest|top'),
+                ('sorted(a)[-b:] if b else []', lambda a,b:sorted(a)[-b:] if b else [], r'largest|highest|top|maximum'),
                 ('sorted(a, reverse=True)[:b]', lambda a,b:sorted(a,reverse=True)[:b], r'top|largest|greatest'),
                 ('sorted(a)[b-1]', lambda a,b:sorted(a)[b-1], r'kth smallest|k.th smallest'),
                 ('sorted(a)[-b]', lambda a,b:sorted(a)[-b], r'kth largest|k.th largest'),
