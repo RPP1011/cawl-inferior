@@ -65,6 +65,26 @@ class RuleLabFlowTests(unittest.TestCase):
             out = subprocess.check_output([sys.executable,'-IBS','-'],text=True,input=source,timeout=5)
             self.assertEqual(json.loads(out),expected)
 
+    def test_links_are_local_to_their_comparison_operand(self):
+        prompt = '''def test_limit(entries):
+    """Is dax kel average greater than 17?
+    test_limit([2,2]) == False
+    test_limit([6,6]) == True
+    """'''
+        for reverse in (True,False):
+            s = Session()
+            teach(s,reverse)
+            function = s.submit({'text':prompt})
+            left = table(s,'Is dax kel average greater than 17?', 'flag')
+            right = table(s,'Is the average of squares greater than dax kel average?', 'flag')
+            self.assertEqual(function['trace']['review']['checks'],'11')
+            self.assertEqual(function['trace']['review']['obligations'],left['obligations'])
+            self.assertIs(left['answer'],not reverse)
+            self.assertIs(right['answer'],reverse)
+            self.assertIs(table(s,'Is average followed by square greater than 17?', 'flag')['answer'],False)
+            for gap in ('kel unknown', 'unknown kel', 'kel kel'):
+                self.assertIsNone(table(s,f'Is dax {gap} average greater than 17?', 'flag')['answer'])
+
     def test_context_isolation_extension_and_reset(self):
         s = Session()
         teach(s)

@@ -285,12 +285,18 @@ def whole_check(words,offsets,text,rows,end,series,params,grammar):
     if params:
         plain = plain | {params[0].casefold()}
     def measure(group,begin,stop):
-        covered = {k for r in group for k in r.positions}
-        if (not group or any(words[k] not in plain for k in range(begin,stop) if k not in covered)
-                or any(r.name not in REDUCE|MAPS|FILTERS|set(SCANS)
-                       and not isinstance(grammar.definitions.get(r.name),(Program,Scan)) for r in group)):
+        if not group or any(r.name not in REDUCE|MAPS|FILTERS|set(SCANS)
+                            and not isinstance(grammar.definitions.get(r.name),(Program,Scan)) for r in group):
             return None
         expr = compose([as_term(r,grammar) for r in group],words,grammar,source)
+        # Count only connectors that actually bound operands in this expression.
+        covered = {k for r in group for k in r.positions}
+        for node in expr.walk():
+            if node.binding:
+                for link in node.binding.links:
+                    covered.update(range(*link.span))
+        if any(words[k] not in plain for k in range(begin,stop) if k not in covered):
+            return None
         return expr if expr.type==NUMBER else None
     # Distinguish a modifier of the selected items from a test of the total.
     if any(r.name in FILTERS for r in left) and 'is' not in words[left[-1].stop:cmp.start]:
