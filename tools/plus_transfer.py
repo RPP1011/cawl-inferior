@@ -87,7 +87,7 @@ def trials():
         yield "level",[i+6],levels[i+6]
 
 
-def run(engine, prompts=PROMPTS, cases=trials):
+def run(engine, prompts=PROMPTS, cases=trials, *, matches=None):
     sys.path.insert(0,str(engine.resolve()/"src"))
     from solve import Session
     from world_execution import Sandbox, validate
@@ -107,7 +107,8 @@ def run(engine, prompts=PROMPTS, cases=trials):
             report[name]["total"] += 1
             if name in samples:
                 result = box.call(samples[name],name,{"args":args})
-                if "value" in result and result["value"]==expected and result["before"]==result["after"]:
+                if ("value" in result and result["before"]==result["after"] and
+                        (matches(result["value"],expected) if matches else result["value"]==expected)):
                     report[name]["correct"] += 1
     return dict(commit=commit,results=report,
                 solved=sum(r["correct"]==r["total"] for r in report.values()),total=len(report))
