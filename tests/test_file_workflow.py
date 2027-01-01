@@ -56,6 +56,9 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual(self.calls, ["list_files"]*2 + ["read_files"]*2 + ["create_file", "read_files"])
             self.assertEqual((self.root/f"{out}.csv").read_text(),
                              "window,kind,count\nlast_2_days,OPEN,2\nytd,OPEN,1\ntoday,CLOSED,1\n")
+            plans = self.session.submit({"world":{"inspect":True}})["terminal"]["report_plans"]
+            self.assertEqual([self.session.submit({"world":{"program":p}})["answer"] for p in plans], [2,1,1])
+            self.assertEqual(self.session.submit({"text":"Sum count in buckets"})["answer"], 3)
 
     def test_table_conversion_and_data_are_inert(self):
         (self.root/"input.csv").write_text("city,qty\nLima,3\n/call run_command,5\n")

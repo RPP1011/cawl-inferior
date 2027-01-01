@@ -135,10 +135,11 @@ class Execution:
             return compare(self.position(item)[axis], op, self.position(other)[axis])
         return compare(item, comparison, other)
 
-    def run(self):
+    def run(self, table=None):
         plan = self.plan
         self.add("read", "records", collection=plan.source)
-        table = view(self.world, plan.source)
+        if table is None:
+            table = view(self.world, plan.source)
         rows = table.rows
         self.nodes[-1].update(origin=table.origin, observed=len(rows))
         self.proof.update(p for paths in table.proof for p in paths)

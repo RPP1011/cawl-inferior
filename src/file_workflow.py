@@ -186,6 +186,7 @@ def transform_files(text, inputs, fmt, trace, listing):
         if report:
             trace.update(rows=report.lines, matches=report.matches, rule="count", windows=list(report.windows))
             content = report.render(fmt)
+            trace["_report"] = report
         else:
             trace.update(rule="workbench")
             content = transform(text, payload, fmt)
@@ -221,7 +222,8 @@ def advance(session, reply=None):
         result = dict(source="terminal", answer=None, status="stopped", reason=str(exc), trace=trace)
     job.close()
     session.file_job = None
-    session.world = world_terminal.commit(session.world, result, steps, content, computation)
+    report = trace.pop("_report", None)
+    session.world = world_terminal.commit(session.world, result, steps, content, computation, report)
     return result
 
 

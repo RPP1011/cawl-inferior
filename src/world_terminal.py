@@ -55,7 +55,7 @@ def records(path, content):
     return [v if isinstance(v, dict) else {"value": v} for v in rows]
 
 
-def commit(world, result, steps, content=None, computation=None):
+def commit(world, result, steps, content=None, computation=None, report=None):
     """Record one completed attempt. Distinguish a receipt, verified readback and a passed constraint."""
     trace = result["trace"]
     path = trace.get("output")
@@ -64,10 +64,16 @@ def commit(world, result, steps, content=None, computation=None):
                 output=path if path and len(path) <= 512 else None)
     if computation is not None:
         goal["constraint"] = computation["status"]
-    tables = {"operations": Table.observe("operations", steps, origin), "output": None, "artifacts": None}
+    tables = {"operations": Table.observe("operations", steps, origin),
+              "output": None, "artifacts": None, "buckets": None}
     if content is not None:
         artifact = dict(path=goal["output"], bytes=len(content.encode()), verified=True)
         tables["artifacts"] = Table.observe("artifacts", [artifact], origin)
+        if report:
+            try:
+                tables["buckets"] = Table.observe("buckets", report.buckets, origin)
+            except ValueError:
+                goal["buckets_unavailable"] = True
         try:
             rows = records(path, content)
             if rows is not None:
@@ -78,6 +84,7 @@ def commit(world, result, steps, content=None, computation=None):
     tables["goals"] = Table.observe("goals", [goal], origin)
     state = world.stage(tables=tables)
     state.terminal = dict(goal=goal, execution=deepcopy(computation),
+                          report_plans=report.plans if tables["buckets"] else [],
                           constraints={"exclusive_create": True, "identical_readback": True},
                           observations={k: trace[k] for k in ("files", "rows", "matches", "ocr_chars") if k in trace})
     return state

@@ -5,6 +5,8 @@ from pathlib import PurePosixPath
 import re
 
 import workbench
+from world_data import Table
+from world_program import Execution, Plan
 
 
 ISO = r"\d{4}-\d{2}-\d{2}"
@@ -116,12 +118,22 @@ class CountReport:
             self.matches += 1
 
     def render(self, fmt):
+        # Retain the sufficient statistics, not individual lines or file contents.
+        self.buckets = [dict(day=day.isoformat() if day else None, category=category, count=n)
+                        for (day, category), n in self.totals.items()]
+        table = Table("events", tuple(self.buckets), ())
+        self.plans = []
         rows = []
         for template in self.rows:
             row = template.copy()
             lo, hi = self.windows[row[self.period]] if self.windows else (None, None)
-            row[self.value] = sum(n for (day, category), n in self.totals.items()
-                                  if category == row[self.group] and (lo is None or lo <= day)
-                                  and (hi is None or day <= hi))
+            filters = [("category", "=", row[self.group])]
+            if lo is not None:
+                filters.append(("day", ">=", lo.isoformat()))
+            if hi is not None:
+                filters.append(("day", "<=", hi.isoformat()))
+            plan = Plan("buckets", tuple(filters), "sum", "count")
+            row[self.value] = Execution(None, plan).run(table)
+            self.plans.append(plan.spec())
             rows.append(row)
         return workbench.encode_table(self.columns, rows, fmt) + "\n"
