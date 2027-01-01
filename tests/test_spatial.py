@@ -8,6 +8,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 from solve import Session
+from tools.benchmark_vision import metrics, vqa_score
 
 
 def panels(*rows):
@@ -118,3 +119,12 @@ class SpatialTests(unittest.TestCase):
                               input="".join(json.dumps(x)+"\n" for x in data),
                               text=True, capture_output=True, check=True)
         self.assertEqual([json.loads(x)["answer"] for x in proc.stdout.splitlines()], ["yes", "yes"])
+
+    def test_vqa_consensus_and_coverage(self):
+        for n, expected in enumerate((0, .3, .6, .9, 1, 1)):
+            gold = [{"answer": "two"}]*n + [{"answer": "zero"}]*(10-n)
+            self.assertEqual(vqa_score("2", gold), expected)
+            self.assertEqual(vqa_score(None, gold), 0)
+        scored = metrics([dict(prediction="2", score=.9, ms=2),
+                          dict(prediction=None, score=0, ms=4)])
+        self.assertEqual((scored["score"], scored["coverage"], scored["conditional"]), (.45, .5, .9))
