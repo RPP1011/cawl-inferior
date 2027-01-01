@@ -34,6 +34,17 @@ Cawl answered **Jane Austen**. Its trace classified the question as a person loo
 
 Source attribution makes the extraction auditable. A copied name or date can still be the wrong answer. The system does not resolve all pronouns, verify article claims or reconcile conflicting dates.
 
+## Benchmark results
+
+| Full split | Questions | Unindexed chat exact | Top title exact | Indexed exact | Passage hit at five | Median request |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| NQ-Open validation | 3,610 | 0 | 79 | 151 (4.18%) | 992 (27.48%) | 37.1 ms |
+| WebQuestions test | 2,032 | 0 | 62 | 100 (4.92%) | 857 (42.18%) | 30.0 ms |
+
+The index improved exact match on both splits. **Most predictions were wrong.** The reader proposed 5,546 spans and abstained 96 times. It often retrieved text containing a reference but chose a different name or date. That gap makes evidence selection and abstention important targets for further work. Average token F1 was 6.14% on NQ-Open and 7.98% on WebQuestions. Single-answer set F1 on WebQuestions was 4.21%.
+
+We checked all 5,546 answer spans and all 24,779 passage citations against the local database, covering 19,441 distinct passages. This verifies provenance. See [machine-readable results](../benchmarks/wiki-results.json) for latency distributions, dataset revisions, paired outcomes and checksums.
+
 ## Benchmark protocol
 
 We ran every question from [NQ-Open validation](https://huggingface.co/datasets/google-research-datasets/nq_open/tree/5dd9790a83002ad084ddeb7c420dc716852c6f28/nq_open) and [WebQuestions test](https://huggingface.co/datasets/stanfordnlp/web_questions/tree/0e473cbe21d1e91ec18da343644498be6a3f5454/data). The [runner](../tools/benchmark_wiki.py) reads only the question column during prediction. Each question starts a fresh session. The Wikipedia index is independent of both benchmark files. The baseline used the ordinary `text` request without the optional library. The new system uses the explicit `wiki` request. That comparison measures the combined change in retrieval and answer extraction. The article-title baseline uses the title of the highest ranked evidence row from the same system.

@@ -1,0 +1,104 @@
+{
+  "index": {
+    "articles": 241787,
+    "passages": 695646,
+    "format": 1,
+    "snapshot": "20231101.simple",
+    "sha256": "31bded16768a47c286becd292079122f5d7d4397a17b87d4250a00ccd581e6f0",
+    "index_bytes": 541491200,
+    "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/b04c8d1ceb2f5cd4588862100d08de323dccfbaa/20231101.simple/train-00000-of-00001.parquet",
+    "db_sha256": "b8c4fdfda12ddeac1fda33f258dcbff663b3017a46bbae541a87add2577a1297"
+  },
+  "datasets": {
+    "nq": {
+      "url": "https://huggingface.co/datasets/google-research-datasets/nq_open/resolve/5dd9790a83002ad084ddeb7c420dc716852c6f28/nq_open/validation-00000-of-00001.parquet",
+      "sha256": "b074bed0bccb56fa1551a8ac1c9c51ce89bc11c7fbb6a9c713b2c33a98531e12",
+      "rows": 3610
+    },
+    "webq": {
+      "url": "https://huggingface.co/datasets/stanfordnlp/web_questions/resolve/0e473cbe21d1e91ec18da343644498be6a3f5454/data/test-00000-of-00001.parquet",
+      "sha256": "3c81463f22162f645bdbdc0d501cfee9ad7d31bee819b3226f734523741c9faa",
+      "rows": 2032
+    }
+  },
+  "results": {
+    "nq-chat": {
+      "total": 3610,
+      "answered": 3610,
+      "exact": 0,
+      "em_pct": 0.0,
+      "token_f1_pct": 0.169,
+      "single_answer_set_f1_pct": 0.0,
+      "top_title_exact": 0,
+      "passage_hit_at_5": 0,
+      "mean_ms": 0.974,
+      "median_ms": 0.331,
+      "p95_ms": 2.903
+    },
+    "nq-wiki": {
+      "total": 3610,
+      "answered": 3520,
+      "exact": 151,
+      "em_pct": 4.183,
+      "token_f1_pct": 6.143,
+      "single_answer_set_f1_pct": 3.296,
+      "top_title_exact": 79,
+      "passage_hit_at_5": 992,
+      "mean_ms": 58.156,
+      "median_ms": 37.106,
+      "p95_ms": 178.188
+    },
+    "webq-chat": {
+      "total": 2032,
+      "answered": 2032,
+      "exact": 0,
+      "em_pct": 0.0,
+      "token_f1_pct": 0.164,
+      "single_answer_set_f1_pct": 0.0,
+      "top_title_exact": 0,
+      "passage_hit_at_5": 0,
+      "mean_ms": 0.955,
+      "median_ms": 0.433,
+      "p95_ms": 2.515
+    },
+    "webq-wiki": {
+      "total": 2032,
+      "answered": 2026,
+      "exact": 100,
+      "em_pct": 4.921,
+      "token_f1_pct": 7.979,
+      "single_answer_set_f1_pct": 4.214,
+      "top_title_exact": 62,
+      "passage_hit_at_5": 857,
+      "mean_ms": 50.34,
+      "median_ms": 29.974,
+      "p95_ms": 153.244
+    },
+    "nq-paired": {
+      "index_only": 151,
+      "chat_only": 0,
+      "both": 0,
+      "neither": 3459
+    },
+    "webq-paired": {
+      "index_only": 100,
+      "chat_only": 0,
+      "both": 0,
+      "neither": 1932
+    }
+  },
+  "verified": {
+    "questions": 5642,
+    "answer_spans": 5546,
+    "citations": 24779,
+    "unique_passages": 19441
+  },
+  "measurement": {
+    "implementation": "eee3109713fe6f07abdd55da9553beaac5618f4b",
+    "scope": "Simple English Wikipedia with fresh sessions",
+    "baseline": "text request without optional retrieval library",
+    "score": "Any-reference normalized exact match and best-reference token F1. WebQuestions also has single-answer set F1.",
+    "retrieval": "Reference token sequence in a title or passage among the top five reranked rows.",
+    "clock": "Wall time for Session.submit in milliseconds. CPU shared with concurrent jobs."
+  }
+}
