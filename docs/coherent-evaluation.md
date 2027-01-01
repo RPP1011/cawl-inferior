@@ -1,6 +1,8 @@
 # World program evaluation
 
-## SWE-bench Verified
+## SWE-bench Verified baseline
+
+For the follow-up with Python source facts and repair rules, see the [graded patches and trace examples](source-traces.md).
 
 **No verified issues resolved.** We used the [500-instance test set](https://huggingface.co/datasets/princeton-nlp/SWE-bench_Verified/tree/c104f840cc67f8b6eec6f759ebc8b2693d585d4a) and ran the official SWE-bench 4.1.0 harness locally. All predictions were empty patches. The harness skipped them, so no repository tests ran. These two runs overlap. They should never be added together or presented as a full repository-enabled leaderboard evaluation.
 
