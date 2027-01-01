@@ -26,7 +26,7 @@ def train():
 
 def predict(program, scene, facts, weight):
     session = Session()
-    session.submit({"world":dict(scene=scene, facts=facts)})
+    session.submit({"world":dict(scene=scene, facts=facts) if facts else {"scene":scene}})
     if weight is not None:
         tool = {"type":"function", "function":{"name":"cargo"}}
         request = {"text":"/call cargo", "tools":[tool], "remember":"loads"}
