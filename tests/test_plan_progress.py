@@ -100,6 +100,25 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(r["last_event"]["verification"]["proof"],["/tables/receipts/0"])
         self.assertEqual(self.s.submit({"text":"Count plan_events where op = complete"})["answer"],1)
 
+    def test_dialogue_distinguishes_remaining_from_completed_and_explains_stops(self):
+        def ask(text):
+            return self.s.submit({"text":text})["answer"]
+        self.plan(create=packing())
+        self.finish("Inspect")
+        self.assertIn("Inspect",ask("What have we done on order?"))
+        left=ask("What’s left for order?")
+        self.assertIn("Seal → Dispatch",left)
+        self.assertNotIn("Inspect",left)
+        attempt=self.plan(begin="Seal")["attempt"]
+        self.plan(fail=attempt,evidence="damaged box")
+        self.plan(pause=True)
+        self.assertIn("paused before Seal",ask("What's our progress?"))
+        self.plan(resume=True)
+        answer=ask("Where did we leave off?")
+        self.assertIn("Seal failed",answer)
+        self.assertIn("damaged box",answer)
+        self.assertEqual(self.plan()["done"],1)
+
     def test_replan_suffix_does_not_repeat_completed_effects(self):
         self.observe(payments=True)
         spec=packing()
