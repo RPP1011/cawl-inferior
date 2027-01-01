@@ -6,7 +6,7 @@ from procedure_plan import Action, label
 from tool_calls import NAME
 from world_data import PROGRESS, PROCEDURE, Table, Unknown, identifier, view
 from world_program import field
-from action_semantics import schema as resolved_schema
+from action_semantics import overlapping_roles, schema as resolved_schema
 
 
 class Clarify(ValueError):
@@ -113,6 +113,9 @@ def ground(world, verb, values, vocab, phrase="", prediction=None):
         proof.extend(matches[0])
     if verb in world.models and len(set(values))!=len(values):
         raise Clarify("Learned argument roles need distinct values.",action=verb)
+    if verb in world.models and (overlap:=overlapping_roles(world.models[verb],values)):
+        raise Clarify("An argument overlaps a fixed object in the learned rule.",action=verb,
+                      overlapping=overlap)
     slots={"$"+k:v for k,v in args.items()}
     name=label(" ".join([verb,*args.values()]))
     step={"name":name}

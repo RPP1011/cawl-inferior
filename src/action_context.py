@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from itertools import combinations
 
-from action_semantics import parse
+from action_semantics import overlapping_roles, parse
 from world_data import identifier
 
 ENUMERATE_LIMIT = 10
@@ -75,14 +75,19 @@ def hypotheses(world,name):
     return result
 
 
-def effects(rows, state):
+def effects(rows, state, bindings=()):
     """Agree only on values shared by identity, constant true and constant false effects."""
     success=[r for r in rows if r.after is not None]
     universe=set(state.present|state.absent)
     for r in success:
         universe.update(r.before.present,r.before.absent,r.after.present,r.after.absent)
+    # An object bound in this call appears in the lifted input only as a
+    # variable. A literal occurrence from an older call would count it twice.
+    bound=set(bindings)
     positives,negatives,uncertain=[],[],[]
     for fact in sorted(universe):
+        if bound and bound.intersection(fact.split()):
+            continue
         outcomes=set()
         if not any(r.after.excludes(fact) for r in success):
             outcomes.add(True)
@@ -119,6 +124,9 @@ def predict(world, data):
         return dict(result,status="conflict",reason="Conflicting observations.")
     if not rows:
         return dict(result,reason="No demonstrations for this action.")
+    if overlap:=overlapping_roles(model,slots.values()):
+        return dict(result,reason="An argument overlaps a fixed object in the learned rule.",
+                    overlapping=overlap)
     transfer=bool(query.bindings) and not any(r.bindings==query.bindings for r in rows if r.after is not None)
     identified=req is not None and not any(p["kind"]=="vary_argument" for p in model["probes"])
     # Monotonicity: a subset of a rejected input cannot add a missing prerequisite.
@@ -145,7 +153,7 @@ def predict(world, data):
                     check=bind(unknown),unresolved=bind(possible),
                     alternatives=dict(accept_if_present=bind(compatible),
                                       reject_if_any_absent=bind(req.candidates)))
-    pos,neg,uncertain=effects(rows,state)
+    pos,neg,uncertain=effects(rows,state,slots.values())
     if "relevance" in model:
         from action_scope import estimate
         result.update(estimate(model["relevance"],state,pos,uncertain,bind))

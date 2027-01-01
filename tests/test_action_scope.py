@@ -68,6 +68,29 @@ class LearnedScopeTests(unittest.TestCase):
         self.assertNotEqual(pattern("links p p"),pattern("links p q"))
         self.assertNotEqual(pattern("links $src p"),pattern("links p $src"))
 
+    def test_argument_overlaps_learned_constant_or_old_background(self):
+        r=self.predict(["open hub","ready hub"],item="hub")
+        self.assertEqual(r["status"],"unknown")
+        self.assertEqual(r["overlapping"],["hub"])
+        self.s.submit({"world":{"observe":{"items":[{"id":"hub"}]}}})
+        result=self.s.submit({"procedure":{"initial":["ready hub","open hub"],
+                                           "goal":["done hub"],"use_actions":["scan"]}})
+        self.assertEqual(result["status"],"clarify")
+        p=self.predict(["open hub","ready red","color red"],item="red")
+        self.assertIn("color red",p["uncertain"])
+        self.assertNotIn("color red",p["certain"]["absent"])
+
+    def test_new_effect_stops_a_running_plan(self):
+        goal=dict(use_actions=["scan"],initial=["ready c","open hub"],goal=["done c"])
+        self.s.submit({"plan":{"name":"task","create":goal}})
+        step=self.s.submit({"plan":{"name":"task","begin":"scan c"}})
+        self.s.submit({"world":{"transitions":[transition("change",["ready d","open hub","color green"],
+                                                          ["done d","busy hub"],item="d")]}})
+        self.assertEqual(self.s.submit({"plan":"task"})["status"],"blocked")
+        with self.assertRaises(ValueError):
+            self.s.submit({"plan":{"name":"task","complete":step["attempt"],"evidence":"obsolete"}})
+        self.assertNotIn("done c",self.s.submit({"plan":"task"})["confirmed"])
+
     def test_counterexample_retracts_copy_in_context_and_in_session(self):
         extra={"transitions":[transition("change",["ready d","open hub","color green"],
                                         ["done d","busy hub"],item="d")]}

@@ -48,6 +48,15 @@ class Transition:
     after: Snapshot | None
 
 
+def overlapping_roles(model, values):
+    """A new argument may coincide with a fixed object learned in another role."""
+    if not values:
+        return []
+    names=set(values)
+    relevant=model["candidates"]+model["rules"]["adds"]+model["rules"]["removes"]
+    return sorted({t for fact in relevant for t in fact.split() if t in names})
+
+
 def partition(state):
     """Keep global flags and relations whose every argument is a bound variable."""
     def local(fact):
