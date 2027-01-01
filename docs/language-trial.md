@@ -1,5 +1,9 @@
 # Reading procedures from instructions
 
+This historical trial describes the original reader. Its scores and prediction
+digest require the historical checkout at `8bc31d3`. See the
+[grammar migration comparison](semantics-trial.md) for current results.
+
 ## Evaluation protocol
 
 Use Microsoft's [TaskBench](https://huggingface.co/datasets/microsoft/Taskbench/tree/d12764a8fa650f49f50507a02c3e707c71c67621)

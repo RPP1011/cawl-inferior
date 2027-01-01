@@ -26,6 +26,8 @@ on our [BBH, bAbI, SCAN, SICK, PAWS and HumanEval tests](docs/evaluation.md), it
 
 [Teach the grammar to compose actions and plan around missing evidence](docs/learned-actions.md) or [inspect the paired trials](docs/partial-trial.md).
 
+[Learn prerequisites and effects from transitions](docs/action-semantics.md), [run a complete example](tools/learn_actions_demo.py) or [review the grammar and action results](docs/semantics-trial.md).
+
 [Review nine CPU benchmarks for reasoning, math, programming, translation and long context](docs/base-trial.md).
 
 [Ask questions over Simple English Wikipedia](docs/wikipedia.md) and [follow cited facts across articles](docs/wiki-facts.md).

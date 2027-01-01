@@ -1,7 +1,8 @@
 # From demonstrations to actions
 
-Cawl has two ways to read a procedure. A session with registered action
-schemas uses its **existing grammar notebook** for short instruction strings.
+Cawl now consults the **existing grammar notebook** for plain instructions,
+catalog requests, progress questions and single-tool requests. A session
+with registered action schemas requires a grounded interpretation.
 The notebook learns words, the order of their outputs and which rule takes
 precedence from demonstrations. The planner still uses explicit facts and
 effects. A demonstration of the word “send” cannot prove that anything was
@@ -54,25 +55,59 @@ the question to a source when creating the plan.
   on this path.
 * [The action adapter](../src/world_actions.py) uses declared schemas. Parameters
   have an ordered name, collection and field. A parameter must match one row.
-  Reference it as a separate token such as `$item` inside a fact. `requires`,
-  `adds`, `removes` and an optional `tool` are supplied by the author. These
-  semantics are not inferred from demonstrations. Inspect `action_rules`
+  Reference it as a separate token such as `$item` inside a fact. Supply a
+  tool name if needed. The author can declare `requires`, `adds`, `removes`
+  or [let Cawl learn them from observed transitions](action-semantics.md).
+  Inspect `action_rules`
   for the available definitions and `plan_rules` for their grounded facts.
 * An unknown word, missing argument, duplicate item or undecidable rewrite
   returns `status: clarify` without creating a plan. Teach additional examples
   or supply a better observation and resubmit. The learner works best on
   short, consistently tokenized commands. It can still generalize incorrectly.
-* Registering `world.actions` replaces the schema set for this session.
-  `{"world":{"actions":{}}}` clears it. With no registered schemas the older
-  controlled English reader still uses hand-written patterns. An explicit
-  `catalog` request uses the existing lexical ranker. Progress questions
-  also use a small fixed phrase grammar. A formal `steps` array bypasses
-  instruction reading altogether.
+* Registering `world.actions` replaces the schema set and its transition
+  evidence. `{"world":{"actions":{}}}` clears both. Providing a catalog in
+  this mode requires that every learned action or its tool be offered.
+  A formal `steps` array bypasses instruction reading altogether.
 * Saving a named plan freezes its grounded actions and reading trace. A later
   grammar change cannot reinterpret work in progress. SQLite retains the
   plan and reported answers. It does not persist the session's teaching
   notebook, action registry or observation tables. A grounded identifier is
   historical evidence. Use live checks for conditions that can change.
+  Plans based on learned effects require those models to be available.
+
+## Without a registered action schema
+
+Try the following in a fresh session.
+
+```jsonl
+{"teach":[["lo","scan"],["mi","issue"],["po","file"],["lo before mi","issue scan"],["mi before lo","scan issue"]]}
+{"procedure":{"instructions":"po before lo","catalog":[{"name":"file"},{"name":"scan"}]}}
+{"plan":{"name":"job","create":"po before lo"}}
+{"teach":[["dax","remaining"],["zup","job"],["dax zup","remaining job"]]}
+{"text":"dax zup"}
+```
+
+The examples deliberately reverse the usual meaning of “before”. The first
+two requests for a route yield `scan` followed by `file`. The last question
+asks what remains in `job`. A new teaching set replaces the old one unless
+you specify `extend`. The existing plan keeps its original interpretation.
+
+For a known notebook output, the plain reader treats each output token
+as one step. The catalog reader requires a unique segmentation into offered
+names. Supply schemas for parameterized actions. Without a full rewrite,
+[the span reader](../src/action_grammar.py) can reuse learned order operators
+on longer phrases. Built-in English examples cover sequencing, dependencies,
+guards and progress queries. The same projection code used by the notebook
+learns which parts to copy and in what order. Developers still supply the
+examples and their intent labels. Clause boundaries and vetoes for unresolved
+conditions remain explicit.
+
+The catalog also fits term weights to the offered names and descriptions,
+using [134 inherited lexical examples](../src/catalog_words.tsv) plus session
+teachings. Lexical ranking and type compatibility remain heuristics. Inspect
+the matches and omissions before adopting a workflow. These grammar changes
+concern the planning and tool interfaces. They leave unrelated story, file
+format and source-code readers alone.
 
 ## What happens when the answer could go either way?
 

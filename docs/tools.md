@@ -38,7 +38,8 @@ One call can be outstanding per session. Unknown IDs, duplicate responses, and o
 
 - **Explicit calls** use `/call stock {"product":"blue mugs"}` in the text field. Keep the function in the tools list. The JSON object can be omitted for a zero-argument call.
 - **Phrases** are optional Cawl extensions. Set `patterns` alongside `function` to define up to 16 literal phrases, each with a literal prefix and at most two distinct parameter slots. Matching ignores case, collapses whitespace and trims trailing question and exclamation marks. Captured values retain their case. For exact strings or more fields, use an explicit call. An empty `patterns` list enables explicit calls only.
-- **Built-in phrases** handle `get_weather` or `weather` with `city` or `location`, `calculate` or `calculator` with `expression`, and `search` or `web_search` with `query`. Examples include “Weather in Lisbon”, “Calculate 4 * 7” and “Search for red pandas”. Hosts supply the actual functions.
+- **Taught commands** can emit a tool name followed by one token per required field in schema order. For example, teach `[["dax","lookup"],["blue","24"],["red","35"],["dax blue","lookup 24"]]`. With a single required integer field, “dax red” proposes `lookup` with the value 35. This path checks the offered schema and excludes functions with host patterns. Use a plan for registered actions so that their prerequisites are checked.
+- **Built-in demonstrations** cover `get_weather` or `weather` with `city` or `location`, `calculate` or `calculator` with `expression`, and `search` or `web_search` with `query`. Examples include “Weather in Lisbon”, “Calculate 4 * 7” and “Search for red pandas”. Hosts supply the actual functions.
 - **Other functions** without patterns use English word overlap with the name and description. The matcher can extract labeled numbers, quoted strings, some proper names, enum choices and simple lists. It can misinterpret values or their order. Prefer explicit patterns for predictable behavior. A tie or invalid arguments produce `clarify-tool`. Retry with the complete request and tools. With no match, normal chat handles the text.
 
 Up to 32 functions with 32 parameters each are supported. Function and parameter names start with an ASCII letter or underscore and can contain letters, digits, underscores and hyphens, up to 64 characters. Object parameters support `properties`, `required`, descriptions and `additionalProperties: false`. Undeclared arguments are always rejected. Fields support strings, integers, finite numbers, booleans, scalar enums and one-dimensional arrays of these types. Nested objects and other constraints are unsupported. Schema errors raise `ValueError` in Python and return an error object in the CLI.
@@ -52,6 +53,8 @@ python3 tools/benchmark_tools.py data/bfcl --log data/bfcl-outcomes.jsonl
 ```
 
 This is a local diagnostic. The [script](../tools/benchmark_tools.py) checks file hashes, maps dotted function names and Python type labels to the supported format, and removes default and optional annotations. It gives the planner only the prompt and function definitions. Calls are never executed. Unsupported schemas count against coverage, including cases where a distractor has an unsupported field. The grader compares the original function name and each argument against the listed alternatives. An empty-string alternative permits omission. String case and list order matter. This differs from the official leaderboard evaluator.
+
+These are the original baseline scores. See the [migration comparison](semantics-trial.md) for the current results.
 
 | Split | Cases | Supported | Calls proposed | Correct on all cases |
 |---|---:|---:|---:|---:|
