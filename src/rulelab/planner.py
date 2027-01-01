@@ -10,9 +10,8 @@ from rulelab.discovery.beam import Beam
 from rulelab.discovery.problem import Problem
 from rulelab.discovery.proposals import compositions, proposals
 from rulelab.discovery.ranking import trained
-from rulelab.discovery.terms import Proposal
+from rulelab.proposal import Proposal
 from rulelab.python import parse_prompt
-from rulelab.verification import assess
 from world_data import Table
 
 
@@ -104,7 +103,13 @@ class Planner:
     def synthesize(self, search):
         self.trace = self.diagnostic = self.selected = None
         if not search.cases:
-            return self.discover(search)
+            self.selected = self.discover(search)
+            if self.selected:
+                self.trace = dict(policy='expressions',function=search.name,examples=0,exact=0,
+                                  construction=search.construction.summary(),
+                                  rulelab=dict(expression=self.selected.root.describe()[:512]))
+                return search.render(self.selected.body())
+            return None
         self.start_review(search)
         review = search.review
         reading = self.bind(self.world,*self.signature(search),params=search.params,
@@ -117,7 +122,7 @@ class Planner:
                                         else 'matched flow')
         if reading.flow and review.complete:
             search.construction.complete_flow += 1
-            result = search.render(review.complete)
+            result = reading.flow
         elif reading.requirements or reading.variable:
             # A grounded domain constrains every hypothesis, including shortcuts.
             result = self.relate(search,reading)
@@ -131,20 +136,18 @@ class Planner:
             if result and self.selected and self.trace.get('policy')=='relations':
                 review.verify(search,self.selected,omissions=False)
             result = review.finish(self,search,result)
+        self.selected = result
         trace = self.diagnostic[1] if self.diagnostic else self.trace
         if trace is not None:
             trace['rulelab'] = reading.describe()
             if result:
-                for program in (self.selected,search.best_program):
-                    if program and result==search.render(program.body()):
-                        trace['rulelab']['expression'] = program.root.describe()[:512]
-                        break
+                trace['rulelab']['expression'] = result.root.describe()[:512]
             if reading.flow and '0' in review.checks:
                 trace['conflict'] = dict(failed_examples=[i for i,v in enumerate(review.checks) if v=='0'],
                                          fallback=bool(result))
                 if reading.taught:
                     trace['reason'] = 'The taught expression conflicts with the supplied examples.'
-        return result
+        return search.render(result.body()) if result else None
 
     def search(self,search,reading):
         """Retain the existing bounded search when no explicit lesson forces a path."""
@@ -154,7 +157,7 @@ class Planner:
         if not (self.trace and self.trace["exact"]):
             result = self.rank(search,result)
         if result is None:
-            result = self.compose(search)
+            result = self.compose_plan(search)
         if result is None:
             result = self.relate(search,reading)
         return result
@@ -171,21 +174,24 @@ class Planner:
             numeric.numeric(problem)
         if problem.n == 1 and problem.supports(0, str):
             strings.string(problem)
-        if problem.cases and (problem.best is None or problem.best[1] < 4.2):
+        if problem.cases and (problem.best is None or problem.best.support < 4.2):
             try:
                 Beam(problem).search()
             except (ArithmeticError, ValueError, KeyError, TypeError, IndexError, RecursionError):
                 pass
-        if problem.best is None:
-            return None
-        return problem.render(problem.best[2])
+        return problem.best_program
 
     def start_review(self,search):
         from rulelab.discovery.review import Review
         if sum(len(repr(case)) for case in search.cases)<=10000:
             search.review = Review(search,passes=self.passes,law=self.law,beam=self.beam)
 
-    def compose(self, search):
+    def compose(self,search):
+        """Render a standalone composition request."""
+        plan = self.compose_plan(search)
+        return search.render(plan.body()) if plan else None
+
+    def compose_plan(self, search):
         """Last resort for unsolved goals. Preserve ambiguous earlier matches."""
         if self.trace and self.trace["exact"]:
             return None
@@ -222,7 +228,8 @@ class Planner:
         return source
 
     def __call__(self,search):
-        return self.bounded(search, proposals)
+        plan = self.bounded(search, proposals)
+        return search.render(plan.body()) if plan else None
 
     def bounded(self, search, generate):
         if sum(len(repr(item)) for item in search.cases) > 10000:
@@ -265,14 +272,13 @@ class Planner:
                     for i,(args,target) in enumerate(search.cases)]
         rows = []
         for i,plan in enumerate(candidates):
-            evidence = assess(plan.evaluate,search.cases,variable=variable,
+            evidence = plan.verify(search.cases,variable=variable,
                               branch=relations[i] if variable else None)
             rows.append(dict(candidate=i, steps=" / ".join(plan.steps),
                              support=round(plan.support,4),**evidence))
             if ranked:
                 rows[-1]["probability"] = round(ranked[i].probability,6)
-            if plan.program:
-                rows[-1]['expression'] = plan.program.root.describe()[:512]
+            rows[-1]['expression'] = plan.program.root.describe()[:512]
             if relations:
                 rows[-1]['phrases'] = ' / '.join(relations[i].evidence)[:512]
                 rows[-1]['types'] = ' -> '.join(map(str,relations[i].types))[:512]
@@ -281,7 +287,7 @@ class Planner:
             if (search.review and rows[-1]['matched']==len(search.cases)
                     and rows[-1].get('semantic',True)):
                 stage = 'relations' if relations else 'ranking' if ranked else 'world'
-                search.review.record(plan.body,plan.evaluate,plan.support,stage,
+                search.review.record(plan.program,plan.support,stage,
                                      binding=evidence.get('binding',''))
         tables = {name:Table.observe(name,records,"python/synthesis")
                   for name,records in (("synthesis_examples",examples), ("synthesis_plans",rows))}
@@ -332,7 +338,7 @@ class Planner:
         if verified and (not incumbent or matches[0]==0):
             index = matches[0]
             plan = candidates[index]
-            source = search.render(plan.body)
+            source = plan.program
             trace["chosen"] = rows[index]
             self.selected = plan.program
             if ranked:

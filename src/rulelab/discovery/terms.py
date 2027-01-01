@@ -9,29 +9,12 @@ from itertools import combinations, product
 import math
 import re
 
-from rulelab.discovery.support import equal, prime
+from rulelab.verification import equal
+from rulelab.discovery.support import prime
 from rulelab.discovery.views import filters
 from rulelab.flow.expression import Expr, Flow
 from rulelab.relational.algebra import FLAG, NUMBER, TEXT
 from rulelab.composition import apply, arguments, item, pipeline, primitive, signature
-
-
-@dataclass(frozen=True)
-class Proposal:
-    """Every candidate has a single source for execution, tracing and rendering."""
-    program: Flow
-    support: float
-
-    @property
-    def steps(self):
-        return self.program.labels
-
-    @property
-    def body(self):
-        return self.program.body()
-
-    def evaluate(self,*args):
-        return self.program.run(*args)
 
 
 @dataclass(frozen=True)

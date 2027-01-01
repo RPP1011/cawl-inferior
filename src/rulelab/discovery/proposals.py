@@ -1,9 +1,10 @@
 """Propose bounded projection, permutation and factorization plans."""
-from rulelab.discovery.support import equal
+from rulelab.verification import equal
 from rulelab.flow.expression import Flow
 from rulelab.composition import apply, arguments, primitive, signature
 from rulelab.relational.algebra import seq, element
-from rulelab.discovery.terms import Proposal, decompose
+from rulelab.proposal import Proposal
+from rulelab.discovery.terms import decompose
 from rulelab.discovery.pairs import candidates as pair_plans
 from rulelab.discovery.views import terminals, views
 

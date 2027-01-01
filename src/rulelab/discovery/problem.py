@@ -2,8 +2,12 @@
 from __future__ import annotations
 import re
 from rulelab.construction import Construction
-from rulelab.discovery.support import equal, fallback_type, rx
-from rulelab.python import name_words, render
+from rulelab.composition import apply, arguments, primitive, signature
+from rulelab.flow.expression import Expr, Flow
+from rulelab.proposal import Proposal
+from rulelab.relational.algebra import NUMBER, TEXT, FLAG, UNKNOWN, Type, seq
+from rulelab.discovery.support import fallback_type, rx
+from rulelab.python import name_words, render, slots
 
 
 class Problem:
@@ -14,7 +18,7 @@ class Problem:
         self.n = len(self.params)
         self.values = [xs for xs, _ in self.cases]
         self.target = [y for _, y in self.cases]
-        self.best = self.best_program = None
+        self.best = None
         self.review = None
         self.construction = Construction()
         self.paths = {}
@@ -40,6 +44,16 @@ class Problem:
                     self.out_type = 'str'
 
 
+        annotations = {str:TEXT, int:NUMBER, float:NUMBER, bool:FLAG, list:seq(),
+                       tuple:Type('record'), dict:Type('mapping')}
+        self.inputs = signature(self.values) or tuple(
+            annotations.get(fallback_type(t),UNKNOWN) for t in self.types)
+        self.args = arguments(self.inputs)
+
+    @property
+    def best_program(self):
+        return self.best.program if self.best else None
+
     def score(self, cue):
         if not cue:
             return 0
@@ -53,13 +67,32 @@ class Problem:
         inferred = fallback_type(self.types[i])
         return inferred in types or inferred is None
 
-    def propose(self,flow,cues=(),weight=0):
-        self.add(flow.python('abcd'),flow.run,cues,weight,program=flow)
+    def operation(self,op,cue):
+        """Use the ordinary composer for an operation on the input or a column."""
+        try:
+            if self.n == 1:
+                root = apply(self.args[0],op)
+            else:
+                root = Expr(op,self.args)
+        except ValueError:
+            return
+        self.propose(Flow(root,self.inputs,(op,)),[(cue,5)])
 
-    def add(self, expr, fn, cues=(), weight=0, body=False, *, program=None):
+    def offer(self, pattern, expr, fn, weight=5, body=False):
+        self.leaf(expr,fn,[(pattern,weight)],body=body)
+
+    def leaf(self,expr,fn,cues,weight=0,body=False):
+        """Supply a local operation. A fixed rule cannot return a solution."""
+        label = expr.splitlines()[0][:96]
+        root = primitive(label,self.args,slots(expr,self.n),fn,statements=body)
+        self.propose(Flow(root,self.inputs,(label,)),cues,weight)
+
+    def propose(self,flow,cues=(),weight=0):
         relevance = weight + sum(v * self.score(k) for k, v in cues)
         if not self.target and relevance < 3:
             return
+        expr = flow.python('abcd')
+        body = flow.root.primitive and flow.root.primitive.statements
         if not self.target and not body and self.out_type:
             expected = fallback_type(self.out_type)
             actual = None
@@ -77,24 +110,17 @@ class Problem:
             return
         complexity = len(expr) * 0.009 + expr.count('\n') * .035
         priority = relevance - complexity
-        if self.best and self.best[0] and priority <= self.best[1]:
+        if self.best and self.target and priority <= self.best.support:
             if self.review is None or not self.review.explore():
                 return
-        try:
-            exact = bool(self.target) and all(equal(fn(*args), out) for args, out in self.cases)
-        except (ArithmeticError, ValueError, IndexError, TypeError, KeyError, AttributeError, StopIteration, RecursionError):
-            exact = False
-        if self.target and not exact:
+        plan = Proposal(flow,priority)
+        if self.cases and plan.verify(self.cases,prune=True)['matched']!=len(self.cases):
             return
-        score = exact, priority
-        if self.review and exact:
-            self.review.record(expr if body else 'return '+expr,fn,priority,'expression')
-        if self.best is None or score > self.best[:2]:
-            self.best = exact, priority, expr if body else 'return ' + expr
-            self.best_program = program
-
-    def offer(self, pattern, expr, fn, weight=5, body=False):
-        self.add(expr, fn, [(pattern, weight)], body=body)
+        if self.review and self.cases:
+            self.review.record(flow,priority,'expression')
+        if self.best is None or priority > self.best.support:
+            self.best = plan
+        return True
 
     def render(self,body):
         return render(self,body)

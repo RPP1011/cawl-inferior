@@ -12,7 +12,7 @@ def multi(problem):
         args = ', '.join('abcd'[:problem.n])
         if all(problem.supports(i,int,float) for i in range(problem.n)):
             for spelling, operation, cue in [('max',max,'largest|maximum|greatest'), ('min',min,'minimum|smallest|least'), ('statistics.median',statistics.median,'median|middle')]:
-                offer(cue, f'{spelling}([{args}])', lambda *xs: operation(xs))
+                offer(cue, f'{spelling}([{args}])', lambda *xs,operation=operation: operation(xs))
             offer(r'sum|total', f'sum([{args}])', lambda *xs: sum(xs))
             offer(r'average|mean', f'statistics.mean([{args}])', lambda *xs: statistics.mean(xs))
             offer(r'product|multiply', f'math.prod([{args}])', lambda *xs: math.prod(xs))
@@ -38,7 +38,7 @@ def multi(problem):
                         if places is not None:
                             expr = f'round({expr}, {places})'
                         code = 's = (a+b+c)/2\nif min(a,b,c) <= 0 or s <= max(a,b,c):\n    return -1\nreturn ' + expr
-                        problem.add(code, lambda *xs: area(*xs) if places is None else round(area(*xs),places),
+                        problem.leaf(code, lambda *xs,places=places: area(*xs) if places is None else round(area(*xs),places),
                                  [('area|heron',6),(r'round|decimal' if places==2 else '', 2)], body=True)
             if problem.n == 4:
                 offer(r'distance|euclidean', 'math.hypot(a-c, b-d)',lambda a,b,c,d:math.hypot(a-c,b-d))
@@ -99,13 +99,13 @@ while a:
 return sign + (s or '0')""", convert, 7, True)
         if problem.score(r'between|interval|range|even|odd|prime|divisible'):
             for pred, test, cue in [('x % 2 == 0',lambda x:x%2==0,'even'), ('x % 2 != 0',lambda x:x%2!=0,'odd'), ('x >= 2 and all(x % d for d in range(2, math.isqrt(x)+1))',prime,'prime')]:
-                def filtered(a,b):
+                def filtered(a,b,test=test):
                     limited(abs(b-a), 2048)
                     return [x for x in range(min(a,b),max(a,b)+1) if test(x)]
                 basis = '[x for x in range(min(a, b), max(a, b) + 1) if ' + pred + ']'
-                problem.add(basis, filtered, [(cue,4), ('between|range|interval',2)])
-                problem.add('sum(' + basis + ')', lambda a,b:sum(filtered(a,b)), [(cue,4), ('sum',3)])
-                problem.add('len(' + basis + ')', lambda a,b:len(filtered(a,b)), [(cue,4), ('count|number of',3)])
+                problem.leaf(basis, filtered, [(cue,4), ('between|range|interval',2)])
+                problem.leaf('sum(' + basis + ')', lambda a,b,filtered=filtered:sum(filtered(a,b)), [(cue,4), ('sum',3)])
+                problem.leaf('len(' + basis + ')', lambda a,b,filtered=filtered:len(filtered(a,b)), [(cue,4), ('count|number of',3)])
     if problem.supports(0,list,tuple,str):
         for expr, fn, cue in [
             ('a.count(b)', lambda a,b:a.count(b), r'count|occurrences|number of times|appears'),

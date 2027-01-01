@@ -5,6 +5,9 @@ import builtins
 import operator
 import re
 import textwrap
+from functools import lru_cache
+from io import StringIO
+import tokenize
 
 
 def literal(node):
@@ -241,6 +244,20 @@ def parse_prompt(text):
     cues = (name + ' ' + desc).lower().replace('_', ' ')
     types = [ast.unparse(a.annotation).lower() if a.annotation else '' for a in args]
     return node.name, params, header, types, cues, cases, (sig[3] or '').strip().lower()
+
+
+@lru_cache(maxsize=512)
+def slots(spelling,arity):
+    """Bind local names in internal templates. Quoted strings stay data."""
+    names = 'abcd'[:arity]
+    lines = spelling.replace('@','@@').splitlines(keepends=True)
+    tokens = tokenize.generate_tokens(StringIO(''.join(lines)).readline)
+    for token in reversed(list(tokens)):
+        if token.type==tokenize.NAME and token.string in names and len(token.string)==1:
+            row,col = token.start
+            line = lines[row-1]
+            lines[row-1] = line[:col]+'@'+str(names.index(token.string))+line[col+1:]
+    return ''.join(lines)
 
 
 def render(problem, body):

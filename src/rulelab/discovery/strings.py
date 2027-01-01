@@ -45,11 +45,11 @@ def string(problem):
         brackets(problem)
     if problem.score(r'cipher|shift|rotat|encode|decode|alphabet'):
         for offset in (-1,1,-2,2,-3,3,13):
-            def rotated(a):
+            def rotated(a,offset=offset):
                 return ''.join(chr((ord(x)-97+offset)%26+97) if 'a' <= x <= 'z' else x for x in a)
             code = f"''.join(chr((ord(x) - 97 + ({offset})) % 26 + 97) if 'a' <= x <= 'z' else x for x in a)"
             cue = r'decode|backward' if offset<0 else r'encode|forward'
-            problem.add(code, rotated, [(cue, 2), ('shift|cipher', 2), (rf'\b{abs(offset)}\b', 2)])
+            problem.leaf(code, rotated, [(cue, 2), ('shift|cipher', 2), (rf'\b{abs(offset)}\b', 2)])
     if problem.score(r'words?|digits?|characters?|letters?|upper|lower|vowel|consonant'):
         for rule, fn, cue in [
             ('x.isupper()', str.isupper, 'upper|capital'),
@@ -61,18 +61,18 @@ def string(problem):
         ]:
             if not problem.score(cue):
                 continue
-            problem.add('sum(ord(x) for x in a if ' + rule + ')', lambda a: sum(ord(x) for x in a if fn(x)), [(cue,3), ('ascii|code|ordinal',4)])
-            problem.add('sum(' + rule + ' for x in a)', lambda a: sum(fn(x) for x in a), [(cue,3), (r'count|number of',3)])
-            problem.add("''.join(x for x in a if not (" + rule + '))', lambda a: ''.join(x for x in a if not fn(x)), [(cue, 3), ('remove|exclude|without', 3)])
+            problem.leaf('sum(ord(x) for x in a if ' + rule + ')', lambda a,fn=fn: sum(ord(x) for x in a if fn(x)), [(cue,3), ('ascii|code|ordinal',4)])
+            problem.leaf('sum(' + rule + ' for x in a)', lambda a,fn=fn: sum(fn(x) for x in a), [(cue,3), (r'count|number of',3)])
+            problem.leaf("''.join(x for x in a if not (" + rule + '))', lambda a,fn=fn: ''.join(x for x in a if not fn(x)), [(cue, 3), ('remove|exclude|without', 3)])
     for old, new in re.findall(r"""(?:replace|substitute)\s+(?:all\s+)?["']([^"'\n]{1,16})["']\s+(?:with|by)\s+["']([^"'\n]{0,16})["']""", problem.text):
-        problem.offer('replace|substitute', f'a.replace({old!r}, {new!r})', lambda a: a.replace(old,new), 7)
+        problem.offer('replace|substitute', f'a.replace({old!r}, {new!r})', lambda a,old=old,new=new: a.replace(old,new), 7)
 
 def brackets(problem):
     pairs = [('(',')'), ('[',']'), ('<','>'), ('{','}')]
     for left, right in pairs:
         if not any(left in x[0] or right in x[0] for x in problem.values) and problem.values:
             continue
-        def chunks(s):
+        def chunks(s,left=left,right=right):
             depth, chunk, tallest, groups, peaks = 0, '', 0, [], []
             for ch in s:
                 if ch not in (left,right):
@@ -96,7 +96,7 @@ for ch in a:
         if depth < 0:
             return False
 return depth == 0"""
-        problem.offer(r'balanced|valid|correct|matching', base, lambda a: chunks(a)[0], 6, True)
+        problem.offer(r'balanced|valid|correct|matching', base, lambda a,chunks=chunks: chunks(a)[0], 6, True)
         for mode, expr, cue in [(1,'chunk',r'split|separate|groups'), (2,'tallest',r'depth|nesting|deep')]:
             code = f"""depth = tallest = 0
 chunk = ''
@@ -112,6 +112,6 @@ for ch in a:
         chunk = ''
         tallest = 0
 return result"""
-            problem.offer(cue, code, lambda a: chunks(a)[mode], 7, True)
+            problem.offer(cue, code, lambda a,chunks=chunks,mode=mode: chunks(a)[mode], 7, True)
             if mode == 2:
-                problem.offer('maximum depth|max depth', code.replace('return result','return max(result, default=0)'), lambda a: max(chunks(a)[2],default=0),7,True)
+                problem.offer('maximum depth|max depth', code.replace('return result','return max(result, default=0)'), lambda a,chunks=chunks: max(chunks(a)[2],default=0),7,True)

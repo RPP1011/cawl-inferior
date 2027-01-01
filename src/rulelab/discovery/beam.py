@@ -11,7 +11,8 @@ from rulelab.construction import admit, derivation, promising
 from rulelab.flow.expression import Expr, Flow
 from rulelab.relational.algebra import FLAG, TEXT, common, shape
 from rulelab.composition import apply, arguments, item, pipeline, primitive, signature
-from rulelab.discovery.support import equal, limited, checked_product, prime, digits, rx
+from rulelab.verification import equal
+from rulelab.discovery.support import limited, checked_product, prime, digits, rx
 
 
 # The beam caches observations, credit and provenance for a typed prefix.
@@ -210,11 +211,10 @@ class Beam:
             return
         if self.arity>1 and not all(re.search(r'\b'+x+r'\b',w.code) for x in 'abcd'[1:self.arity]):
             return
-        if not all(equal(w.fn(*args),expected) for args,expected in self.s.cases):
+        # The beam prunes prefixes. Only the shared verifier accepts a program.
+        if not self.s.propose(Flow(w.root,self.inputs),weight=w.reward-.72*w.depth+.4):
             return
         self.best_verified = w
-        # Reuse the same final verification and rendering as the short grammar.
-        self.s.propose(Flow(w.root,self.inputs),weight=w.reward-.72*w.depth+.4)
         if self.s.review:
             self.s.paths['return '+w.code] = derivation(w,self.s.text)
 

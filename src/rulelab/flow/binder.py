@@ -126,7 +126,7 @@ class Term:
 
 def learn_order(grammar,lessons):
     """Test both readings of each unmarked pair with the regular evaluator."""
-    from rulelab.discovery.support import equal
+    from rulelab.verification import equal
     def term(phrase):
         words = phrase.split()
         row, = grammar.read(tuple(words))

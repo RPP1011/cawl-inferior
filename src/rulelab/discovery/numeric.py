@@ -71,8 +71,8 @@ if a > 1:
 return factors''', factors, 7, True)
         for plus in (0, 1):
             end = 'a + 1' if plus else 'a'
-            problem.add(f'[x for x in range(2, {end}) if all(x % d for d in range(2, math.isqrt(x) + 1))]',
-                     lambda a: [x for x in range(2,limited(a)+plus) if prime(x)],
+            problem.leaf(f'[x for x in range(2, {end}) if all(x % d for d in range(2, math.isqrt(x) + 1))]',
+                     lambda a,plus=plus: [x for x in range(2,limited(a)+plus) if prime(x)],
                      [(r'primes?\b', 4), (r'up to|inclusive' if plus else r'less than|below|smaller than', 2)])
     if problem.score(r'fibo|tribo|recurr|sequence|series|previous|preceding|sum of (?:last|the last)'):
         recurrence(problem)
@@ -81,14 +81,14 @@ return factors''', factors, 7, True)
             for offset in (0, 1):
                 for sep, cue in [(' ', 'space'), (', ', 'comma'), ('', 'concatenat')]:
                     end = 'a' if not offset else 'a + 1'
-                    problem.add(f'{sep!r}.join(map(str, range({start}, {end})))', lambda a: sep.join(map(str,range(start,limited(a)+offset))),
+                    problem.leaf(f'{sep!r}.join(map(str, range({start}, {end})))', lambda a,sep=sep,start=start,offset=offset: sep.join(map(str,range(start,limited(a)+offset))),
                              [(cue, 2), ('join|separat|string', 3), (r'from 0|from zero' if start==0 else r'from 1|from one', 1), (r'inclusive' if offset else r'exclusive', 1)])
     if problem.score(r'(?:even|odd).*digits?|digits?.*(?:even|odd)'):
         for p in (0, 1):
             for kind, op in [('count', len), ('sum', sum), ('product', math.prod)]:
                 spelling = {'count':'len', 'sum':'sum', 'product':'math.prod'}[kind]
                 expr = f'{spelling}([int(x) for x in str(abs(a)) if int(x) % 2 == {p}])'
-                problem.add(expr, lambda a: op([x for x in digits(a) if x%2==p]), [('odd' if p else 'even', 3), (kind, 3), ('digit',1)])
+                problem.leaf(expr, lambda a,op=op,p=p: op([x for x in digits(a) if x%2==p]), [('odd' if p else 'even', 3), (kind, 3), ('digit',1)])
         offer(r'even and odd|even.*odd digit', 'tuple(sum(1 for x in str(abs(a)) if int(x) % 2 == p) for p in (0, 1))', lambda a: tuple(sum(x%2==p for x in digits(a)) for p in (0,1)), 8)
 
 def recurrence(problem):
@@ -111,7 +111,7 @@ def recurrence(problem):
         k = len(seed)
         pattern = r'fibo' if k==2 else (r'tribo' if k==3 else rf'\b{k}\b')
         for output, offset in [('vals[a]',1), ('vals[:a]',0), ('vals[:a + 1]',1), ('vals[a - 1]',0)]:
-            def recurrence(a):
+            def recurrence(a,seed=seed,k=k,offset=offset,output=output):
                 limited(a,1000)
                 vals = list(seed)
                 for _ in range(k, a+offset):
@@ -119,4 +119,4 @@ def recurrence(problem):
                 return vals[:a+offset] if ':' in output else vals[a+offset-1]
             body = f'vals = {list(seed)!r}\nfor _ in range({k}, a + {offset}):\n    vals.append(sum(vals[-{k}:]))\nreturn {output}'
             cue = r'first|list' if ':' in output else r'nth|n.th|term|element'
-            problem.add(body, recurrence, [(pattern,4), (r'previous|recurr|preceding',2), (cue,2)], weight=(2 if seed==seeds[0] else 0), body=True)
+            problem.leaf(body, recurrence, [(pattern,4), (r'previous|recurr|preceding',2), (cue,2)], weight=(2 if seed==seeds[0] else 0), body=True)

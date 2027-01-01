@@ -1,24 +1,39 @@
 """Check consequences of a binding. Only labeled observations can eliminate a reading."""
-from rulelab.discovery.support import equal
+import math
+
+
+def equal(x, y):
+    if type(x) in (int, float) and type(y) in (int, float):
+        return math.isclose(x, y, rel_tol=1e-7, abs_tol=1e-7)
+    if type(x) != type(y):
+        return False
+    if type(x) in (list, tuple):
+        return len(x) == len(y) and all(equal(a, b) for a, b in zip(x, y))
+    return x == y
 
 
 UNLABELED = object()
 
 
-def assess(evaluate,cases,*,variable='',branch=None):
+def assess(evaluate,cases,*,variable='',branch=None,history=None,prune=False):
     checks,predictions = [],[]
-    for args,expected in cases:
+    for i,(args,expected) in enumerate(cases):
+        states = [] if history is not None else None
         try:
-            value = evaluate(*args)
+            value = evaluate(*args) if states is None else evaluate(*args,history=states)
             check = '?' if expected is UNLABELED else '1' if equal(value,expected) else '0'
             if variable:
                 predictions.append(repr(value)[:160])
-        except (ArithmeticError,ValueError,IndexError,TypeError,KeyError):
+        except (ArithmeticError,ValueError,IndexError,TypeError,KeyError,AttributeError,StopIteration,RecursionError):
             # A partial operation or a budget limit supplies no counterexample.
             check = '?' if variable else '0'
             if variable:
                 predictions.append('?')
+        if states:
+            history.extend(dict(case=i,**row) for row in states[:64-len(history)])
         checks.append(check)
+        if prune and not variable and check=='0':
+            break
     evidence = dict(checks=''.join(checks),matched=checks.count('1'))
     if not variable:
         return evidence

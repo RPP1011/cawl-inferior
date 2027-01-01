@@ -6,7 +6,7 @@ from rulelab.flow.expression import Expr, Flow
 from rulelab.relational.algebra import NUMBER, TEXT, Type, element, seq
 from rulelab.relational.domains import Grouping
 from rulelab.composition import apply, arguments, item, pipeline, primitive, signature
-from rulelab.discovery.terms import Proposal
+from rulelab.proposal import Proposal
 
 
 def pairs(s,args):

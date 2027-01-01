@@ -6,16 +6,6 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 
-def equal(x, y):
-    if type(x) in (int, float) and type(y) in (int, float):
-        return math.isclose(x, y, rel_tol=1e-7, abs_tol=1e-7)
-    if type(x) != type(y):
-        return False
-    if type(x) in (list, tuple):
-        return len(x) == len(y) and all(equal(a, b) for a, b in zip(x, y))
-    return x == y
-
-
 def limited(n, hi=4096):
     if type(n) is not int or n < 0 or n > hi:
         raise ValueError

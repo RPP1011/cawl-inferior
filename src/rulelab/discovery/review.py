@@ -5,7 +5,8 @@ from copy import deepcopy
 from dataclasses import dataclass
 from itertools import islice
 
-from rulelab.discovery.support import equal
+from rulelab.verification import equal, assess
+from rulelab.flow.expression import Flow
 from rulelab.relational.algebra import bounded
 from world_data import Table
 
@@ -47,11 +48,15 @@ def questions(values):
 
 @dataclass
 class Hypothesis:
-    body: str
+    program: Flow
     stage: str
     support: float
     predictions: tuple
     binding: str = ''
+
+    @property
+    def body(self):
+        return self.program.body()
 
 
 UNKNOWN = object()
@@ -78,7 +83,7 @@ def structure(body):
 
 
 class Review:
-    """Record a frontier without keeping late-bound grammar closures alive."""
+    """Keep exact programs available for review and replay."""
     def __init__(self,search,*,passes=0,law=None,beam=None):
         self.probes = questions(search.values)
         self.passes,self.law = passes,law
@@ -105,24 +110,16 @@ class Review:
         self.flow = flow
         alternatives = flow.alternatives() if omissions else ()
         for missing,plan in [(None,flow),*alternatives]:
-            body = 'return '+plan.python('abcd'[:search.n])
-            checks = []
-            for i,(args,expected) in enumerate(search.cases):
-                states = [] if missing is None else None
-                try:
-                    value = plan.run(*args,history=states)
-                    checks.append('1' if equal(value,expected) else '0')
-                except ERRORS:
-                    checks.append('0')
-                if states:
-                    self.history.extend(dict(case=i,**r) for r in states[:64-len(self.history)])
+            body = plan.body()
+            checks = assess(plan.run,search.cases,
+                            history=self.history if missing is None else None)['checks']
             if missing is None:
-                self.checks = ''.join(checks)
+                self.checks = checks
             if '0' in checks:
                 continue
             self.evidence[structure(body)] = missing or ''
             if body not in self.items:
-                self.record(body,plan.run,0.,'omission' if missing else 'derivation')
+                self.record(plan,0.,'omission' if missing else 'derivation')
             if not missing:
                 self.complete = body
 
@@ -131,22 +128,21 @@ class Review:
             # unrestricted Python synthesis for an already verified reading.
             from rulelab.composition import contrasts
             for rival in contrasts(flow):
-                body = 'return '+rival.python('abcd'[:search.n])
+                body = rival.body()
                 if body not in self.items and all(equal(predict(rival.run,a),y) for a,y in search.cases):
-                    self.record(body,rival.run,0.,'contrast')
+                    self.record(rival,0.,'contrast')
 
     def explore(self):
         self.extra += 1
         return self.extra<=192 and len(self.items)<24
 
-    def record(self,body,fn,support,stage,*,binding=''):
+    def record(self,program,support,stage,*,binding=''):
+        body = program.body()
         old = self.items.get(body)
         if old and old.support>=support:
             return
-        # Some grammar productions close over a loop variable. Call the fixed
-        # evaluator now, while it still corresponds to the offered spelling.
-        predictions = tuple(predict(fn,x) for x in self.probes)
-        self.items[body] = Hypothesis(body,stage,support,predictions,binding)
+        predictions = tuple(predict(program.run,x) for x in self.probes)
+        self.items[body] = Hypothesis(program,stage,support,predictions,binding)
         if len(self.items)>32:
             drop = min(self.items,key=lambda b:(b==getattr(self,'complete',None),
                                                 self.items[b].stage!='expression',
@@ -192,11 +188,11 @@ class Review:
 
     def finish(self,planner,search,answer):
         original = answer
-        preferred = next((h for h in self.items.values() if search.render(h.body)==answer),None)
+        preferred = self.items.get(answer.body()) if answer else None
         certified = self.flow and self.checks and '0' not in self.checks
         if certified and (not preferred or self.evidence.get(structure(preferred.body))!=''):
             preferred = self.items[self.complete]
-            answer = search.render(preferred.body)
+            answer = preferred.program
         elif preferred and self.evidence.get(structure(preferred.body)):
             # A known omission matched while the full interpretation failed.
             # Keep the disagreement inspectable instead of certifying the shortcut.
@@ -216,6 +212,7 @@ class Review:
             items.insert(0,preferred)
         items = items[:16]
         rows = [dict(candidate=i,origin=item.stage,body=item.body[:480],
+                     expression=item.program.root.describe()[:512],
                      **({'binding':item.binding} if item.binding else {}),
                      support=round(item.support,4),selected=item is preferred,matched=len(search.cases),
                      missing=self.evidence.get(structure(item.body),'unverified') if self.flow else '')
@@ -237,7 +234,7 @@ class Review:
                     if all(v is not UNKNOWN and equal(v,example[1])
                            for v,example in zip(items[index].predictions,self.derived)):
                         preferred = items[index]
-                answer = search.render(preferred.body) if preferred else None
+                answer = preferred.program if preferred else None
                 for row in rows:
                     row['selected'] = items[row['candidate']] is preferred
                 loop['revised'] = True
@@ -252,7 +249,10 @@ class Review:
                        synthesis_derivation=path,
                        synthesis_states=self.history)
         if not planner.trace:
-            records.update(synthesis_goals=[],synthesis_plans=[],synthesis_examples=[
+            plans = [dict(candidate=r['candidate'],steps=r['expression'],expression=r['expression'],
+                          support=r['support'],matched=r['matched'],checks='1'*r['matched'])
+                     for r in rows]
+            records.update(synthesis_goals=[],synthesis_plans=plans,synthesis_examples=[
                 dict(case=i,inputs=repr(x)[:256],expected=repr(y)[:256])
                 for i,(x,y) in enumerate(search.cases)])
         elif variable:=planner.trace.get('variable'):

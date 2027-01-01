@@ -99,7 +99,7 @@ class Primitive:
 
     def python(self,args):
         # Substitute once. Neither values nor emitted strings are parsed as rules.
-        return re.sub(r'@(\d+)',lambda m:args[int(m[1])],self.spelling)
+        return re.sub(r'@@|@(\d+)',lambda m:args[int(m[1])] if m[1] else '@',self.spelling)
 
 
 @dataclass(frozen=True)
