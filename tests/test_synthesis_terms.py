@@ -6,6 +6,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"src"))
 from compositional_code import Search, parse_prompt
 from synthesis_terms import decompose, fits
+from synthesis_pairs import candidates
 from world_synthesis import Planner
 from shared_world import SharedWorld
 
@@ -15,6 +16,40 @@ def search(doc, args='a'):
 
 
 class CompositionTests(unittest.TestCase):
+    def test_aligned_neighbors(self):
+        s = search("""Return the absolute gap between adjacent readings.
+            action([1, 4, 0]) -> [3, 4]
+            action([8, 3]) -> [5]""")
+        self.assertIn('zip(a, a[1:])', Planner(SharedWorld()).compose(s))
+        matches = [p for p in candidates(s) if all(p.evaluate(*x)==y for x,y in s.cases)]
+        self.assertEqual([p.evaluate([9,5,6]) for p in matches], [[4,1]])
+
+    def test_scaling(self):
+        s = search("""Normalize each measurement by the total.
+            action([3, 1]) -> [0.75, 0.25]
+            action([1, 1]) -> [0.5, 0.5]""")
+        self.assertIn('scale = sum(a)', Planner(SharedWorld()).compose(s))
+
+    def test_count_groups_with_ties(self):
+        s = search("""Count the least frequent words, keeping all ties.
+            action("red fox red hen") -> {"fox": 1, "hen": 1}
+            action("") -> {}""")
+        planner = Planner(SharedWorld())
+        self.assertIn('min(counts.values()', planner.compose(s))
+        self.assertEqual(planner.trace['chosen']['checks'], '11')
+
+    def test_do_not_extrapolate_a_threshold_from_equal_counts(self):
+        s = search("""List integers with a frequency at least as high as their value.
+            action([2,2,3]) -> [2]
+            action([3,3]) -> []
+            action([1,3]) -> [1]""")
+        self.assertIn('n >= x', Planner(SharedWorld()).compose(s))
+
+    def test_nonnumeric_data_never_multiplied(self):
+        s = search("""Return weighted products by index.
+            action([[4], [1]]) -> [[4], [1]]""")
+        self.assertFalse(any('x*y' in p.body for p in candidates(s)))
+
     def test_numeric_formatting_and_wrappers(self):
         s = search("""Use a hex numeral with a prefix 'id-'.
             action(26) # returns "id-1a"

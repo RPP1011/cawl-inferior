@@ -15,6 +15,14 @@ from synthesis_views import filters
 
 
 @dataclass(frozen=True)
+class Proposal:
+    steps: tuple
+    body: str
+    evaluate: object
+    support: float
+
+
+@dataclass(frozen=True)
 class Term:
     code: str
     run: object
@@ -84,7 +92,8 @@ def leaves(s):
         yield Term('a[::-1]', lambda a: a[::-1], s.score('revers|backward'))
         if s.supports(0, str):
             for name in ('upper', 'lower', 'swapcase', 'strip', 'title'):
-                yield Term(f'a.{name}()', getattr(str, name), s.score('swap|invert|toggle|reverse (?:its |the )?case' if name=='swapcase' else name))
+                cue = 'swap|invert|toggle|reverse (?:its |the )?case' if name=='swapcase' else name
+                yield Term(f'a.{name}()', getattr(str, name), s.score(cue))
         if s.score('sort|order'):
             yield Term('sorted(a)', sorted, 1)
             yield Term('sorted(a, reverse=True)', lambda a: sorted(a, reverse=True), 1)
@@ -113,7 +122,7 @@ def arithmetic(s):
                 for sign, op in [('+', operator.add), ('-', operator.sub)]:
                     yield Term(f'({t.code} {sign} {p.code})',
                                lambda *xs, f=op, l=t, r=p: f(l.run(*xs), r.run(*xs)))
-        # A clamp may share an operand with the outer subtraction.
+        # Clamp a difference at zero.
         for x, y in [(u, v), (v, u)]:
             yield Term(f'max(0, {x.code} - {y.code})',
                        lambda *xs, l=x, r=y: max(0, l.run(*xs)-r.run(*xs)))

@@ -3,12 +3,12 @@
 Every operation has a fixed evaluator over inert data. A world query selects a
 unique best plan that matched *all* observations before Python is rendered.
 """
-from dataclasses import dataclass
 from itertools import islice
 
 from compositional_code import equal
 from operator_policy import trained
-from synthesis_terms import decompose
+from synthesis_terms import Proposal, decompose
+from synthesis_pairs import candidates as pair_plans
 from synthesis_views import terminals, views
 from world_data import Table
 
@@ -16,12 +16,10 @@ STRIDES = ("two|second", "three|third", "four|fourth", "five|fifth",
            "six|sixth", "seven|seventh", "eight|eighth")
 
 
-@dataclass(frozen=True)
-class Proposal:
-    steps: tuple
-    body: str
-    evaluate: object
-    support: float
+def compositions(search):
+    for label, term in decompose(search):
+        yield Proposal((label, term.code), 'return '+term.code, term.run, term.support)
+    yield from pair_plans(search)
 
 
 def reorder(search):
@@ -98,22 +96,16 @@ class Planner:
         """Last resort for unsolved goals. Preserve ambiguous earlier matches."""
         if self.trace and self.trace["exact"]:
             return None
-        if sum(len(repr(x)) for x in search.cases) > 10000:
-            return None
-        plans = {}
-        for index, (label, term) in enumerate(islice(decompose(search), 129)):
-            plans[term.code] = Proposal((label, term.code), 'return '+term.code,
-                                        term.run, term.support)
-            if index == 128:
-                return None
-        if plans:
-            return self.check(search, list(plans.values()))
+        return self.bounded(search, compositions)
 
     def __call__(self,search):
+        return self.bounded(search, proposals)
+
+    def bounded(self, search, generate):
         if sum(len(repr(item)) for item in search.cases) > 10000:
             return None
         candidates = {}
-        for index,plan in enumerate(islice(proposals(search),129)):
+        for index,plan in enumerate(islice(generate(search),129)):
             if index==128:
                 return None
             candidates[plan.body] = plan
