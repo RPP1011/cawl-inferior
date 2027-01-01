@@ -72,7 +72,8 @@ def replay(root,arm='refined',revisions=REVISIONS,*,details=False):
                                 unknown_output=plan.root.type.kind=='unknown'))
             if details:
                 results[-1].update(nodes=[node.op for node in plan.root.walk()],
-                                   expression=plan.root.describe(),primitives=len(primitives))
+                                   expression=plan.root.describe(),primitives=len(primitives),
+                                   spellings=[digest(node.primitive.spelling) for node in primitives])
     if LEGACY.intersection(m.split('.')[0] for m in check_engine(engine)):
         raise ValueError('Imported a retired module')
     return dict(revision=revisions[arm],programs=evidence)

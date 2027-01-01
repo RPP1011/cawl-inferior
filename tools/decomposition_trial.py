@@ -31,6 +31,15 @@ def category(program):
     return 'composed' if steps>=2 else 'atomic'
 
 
+def templates(programs,suites):
+    # Different prompts can use the same rendering, and one rule can emit
+    # multiple spellings. Count each exact template once across the suites.
+    original = {p['spellings'][0] for k in suites for p in programs['before'][k]
+                if p['form']=='single primitive'}
+    current = {s for k in suites for p in programs['refined'][k] for s in p['spellings']}
+    return dict(distinct=len(original),still_selected=len(original & current))
+
+
 def audit(root,suite,score,programs,prior):
     grades = json.loads((root/suite/'grades.json').read_text())['grades']
     verdicts = {(t,h):(base,plus) for t,h,base,plus in grades}
@@ -63,6 +72,7 @@ def audit(root,suite,score,programs,prior):
             result['refined'][level+'_'+label] = tasks
     # Only reporting reads historical ablation membership or verdicts.
     cohort = set(prior['refined_typed']['lost']) & set(prior['refined_trees']['lost'])
+    result['original_spellings'] = templates(programs,[suite])
     records,transitions = [],Counter()
     for task,p in plans['before'].items():
         q = plans['refined'].get(task)
@@ -88,6 +98,7 @@ def results(root):
         programs[arm] = data['programs']
     previous = Path(__file__).resolve().parents[1]/'benchmarks/composition/dependencies.json'
     dependencies = json.loads(previous.read_text())
+    out['original_spellings'] = templates(programs,programs['before'])
     for suite,key in [('he','human'),('mbpp','mbpp')]:
         out[key] = audit(root,suite,scores[key],programs,dependencies[suite])
     out['tables'] = {a:{k:v for k,v in row.items() if k!='by_prompt'}
