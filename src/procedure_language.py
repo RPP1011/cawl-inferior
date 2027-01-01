@@ -1,90 +1,82 @@
-"""Translate short English instructions into dependencies and explicit completion facts."""
-import re
-
+"""Translate taught or demonstration-derived instructions into a procedure."""
+from action_grammar import clauses, folded, tokens, taught
 from procedure_plan import label
-
-PREFIX = re.compile(r"^(?:(?:please|first(?:ly)?|then|next|finally|lastly|after that|"
-                    r"once (?:done|complete)|you (?:must|should)|you)\b[ ,]+)+",re.I)
-SEPARATOR = re.compile(r"(?:\s*[;\n]+\s*|(?<=[.!?])\s+|\s*,?\s*\b(?:and then|then|"
-                       r"after that|next,|finally,)\s+)",re.I)
-UNSUPPORTED = re.compile(r"\b(?:not|never|unless|except|or|if|until|otherwise|without|"
-                         r"while|either|instead|skip|don't|do[n’]t|repeat|parallel)\b",re.I)
+from world_actions import Clarify
 
 
-def clean(text):
-    return PREFIX.sub("",text.strip(" ,.!?")).strip(" ,.!?")
-
-
-def command(text):
-    s=clean(text)
-    if (not s or UNSUPPORTED.search(s) or
-            re.search(r"\b(?:when|before|after|once|requires?|depends on|is|are|was|were)\b",s,re.I)):
-        raise ValueError("Unclear condition or instruction. Specify a check or use structured steps.")
-    return label(s[0].upper()+s[1:])
+# Veto unconsumed constraints. A leftover word cannot authorize an opaque action.
+UNHANDLED=set("not never unless except or if until otherwise without while either instead skip "
+              "don't repeat parallel when before after once require requires is are was were then".split())
 
 
 def read_order(text,conditions):
-    """Split sequence markers, then orient each before/after pair in execution order."""
-    normalized=re.sub(r"(?m)^\s*(?:[-*]|\d+[.)])\s+","",text.strip())
     nodes,links,guards={},{},{}
     tail=None
     lookup={s.casefold():s for s in conditions}
 
-    def add(chunk,clause):
-        action=command(chunk)
-        key=action.casefold()
-        if key not in nodes:
-            nodes[key]=dict(name=action,phrase=clause[:320],rule="instruction")
-        return nodes[key]["name"]
+    def add(chunk,phrase,trace):
+        if not chunk or UNHANDLED.intersection(tokens(folded(chunk))) or "depends on" in folded(chunk):
+            raise ValueError("Unresolved condition or order. Supply a check or structured steps.")
+        action=label(chunk[0].upper()+chunk[1:])
+        node=nodes.setdefault(action.casefold(),dict(name=action,phrase=phrase[:320],rule="instruction"))
+        if trace:
+            node["construction"]=trace
+        return node["name"]
 
-    def gate(clause,action,condition):
-        fact=lookup.get(condition.strip(" ,.!?").casefold())
-        if not fact:
-            raise ValueError("Declare a matching world check or initial fact for "+condition)
-        name=add(action,clause)
-        if fact not in guards.setdefault(name,[]):
-            guards[name].append(fact)
-        return [name],"guard"
-
-    for part in SEPARATOR.split(normalized):
-        phrase=clean(part)
-        if not phrase:
-            continue
+    for phrase,kind,values,_,trace in clauses(text):
         count=len(nodes)
-        if m:=re.fullmatch(r"(?:do not|don't|don’t) (.+?) until (.+)",phrase,re.I):
-            pair,rule=gate(phrase,m[1],m[2])
-        elif m:=re.fullmatch(r"(?:when|once) (.+?),\s*(.+)",phrase,re.I):
-            pair,rule=gate(phrase,m[2],m[1])
-        elif m:=re.fullmatch(r"(.+?) (?:only (?:when|after|once)|when|once) (.+)",phrase,re.I):
-            pair,rule=gate(phrase,m[1],m[2])
-        elif m:=re.fullmatch(r"(before|after) (.+?),\s*(.+)",phrase,re.I):
-            left,right=(m[3],m[2]) if m[1].lower()=="before" else (m[2],m[3])
-            if m[1].lower()=="after" and left.casefold() in lookup:
-                pair,rule=gate(phrase,right,left)
-            else:
-                pair,rule=[add(left,phrase),add(right,phrase)],m[1].lower()
-        elif m:=re.fullmatch(r"(.+?) (before|after|depends on) (.+)",phrase,re.I):
-            left,right=(m[1],m[3]) if m[2].lower()=="before" else (m[3],m[1])
-            if m[2].lower()!="before" and left.casefold() in lookup:
-                pair,rule=gate(phrase,right,left)
-            else:
-                pair,rule=[add(left,phrase),add(right,phrase)],m[2].lower()
+        if kind=="guard" or kind=="dependency" and folded(values[0]) in lookup:
+            a,c=values if kind=="guard" else values[::-1]
+            fact=lookup.get(folded(c))
+            if not fact:
+                raise ValueError("Declare a matching world check or initial fact for "+c)
+            name=add(a,phrase,trace)
+            if fact not in guards.setdefault(name,[]):
+                guards[name].append(fact)
+            pair=[name]
         else:
-            if re.search(r"\b(?:after|before|then)\b",phrase,re.I):
-                raise ValueError("Incomplete ordering instruction.")
-            pair,rule=[add(phrase,phrase)],"sequence"
-            if len(nodes)==count:
+            pair=[add(chunk,phrase,trace) for chunk in values]
+            if kind=="atom" and len(nodes)==count:
                 raise ValueError("Give repeated actions distinct step names.")
-        # Explicit cross-references can be out of order. Never add an edge back to
-        # the start of an existing subgraph just because it is mentioned again.
         if tail and tail!=pair[0] and len(nodes)==count+len(pair):
             links.setdefault((tail,pair[0]),"sequence")
         if len(pair)==2:
             if pair[0]==pair[1]:
                 raise ValueError("An action cannot depend on itself.")
-            links[pair[0],pair[1]]=rule
+            links[pair[0],pair[1]]=kind
         tail=pair[-1]
     return list(nodes.values()),links,guards
+
+
+def taught_order(prediction,catalog,conditions):
+    if not prediction["known"]:
+        raise Clarify("Resolve the ambiguous demonstration.",grammar=prediction)
+    if conditions:
+        raise Clarify("Bind measured conditions to registered action schemas.",grammar=prediction)
+    names=prediction["answer"].split()
+    if catalog is not None:
+        from procedure_catalog import entries
+        offered=[entry[0] for entry in entries(catalog)]
+        if len(set(offered))!=len(offered):
+            raise ValueError("Use distinct catalog names.")
+        # A unique segmentation is required even for names containing spaces.
+        splits={0:[[]]}
+        for i in range(len(names)):
+            if i not in splits:
+                continue
+            for name in offered:
+                words=name.split()
+                j=i+len(words)
+                if names[i:j]==words:
+                    opts=splits.setdefault(j,[])
+                    opts.extend(path+[name] for path in splits[i][:2-len(opts)])
+        if len(splits.get(len(names),[]))!=1:
+            raise Clarify("The learned sequence needs unambiguous offered actions.",grammar=prediction)
+        names=splits[len(names)][0]
+    if not names or len(names)!=len(set(names)):
+        raise Clarify("Use distinct action IDs or explicit argument bindings.",grammar=prediction)
+    nodes=[dict(name=label(name),phrase=prediction["input"][:320],rule="grammar") for name in names]
+    return nodes,dict.fromkeys(zip(names,names[1:]),"grammar"),{}
 
 
 def compile_instructions(data, world=None, *, external=()):
@@ -108,7 +100,10 @@ def compile_instructions(data, world=None, *, external=()):
     if len({s.casefold() for s in conditions})!=len(conditions):
         raise ValueError("Use distinct condition names.")
     unmatched=[]
-    if "catalog" in data:
+    prediction=taught(world,text)
+    if prediction:
+        nodes,links,guards=taught_order(prediction,data.get("catalog"),conditions)
+    elif "catalog" in data:
         from procedure_catalog import match
         nodes,links,guards,unmatched=match(text,data["catalog"],conditions)
     else:
@@ -124,5 +119,7 @@ def compile_instructions(data, world=None, *, external=()):
         steps.append(dict(name=name,requires=needs,adds=[mark]))
     edges=[dict(source=a,target=b,rule=rule) for (a,b),rule in links.items()]
     reading=dict(nodes=nodes,links=edges,guards=guards,unmatched=unmatched)
+    if prediction:
+        reading["grammar"]=prediction
     spec={k:v for k,v in data.items() if k not in ("instructions","catalog")}
     return dict(spec,steps=steps,goal=list(marks.values())),reading

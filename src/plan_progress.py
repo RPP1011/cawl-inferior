@@ -1,6 +1,6 @@
 """Track named plans separately from simulations. Never initiate an external effect."""
 from copy import deepcopy
-import re
+from action_grammar import progress_intent
 import secrets
 import plan_questions
 
@@ -171,14 +171,10 @@ def describe(world,name,run,history=False):
 
 def progress_question(world,text):
     """Read-only dialogue. Ambiguous questions never choose a plan on the user's behalf."""
-    m=re.fullmatch(r"(?P<question>where did we leave off|what(?:'s| is) next|what remains|what do we need to know|"
-                   r"what(?:'s| is) left|what have we (?:done|completed)|"
-                   r"what(?:'s| is) (?:the |our )?progress|show (?:me )?(?:the |our )?progress)"
-                   r"(?: (?:for|on|in) (?:plan )?(?P<plan>[a-z]\w{0,47}))?\??",
-                   text.strip().replace("’","'"),re.I)
-    if not m:
+    match=progress_intent(world,text)
+    if not match:
         return
-    name=m["plan"].lower() if m["plan"] else None
+    intent,name,grammar=match
     if not name and len(world.plans)==1:
         name=next(iter(world.plans))
     if name not in world.plans:
@@ -186,14 +182,14 @@ def progress_question(world,text):
                     plans=sorted(world.plans))
     result=describe(world,name,world.plans[name])
     status,action=result["status"],result["current"]
-    question=m["question"].lower()
+    result["question_grammar"]=grammar
     answer=f"{name} has {result['done']} of {result['total']} steps complete."
     if result["total"] is None or status in ("unreachable","budget") or status=="blocked" and not action:
         unit="step" if result["done"]==1 else "steps"
         answer=f"{name} has completed {result['done']} {unit}."
-    if question.startswith("what have we") and result["completed"]:
+    if intent=="completed" and result["completed"]:
         answer+=" We completed “"+"” → “".join(result["completed"])+"”."
-    listing=question=="what remains" or question.endswith(" left")
+    listing=intent=="remaining"
     if listing and result["remaining"] and status!="cancelled":
         answer+=" Remaining steps are "+" → ".join(result["remaining"])+"."
     if status=="ready":

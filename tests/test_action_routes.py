@@ -1,0 +1,46 @@
+import json
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
+from action_grammar import Lexicon
+from solve import Session
+
+
+def teach(s,swap):
+    rows=[["lo","scan"],["mi","issue"],["po","file"],
+          ["lo before mi","issue scan" if swap else "scan issue"],
+          ["mi before lo","scan issue" if swap else "issue scan"]]
+    assert s.submit({"teach":rows})["accepted"]
+
+
+class RouteTests(unittest.TestCase):
+    def test_copy_order_comes_from_data(self):
+        for output,values in [("send review",("send B","review A")),("review send",("review A","send B"))]:
+            reader=Lexicon([("test","review dax send",output)])
+            rule,pair=reader.match("review A dax send B")
+            self.assertEqual(pair,values)
+
+    def test_plain_and_catalog_follow_opposite_teachings(self):
+        for reverse in (False,True):
+            s=Session()
+            teach(s,reverse)
+            text="po before lo"
+            expected=["file","scan"][::(-1 if reverse else 1)]
+            for data in (text,{"instructions":text,"catalog":[{"name":"file"},{"name":"scan"}]}):
+                r=s.submit({"procedure":data})
+                self.assertEqual(r["answer"],expected)
+                self.assertTrue(r["reading"]["grammar"]["trace"])
+            self.assertEqual(s.submit({"procedure":{"instructions":text,
+                "catalog":[{"name":"file"}]}})["status"],"clarify")
+
+    def test_progress_is_teachable(self):
+        s=Session()
+        s.submit({"plan":{"name":"job","create":"Review. Then publish."}})
+        for meaning in ("remaining","completed"):
+            s.submit({"teach":[["dax",meaning],["zup","job"],["dax zup",meaning+" job"]]})
+            r=s.submit({"text":"dax zup"})
+            self.assertEqual(r["name"],"job")
+            self.assertEqual("Review → Publish" in r["answer"],meaning=="remaining")
+            self.assertTrue(r["question_grammar"]["trace"])
