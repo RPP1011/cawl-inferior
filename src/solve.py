@@ -14,6 +14,7 @@ from rulelab.notebook import Notebook
 from tool_calls import ToolCalls
 import spatial
 import shared_world
+import file_workflow
 
 
 class Session:
@@ -24,6 +25,7 @@ class Session:
         self.chat = Chat()
         self.notebook = Notebook()
         self.tools = ToolCalls()
+        self.file_job = None
         self.scene_command = None
         self.world = shared_world.SharedWorld()
 
@@ -31,6 +33,8 @@ class Session:
         if not isinstance(d,dict):raise ValueError("Expected an object")
         if 'tool_call_id' in d or d.get('role') == 'tool':
             result = self.tools.finish(d)
+            if self.file_job is not None:
+                return file_workflow.advance(self, d)
             command, self.scene_command = self.scene_command, None
             if command is None or result["source"] == "tool_error":
                 return result
@@ -48,6 +52,10 @@ class Session:
             self._reset()
         if self.tools.pending:
             raise ValueError("Return the pending tool result or reset the session.")
+        if 'terminal' in d:
+            if d.keys() - {'terminal', 'reset'}:
+                raise ValueError("Use terminal independently of other requests.")
+            return file_workflow.start(self, d["terminal"])
         if 'world' in d:
             if d.keys() - {"world", "reset"}:
                 raise ValueError("Put scene, facts and question inside world.")

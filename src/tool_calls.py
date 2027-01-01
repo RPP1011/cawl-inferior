@@ -182,6 +182,17 @@ class ToolCalls:
         plan = _select(text, tools)
         if plan is None or "answer" in plan:
             return plan
+        return self._issue(plan)
+
+    def issue(self, tool, arguments):
+        """Validate already typed calls without formatting them as user text."""
+        name, fields, required = _schema(tool)
+        args = _arguments(fields, required, arguments, from_text=False)
+        return self._issue(dict(name=name, arguments=json.dumps(args, ensure_ascii=False, allow_nan=False)))
+
+    def _issue(self, plan):
+        if self.pending:
+            raise ValueError("Return the pending tool result or reset the session.")
         call_id = "call_" + uuid4().hex
         self.pending = (call_id, plan["name"])
         return {"answer": None, "source": "tool_call", "tool_calls": [
