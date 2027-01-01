@@ -59,6 +59,9 @@ class SharedWorld(Grounding):
         state.terminal = self.terminal
         state.tables = self.tables.copy()
         state.last = None
+        if tables and "symbols" in tables:
+            for stale in world_data.TRIAL:
+                state.tables.pop(stale, None)
         for name, table in (tables or {}).items():
             if table is None:
                 state.tables.pop(name, None)

@@ -67,6 +67,11 @@ class Session:
                 raise ValueError("Use wiki independently of other requests.")
             import wiki
             return wiki.request(self, d["wiki"])
+        if "experiment" in d:
+            if d.keys() - {"experiment", "reset"}:
+                raise ValueError("Use experiment independently of other requests.")
+            from world_search import experiment
+            return experiment(self, d["experiment"])
         if "repair" in d:
             from source_repair import propose
             task = d["repair"]

@@ -46,9 +46,11 @@ class Site:
         if changed == self.source.text:
             return None
         compile(changed, self.source.path, "exec", dont_inherit=True)
-        patch = "".join(unified_diff(self.source.text.splitlines(True), changed.splitlines(True),
-                                     "a/"+self.source.path, "b/"+self.source.path))
-        if not patch.endswith("\n"):
+        lines = unified_diff(self.source.text.splitlines(True), changed.splitlines(True),
+                             "a/"+self.source.path, "b/"+self.source.path)
+        patch = "".join(line if line.endswith("\n") else line+"\n\\ No newline at end of file\n"
+                        for line in lines)
+        if not patch:
             return None
         self.state.tables["repairs"] = Table.observe("repairs", rows, "proposal/"+self.source.path)
         return self.state, patch, dict(route=rule, path=self.source.path, scope=self.scope,
