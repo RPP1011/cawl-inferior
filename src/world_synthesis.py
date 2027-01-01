@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from itertools import islice
 
 from compositional_code import equal
+from synthesis_views import terminals, views
 from world_data import Table
 
 STRIDES = ("two|second", "three|third", "four|fourth", "five|fifth",
@@ -53,6 +54,12 @@ def reorder(search):
 
 def proposals(search):
     yield from reorder(search)
+    for view in views(search):
+        for label,expr,finish,score in terminals(search,view):
+            body = f'values = {view.code}\nreturn {expr}'
+            def run(*args,source=view.evaluate,op=finish):
+                return op(source(*args))
+            yield Proposal((*view.steps,label),body,run,view.support+score)
 
 
 class Planner:

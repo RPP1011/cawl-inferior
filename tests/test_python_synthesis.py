@@ -77,3 +77,44 @@ class PlanningTests(unittest.TestCase):
         third = self.session.submit({"text":prompt.replace("adjust([]) => []","adjust([9]) => [1]")})
         self.assertEqual(third["trace"]["exact"],0)
         self.assertEqual(third["source"],"clarify-code")
+
+
+class ViewTests(unittest.TestCase):
+    def test_nested_filter_on_fresh_inputs(self):
+        from synthesis_views import views
+        from compositional_code import Search
+        prompt = '''def review(ids):
+            """Sort numbers with no odd digits.
+            review([13,24,40,3,6]) => [6,24,40]
+            review([107,108,95]) => []
+            """'''
+        s = Search(parse_prompt(prompt))
+        matches = [v for v in views(s) if all(sorted(v.evaluate(*args))==y for args,y in s.cases)]
+        self.assertEqual(len(matches),1)
+        self.assertEqual(matches[0].evaluate([80,9,20,17,0]),[80,20,0])
+
+    def test_split_count_and_filter(self):
+        from solve import Session
+        reply = Session().submit({"text":'''def tags(text, size):
+            """Keep words with exactly size uppercase letters.
+            tags("ABC mice AbC zY", 2) -> ["AbC"]
+            tags("Tea xyz P QR", 1) -> ["Tea", "P"]
+            tags("", 1) -> []
+            """'''})
+        self.assertEqual(reply["source"],"code")
+        self.assertIn("isupper()",reply["answer"])
+
+    def test_default_is_learned_only_on_an_empty_projection(self):
+        from compositional_code import Search
+        from world_synthesis import proposals
+        prompt = '''def collapse(n):
+            """Find the product of even digits. Use -1 for no matches.
+            collapse(248) -> 64
+            collapse(135) -> -1
+            collapse(204) -> 0
+            """'''
+        search = Search(parse_prompt(prompt))
+        fits = [p for p in proposals(search)
+                if all(p.evaluate(*args)==y for args,y in search.cases)]
+        self.assertEqual(len(fits),1)
+        self.assertEqual([fits[0].evaluate(x) for x in (39,0,6258)],[-1,0,96])
