@@ -40,3 +40,17 @@ distractor, a new predicate, an ambiguous correlate and a counterexample
 to learned persistence. This diagnostic is illustrative. It does not
 contribute to the Pyperplan scores. Commit the learner and scoring code
 before running the reserved test.
+
+## Rule audit
+
+After freezing predictions, compare the 256-attempt shared learner with
+the simulator declarations for each distinct grounded action in the held-out
+queries. Report coverage, whether confirmed and possible reads bracket the
+true prerequisites, exact add and delete sets, and how often a model
+promoted to planning is exact. Count every distinct binding once. Several
+bindings may share one schema. Include the counts for which no complete
+success was seen. Check estimate witnesses in the original encoded states.
+
+The earlier task 14 served as a development check. That audit caught a
+spurious absence when an object became an argument and was represented by
+a role. Regression tests cover this case before task 15 is run.
