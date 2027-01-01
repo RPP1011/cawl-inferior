@@ -8,18 +8,20 @@ import subprocess
 import sys
 
 from checked_data import ROOT, tasks
-from benchmark_swe import sources
 
 
 def setup(folder):
     sys.path.insert(0,str(folder/"src"))
     import solve
+    import benchmark_swe
+    sys.path.insert(0,str(folder/"src"))
     if Path(solve.__file__).resolve()!=folder/"src/solve.py":
         raise ValueError("Wrong solver import")
 
 
 def predict(row):
     from solve import Session
+    from benchmark_swe import sources
     files=sources(row,False)
     archive=ROOT/"data/swe-archives"/(row["base_commit"]+".tar.gz")
     reply=Session().submit({"repair":dict(issue=row["problem_statement"],files=files,
