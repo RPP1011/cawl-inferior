@@ -107,7 +107,7 @@ def effects(rows, state):
 def predict(world, data):
     if not isinstance(data,dict) or data.keys()-{"action","before","arguments"}:
         raise ValueError("Predict from an action, its arguments and a before state.")
-    query=parse(dict(data,id="query",applicable=False),world.actions)
+    query,background=parse(dict(data,id="query",applicable=False),world.actions,prediction=True)
     rows,model,req=collect(world,query.action)
     state=query.before
     slots={"$"+k:v for k,v in query.bindings}
@@ -119,14 +119,16 @@ def predict(world, data):
         return dict(result,status="conflict",reason="Conflicting observations.")
     if not rows:
         return dict(result,reason="No demonstrations for this action.")
-    if query.bindings and not any(r.bindings==query.bindings for r in rows if r.after is not None):
-        if req is None or any(p["kind"]=="vary_argument" for p in model["probes"]):
-            return dict(result,reason="Need successful examples with different argument values.")
+    transfer=bool(query.bindings) and not any(r.bindings==query.bindings for r in rows if r.after is not None)
+    identified=req is not None and not any(p["kind"]=="vary_argument" for p in model["probes"])
     # Monotonicity: a subset of a rejected input cannot add a missing prerequisite.
     if state.complete:
         for r in rows:
-            if r.after is None and state.present<=r.before.present:
+            if (r.after is None and (r.bindings==query.bindings or identified)
+                    and state.present<=r.before.present):
                 return dict(result,status="rejected",applicable=False,witness=r.id)
+    if transfer and not identified:
+        return dict(result,reason="Need successful examples with different argument values.")
     if req is None:
         return dict(result,reason="Need a complete successful observation.")
     for witness,missing in req.clauses:
@@ -144,6 +146,9 @@ def predict(world, data):
                     alternatives=dict(accept_if_present=bind(compatible),
                                       reject_if_any_absent=bind(req.candidates)))
     pos,neg,uncertain=effects(rows,state)
+    pos.extend(background.present)
+    neg.extend(background.absent)
     return dict(result,status="applicable",applicable=True,
+                scope=world.actions[query.action].get("scope","full"),
                 after=bind(pos) if state.complete and not uncertain else None,
                 certain=dict(present=bind(pos),absent=bind(neg)),uncertain=bind(uncertain))

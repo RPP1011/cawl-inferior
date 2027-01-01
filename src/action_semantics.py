@@ -48,7 +48,17 @@ class Transition:
     after: Snapshot | None
 
 
-def parse(row, schemas):
+def partition(state):
+    """Keep global flags and relations whose every argument is a bound variable."""
+    def local(fact):
+        return all(t.startswith("$") for t in fact.split()[1:])
+    present=frozenset(filter(local,state.present))
+    absent=frozenset(filter(local,state.absent))
+    return (Snapshot(present,absent,state.complete),
+            Snapshot(state.present-present,state.absent-absent,state.complete))
+
+
+def parse(row, schemas, *, prediction=False):
     if not isinstance(row,dict) or row.keys()-{"id","action","arguments","before","after","applicable"}:
         raise ValueError("Use an observation ID, action, arguments and snapshots.")
     name=identifier(row.get("action"))
@@ -66,8 +76,20 @@ def parse(row, schemas):
     applicable=row.get("applicable",True)
     if type(applicable) is not bool or applicable!=("after" in row):
         raise ValueError("Supply an after state only for an applicable action.")
-    return Transition(label(row.get("id")),name,tuple(sorted(args.items())),
-                      snapshot(row.get("before"),slots),snapshot(row["after"],slots) if applicable else None)
+    before=snapshot(row.get("before"),slots)
+    after=snapshot(row["after"],slots) if applicable else None
+    background=Snapshot(frozenset(),frozenset(),False)
+    if schema.get("scope")=="arguments":
+        if any(f.split()[0].startswith("$") for s in (before,after) if s for f in s.present|s.absent):
+            raise ValueError("Keep predicate symbols distinct from object names.")
+        before,background=partition(before)
+        if after:
+            after,other=partition(after)
+            if (any(other.excludes(f) for f in background.present)
+                    or any(background.excludes(f) for f in other.present)):
+                raise ValueError("A changed fact lies outside the declared action scope.")
+    sample=Transition(label(row.get("id")),name,tuple(sorted(args.items())),before,after)
+    return (sample,background) if prediction else sample
 
 
 def infer(observations):

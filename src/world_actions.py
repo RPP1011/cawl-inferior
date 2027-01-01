@@ -22,8 +22,10 @@ def register(raw):
     rows = []
     for name, schema in raw.items():
         identifier(name)
-        if not isinstance(schema, dict) or schema.keys() - {"parameters","requires","adds","removes","tool"}:
+        if not isinstance(schema, dict) or schema.keys() - {"parameters","requires","adds","removes","tool","scope"}:
             raise ValueError("Use parameters, requires, adds, removes and an optional tool.")
+        if "scope" in schema and schema["scope"]!="arguments":
+            raise ValueError("Use scope 'arguments' only for predicates local to the bound objects.")
         params = schema.get("parameters", [])
         if not isinstance(params, list) or len(params) > 8:
             raise ValueError("Use up to eight ordered parameters.")

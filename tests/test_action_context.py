@@ -135,3 +135,37 @@ class TemporaryContextTests(unittest.TestCase):
         query={"world":{"program":{"op":"sum","field":"qty","from":"orders"}}}
         self.assertEqual(s.submit(dict(query,context={"observe":{"orders":[{"qty":9}]}}))["answer"],9)
         self.assertEqual(s.submit(query)["answer"],2)
+
+
+class ScopeTests(unittest.TestCase):
+    def setUp(self):
+        self.s=Session()
+        p={"name":"item","from":"goods","field":"id"}
+        self.actions={"scan":{"parameters":[p],"scope":"arguments"}}
+        self.s.submit({"world":{"actions":self.actions,"transitions":[
+            transition("a",["new red","idle","locked green"],["checked red","locked green"],item="red"),
+            transition("b",["new blue","idle","route red green"],["checked blue","route red green"],item="blue"),
+            transition("c",["idle"],item="red"),transition("d",["new blue"],item="blue")]}})
+
+    def test_scope_transfers_and_preserves_unrelated_facts(self):
+        query=dict(action="scan",arguments={"item":"amber"},
+                   before=["new amber","idle","locked jade","route amber green"])
+        r=self.s.submit({"world":{"predict_action":query}})
+        self.assertEqual(r["after"],["checked amber","locked jade","route amber green"])
+        rules=self.s.submit({"world":{"action_model":"scan"}})["rules"]
+        self.assertEqual(rules["requires"],["idle","new $item"])
+        self.assertEqual(rules["removes"],["idle","new $item"])
+        self.assertEqual(self.s.submit({"world":{"predict_action":dict(query,before=["idle","new jade"])}})["status"],
+                         "rejected")
+
+    def test_out_of_scope_change_is_rejected_atomically(self):
+        old=self.s.world
+        with self.assertRaisesRegex(ValueError,"outside"):
+            self.s.submit({"world":{"transitions":[transition("bad",["new red","idle"],["checked green"],item="red")]}})
+        self.assertIs(self.s.world,old)
+
+    def test_negative_without_positive_does_not_transfer(self):
+        self.s.submit({"world":{"actions":self.actions,"transitions":[transition("bad",[],item="lamp")]}})
+        for name,answer in [("lamp",False),("hat",None)]:
+            q={"action":"scan","arguments":{"item":name},"before":[]}
+            self.assertIs(self.s.submit({"world":{"predict_action":q}})["applicable"],answer)
