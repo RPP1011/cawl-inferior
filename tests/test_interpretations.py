@@ -6,6 +6,7 @@ import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
 from relations.algebra import FLAG, NUMBER, TEXT, seq
 from relations.search import candidates
+from solve import Session
 
 
 class OpenLayoutTests(unittest.TestCase):
@@ -33,3 +34,66 @@ class OpenLayoutTests(unittest.TestCase):
                      'Count pairs with an odd sum and a negative product'):
             self.assertFalse(candidates(text,(seq(NUMBER),),NUMBER),text)
         self.assertFalse(candidates('Count pairs with odd product',(seq(TEXT),),NUMBER))
+
+
+def request(instruction,examples):
+    lines = '\n'.join(f'    score({x!r}) == {y!r}' for x,y in examples)
+    return {'text':f'def score(xs):\n    """{instruction}\n{lines}\n    """'}
+
+
+class InterpretationTests(unittest.TestCase):
+    def test_consequences_are_queryable_and_labels_choose_each_layout(self):
+        xs = [3,2,3,1,4]
+        for label,layout in [(4,'combinations'),(8,'permutations'),(1,'windows')]:
+            session = Session()
+            r = session.submit(request('Count pairs whose sum is even.',[(xs,label)]))
+            self.assertEqual(r['source'],'code')
+            trace = r['trace']
+            self.assertEqual(trace['rulelab']['variable'],'layout')
+            self.assertEqual(trace['chosen']['binding'],layout)
+            self.assertEqual([p['predictions'] for p in trace['interpretations']],['4','8','1'])
+            self.assertEqual(session.submit({'text':'Select layout from synthesis_goals'})['answer'],[layout])
+            query = 'Select binding from synthesis_plans where status = contradicted'
+            self.assertEqual(len(session.submit({'text':query})['answer']),2)
+
+    def test_tie_generates_a_question_and_another_observation_resolves_it(self):
+        session = Session()
+        prompt = 'Count pairs whose sum is even.'
+        cases = [([1,2],0)]
+        reply = session.submit(request(prompt,cases))
+        self.assertEqual(reply['source'],'clarify-code')
+        votes = reply['trace']['review']['disagreement']
+        self.assertEqual({p['prediction'] for p in votes},{'1','2','0'})
+        self.assertTrue(all(not p['labeled'] for p in votes))
+        self.assertIn('score([1, 0, 1])',reply['answer'])
+        self.assertEqual(session.world.tables['synthesis_goals'].rows[0]['unresolved'],'layout')
+        reply = session.submit(request(prompt,[*cases,([1,0,1],0)]))
+        self.assertEqual(reply['trace']['chosen']['binding'],'windows')
+        self.assertEqual(reply['trace']['chosen']['checks'],'11')
+        self.assertFalse(session.world.tables['synthesis_disagreements'].rows)
+
+    def test_partial_evaluation_is_not_disproof(self):
+        # 46*45 permutations exceed the limit, but 1035 combinations fit.
+        r = Session().submit(request('Count pairs.',[(list(range(46)),1035)]))
+        self.assertEqual(r['source'],'clarify-code')
+        self.assertEqual([p['status'] for p in r['trace']['interpretations']],
+                         ['supported','unresolved','contradicted'])
+        self.assertNotIn('chosen',r['trace'])
+
+    def test_no_match_or_unknown_predicate_cannot_escape_the_goal(self):
+        for prompt in ('Count matching pairs.','Count pairs whose elements oscillate.'):
+            r = Session().submit(request(prompt,[([2,4,6],3)]))
+            self.assertEqual(r['source'],'clarify-code')
+            self.assertNotIn('chosen',r['trace'])
+
+    def test_observation_alone_does_not_label_a_branch(self):
+        intent = 'Count pairs whose product is negative.'
+        s = Session()
+        table = s.submit({'world':{'observe':{'data':[{'v':x} for x in [3,-1,2,6]]},
+                          'relation':{'from':'data','fields':['v'],'intent':intent,'goal':'number'}}})
+        self.assertIsNone(table['answer'])
+        self.assertEqual([p['predictions'] for p in table['trace']],['3','6','2'])
+        self.assertEqual({p['status'] for p in table['trace']},{'unresolved'})
+        code = s.submit(request(intent,[([3,-1,2,6],6)]))
+        self.assertEqual(code['trace']['chosen']['steps'],table['trace'][1]['steps'])
+        self.assertNotIn('synthesis_plans',Session().world.tables)

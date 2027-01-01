@@ -86,6 +86,12 @@ class Chat:
         if answer:
             return answer,'code'
         if planner is not None and planner.trace:
+            if planner.trace.get('variable'):
+                probes = planner.trace.get('review',{}).get('disagreement')
+                if probes:
+                    args = probes[0]['inputs']
+                    call = planner.trace['function']+(args[:-2]+')' if args.endswith(',)') else args)
+                    return f'Several interpretations fit. What should {call} return?', 'clarify-code'
             if planner.trace.get('rulelab',{}).get('taught'):
                 return 'I could not verify the taught operation. Which example or rule should change?', 'clarify-code'
             return 'I could not identify a unique plan that fits the examples. Can you give another input and expected output?', 'clarify-code'

@@ -30,7 +30,7 @@ class Planner:
             review.verify(search,reading.flow)
             review.encoding['route'] = ('contradicted flow' if '0' in review.checks
                                         else 'matched flow')
-        if reading.requirements:
+        if reading.requirements or reading.variable:
             # A grounded domain constrains every hypothesis, including shortcuts.
             result = backend.relate(search,reading)
         elif reading.taught:

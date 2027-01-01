@@ -7,6 +7,7 @@ from itertools import islice
 
 from compositional_code import equal
 from operator_policy import trained
+from rulelab.verification import assess
 from synthesis.terms import Proposal, decompose
 from synthesis.pairs import candidates as pair_plans
 from synthesis.views import terminals, views
@@ -130,7 +131,8 @@ class Planner:
                           c.program.run,c.support) for c in options]
         # An earlier unresolved choice remains inspectable on a failed refinement.
         earlier = self.world,self.trace
-        source = self.check(search,plans,relations=options,requirements=requirements)
+        source = self.check(search,plans,relations=options,requirements=requirements,
+                            variable=interpretation.variable)
         if not source and earlier[1] and earlier[1]['exact']:
             self.world,self.trace = earlier
         return source
@@ -163,20 +165,16 @@ class Planner:
                  for r in ranked]
         return self.check(search,plans,ranked=ranked,incumbent=incumbent) or incumbent
 
-    def check(self,search,candidates,*,ranked=None,incumbent=None,relations=None,requirements=None):
+    def check(self,search,candidates,*,ranked=None,incumbent=None,relations=None,requirements=None,
+              variable=''):
         examples = [dict(case=i, inputs=repr(args)[:256], expected=repr(target)[:256])
                     for i,(args,target) in enumerate(search.cases)]
         rows = []
         for i,plan in enumerate(candidates):
-            checks = []
-            for args,expected in search.cases:
-                try:
-                    match = equal(plan.evaluate(*args), expected)
-                except (ArithmeticError,ValueError,IndexError,TypeError):
-                    match = False
-                checks.append("1" if match else "0")
-            rows.append(dict(candidate=i, steps=" / ".join(plan.steps), matched=checks.count("1"),
-                             checks="".join(checks), support=round(plan.support,4)))
+            evidence = assess(plan.evaluate,search.cases,variable=variable,
+                              branch=relations[i] if variable else None)
+            rows.append(dict(candidate=i, steps=" / ".join(plan.steps),
+                             support=round(plan.support,4),**evidence))
             if ranked:
                 rows[-1]["probability"] = round(ranked[i].probability,6)
             if relations:
@@ -187,7 +185,8 @@ class Planner:
             if (search.review and rows[-1]['matched']==len(search.cases)
                     and rows[-1].get('semantic',True)):
                 stage = 'relations' if relations else 'ranking' if ranked else 'world'
-                search.review.record(plan.body,plan.evaluate,plan.support,stage)
+                search.review.record(plan.body,plan.evaluate,plan.support,stage,
+                                     binding=evidence.get('binding',''))
         tables = {name:Table.observe(name,records,"python/synthesis")
                   for name,records in (("synthesis_examples",examples), ("synthesis_plans",rows))}
         tables['synthesis_goals'] = (Table.observe('synthesis_goals',[requirements.describe()],
@@ -205,9 +204,13 @@ class Planner:
             eligible.append(["semantic","=",True])
         def query(op,field,where):
             return world.compute({"from":"synthesis_plans","op":op,"field":field,"where":where})
-        best = query("max","support",eligible)["answer"]
-        if best is not None:
-            eligible.append(["support","=",best])
+        if variable:
+            # An undefined competitor still blocks a unique interpretation.
+            eligible = [['status','!=','contradicted'],['semantic','=',True]]
+        else:
+            best = query("max","support",eligible)["answer"]
+            if best is not None:
+                eligible.append(["support","=",best])
         selection = query("select","candidate",eligible)
         matches = selection["answer"]
         trace = dict(revision=world.revision, function=search.name, examples=count,
@@ -222,10 +225,15 @@ class Planner:
             trace['requirements'] = requirements.describe()
             if requirements.bindings:
                 trace['grounding'] = requirements.trace()
+        verified = len(matches)==1 and rows[matches[0]]['matched']==count
+        if variable:
+            trace.update(variable=variable,interpretations=rows)
+            if not verified:
+                trace['reason'] = 'No uniquely supported binding for '+variable+'.'
         if ranked:
             trace.update(policy=self.ranking, incumbent=bool(incumbent),
                          first_choice=rows[0], signals=ranked[0].explain())
-        if len(matches)==1 and (not incumbent or matches[0]==0):
+        if verified and (not incumbent or matches[0]==0):
             index = matches[0]
             plan = candidates[index]
             source = search.render(plan.body)

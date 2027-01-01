@@ -309,6 +309,12 @@ class SharedWorld(Grounding):
             response['render_error'] = 'Only numeric flows can be rendered here.'
         options = interpretation.alternatives()
         response['trace'] = [c.describe() for c in options]
+        if interpretation.variable:
+            from rulelab.verification import assess, UNLABELED
+            for row,branch in zip(response['trace'],options):
+                row.update(assess(branch.program.run,[(columns,UNLABELED)],
+                                  variable=interpretation.variable,branch=branch))
+            return dict(response,reason='Unresolved '+interpretation.variable+'.')
         options = [c for c in options if not c.missing]
         if not options or (len(options)>1 and options[0].support==options[1].support):
             return dict(response,reason='No unique interpretation.')

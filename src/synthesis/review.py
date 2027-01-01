@@ -50,6 +50,7 @@ class Hypothesis:
     stage: str
     support: float
     predictions: tuple
+    binding: str = ''
 
 
 UNKNOWN = object()
@@ -127,14 +128,14 @@ class Review:
         self.extra += 1
         return self.extra<=192 and len(self.items)<24
 
-    def record(self,body,fn,support,stage):
+    def record(self,body,fn,support,stage,*,binding=''):
         old = self.items.get(body)
         if old and old.support>=support:
             return
         # Some grammar productions close over a loop variable. Call the fixed
         # evaluator now, while it still corresponds to the offered spelling.
         predictions = tuple(predict(fn,x) for x in self.probes)
-        self.items[body] = Hypothesis(body,stage,support,predictions)
+        self.items[body] = Hypothesis(body,stage,support,predictions,binding)
         if len(self.items)>32:
             drop = min(self.items,key=lambda b:(b==getattr(self,'complete',None),
                                                 self.items[b].stage!='expression',
@@ -159,7 +160,8 @@ class Review:
         if not best:
             return []
         _,args,votes = best
-        return [dict(candidate=i,inputs=repr(args)[:450],prediction=repr(v),labeled=False)
+        return [dict(candidate=i,inputs=repr(args)[:450],prediction=repr(v),labeled=False,
+                     **({'binding':items[i].binding} if items[i].binding else {}))
                 for i,v in votes]
 
     def coverage(self,planner,search,path=()):
@@ -189,7 +191,7 @@ class Review:
             # Keep the disagreement inspectable instead of certifying the shortcut.
             preferred = answer = None
         items = sorted(self.items.values(),key=lambda item:-item.support)
-        if not preferred and not self.flow and planner.trace:
+        if not preferred and not self.flow and planner.trace and not planner.trace.get('variable'):
             intent,readings,coverage = self.coverage(planner,search)
             planner.world = planner.world.stage(tables={
                 'synthesis_intent':Table.observe('synthesis_intent',[intent],'python/review'),
@@ -203,6 +205,7 @@ class Review:
             items.insert(0,preferred)
         items = items[:16]
         rows = [dict(candidate=i,origin=item.stage,body=item.body[:480],
+                     **({'binding':item.binding} if item.binding else {}),
                      support=round(item.support,4),selected=item is preferred,matched=len(search.cases),
                      missing=self.evidence.get(structure(item.body),'unverified') if self.flow else '')
                 for i,item in enumerate(items)]
@@ -241,6 +244,13 @@ class Review:
             records.update(synthesis_goals=[],synthesis_plans=[],synthesis_examples=[
                 dict(case=i,inputs=repr(x)[:256],expected=repr(y)[:256])
                 for i,(x,y) in enumerate(search.cases)])
+        elif variable:=planner.trace.get('variable'):
+            goal = dict(planner.trace.get('requirements',{}),variable=variable)
+            if preferred and preferred.binding:
+                goal.update({variable:preferred.binding},unresolved='')
+            else:
+                goal.setdefault('unresolved',variable)
+            records['synthesis_goals'] = [goal]
         world = planner.world.stage(tables={
             **{key:Table.observe(key,values,'python/review') for key,values in records.items()},
             'synthesis_rounds':Table.observe('synthesis_rounds',loop['rounds'],'python/loop') if loop else None,
