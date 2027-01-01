@@ -247,13 +247,12 @@ def parse_prompt(text):
 
 
 @lru_cache(maxsize=512)
-def slots(spelling,arity):
+def slots(spelling,names):
     """Bind local names in internal templates. Quoted strings stay data."""
-    names = 'abcd'[:arity]
     lines = spelling.replace('@','@@').splitlines(keepends=True)
     tokens = tokenize.generate_tokens(StringIO(''.join(lines)).readline)
     for token in reversed(list(tokens)):
-        if token.type==tokenize.NAME and token.string in names and len(token.string)==1:
+        if token.type==tokenize.NAME and token.string in names:
             row,col = token.start
             line = lines[row-1]
             lines[row-1] = line[:col]+'@'+str(names.index(token.string))+line[col+1:]
@@ -264,8 +263,8 @@ def render(problem, body):
     return function(problem.name,problem.params,problem.header,body)
 
 
-def function(name,params,header,body):
-    aliases = list('abcdefghijklmnop'[:len(params)])
+def function(name,params,header,body,*,aliases=None):
+    aliases = aliases or list('abcdefghijklmnop'[:len(params)])
     imports = []
     for mod in ('statistics', 'math', 'collections', 'itertools', 're', 'operator', 'functools'):
         if re.search(r'\b' + mod + r'\.', body):

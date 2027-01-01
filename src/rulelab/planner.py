@@ -48,6 +48,15 @@ class Planner:
         except (ArithmeticError,ValueError,KeyError,TypeError,SyntaxError,IndexError,RecursionError):
             return None
 
+    def python_help(self,text,*,raw=False):
+        """A failed synthesis request must never fall through to a stock example."""
+        from rulelab.examples import example
+        from rulelab.interpreter import python_request
+        if python_request(text):
+            return self.solve_text(text)
+        self.selected = self.trace = self.diagnostic = None
+        return example(self,text+'\nRaw code' if raw else text)
+
     def bind(self, intent, inputs, target, *, params=(), allow_flow=True):
         return bind(self.world.notebook,intent,inputs,target,params=params,
                     constructions=self.world.constructions,allow_flow=allow_flow)

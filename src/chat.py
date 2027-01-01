@@ -101,7 +101,7 @@ class Chat:
             if planner.trace.get('rulelab',{}).get('taught'):
                 return 'I could not verify the taught operation. Which example or rule should change?', 'clarify-code'
             return 'I could not identify a unique plan that fits the examples. Can you give another input and expected output?', 'clarify-code'
-        if ans:=workbench.solve(text,self.history):
+        if not planner.structured and (ans:=workbench.solve(text,self.history)):
             return ans,'data'
         return 'I could not verify an implementation against the examples. Could you give one more input and its expected output?','clarify-code'
 

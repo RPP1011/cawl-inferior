@@ -86,7 +86,7 @@ class Problem:
     def leaf(self,expr,fn,cues,weight=0,body=False):
         """Supply a local operation. A fixed rule cannot return a solution."""
         label = expr.splitlines()[0][:96]
-        root = primitive(label,self.args,slots(expr,self.n),fn,statements=body)
+        root = primitive(label,self.args,slots(expr,tuple('abcd'[:self.n])),fn,statements=body)
         self.propose(Flow(root,self.inputs,(label,)),cues,weight)
 
     def propose(self,flow,cues=(),weight=0):
