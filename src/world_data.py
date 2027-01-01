@@ -22,7 +22,7 @@ RESERVED = {*VIEWS, *TRIAL, *PROCEDURE, *LIBRARY, *REPAIR, "broadcasts", "action
             "causal_rules","causal_trials","causal_sites","causal_checks","causal_hypotheses",
             "patterns", "operations", "artifacts", "output", "goals", "buckets", "sources",
             "symbols", "parameters", "calls", "assignments", "references", "bases", "conditions", "repairs",
-            "identities", "flows", "inheritance", "constraints", "wiki_facts"}
+            "identities", "flows", "inheritance", "constraints", "wiki_facts", "html_nodes"}
 MAX_TABLES = 16
 MAX_ROWS = 512
 

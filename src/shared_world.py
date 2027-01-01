@@ -174,6 +174,14 @@ class SharedWorld(Grounding):
             node, evidence = self.bindings[name]
             self.steps.extend(evidence)
             return node
+        if "html_nodes" in self.tables and name not in self.objects:
+            from html_world import bind
+            found,node = bind(self,name)
+            if found:
+                direct = self.matches(name)
+                if direct and (len(direct)!=1 or direct[0]["id"]!=node):
+                    return None
+                return node
         return super().bind(name)
 
     def landmark(self, node):
@@ -349,6 +357,9 @@ class SharedWorld(Grounding):
         used = {path for step in self.steps for path in step["proof"]}
         evidence = {f"/facts/{i}": fact for i, fact in enumerate(self.facts) if f"/facts/{i}" in used}
         evidence.update({obj["path"]: obj for obj in self.objects.values() if obj["path"] in used})
+        if html := self.tables.get("html_nodes"):
+            evidence.update({paths[0]:dict(row) for row,paths in zip(html.rows,html.proof)
+                             if paths[0] in used})
         result = dict(source="world", origin=self.origin, answer=value,
                       steps=deepcopy(self.steps), evidence=deepcopy(evidence))
         if grammar:
@@ -376,7 +387,7 @@ def request(session, data):
             "clear", "scene", "facts", "question", "run", "start", "inspect", "options",
             "observe", "collection", "program", "save", "expect", "python", "learn", "source", "knowledge", "library",
             "actions","transitions","action_model","action_scope","hypotheses","predict_action","watch","raw",
-            "interventions","broadcasts","relation","contrasts"}:
+            "interventions","broadcasts","relation","contrasts","html"}:
         raise ValueError("Unsupported world request.")
     if ("run" in data and "question" in data) or ("start" in data and "run" not in data):
         raise ValueError("Use a question or a learned command with an optional start.")
@@ -409,6 +420,9 @@ def request(session, data):
     if not isinstance(scene, dict):
         raise ValueError("Expected scene geometry or an asset ID.")
     tables = {}
+    if "html" in data:
+        from html_world import observe as read_html
+        tables["html_nodes"] = read_html(data["html"])
     if "contrasts" in data:
         from relation_constructions import learned
         constructions = (old.constructions or learned()).extend(data['contrasts'])
