@@ -1,0 +1,35 @@
+{
+  "routes": {
+    "baseline": {
+      "ambiguous": 1,
+      "constraint_input": 1,
+      "constraint_presence": 5,
+      "no_supported_edit": 178
+    },
+    "causal": {
+      "ambiguous": 1,
+      "constraint_input": 1,
+      "constraint_presence": 5,
+      "no_supported_edit": 178
+    }
+  },
+  "scores": {
+    "added": 0,
+    "assertion_issues": 0,
+    "baseline_patch_file_hits": 1,
+    "baseline_patches": 6,
+    "causal_patch_file_hits": 1,
+    "causal_patches": 6,
+    "checked_issues": 0,
+    "compatible_errors": 0,
+    "entered": 178,
+    "linked": 79,
+    "patch_changes": 0,
+    "structural": 175,
+    "tasks": 185,
+    "top1": 73,
+    "top3": 109,
+    "top5": 128,
+    "truncated": 0
+  }
+}
