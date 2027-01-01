@@ -5,28 +5,13 @@ from relations.algebra import (OPS, ROWS, FLAG, NUMBER, UNKNOWN, Program, Step,
                               Type, element, seq, source_type)
 from relations.grammar import tokens
 from flow.binder import vocabulary
+from flow.expression import Expr, Flow
 from relations.goals import read_goal, violations
 
 
 @dataclass(frozen=True)
-class Projection:
-    """A record constructed from ordered references to input fields."""
-    names: tuple
-
-    @property
-    def labels(self):
-        return ('project fields',*self.names)
-
-    def run(self,*args):
-        return tuple(OPS[name].apply(args) for name in self.names)
-
-    def python(self, names):
-        return '('+', '.join(OPS[key].apply(names) for key in self.names)+')'
-
-
-@dataclass(frozen=True)
 class Candidate:
-    program: object
+    program: Flow
     support: float
     evidence: tuple
     types: tuple
@@ -165,7 +150,7 @@ def group_candidates(requirements,inputs,target):
             types.append(output)
         else:
             if target.accepts(types[-1]):
-                yield Candidate(program,1.,requirements.evidence,tuple(types),
+                yield Candidate(program.bind(inputs),1.,requirements.evidence,tuple(types),
                                 requirements.missing(program),
                                 source.layout if requirements.choices else '')
 
@@ -181,7 +166,7 @@ def candidates(text,inputs,goal,grammar=None,limit=48,*,audit=False,requirements
     if requirements and requirements.comparison:
         if requirements.unresolved and not audit:
             return []
-        return [Candidate(requirements.comparison,1.,requirements.evidence,
+        return [Candidate(requirements.comparison.bind(inputs),1.,requirements.evidence,
                           (*inputs,FLAG),requirements.unresolved)]
     if requirements and (requirements.choices or (requirements.domain and requirements.projection)):
         plans = [p for p in group_candidates(requirements,inputs,goal) if audit or not p.missing]
@@ -196,7 +181,7 @@ def candidates(text,inputs,goal,grammar=None,limit=48,*,audit=False,requirements
         rows = source_type(domain,inputs)
         if goal.accepts(rows):
             program = Program(domain,())
-            found[program] = Candidate(program,1.,requirements.evidence,(rows,),
+            found[program] = Candidate(program.bind(inputs),1.,requirements.evidence,(rows,),
                                        requirements.missing(program))
     for path,value in grammar.paths(text,consumed=consumed,operators=OPS):
         evidence = tuple(r.phrase for r in path)
@@ -217,16 +202,18 @@ def candidates(text,inputs,goal,grammar=None,limit=48,*,audit=False,requirements
                            and all(element(t).accepts(v) for v in domain.fields)) for t in seen):
                         cost -= .15
                 missing = violations(program,tail,types,grammar,requirements)
-                candidate = Candidate(program,round(value-cost,4),evidence,types,missing)
-                if program not in found or found[program].support < candidate.support:
-                    found[program] = candidate
+                support = round(value-cost,4)
+                if program not in found or found[program].support < support:
+                    found[program] = Candidate(program.bind(inputs),support,evidence,types,missing)
     if not requirements and len(inputs)>1 and goal.kind=='record':
         fields = [r for r in grammar.read(tokens(text)) if r.name in ('first','second','third','last')]
         if len(fields)==len(goal.fields) and len(fields)>1:
             record = Type('record',tuple(inputs))
             selected = tuple(OPS[r.name].infer(record) for r in fields)
             if all(selected) and goal.accepts(Type('record',selected)):
-                program = Projection(tuple(r.name for r in fields))
+                source = Expr('record',tuple(Expr('argument',declared=t,value=i) for i,t in enumerate(inputs)))
+                program = Flow(Expr('record',tuple(Expr(r.name,(source,)) for r in fields)),
+                               tuple(inputs),('project fields',*(r.name for r in fields)))
                 found[program] = Candidate(program,len(fields),tuple(r.phrase for r in fields),
                                             (record,Type('record',selected)))
     ordered = sorted((c for c in found.values() if audit or not c.missing),

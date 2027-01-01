@@ -65,12 +65,15 @@ def javascript(node):
 def render(flow,language):
     dynamic = len(flow.inputs)==2
     if language=='python':
-        expr = flow.python('ab')
-        imports = ''.join(f'    import {m}\n' for m in ('math','statistics','operator','itertools','collections')
+        names = 'abcdefghijklmnop'[:len(flow.inputs)]
+        expr = flow.python(names)
+        imports = ''.join(f'    import {m}\n' for m in ('math','statistics','operator','itertools','collections','functools')
                           if m+'.' in expr)
-        return 'def apply('+('a, b' if dynamic else 'a')+'):\n'+imports+'    return '+expr
+        return 'def apply('+', '.join(names)+'):\n'+imports+'    return '+expr
     if language!='javascript':
         raise ValueError('Unknown output language.')
+    if len(flow.inputs)!=1 and flow.inputs[1:]!=(NUMBER,):
+        raise ValueError('Unsupported JavaScript signature.')
     if not seq(NUMBER).accepts(flow.inputs[0]):
         raise ValueError('JavaScript rendering requires integer observations.')
     lines = ['function apply('+('xs, n' if dynamic else 'xs')+') {',

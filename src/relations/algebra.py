@@ -1,7 +1,7 @@
 """Typed operations over observations. The evaluator never reads generated code."""
 from dataclasses import dataclass
 from collections import Counter
-from functools import reduce
+from functools import lru_cache, reduce
 import math
 import operator
 import statistics
@@ -184,44 +184,27 @@ class Step:
     name: str
     mode: str = 'whole'
 
-    def infer(self,t):
-        op = OPS[self.name]
+    def bind(self,source):
+        from flow.expression import Expr
         if self.mode=='whole':
-            return op.infer(t)
-        if t.kind not in ROWS:
-            return None
+            return Expr(self.name,(source,))
         if self.mode=='center':
-            return seq(NUMBER) if numeric(t) and op.infer(t)==NUMBER else None
-        result = op.infer(element(t))
-        if result is None:
+            return Expr('center '+self.name,(source,))
+        if self.mode not in ('map','keep') or source.type.kind not in ROWS:
+            raise ValueError('Expected rows')
+        item = Expr('item',declared=element(source.type))
+        return Expr('filter' if self.mode=='keep' else 'map',(source,Expr(self.name,(item,))))
+
+    @lru_cache(maxsize=1024)
+    def infer(self,t):
+        from flow.expression import Expr
+        try:
+            return self.bind(Expr('argument',declared=t,value=0)).type
+        except ValueError:
             return None
-        if self.mode=='map':
-            return seq(result)
-        if self.mode=='keep' and result==FLAG:
-            return seq(element(t))
 
     def run(self,values):
-        f = OPS[self.name].apply
-        if self.mode=='center':
-            reference = f(values)
-            return [x-reference for x in values]
-        if self.mode=='map':
-            return [f(x) for x in values]
-        if self.mode=='keep':
-            return [x for x in values if f(x)]
-        return f(values)
-
-    def emit(self,values):
-        token = OPS[self.name].spelling
-        if self.mode=='center':
-            ref = token.replace('@','row')
-            return f'(lambda row: [v-base for base in [{ref}] for v in row])({values})'
-        if self.mode=='whole':
-            return token.replace('@',values)
-        expr = token.replace('@','item')
-        if self.mode=='keep':
-            return f'[item for item in {values} if {expr}]'
-        return f'[{expr} for item in {values}]'
+        return Program('input',(self,)).run(values)
 
     def __str__(self):
         return self.name if self.mode=='whole' else f'{self.mode} {self.name}'
@@ -262,70 +245,33 @@ class Program:
         prefix = ('each column '+self.prepare,) if self.prepare else ()
         return (*prefix,str(self.source),*map(str,self.steps),*(('return records',) if self.by_key else ()))
 
-    def run(self,*args):
-        if self.prepare:
-            args = tuple(OPS[self.prepare].apply(x) for x in args)
-        if isinstance(self.source,Grouping):
-            value = self.source.run(args)
-        elif self.source=='align':
-            value = list(zip(*args))
-        elif self.source=='stack':
-            value = list(args)
-        else:
-            value = args[0]
-        original = value
-        for step in (self.steps[:-1] if self.by_key else self.steps):
-            value = step.run(value)
-            if not bounded(value):
-                raise ValueError('Observation exceeds budget')
+    def apply(self,source):
+        """Expand a learned path into ordinary typed operations."""
+        from flow.expression import Expr
         if self.by_key:
-            last = self.steps[-1].name
-            if last in ('ascending','descending'):
-                order = sorted(range(len(value)),key=value.__getitem__,reverse=last=='descending')
-                return [original[i] for i in order]
-            pick = max if last=='high' else min
-            return original[pick(range(len(value)),key=value.__getitem__)]
-        return value
-
-    def python(self, names):
-        if self.prepare:
-            names = [Step(self.prepare).emit(x) for x in names]
-        joined = ', '.join(names)
-        if isinstance(self.source,Grouping):
-            expr = self.source.python(names)
-            if self.steps==(Step('size'),) and not self.by_key:
-                domain = self.source
-                n = f'len({names[domain.column]})'
-                if domain.extent is not None:
-                    n = names[domain.extent]
-                if domain.layout=='windows':
-                    return f'max(0, {n} - {domain.width-1})'
-                op = 'comb' if domain.layout=='combinations' else 'perm'
-                return f'math.{op}({n}, {domain.width})'
-            # Consume predicate flags lazily, without building a quadratic
-            # (or larger) list in the rendered program.
-            if (len(self.steps)>=2 and all(s.mode=='map' for s in self.steps[:-1]) and
-                    self.steps[-1] in (Step('sum'),Step('any'),Step('all')) and not self.by_key):
-                test = 'item'
-                for step in self.steps[:-1]:
-                    test = Step(step.name).emit(test)
-                return f'{self.steps[-1].name}({test} for item in {expr})'
-            if not self.steps or self.steps[0].mode=='whole' or self.by_key:
-                expr = f'list({expr})'
-        elif self.source=='align':
-            expr = 'list(zip('+joined+'))'
-        elif self.source=='stack':
-            expr = '['+joined+']'
-        else:
-            expr = names[0]
-        if self.by_key:
-            key = 'item'
+            key = Expr('item',declared=element(source.type))
             for step in self.steps[:-1]:
-                key = Step(step.name).emit(key)
-            last = self.steps[-1].name
-            op = {'high':'max','low':'min'}.get(last,'sorted')
-            suffix = ', reverse=True' if last=='descending' else ''
-            return f'{op}({expr}, key=lambda item: {key}{suffix})'
+                key = Expr(step.name,(key,))
+            return Expr('by '+self.steps[-1].name,(source,key))
         for step in self.steps:
-            expr = step.emit(expr)
-        return expr
+            source = step.bind(source)
+        return source
+
+    def bind(self,inputs):
+        from flow.expression import Expr, Flow
+        args = tuple(Expr('argument',declared=t,value=i) for i,t in enumerate(inputs))
+        if self.prepare:
+            args = tuple(Expr(self.prepare,(a,)) for a in args)
+        if isinstance(self.source,Grouping):
+            source = self.source.bind(args)
+        else:
+            source = args[0] if self.source=='input' else Expr(self.source,args)
+        return Flow(self.apply(source),tuple(inputs),self.labels)
+
+    def run(self,*args):
+        return self.bind(tuple(map(shape,args))).run(*args)
+
+    def python(self,names):
+        # Compatibility for callers without a typed signature.
+        extent = self.source.extent if isinstance(self.source,Grouping) else None
+        return self.bind(tuple(NUMBER if i==extent else seq() for i in range(len(names)))).python(names)

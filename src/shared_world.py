@@ -282,50 +282,43 @@ class SharedWorld(Grounding):
             response['requirements'] = requirements.describe()
             if requirements.bindings:
                 response['grounding'] = requirements.trace()
+        flow = interpretation.flow
+        if flow:
+            chosen = dict(steps=' / '.join(flow.labels))
+            response['trace'] = [chosen]
         else:
-            flow = interpretation.flow
-            if flow:
-                states = []
-                response.update(obligations=flow.obligations(),states=states)
-                try:
-                    result = flow.run(*columns,history=states)
-                except (ValueError,TypeError,IndexError,ArithmeticError):
-                    return dict(response,reason='Flow undefined on these observations.')
-                if not target.accepts(shape(result)):
-                    return dict(response,reason='Result conflicts with the requested type.')
-                chosen = dict(steps=' / '.join(flow.labels))
-                if 'render' in spec:
-                    from flow.render import render
-                    language = spec['render']
-                    if language=='javascript' and any(type(x) is not int for x in columns[0]):
-                        return dict(response,answer=result,chosen=chosen,trace=[chosen],
-                                    render_error='JavaScript rendering requires integer observations.')
-                    try:
-                        response[language] = render(flow,language)
-                    except ValueError as exc:
-                        response['render_error'] = str(exc)
-                return dict(response,answer=result,chosen=chosen,trace=[chosen])
-        if 'render' in spec:
-            response['render_error'] = 'Only numeric flows can be rendered here.'
-        options = interpretation.alternatives()
-        response['trace'] = [c.describe() for c in options]
-        if interpretation.variable:
-            from rulelab.verification import assess, UNLABELED
-            for row,branch in zip(response['trace'],options):
-                row.update(assess(branch.program.run,[(columns,UNLABELED)],
-                                  variable=interpretation.variable,branch=branch))
-            return dict(response,reason='Unresolved '+interpretation.variable+'.')
-        options = [c for c in options if not c.missing]
-        if not options or (len(options)>1 and options[0].support==options[1].support):
-            return dict(response,reason='No unique interpretation.')
+            options = interpretation.alternatives()
+            response['trace'] = [c.describe() for c in options]
+            if interpretation.variable:
+                from rulelab.verification import assess, UNLABELED
+                for row,branch in zip(response['trace'],options):
+                    row.update(assess(branch.program.run,[(columns,UNLABELED)],
+                                      variable=interpretation.variable,branch=branch))
+                return dict(response,reason='Unresolved '+interpretation.variable+'.')
+            options = [c for c in options if not c.missing]
+            if not options or (len(options)>1 and options[0].support==options[1].support):
+                return dict(response,reason='No unique interpretation.')
+            flow,chosen = options[0].program,options[0].describe()
+        response['rulelab']['expression'] = flow.root.describe()[:512]
+        states = []
+        response.update(obligations=flow.obligations(),states=states)
         try:
-            value = options[0].program.run(*columns)
+            value = flow.run(*columns,history=states)
             if not target.accepts(shape(value)):
-                return dict(response,reason='Observed result has incompatible type.')
+                return dict(response,reason='Result conflicts with the requested type.')
             json.dumps(value,allow_nan=False)
         except (ValueError,TypeError,IndexError,ArithmeticError):
             return dict(response,reason='Operation undefined on observed data.')
-        return dict(response,answer=value,chosen=options[0].describe())
+        if 'render' in spec:
+            from flow.render import render
+            language = spec['render']
+            try:
+                if language=='javascript' and any(type(x) is not int for x in columns[0]):
+                    raise ValueError('JavaScript rendering requires integer observations.')
+                response[language] = render(flow,language)
+            except ValueError as exc:
+                response['render_error'] = str(exc)
+        return dict(response,answer=value,chosen=chosen)
 
     def respond(self, notebook, *, question=None, run=None, start=None, options=()):
         self.steps = []

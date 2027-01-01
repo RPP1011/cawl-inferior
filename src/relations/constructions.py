@@ -23,16 +23,16 @@ class Comparison:
     def labels(self):
         return ('both inputs',*map(str,self.steps),'compare')
 
-    def run(self,left,right):
+    def bind(self,inputs):
+        from flow.expression import Expr, Flow
+        args = tuple(Expr('argument',declared=t,value=i) for i,t in enumerate(inputs))
         for step in self.steps:
-            left,right = step.run(left),step.run(right)
-        return left==right
+            args = tuple(step.bind(a) for a in args)
+        return Flow(Expr('==',args),tuple(inputs),self.labels)
 
-    def python(self,names):
-        left,right = names
-        for step in self.steps:
-            left,right = step.emit(left),step.emit(right)
-        return f'{left} == {right}'
+    def run(self,left,right):
+        from relations.algebra import shape
+        return self.bind((shape(left),shape(right))).run(left,right)
 
 
 @dataclass(frozen=True)

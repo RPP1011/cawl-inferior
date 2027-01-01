@@ -121,7 +121,8 @@ class Term:
         if self.op in MAPS and x.type.kind=='sequence':
             item = Expr('item',declared=element(x.type))
             return Expr('map',(x,Expr(self.op,(item,))),binding=self.note('map '+self.op))
-        y = Expr(self.op,(x,),program=self.program)
+        y = (self.program.apply(x) if isinstance(self.program,Program)
+             else Expr(self.op,(x,),program=self.program))
         label = ('state' if y.type.kind=='sequence' else
                  'reduce' if x.type.kind=='sequence' else 'apply')
         return replace(y,binding=self.note(label+' '+self.op))

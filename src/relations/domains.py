@@ -30,6 +30,11 @@ class Grouping:
     def __str__(self):
         return f'input {self.column+1} / {self.layout} {self.width}'
 
+    def bind(self,args):
+        from flow.expression import Expr
+        extent = (args[self.extent],) if self.extent is not None else ()
+        return Expr(self.layout,(args[self.column],Expr('literal',value=self.width),*extent))
+
     def run(self, args):
         xs = args[self.column]
         if type(xs) not in (list, tuple, str):

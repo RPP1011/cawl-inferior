@@ -3,8 +3,9 @@ from dataclasses import dataclass, field, replace
 import itertools
 import operator
 
-from relations.algebra import (OPS, FLAG, NUMBER, UNKNOWN, SCALARS, Operation,
-                              Program, Type, bounded, element, seq, shape)
+from relations.algebra import (OPS, FLAG, NUMBER, UNKNOWN, SCALARS, SERIES, Operation,
+                              Program, Type, bounded, common, element, numeric, seq, shape)
+from relations.domains import Grouping, LAYOUTS
 
 SCANS = {'running_sum':(operator.add,''),
          'running_product':(operator.mul,', operator.mul'),
@@ -70,6 +71,7 @@ BOUNDS = {('at','most'):('<=',operator.le),('at','least'):('>=',operator.ge),
 
 
 COMPARISONS = dict(BOUNDS.values())
+KEYS = {'by low':min,'by high':max,'by ascending':sorted,'by descending':sorted}
 
 
 @dataclass(frozen=True)
@@ -91,7 +93,7 @@ class Expr:
     # Only leaves can introduce types. Other types are inferred bottom up.
     declared: Type | None = None
     value: int | None = None
-    program: Program | Scan | None = None
+    program: Scan | None = None
     binding: Binding | None = None
     type: Type = field(init=False)
 
@@ -114,35 +116,47 @@ class Expr:
         if self.declared is not None or self.value is not None:
             return None
         t = ts[0]
+        if op in LAYOUTS:
+            if t.kind not in SERIES or ts[1:] not in ((NUMBER,),(NUMBER,NUMBER)):
+                return None
+            width = self.children[1]
+            if width.op=='literal' and 2<=width.value<=8:
+                return seq(Type('record',(element(t),)*width.value))
+            return None
+        if op=='record':
+            return Type('record',ts)
+        if op=='stack':
+            return seq(common(ts))
+        if op=='align':
+            return seq(Type('record',tuple(map(element,ts)))) if all(v.kind in SERIES for v in ts) else None
+        if op=='==' and len(ts)==2:
+            return FLAG if t.accepts(ts[1]) else None
         if op=='flags':
             return seq(FLAG) if all(v==FLAG for v in ts) else None
         if op in COMPARISONS:
             return FLAG if ts==(NUMBER,NUMBER) else None
         if op in ('take','tail'):
             return t if t.kind=='sequence' and ts[1:]==(NUMBER,) else None
-        if op in ('map','filter'):
-            if t.kind!='sequence' or len(ts)!=2:
+        if op in ('map','filter') or op in KEYS:
+            if t.kind not in SERIES or len(ts)!=2:
                 return None
             body = self.children[1]
             if not body.accepts_item(element(t)):
                 return None
             if op=='map':
                 return seq(body.type)
-            return t if body.type==FLAG else None
+            if op in KEYS:
+                return element(t) if KEYS[op]!=sorted else seq(element(t))
+            return seq(element(t)) if body.type==FLAG else None
         if len(ts)!=1:
             return None
         if op=='not':
             return FLAG if t==FLAG else None
         if op=='collect':
             return t if t.kind=='sequence' else None
-        if isinstance(self.program,Program):
-            if self.program.source!='input' or self.program.prepare or self.program.by_key:
-                return None
-            for step in self.program.steps:
-                t = step.infer(t)
-                if t is None:
-                    break
-            return t
+        if op.startswith('center '):
+            reducer = OPS[op[7:]]
+            return seq(NUMBER) if numeric(t) and reducer.infer(t)==NUMBER else None
         if isinstance(self.program,Scan) or op in SCANS:
             return seq(NUMBER) if seq(NUMBER).accepts(t) and t.kind=='sequence' else None
         if op in OPS_FLOW:
@@ -151,7 +165,7 @@ class Expr:
     def accepts_item(self,t):
         if self.op=='item':
             return self.type==t
-        children = self.children[:1] if self.op in ('map','filter') else self.children
+        children = self.children[:1] if self.op in ('map','filter') or self.op in KEYS else self.children
         return all(c.accepts_item(t) for c in children)
 
     def walk(self):
@@ -179,6 +193,11 @@ class Expr:
             return self.value
         if op=='item':
             return item
+        if op in KEYS:
+            source,key = self.children
+            values = source.evaluate(args,history,item)
+            kw = {'reverse':True} if op=='by descending' else {}
+            return KEYS[op](values,key=lambda v:key.evaluate(args,None,v),**kw)
         if op in ('map','filter'):
             source,body = self.children
             xs = source.evaluate(args,history,item)
@@ -196,7 +215,17 @@ class Expr:
             return values
         operands = [c.evaluate(args,history,item) for c in self.children]
         x = operands[0]
-        if op=='flags':
+        if op in LAYOUTS:
+            domain = Grouping(op,operands[1],extent=2 if len(operands)==3 else None)
+            values = domain.run(operands)
+            if history is not None:
+                history.start(values)
+            return values
+        if op=='record':
+            return tuple(operands)
+        if op=='align':
+            return list(zip(*operands))
+        if op in ('flags','stack'):
             return operands
         if op in ('take','tail'):
             n = operands[1]
@@ -226,8 +255,9 @@ class Expr:
             result = not x
         elif op=='collect':
             result = list(x)
-        elif self.program:
-            result = self.program.run(x)
+        elif op.startswith('center '):
+            base = OPS[op[7:]].apply(x)
+            result = [v-base for v in x]
         else:
             if op=='digits' and type(x) is not int:
                 raise ValueError('Need integer digits')
@@ -260,9 +290,29 @@ class Expr:
             return str(self.value)
         if op=='item':
             return 'x'
-        if op=='flags':
+        if op in LAYOUTS:
+            domain = Grouping(op,self.children[1].value,extent=2 if len(self.children)==3 else None)
+            rows = domain.python([c.python(names) for c in self.children])
+            return rows if stream else f'list({rows})'
+        if op=='align':
+            rows = 'zip('+', '.join(c.python(names) for c in self.children)+')'
+            return rows if stream else f'list({rows})'
+        if op=='record':
+            return '('+', '.join(c.python(names) for c in self.children)+',)'
+        if op in ('flags','stack'):
             return '['+', '.join(c.python(names) for c in self.children)+']'
         child = self.children[0]
+        if op in KEYS:
+            suffix = ', reverse=True' if op=='by descending' else ''
+            key = self.children[1].python(names)
+            return f'{KEYS[op].__name__}({child.python(names)}, key=lambda x: {key}{suffix})'
+        if op=='size' and child.op in LAYOUTS:
+            source,width,*extent = child.children
+            n = extent[0].python(names) if extent else f'len({source.python(names)})'
+            if child.op=='windows':
+                return f'max(0, {n} - {width.value-1})'
+            fn = 'comb' if child.op=='combinations' else 'perm'
+            return f'math.{fn}({n}, {width.value})'
         if op in ('map','filter','collect') or (op in REDUCE and child.op in ('map','filter')):
             node = self if op in ('map','filter') else child
             expr,source,tests = node.iteration(names)
@@ -285,6 +335,9 @@ class Expr:
             return f'{x}[:{n}]' if op=='take' else f'({x}[-{n}:] if {n} else [])'
         if op=='not':
             return f'(not {x})'
+        if op.startswith('center '):
+            ref = OPS[op[7:]].spelling.replace('@','row')
+            return f'(lambda row: [v-base for base in [{ref}] for v in row])({x})'
         if isinstance(self.program,Scan) and child.op!='argument':
             # A derived scan reads its input twice. Bind a computed operand
             # once to keep nested scans linear in the size of the expression.
@@ -324,6 +377,7 @@ class History:
 class Flow:
     root: Expr
     inputs: tuple
+    path: tuple = ()
 
     def __post_init__(self):
         if not self.root.accepts_item(None):
@@ -343,7 +397,12 @@ class Flow:
 
     @property
     def labels(self):
-        return tuple(c.label for c in self.clauses)
+        return self.path or tuple(c.label for c in self.clauses)
+
+    @property
+    def steps(self):
+        """Compatibility view of the operations after the relation source."""
+        return self.labels[1:]
 
     def obligations(self):
         rows = []
