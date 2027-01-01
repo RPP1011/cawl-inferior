@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from itertools import combinations, permutations
 from math import comb, perm
 
+
 def windows(xs, width):
     return zip(*(xs[i:] for i in range(width)))
 

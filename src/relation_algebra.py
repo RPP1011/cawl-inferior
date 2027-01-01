@@ -281,6 +281,21 @@ class Program:
         joined = ', '.join(names)
         if isinstance(self.source,Grouping):
             expr = self.source.python(names)
+            if self.steps==(Step('size'),) and not self.by_key:
+                domain = self.source
+                n = f'len({names[domain.column]})'
+                if domain.extent is not None:
+                    n = names[domain.extent]
+                if domain.layout=='windows':
+                    return f'max(0, {n} - {domain.width-1})'
+                op = 'comb' if domain.layout=='combinations' else 'perm'
+                return f'math.{op}({n}, {domain.width})'
+            # Consume predicate flags lazily, without building a quadratic
+            # (or larger) list in the rendered program.
+            if (len(self.steps)==2 and self.steps[0].mode=='map' and
+                    self.steps[1] in (Step('sum'),Step('any'),Step('all')) and not self.by_key):
+                test = Step(self.steps[0].name).emit('item')
+                return f'{self.steps[1].name}({test} for item in {expr})'
             if not self.steps or self.steps[0].mode=='whole' or self.by_key:
                 expr = f'list({expr})'
         elif self.source=='align':

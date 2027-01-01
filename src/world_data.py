@@ -13,7 +13,7 @@ PROCEDURE = {"procedure_steps", "procedure_links", "procedure_inputs"}
 LIBRARY = {"libraries", "imports", "apis", "api_calls", "dependencies"}
 REPAIR = {"repair_frames","repair_cases","repair_links","repair_hypotheses","repair_checks","array_operations"}
 RESERVED = {*VIEWS, *TRIAL, *PROCEDURE, *LIBRARY, *REPAIR, "broadcasts", "action_rules","action_models","action_evidence",
-            "synthesis_examples", "synthesis_plans", "operator_history",
+            "synthesis_examples", "synthesis_plans", "synthesis_goals", "operator_history",
             "raw_entities","raw_relations","raw_patterns","raw_summary",
             "causal_rules","causal_trials","causal_sites","causal_checks","causal_hypotheses",
             "patterns", "operations", "artifacts", "output", "goals", "buckets", "sources",

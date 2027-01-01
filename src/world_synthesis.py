@@ -98,24 +98,35 @@ class Planner:
             return None
         return self.bounded(search, compositions)
 
-    def relate(self, search):
-        """Use output types for planning. Keep target values for verification."""
+    @staticmethod
+    def signature(search):
         from relation_algebra import common, shape
-        if sum(len(repr(item)) for item in search.cases)>10000:
-            return None
         inputs = tuple(common(map(shape,col)) for col in zip(*search.values))
         goal = common(map(shape,search.target))
         # Treat identifiers as opaque. A name may accidentally express a
         # different operation from the description supplied by the caller.
         intent = search.text.removeprefix(search.name_words+' ')
-        options = self.world.relation_plans(intent,inputs,goal)
-        if not options:
+        return intent,inputs,goal
+
+    def requirements(self, search):
+        from relation_goals import read_goal
+        return read_goal(*self.signature(search))
+
+    def relate(self, search, requirements=None):
+        """Use output types for planning. Keep target values for verification."""
+        if sum(len(repr(item)) for item in search.cases)>10000:
+            if requirements:
+                return self.check(search,[],relations=[],requirements=requirements)
+            return None
+        options = self.world.relation_plans(*self.signature(search),
+                                            requirements=requirements,audit=True)
+        if not options and not requirements:
             return None
         plans = [Proposal(c.program.labels,'return '+c.program.python('abcd'[:search.n]),
                           c.program.run,c.support) for c in options]
         # An earlier unresolved choice remains inspectable on a failed refinement.
         earlier = self.world,self.trace
-        source = self.check(search,plans,relations=options)
+        source = self.check(search,plans,relations=options,requirements=requirements)
         if not source and earlier[1] and earlier[1]['exact']:
             self.world,self.trace = earlier
         return source
@@ -148,7 +159,7 @@ class Planner:
                  for r in ranked]
         return self.check(search,plans,ranked=ranked,incumbent=incumbent) or incumbent
 
-    def check(self,search,candidates,*,ranked=None,incumbent=None,relations=None):
+    def check(self,search,candidates,*,ranked=None,incumbent=None,relations=None,requirements=None):
         examples = [dict(case=i, inputs=repr(args)[:256], expected=repr(target)[:256])
                     for i,(args,target) in enumerate(search.cases)]
         rows = []
@@ -167,11 +178,17 @@ class Planner:
             if relations:
                 rows[-1]['phrases'] = ' / '.join(relations[i].evidence)[:512]
                 rows[-1]['types'] = ' -> '.join(map(str,relations[i].types))[:512]
+                rows[-1]['semantic'] = not relations[i].missing
+                rows[-1]['missing'] = ', '.join(relations[i].missing)[:512]
         tables = {name:Table.observe(name,records,"python/synthesis")
                   for name,records in (("synthesis_examples",examples), ("synthesis_plans",rows))}
+        tables['synthesis_goals'] = (Table.observe('synthesis_goals',[requirements.describe()],
+                                                  'python/synthesis') if requirements else None)
         world = self.world.stage(tables=tables)
         count = world.compute({"op":"count","from":"synthesis_examples"})["answer"]
         eligible = [["matched","=",count]]
+        if relations is not None:
+            eligible.append(["semantic","=",True])
         def query(op,field,where):
             return world.compute({"from":"synthesis_plans","op":op,"field":field,"where":where})
         best = query("max","support",eligible)["answer"]
@@ -183,8 +200,11 @@ class Planner:
                      considered=len(rows), exact=sum(r["matched"]==count for r in rows),
                      finalists=matches, selection=selection["graph"])
         source = None
-        if relations:
+        if relations is not None:
             trace['policy'] = 'relations'
+            trace['rejected_matches'] = [r for r in rows if r['matched']==count and not r['semantic']]
+        if requirements:
+            trace['requirements'] = requirements.describe()
         if ranked:
             trace.update(policy=self.ranking, incumbent=bool(incumbent),
                          first_choice=rows[0], signals=ranked[0].explain())

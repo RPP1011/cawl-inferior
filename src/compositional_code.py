@@ -989,6 +989,12 @@ def synth(text: str, *, planner=None) -> str | None:
         parsed = parse_prompt(text)
         if parsed:
             search = Search(parsed)
+            # A grounded domain is a constraint on every hypothesis, including
+            # shortcuts the expression grammar could fit to a single example.
+            if search.cases and hasattr(planner,"requirements"):
+                requirements = planner.requirements(search)
+                if requirements:
+                    return planner.relate(search,requirements)
             result = search.generate()
             if planner is not None and search.cases:
                 if result is None:

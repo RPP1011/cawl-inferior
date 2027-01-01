@@ -257,15 +257,16 @@ class SharedWorld(Grounding):
         self.last = deepcopy(response)
         return response
 
-    def relation_plans(self, intent, inputs, goal):
+    def relation_plans(self, intent, inputs, goal, *, requirements=None, audit=False):
         """The same typed semantic search serves table queries and synthesis."""
         from relation_search import candidates
-        return candidates(intent,inputs,goal)
+        return candidates(intent,inputs,goal,requirements=requirements,audit=audit)
 
     def relate(self, spec):
         """Evaluate a relation directly over columns in a world collection."""
         import json
         from relation_algebra import Type, shape
+        from relation_goals import read_goal
         if (not isinstance(spec,dict) or set(spec)!={'from','fields','intent','goal'}
                 or not isinstance(spec['intent'],str) or not 1<=len(spec['intent'])<=1200
                 or spec['goal'] not in ('number','flag','text','sequence','mapping','record','unknown')):
@@ -281,8 +282,14 @@ class SharedWorld(Grounding):
         if any(row.get(f) is None for row in rows for f in fields):
             return dict(response,reason='Missing field value.')
         columns = [[r[f] for r in rows] for f in fields]
-        options = self.relation_plans(spec['intent'],tuple(map(shape,columns)),Type(spec['goal']))
+        types = tuple(map(shape,columns))
+        target = Type(spec['goal'])
+        requirements = read_goal(spec['intent'],types,target)
+        if requirements:
+            response['requirements'] = requirements.describe()
+        options = self.relation_plans(spec['intent'],types,target,requirements=requirements,audit=True)
         response['trace'] = [c.describe() for c in options]
+        options = [c for c in options if not c.missing]
         if not options or (len(options)>1 and options[0].support==options[1].support):
             return dict(response,reason='No unique interpretation.')
         try:

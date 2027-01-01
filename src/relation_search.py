@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from relation_algebra import (OPS, ROWS, FLAG, NUMBER, UNKNOWN, Program, Step,
                               Type, element, seq, source_type)
 from relation_grammar import trained, tokens
+from relation_goals import read_goal, violations
 
 
 @dataclass(frozen=True)
@@ -28,10 +29,12 @@ class Candidate:
     support: float
     evidence: tuple
     types: tuple
+    missing: tuple = ()
 
     def describe(self):
         return dict(steps=' / '.join(self.program.labels),support=self.support,
-                    phrases=list(self.evidence),types=list(map(str,self.types)))
+                    phrases=list(self.evidence),types=list(map(str,self.types)),
+                    missing=list(self.missing))
 
 
 def needs(step,goal):
@@ -72,7 +75,10 @@ def fits(requirement, t):
     return t.kind in ROWS and fits(value,element(t))
 
 
-def sources(inputs,path):
+def sources(inputs,path,requirements=None):
+    if requirements and requirements.domain:
+        source = requirements.domain
+        yield source,source_type(source,inputs),path,''
     if len(inputs)==1:
         yield 'input',inputs[0],path,''
         return
@@ -135,15 +141,16 @@ def chains(t,path,goal):
     yield steps+(Step(last),),(*types,result),True
 
 
-def candidates(text,inputs,goal,grammar=None,limit=48):
+def candidates(text,inputs,goal,grammar=None,limit=48,*,audit=False,requirements=None):
     """Only type information and request language are available before verification."""
     grammar = grammar or trained()
     if not inputs or len(inputs)>16:
         return []
+    requirements = requirements or read_goal(text,inputs,goal,grammar)
     found = {}
     for path,value in grammar.paths(text):
         evidence = tuple(r.phrase for r in path)
-        for source,t,tail,prepare in sources(inputs,path):
+        for source,t,tail,prepare in sources(inputs,path,requirements):
             for steps,types,by_key in chains(t,tail,goal):
                 program = Program(source,steps,prepare,by_key)
                 # Prefer fewer implicit operations for the same lexical coverage.
@@ -159,10 +166,11 @@ def candidates(text,inputs,goal,grammar=None,limit=48):
                     if any(t.accepts(domain) or (t.kind=='sequence' and domain.kind=='record'
                            and all(element(t).accepts(v) for v in domain.fields)) for t in seen):
                         cost -= .15
-                candidate = Candidate(program,round(value-cost,4),evidence,types)
+                missing = violations(program,tail,types,grammar,requirements)
+                candidate = Candidate(program,round(value-cost,4),evidence,types,missing)
                 if program not in found or found[program].support < candidate.support:
                     found[program] = candidate
-    if len(inputs)>1 and goal.kind=='record':
+    if not requirements and len(inputs)>1 and goal.kind=='record':
         fields = [r for r in grammar.read(tokens(text)) if r.name in ('first','second','third','last')]
         if len(fields)==len(goal.fields) and len(fields)>1:
             record = Type('record',tuple(inputs))
@@ -171,8 +179,11 @@ def candidates(text,inputs,goal,grammar=None,limit=48):
                 program = Projection(tuple(r.name for r in fields))
                 found[program] = Candidate(program,len(fields),tuple(r.phrase for r in fields),
                                             (record,Type('record',selected)))
-    ordered = sorted(found.values(),key=lambda p:-p.support)
+    ordered = sorted((c for c in found.values() if audit or not c.missing),
+                     key=lambda p:(bool(p.missing),-p.support))
     # Never declare a unique winner by splitting an equal-score group.
     if len(ordered)>limit:
-        return [p for p in ordered[:limit] if p.support>ordered[limit].support]
+        cutoff = ordered[limit]
+        return [p for p in ordered[:limit]
+                if bool(p.missing)!=bool(cutoff.missing) or p.support>cutoff.support]
     return ordered
