@@ -91,3 +91,12 @@ class LearnedActions(unittest.TestCase):
         self.assertEqual(r["proposed_tool"],dict(name="scan",arguments={"item":"lamp"}))
         self.assertEqual(r["remaining"],["inspect lamp","dispatch lamp"])
         self.assertIsNone(self.s.tools.pending)
+
+    def test_catalog_cannot_bypass_action_contract(self):
+        self.s.submit({"teach":examples(True)})
+        spec={"instructions":"review desk","catalog":[{"name":"inspect"}]}
+        self.assertEqual(self.s.submit({"procedure":spec})["status"],"clarify")
+        spec["catalog"]=[{"name":"scan"}]
+        r=self.s.submit({"procedure":spec})
+        self.assertIn("checked desk",[v["fact"] for v in r["trace"]["links"]])
+        self.assertEqual(r["reading"]["nodes"][0]["arguments"],{"item":"desk"})

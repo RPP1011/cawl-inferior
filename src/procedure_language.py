@@ -85,9 +85,20 @@ def compile_instructions(data, world=None, *, external=()):
         data={"instructions":data}
     if not isinstance(data,dict) or "instructions" not in data:
         return data,None
-    if world is not None and world.actions and "catalog" not in data:
+    if world is not None and world.actions:
         from world_actions import compile_actions
-        return compile_actions(world, data)
+        if "catalog" not in data:
+            return compile_actions(world,data)
+        from procedure_catalog import entries
+        offers=list(entries(data["catalog"]))
+        offered={item[0] for item in offers}
+        if len(offered)!=len(offers):
+            raise ValueError("Use unique action names.")
+        spec,reading=compile_actions(world,{k:v for k,v in data.items() if k!="catalog"})
+        for node in reading["nodes"]:
+            if (node["tool"] or node["action"]) not in offered:
+                raise Clarify("A required action is absent from the catalog.",missing=[node["name"]])
+        return spec,reading
     if data.keys()-{"instructions","catalog","checks","initial","replay","budget"}:
         raise ValueError("Supply instructions separately from explicit steps and goals.")
     text=data["instructions"]
