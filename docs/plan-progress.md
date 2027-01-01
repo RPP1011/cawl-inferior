@@ -111,6 +111,10 @@ retrying. Cawl cannot guarantee exactly-once execution by an outside service.
 
 ## Instructions and their limits
 
+For learned wording, parameterized actions, and questions with alternative
+outcomes, see [the grammar and incomplete information guide](learned-actions.md).
+The following describes the original reader when no actions are registered.
+
 Use `{"procedure":"Before you sign it, review the file. Archive it after you sign it."}`
 to simulate a route. Use `plan.create` to track actual progress. Lists, explicit
 order and a small set of condition phrases are supported. Declare conditions
