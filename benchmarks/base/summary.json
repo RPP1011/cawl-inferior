@@ -120,6 +120,7 @@
   },
   "flores": {
     "cf_deu_eng": {
+      "all_words_in_prompt": 1011,
       "bleu": 0.27754,
       "chrf_pp": 12.88448,
       "distinct": 1011,
@@ -131,6 +132,7 @@
       }
     },
     "cf_eng_deu": {
+      "all_words_in_prompt": 1004,
       "bleu": 0.28924,
       "chrf_pp": 14.54727,
       "distinct": 952,
@@ -143,6 +145,7 @@
       }
     },
     "cf_eng_fra": {
+      "all_words_in_prompt": 1004,
       "bleu": 0.28547,
       "chrf_pp": 15.27376,
       "distinct": 952,
@@ -155,6 +158,7 @@
       }
     },
     "cf_eng_ita": {
+      "all_words_in_prompt": 1007,
       "bleu": 0.25283,
       "chrf_pp": 15.04267,
       "distinct": 952,
@@ -167,6 +171,7 @@
       }
     },
     "cf_eng_por": {
+      "all_words_in_prompt": 1004,
       "bleu": 0.25313,
       "chrf_pp": 14.24072,
       "distinct": 952,
@@ -179,6 +184,7 @@
       }
     },
     "cf_eng_spa": {
+      "all_words_in_prompt": 1004,
       "bleu": 0.27037,
       "chrf_pp": 15.37342,
       "distinct": 952,
@@ -191,6 +197,7 @@
       }
     },
     "cf_fra_eng": {
+      "all_words_in_prompt": 1011,
       "bleu": 0.23215,
       "chrf_pp": 13.02467,
       "distinct": 1001,
@@ -202,6 +209,7 @@
       }
     },
     "cf_ita_eng": {
+      "all_words_in_prompt": 1012,
       "bleu": 0.23479,
       "chrf_pp": 12.34786,
       "distinct": 1011,
@@ -212,6 +220,7 @@
       }
     },
     "cf_por_eng": {
+      "all_words_in_prompt": 1011,
       "bleu": 0.24146,
       "chrf_pp": 12.92002,
       "distinct": 994,
@@ -223,6 +232,7 @@
       }
     },
     "cf_spa_eng": {
+      "all_words_in_prompt": 1011,
       "bleu": 0.19357,
       "chrf_pp": 12.5161,
       "distinct": 1009,
@@ -234,6 +244,7 @@
       }
     },
     "flores_eng_deu": {
+      "all_words_in_prompt": 1009,
       "bleu": 0.24669,
       "chrf_pp": 12.82248,
       "distinct": 1010,
@@ -246,6 +257,7 @@
       }
     },
     "flores_eng_fra": {
+      "all_words_in_prompt": 1009,
       "bleu": 0.03435,
       "chrf_pp": 2.11312,
       "distinct": 12,
@@ -258,6 +270,7 @@
       }
     },
     "flores_eng_ita": {
+      "all_words_in_prompt": 1009,
       "bleu": 0.21493,
       "chrf_pp": 13.17531,
       "distinct": 1010,
@@ -270,6 +283,7 @@
       }
     },
     "flores_eng_por": {
+      "all_words_in_prompt": 1009,
       "bleu": 0.21514,
       "chrf_pp": 12.4276,
       "distinct": 1010,
@@ -282,6 +296,7 @@
       }
     },
     "flores_eng_spa": {
+      "all_words_in_prompt": 1009,
       "bleu": 0.23561,
       "chrf_pp": 13.45731,
       "distinct": 1010,

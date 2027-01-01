@@ -11,6 +11,7 @@ from base_data import rows,verified
 from solve import Session
 
 LANG = {"eng":"English","fra":"French","spa":"Spanish","deu":"German","ita":"Italian","por":"Portuguese"}
+TAGS = dict(eng="EN",deu="DE",spa="ES",fra="FR",ita="IT",por="PT")
 
 
 def flores():
@@ -41,8 +42,7 @@ def prompts(task):
         if style=="flores":
             left,right = LANG[src]+": ","\n"+LANG[dst]+":"
         else:
-            tags=dict(eng="EN",deu="DE",spa="ES",fra="FR",ita="IT",por="PT")
-            left,right=tags[src]+": "," "+tags[dst]+":"
+            left,right=TAGS[src]+": "," "+TAGS[dst]+":"
         demo = "".join(left+corpus[src,"dev"][i]+right+" "+corpus[dst,"dev"][i]+"\n\n"
                        for i in range(5))
         for i,line in enumerate(corpus[src,"devtest"]):

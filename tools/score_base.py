@@ -11,7 +11,7 @@ from sacrebleu.metrics import CHRF, BLEU
 
 from base_choices import NAMES
 from base_data import rows, ROOT
-from base_text import flores,LANG
+from base_text import flores,LANG,TAGS
 
 
 def load(path):
@@ -89,8 +89,16 @@ def translations(folder):
             ref=corpus[dst,"devtest"]
             assert [x["key"] for x in r]==list(range(len(ref)))
             pred=[x["answer"].partition("\n")[0].strip() for x in r]
+            def words(text):
+                return set(re.findall(r"\w+",text.casefold()))
+            demo=" ".join(corpus[src,"dev"][:5]+corpus[dst,"dev"][:5])
+            tags=TAGS if style=="cf" else LANG
+            known=words(demo)|words(tags[src]+" "+tags[dst])
+            vocabulary_overlap=sum(bool(words(line)) and words(line)<=known|words(sentence)
+                                   for line,sentence in zip(pred,corpus[src,"devtest"]))
             scores[name]=dict(n=len(r),chrf_pp=round(chrf.corpus_score(pred,[ref]).score,5),
                               bleu=round(bleu.corpus_score(pred,[ref]).score,5),
+                              all_words_in_prompt=vocabulary_overlap,
                               distinct=len(set(pred)),exact=sum(a==b for a,b in zip(pred,ref)),
                               routes=dict(Counter(x["route"] for x in r)))
     return scores
