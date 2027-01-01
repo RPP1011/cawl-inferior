@@ -87,14 +87,14 @@ def trials():
         yield "level",[i+6],levels[i+6]
 
 
-def run(engine):
+def run(engine, prompts=PROMPTS, cases=trials):
     sys.path.insert(0,str(engine.resolve()/"src"))
     from solve import Session
     from world_execution import Sandbox, validate
     commit = subprocess.check_output(["git","-C",engine,"rev-parse","HEAD"],text=True).strip()
     samples = {}
     report = {}
-    for name,text in PROMPTS.items():
+    for name,text in prompts.items():
         reply = Session().submit({"text":text})
         try:
             validate(reply["answer"],name)
@@ -103,7 +103,7 @@ def run(engine):
             pass
         report[name] = dict(submitted=name in samples,correct=0,total=0)
     with Sandbox() as box:
-        for name,args,expected in trials():
+        for name,args,expected in cases():
             report[name]["total"] += 1
             if name in samples:
                 result = box.call(samples[name],name,{"args":args})
