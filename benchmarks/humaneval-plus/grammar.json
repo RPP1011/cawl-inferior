@@ -1,0 +1,82 @@
+{
+  "protocol": {
+    "image": "sha256:1c2d48de407bf4a3e092b22db0e407d29e43d27f5565a8e71c529ec344a4a539",
+    "dataset_sha256": "42526ec0e7d5f3ee0b06d6ced98f8c8bae3d76519151bfb3d36f79010645bd7f",
+    "count": 164,
+    "deadline_seconds": 3,
+    "prompts_sha256": "55e95ea383fa139bc39d184d069f707def337a1b106ac1d4689d477b54e672c7"
+  },
+  "baseline": {
+    "commit": "722ace07e0c980aa8a99bccc7a54ae63d5f5faa0",
+    "submitted": 98,
+    "abstained": 66,
+    "inference_errors": 0,
+    "inference_seconds": 3.759,
+    "median_ms": 6.564,
+    "grading_seconds": 104.265,
+    "pass_at_1": {
+      "base": 0.32926829268292684,
+      "plus": 0.2926829268292683
+    },
+    "passed": {
+      "base": 54,
+      "plus": 48
+    },
+    "timeouts": [],
+    "incomplete": [],
+    "predictions_sha256": "2a7c08980e03075b8c3856e16683b7dde0d1dd17463297d922143d6764fd625e"
+  },
+  "candidate": {
+    "commit": "babb57149510147c9f8ad8dab64569a64be831b4",
+    "submitted": 98,
+    "abstained": 66,
+    "inference_errors": 0,
+    "inference_seconds": 6.3074,
+    "median_ms": 8.99,
+    "grading_seconds": 101.332,
+    "pass_at_1": {
+      "base": 0.3475609756097561,
+      "plus": 0.31097560975609756
+    },
+    "passed": {
+      "base": 57,
+      "plus": 51
+    },
+    "timeouts": [],
+    "incomplete": [],
+    "predictions_sha256": "8ef5e80814a9e678e66c47b518672039ffc07beaadb8cb7b394114421506d4c7"
+  },
+  "changes": {
+    "base": {
+      "gains": [
+        "HumanEval/9",
+        "HumanEval/46",
+        "HumanEval/120"
+      ],
+      "regressions": [],
+      "net": 3,
+      "unchanged_output_flips": [],
+      "net_on_changed_outputs": 3
+    },
+    "plus": {
+      "gains": [
+        "HumanEval/9",
+        "HumanEval/46",
+        "HumanEval/120"
+      ],
+      "regressions": [],
+      "net": 3,
+      "unchanged_output_flips": [],
+      "net_on_changed_outputs": 3
+    }
+  },
+  "changed_prior_submissions": [
+    "HumanEval/68",
+    "HumanEval/107",
+    "HumanEval/122",
+    "HumanEval/129",
+    "HumanEval/143",
+    "HumanEval/147"
+  ],
+  "changed_predictions": 9
+}
