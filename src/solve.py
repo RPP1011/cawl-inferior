@@ -195,9 +195,14 @@ class Session:
         if 'teach_action' in d:
             return discover.demo(d.get('observed'),d['teach_action'])
         if 'text' in d:
+            passes = d.get('passes',0)
+            law = d.get('invariant')
+            if (type(passes) is not int or not 0<=passes<=8 or
+                    law not in (None,'permutation','prefix','additive') or (law and not passes)):
+                raise ValueError("Use 1 to 8 synthesis passes with an optional sequence invariant.")
             if response := self.world.dialogue(d["text"]):
                 return response
-            planner = Planner(self.world, ranking=self.ranking)
+            planner = Planner(self.world, ranking=self.ranking, passes=passes, law=law)
             answer,source=self.chat.answer(d['text'],planner=planner)
             if planner.trace:
                 self.world = planner.world

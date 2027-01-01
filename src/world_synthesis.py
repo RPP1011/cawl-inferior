@@ -87,15 +87,16 @@ def proposals(search):
 
 
 class Planner:
-    def __init__(self,world,*,ranking="learned"):
+    def __init__(self,world,*,ranking="learned",passes=0,law=None):
         self.world = world
         self.trace = None
         self.ranking = ranking
+        self.passes,self.law = passes,law
 
     def start_review(self,search):
         from synthesis_review import Review
         if sum(len(repr(case)) for case in search.cases)<=10000:
-            search.review = Review(search)
+            search.review = Review(search,passes=self.passes,law=self.law)
 
     def compose(self, search):
         """Last resort for unsolved goals. Preserve ambiguous earlier matches."""
@@ -201,7 +202,8 @@ class Planner:
         tables['synthesis_goals'] = (Table.observe('synthesis_goals',[requirements.describe()],
                                                   'python/synthesis') if requirements else None)
         tables.update(synthesis_hypotheses=None,synthesis_disagreements=None,
-                      synthesis_obligations=None,synthesis_states=None)
+                      synthesis_obligations=None,synthesis_states=None,
+                      synthesis_rounds=None,synthesis_votes=None)
         world = self.world.stage(tables=tables)
         count = world.compute({"op":"count","from":"synthesis_examples"})["answer"]
         eligible = [["matched","=",count]]

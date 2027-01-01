@@ -77,8 +77,14 @@ def structure(body):
 
 class Review:
     """Record a frontier without keeping late-bound grammar closures alive."""
-    def __init__(self,search):
+    def __init__(self,search,*,passes=0,law=None):
         self.probes = questions(search.values)
+        self.passes,self.law = passes,law
+        if passes:
+            from synthesis_loop import consequences
+            self.derived = consequences(search.cases,law)
+            examples = tuple(x for x,y,parent in self.derived or ())
+            self.probes = examples + tuple(x for x in self.probes if x not in examples)
         self.items = {}
         self.extra = 0
         self.flow = None
@@ -177,6 +183,25 @@ class Review:
                      missing=self.evidence.get(structure(item.body),'unverified') if self.flow else '')
                 for i,item in enumerate(items)]
         disagreements = self.distinguish(items)
+        loop = None
+        if self.passes:
+            from synthesis_loop import refine
+            loop = refine(items,self)
+            for row in rows:
+                row['live'] = row['candidate'] in loop['live']
+            if loop['stop']=='inconsistent contract' or (preferred and not rows[0]['live']):
+                # Do not promote an unverified rival. A replacement must be the
+                # only survivor and have passed every labeled challenge.
+                preferred = None
+                if not self.flow and loop['stop']!='inconsistent contract' and len(loop['live'])==1:
+                    index, = loop['live']
+                    if all(v is not UNKNOWN and equal(v,example[1])
+                           for v,example in zip(items[index].predictions,self.derived)):
+                        preferred = items[index]
+                answer = search.render(preferred.body) if preferred else None
+                for row in rows:
+                    row['selected'] = items[row['candidate']] is preferred
+                loop['revised'] = True
         records = dict(synthesis_hypotheses=rows,synthesis_disagreements=disagreements,
                        synthesis_obligations=self.flow.obligations() if self.flow else [],
                        synthesis_states=self.history)
@@ -185,7 +210,9 @@ class Review:
                 dict(case=i,inputs=repr(x)[:256],expected=repr(y)[:256])
                 for i,(x,y) in enumerate(search.cases)])
         world = planner.world.stage(tables={
-            key:Table.observe(key,values,'python/review') for key,values in records.items()})
+            **{key:Table.observe(key,values,'python/review') for key,values in records.items()},
+            'synthesis_rounds':Table.observe('synthesis_rounds',loop['rounds'],'python/loop') if loop else None,
+            'synthesis_votes':Table.observe('synthesis_votes',loop['votes'],'python/loop') if loop else None})
         trace = planner.trace or dict(function=search.name,examples=len(search.cases),
                                       exact=len(rows),policy='expressions')
         trace.update(revision=world.revision,review=dict(hypotheses=rows,
@@ -193,7 +220,16 @@ class Review:
         if self.flow:
             trace['review'].update(obligations=records['synthesis_obligations'],
                                    checks=self.checks,changed=original!=answer)
-        if certified:
+        if loop:
+            trace['loop'] = loop
+        if loop and loop.get('revised'):
+            trace.pop('chosen',None)
+            trace.update(policy='loop',finalists=loop['live'] if preferred else [])
+            if preferred:
+                trace['chosen'] = dict(candidate=loop['live'][0],steps=preferred.body)
+            else:
+                trace['reason'] = 'Conflicting or insufficient contract evidence.'
+        elif certified:
             if 'chosen' in trace:
                 trace['earlier_choice'] = trace.pop('chosen')
             trace.update(policy='obligations',exact=len(rows),finalists=[0],
