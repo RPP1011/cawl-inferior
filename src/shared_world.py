@@ -276,7 +276,7 @@ def request(session, data):
 
     if not isinstance(data, dict) or not data or data.keys() - {
             "clear", "scene", "facts", "question", "run", "start", "inspect", "options",
-            "observe", "collection", "program", "save", "expect", "python", "learn"}:
+            "observe", "collection", "program", "save", "expect", "python", "learn", "source"}:
         raise ValueError("Unsupported world request.")
     if ("run" in data and "question" in data) or ("start" in data and "run" not in data):
         raise ValueError("Use a question or a learned command with an optional start.")
@@ -305,6 +305,9 @@ def request(session, data):
     if not isinstance(scene, dict):
         raise ValueError("Expected scene geometry or an asset ID.")
     tables = {}
+    if "source" in data:
+        from source_world import observe
+        tables.update(observe(data["source"]))
     if "observe" in data:
         observations = data["observe"]
         if not isinstance(observations, dict) or not 1 <= len(observations) <= world_data.MAX_TABLES:
