@@ -27,6 +27,58 @@ preserved behavior. Record abstentions and distinguish missing evidence,
 failed checks, and ungraded patches. Retain first attempts. No retuning
 against the results.
 
+## Results
+
+Enabling the causal learner changed no submissions on either external
+subset. The [Live grades](../benchmarks/causal/swe-grades.json) and
+[Harbor results](../benchmarks/causal/terminal-grades.json) include all
+reserved instances. A second, single-worker Live run reproduced the
+predictions and traces of both arms byte for byte.
+
+| Evaluation | Existing solver | With learned edits |
+|---|---:|---:|
+| SWE-bench Live Verified issues resolved | 0/185 | 0/185 |
+| Terminal-Bench 2.0 tasks solved | 0/5 | 0/5 |
+| Individual Terminal-Bench checks passed | 3/17 | 3/17 |
+| Generated Python repairs passing held-out calls | 0/40 | 32/40 |
+
+Both arms abstained on 179 issues and submitted the same six patches.
+Every patch left at least one required test failing. The grades below
+count required fixes separately from tests of preserved behavior. An
+incomplete regression suite cannot establish success. A failure on a
+required target still rules out a solution.
+
+| Live issue | Required fixes passing | Regression tests passing | Evidence |
+|---|---:|---:|---|
+| pdm-3109 | 0/1 | 897/904 | Live |
+| xarray-9498 | 0/1 | 6,322/6,322 | Live |
+| xarray-9765 | 0/1 | Incomplete | Target rerun |
+| xarray-9974 | 0/1 | 6,210/6,210 | Live |
+| xarray-10141 | 0/2 | Incomplete | Target rerun |
+| yt-dlp-12684 | 0/1 | 862/877 | Live |
+
+The first five suites ran with a 15-minute command limit. The two
+incomplete xarray suites reached it. The final grader uses the upstream
+timeout, as did the yt-dlp run. For the two incomplete suites and two
+other patches we also ran all the required target IDs with pytest on
+fresh copies of the patched files in the same containers. All five
+checks in those four independent runs reported `FAILED`. The checker
+requires a failed test for this supplemental evidence. Setup errors alone
+are insufficient. With networking disabled and no unpatched control
+for these suites, we cannot attribute the seven pdm and fifteen yt-dlp
+regression failures to the submitted changes.
+These are local paired measurements on subsets, with no leaderboard claim.
+
+The new search never reached a replayable assertion in a real issue.
+For example, the existing rules applied the same change to the way
+metadata is stored in four different xarray patches. In issue 10141,
+both target tests still read floating-point data where they expected
+unsigned integers. A lexical match gave no evidence linking the edit to
+that failure. A useful next experiment would turn reported method calls,
+intermediate variables and expected results into runnable examples, then
+check candidate changes in isolation on another reserved set.
+
+
 ## What reached the learner
 
 The manifests were committed at `c062984`. The paired repair and terminal
