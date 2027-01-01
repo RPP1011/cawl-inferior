@@ -77,12 +77,20 @@ class Session:
             if d.keys() - {"plan","reset"}:
                 raise ValueError("Use plan independently of other requests.")
             from plan_progress import request
-            return request(self,d["plan"])
+            from world_actions import Clarify
+            try:
+                return request(self,d["plan"])
+            except Clarify as exc:
+                return exc.reply
         if "procedure" in d:
             if d.keys() - {"procedure", "reset"}:
                 raise ValueError("Use procedure independently of other requests.")
             from world_procedure import procedure
-            return procedure(self, d["procedure"])
+            from world_actions import Clarify
+            try:
+                return procedure(self, d["procedure"])
+            except Clarify as exc:
+                return exc.reply
         if "reproduce" in d:
             if d.keys() - {"reproduce", "reset"}:
                 raise ValueError("Use reproduce independently of other requests.")

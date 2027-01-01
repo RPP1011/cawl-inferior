@@ -87,12 +87,15 @@ def read_order(text,conditions):
     return list(nodes.values()),links,guards
 
 
-def compile_instructions(data):
+def compile_instructions(data, world=None, *, external=()):
     """No external effects. A node denotes a planned action that must be confirmed."""
     if isinstance(data,str):
         data={"instructions":data}
     if not isinstance(data,dict) or "instructions" not in data:
         return data,None
+    if world is not None and world.actions and "catalog" not in data:
+        from world_actions import compile_actions
+        return compile_actions(world, data)
     if data.keys()-{"instructions","catalog","checks","initial","replay","budget"}:
         raise ValueError("Supply instructions separately from explicit steps and goals.")
     text=data["instructions"]
@@ -101,7 +104,7 @@ def compile_instructions(data):
     initial,checks=data.get("initial",[]),data.get("checks",{})
     if not isinstance(initial,list) or not isinstance(checks,dict):
         raise ValueError("Use a list of initial facts and named checks.")
-    conditions=[label(f) for f in [*initial,*checks]]
+    conditions=[label(f) for f in [*initial,*checks,*external]]
     if len({s.casefold() for s in conditions})!=len(conditions):
         raise ValueError("Use distinct condition names.")
     unmatched=[]

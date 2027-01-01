@@ -28,7 +28,7 @@ def freeze_checks(world, checks, *, verification=False):
 
 
 def new(world, spec, verify):
-    spec,reading=compile_instructions(spec)
+    spec,reading=compile_instructions(spec,world)
     if not isinstance(spec,dict) or "replay" in spec:
         raise ValueError("Create a plan from a procedure without replay.")
     spec,verify=deepcopy(spec),deepcopy(verify)

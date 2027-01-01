@@ -81,7 +81,7 @@ def prepare(world, data):
 
 
 def procedure(session, data):
-    data,reading=compile_instructions(data)
+    data,reading=compile_instructions(data,session.world)
     initial,goal,actions,inputs,budget = prepare(session.world,data)
     lookup = {a.name:a for a in actions}
     start = initial | {r["fact"] for r in inputs.rows if r["status"]=="pass"}
