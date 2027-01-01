@@ -1,6 +1,8 @@
 """Propose bounded projection, permutation and factorization plans."""
 from rulelab.discovery.support import equal
 from rulelab.flow.expression import Flow
+from rulelab.composition import apply, arguments, primitive, signature
+from rulelab.relational.algebra import seq, element
 from rulelab.discovery.terms import Proposal, decompose
 from rulelab.discovery.pairs import candidates as pair_plans
 from rulelab.discovery.views import terminals, views
@@ -10,10 +12,9 @@ STRIDES = ("two|second", "three|third", "four|fourth", "five|fifth",
 
 
 def compositions(search):
-    from rulelab.composition import signature
     inputs = signature(search.values)
     for label,term in decompose(search):
-        yield Proposal.typed(Flow(term.root,inputs,(label,term.code)),term.support)
+        yield Proposal(Flow(term.root,inputs,(label,term.code)),term.support)
     yield from pair_plans(search)
 
 
@@ -25,26 +26,31 @@ def reorder(search):
         return
     if all(equal(x,y) for (x,),y in search.cases):
         return
+    inputs = signature(search.values)
+    source, = arguments(inputs)
     for stride,words in enumerate(STRIDES,2):
         period = search.score(rf'\b(?:{stride}|{words})\b')
         for offset in range(stride):
             parity = search.score('odd' if offset else 'even') if stride==2 else 0
             position = f'{offset}::{stride}'
-            for method, cue, permute in (
-                    ('sorted', 'sort|ascending|increasing', sorted),
-                    ('descending', 'descending|decreasing', lambda xs: sorted(xs, reverse=True)),
-                    ('reversed', 'revers', lambda xs: xs[::-1])):
+            part = primitive('stride '+position,(source,),f'@0[{position}]',
+                             lambda a,i=offset,k=stride:a[i::k],source.type)
+            for method,cue,op in (
+                    ('sorted','sort|ascending|increasing','ascending'),
+                    ('descending','descending|decreasing','descending'),
+                    ('reversed','revers','reverse')):
                 support = search.score(cue)
                 if not support:
                     continue
-                def scatter(a, start=offset, step=stride, op=permute):
+                def scatter(a,values,start=offset,step=stride):
                     out = a.copy()
-                    out[start::step] = op(a[start::step])
+                    out[start::step] = values
                     return out
-                expr = (f'sorted(a[{position}], reverse=True)' if method=='descending'
-                        else f'{method}(a[{position}])')
-                body = f'out = a.copy()\nout[{position}] = {expr}\nreturn out'
-                yield Proposal((f'slice {position}',method,'scatter'),body,scatter,support+period+parity)
+                root = primitive('scatter '+position,(source,apply(part,op)),
+                                 f'out = @0.copy()\nout[{position}] = @1\nreturn out',
+                                 scatter,source.type,statements=True)
+                flow = Flow(root,inputs,(f'slice {position}',method,'scatter'))
+                yield Proposal(flow,support+period+parity)
 
 
 def locate(search,view):
@@ -57,17 +63,20 @@ def locate(search,view):
             continue
         name = fn.__name__
         for reverse in (False,True):
-            fields = 'a.index(value), value' if reverse else 'value, a.index(value)'
-            body = (f'values = {view.code}\nif not values:\n    return []\n'
+            fields = '@0.index(value), value' if reverse else 'value, @0.index(value)'
+            body = (f'values = @1\nif not values:\n    return []\n'
                     f'value = {name}(values)\nreturn [{fields}]')
-            def pair(a,pick=fn,swap=reverse):
-                xs = view.evaluate(a)
+            def pair(a,xs,pick=fn,swap=reverse):
                 if not xs:
                     return []
                 value = pick(xs)
                 result = [value,a.index(value)]
                 return result[::-1] if swap else result
-            yield Proposal((*view.steps,name,fields),body,pair,view.support+search.score(cue))
+            source = arguments(view.inputs)[0]
+            root = primitive('locate '+name,(source,view.root),body,pair,
+                             seq(element(view.root.type)),statements=True)
+            flow = Flow(root,view.inputs,(*view.steps,name,fields.replace('@0','a')))
+            yield Proposal(flow,view.support+search.score(cue))
 
 
 def proposals(search):
@@ -76,4 +85,4 @@ def proposals(search):
         yield from locate(search,view)
         for label,root,score in terminals(search,view):
             flow = Flow(root,view.inputs,(*view.steps,label))
-            yield Proposal.typed(flow,view.support+score)
+            yield Proposal(flow,view.support+score)

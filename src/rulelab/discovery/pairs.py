@@ -1,5 +1,4 @@
 """Views of aligned values or key/count pairs, with typed map and reduce operations."""
-from collections import Counter
 import operator
 import statistics
 
@@ -63,7 +62,7 @@ def alignments(s):
                 except ValueError:
                     continue
                 flow = Flow(root,inputs,(label,value.describe(),op or 'collect'))
-                yield Proposal.typed(flow,credit+support)
+                yield Proposal(flow,credit+support)
 
 
 def scales(s):
@@ -72,15 +71,21 @@ def scales(s):
             and all(type(y) is list for y in s.target)
             and all(type(x) in (int, float) for (a,) in s.values for x in a)):
         return
-    for center, get_center in [('0', lambda _: 0), ('min(a)', min), ('max(a)', max),
-                               ('statistics.mean(a)', statistics.mean)]:
-        for scale, get_scale in [('max(a) - min(a)', lambda a: max(a)-min(a)), ('max(a)', max),
-                                 ('sum(a)', sum), ('statistics.pstdev(a)', statistics.pstdev)]:
-            def transform(a, f=get_center, g=get_scale):
-                lo, width = f(a), g(a)
-                return [(x-lo)/width for x in a]
-            body = f'center = {center}\nscale = {scale}\nreturn [(x-center)/scale for x in a]'
-            yield Proposal(('subtract '+center, 'divide by '+scale), body, transform, 1)
+    inputs = signature(s.values)
+    a, = arguments(inputs)
+    low,high = apply(a,'low'),apply(a,'high')
+    centers = (Expr('literal',value=0),low,high,apply(a,'mean'))
+    scales = (Expr('-',(high,low)),high,apply(a,'sum'),
+              primitive('population deviation',(a,),'statistics.pstdev(@0)',statistics.pstdev,NUMBER))
+    def transform(values,center,scale):
+        return [(x-center)/scale for x in values]
+    for center in centers:
+        for scale in scales:
+            root = primitive('normalize',(a,center,scale),
+                'center = @1\nscale = @2\nreturn [(x-center)/scale for x in @0]',
+                transform,seq(NUMBER),statements=True)
+            path = ('subtract '+center.python('a'),'divide by '+scale.python('a'))
+            yield Proposal(Flow(root,inputs,path),1)
 
 
 def count_filters(s):
@@ -109,9 +114,11 @@ def groups(s):
     if not (s.n==1 and s.supports(0, list, tuple, str)
             and s.score('frequen|occurr|count|repeat|repetition|histogram')):
         return
-    sources = [('a', lambda a: a)]
-    if s.supports(0, str):
-        sources.append(('a.split()', str.split))
+    inputs = signature(s.values)
+    a, = arguments(inputs)
+    sources = [a]
+    if s.supports(0,str):
+        sources.append(apply(a,'words'))
     outputs = []
     if all(type(y) is dict for y in s.target):
         outputs.append(('selected', lambda z: z))
@@ -123,16 +130,18 @@ def groups(s):
                 default = -1 if s.score(r'(?<!\d)-1\b') else None
                 outputs.append((f'{op.__name__}(selected, default={default!r})',
                                 lambda z, f=op, d=default: f(z, default=d)))
-    for source, tokens in sources:
+    for source in sources:
+        counts = apply(source,'groups')
         for setup, test, condition, credit in count_filters(s):
             for expr, finish in outputs:
-                def run(a, get=tokens, where=condition, end=finish):
-                    counts = Counter(get(a))
+                def run(counts,where=condition,end=finish):
                     accept = where(counts)
                     return end({k:v for k,v in counts.items() if accept(k,v)})
-                body = (f'counts = collections.Counter({source})\n{setup}'
+                body = (f'counts = @0\n{setup}'
                         f'selected = {{x:n for x,n in counts.items() if {test}}}\nreturn {expr}')
-                yield Proposal(('count '+source, test, expr), body, run, 1+credit)
+                root = primitive('select counts '+test,(counts,),body,run,statements=True)
+                path = ('count '+source.python('a'),test,expr)
+                yield Proposal(Flow(root,inputs,path),1+credit)
 
 
 def candidates(s):

@@ -13,9 +13,9 @@ def signature(values):
     return tuple(common(map(shape,col)) for col in zip(*values))
 
 
-def primitive(label,operands,pattern,fn,output=UNKNOWN):
+def primitive(label,operands,pattern,fn,output=UNKNOWN,*,statements=False):
     """Specialized operations supply only their leaf semantics and a fixed spelling."""
-    spec = Primitive(tuple(t.type for t in operands),output,fn,pattern)
+    spec = Primitive(tuple(t.type for t in operands),output,fn,pattern,statements)
     return Expr('primitive '+label,tuple(operands),primitive=spec)
 
 

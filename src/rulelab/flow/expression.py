@@ -95,6 +95,7 @@ class Primitive:
     output: Type
     fn: object
     spelling: str
+    statements: bool = False
 
     def python(self,args):
         # Substitute once. Neither values nor emitted strings are parsed as rules.
@@ -114,6 +115,8 @@ class Expr:
     type: Type = field(init=False)
 
     def __post_init__(self):
+        if any(c.primitive and c.primitive.statements for c in self.children):
+            raise ValueError('A statement block can only finish a program')
         result = self.infer()
         if result is None:
             types = ', '.join(str(x.type) for x in self.children)
@@ -493,6 +496,12 @@ class Flow:
 
     def python(self,names):
         return self.root.python(names)
+
+    def body(self,names='abcd'):
+        spelling = self.python(names)
+        if self.root.primitive and self.root.primitive.statements:
+            return spelling
+        return 'return '+spelling
 
     def alternatives(self):
         """Remove a subexpression only when its consumers remain well typed."""

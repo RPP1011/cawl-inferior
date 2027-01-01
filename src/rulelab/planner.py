@@ -136,7 +136,7 @@ class Planner:
             trace['rulelab'] = reading.describe()
             if result:
                 for program in (self.selected,search.best_program):
-                    if program and result==search.render('return '+program.python('abcd')):
+                    if program and result==search.render(program.body()):
                         trace['rulelab']['expression'] = program.root.describe()[:512]
                         break
             if reading.flow and '0' in review.checks:
@@ -212,7 +212,7 @@ class Planner:
         options = interpretation.alternatives()
         if not options and not requirements and not interpretation.taught and not interpretation.variable:
             return None
-        plans = [Proposal.typed(c.program,c.support) for c in options]
+        plans = [Proposal(c.program,c.support) for c in options]
         # An earlier unresolved choice remains inspectable on a failed refinement.
         earlier = self.world,self.trace
         source = self.check(search,plans,relations=options,requirements=requirements,
@@ -249,7 +249,7 @@ class Planner:
         plans,valid = [],[]
         for r in ranked:
             try:
-                plans.append(Proposal.typed(r.program.bind(inputs[0]),r.score))
+                plans.append(Proposal(r.program.bind(inputs[0]),r.score))
             except ValueError:
                 if incumbent and not valid:
                     return incumbent

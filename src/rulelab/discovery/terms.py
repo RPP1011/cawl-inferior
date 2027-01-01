@@ -18,15 +18,20 @@ from rulelab.composition import apply, arguments, item, pipeline, primitive, sig
 
 @dataclass(frozen=True)
 class Proposal:
-    steps: tuple
-    body: str
-    evaluate: object
+    """Every candidate has a single source for execution, tracing and rendering."""
+    program: Flow
     support: float
-    program: Flow | None = None
 
-    @classmethod
-    def typed(cls,flow,support):
-        return cls(flow.labels,'return '+flow.python('abcd'),flow.run,support,flow)
+    @property
+    def steps(self):
+        return self.program.labels
+
+    @property
+    def body(self):
+        return self.program.body()
+
+    def evaluate(self,*args):
+        return self.program.run(*args)
 
 
 @dataclass(frozen=True)
