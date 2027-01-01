@@ -42,7 +42,7 @@ def grade(directory, prediction, namespace):
         grading.write_text(json.dumps(rows))
         command = [sys.executable, "-m", "swebench.harness.run_evaluation",
                    "--dataset_name", str(grading), "--predictions_path", saved.name,
-                   "--namespace", namespace, "--run_id", "verified", "--max_workers", "1"]
+                   "--namespace", namespace, "--cache_level", "instance", "--run_id", "verified", "--max_workers", "1"]
         subprocess.run(command, cwd=folder, check=True)
 
 
