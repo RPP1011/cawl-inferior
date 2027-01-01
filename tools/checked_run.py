@@ -36,7 +36,7 @@ def run(args):
     revision=subprocess.check_output(["git","-C",engine,"rev-parse","HEAD"],text=True).strip()
     arm="prior" if revision.startswith("75a1685") else "checked"
     folder=args.folder/arm
-    inputs=tasks(["problem_statement"],args.demo)
+    inputs=tasks(["problem_statement"],args.demo,args.followup)
     folder.mkdir(parents=True,exist_ok=False)
     (folder/"commit").write_text(revision+"\n")
     with (folder/"predictions.jsonl").open("x") as pred,(folder/"trace.jsonl").open("x") as trace:
@@ -49,11 +49,11 @@ def run(args):
                     print(i,len(inputs),flush=True)
 
 
-def pairs(folder,demo=False):
+def pairs(folder,demo=False,supplement=False):
     def read(name):
         return [json.loads(s) for s in (folder/name).read_text().splitlines()]
     data=[read(a+"/"+f+".jsonl") for a in ("prior","checked") for f in ("predictions","trace")]
-    for row,p,a,q,b in zip(tasks(demo=demo),*data,strict=True):
+    for row,p,a,q,b in zip(tasks(demo=demo,supplement=supplement),*data,strict=True):
         key=row["instance_id"]
         if (any(x["instance_id"]!=key for x in (p,a,q,b)) or p["model_name_or_path"]!="cawl-prior"
                 or q["model_name_or_path"]!="cawl-checked" or a["base_commit"]!=row["base_commit"]
@@ -67,5 +67,6 @@ if __name__=="__main__":
     cli.add_argument("folder",type=Path)
     cli.add_argument("--engine",type=Path,default=ROOT)
     cli.add_argument("--demo",action="store_true")
+    cli.add_argument("--followup",action="store_true")
     cli.add_argument("--workers",type=int,default=3)
     run(cli.parse_args())
