@@ -1,5 +1,6 @@
 """Keep competing exact programs and ask for informative, unlabeled inputs."""
 import ast
+import json
 from copy import deepcopy
 from dataclasses import dataclass
 from itertools import islice
@@ -250,6 +251,15 @@ class Review:
                 goal.update({variable:preferred.binding},unresolved='')
             else:
                 goal.setdefault('unresolved',variable)
+                # A short literal assertion can answer the question in a later
+                # turn. Publish a signature only if every prior example and the
+                # instruction survive the world table's display bounds intact.
+                signature = json.dumps([search.params,search.header,search.types,search.out_type])
+                if (disagreements and not self.passes and len(search.cases)<12 and len(signature)<=512
+                        and len(search.name)<=512
+                        and search.text.removeprefix(search.name_words+' ').strip()==intent['instruction']
+                        and all(max(len(repr(x)),len(repr(y)))<=256 for x,y in search.cases)):
+                    goal.update(function=search.name,signature=signature)
             records['synthesis_goals'] = [goal]
         world = planner.world.stage(tables={
             **{key:Table.observe(key,values,'python/review') for key,values in records.items()},
@@ -283,7 +293,7 @@ class Review:
         elif original and not answer:
             trace.pop('chosen',None)
             trace.update(policy='obligations',finalists=[],reason='Only an incomplete plan matched.')
-        if not preferred and not self.flow:
+        if not preferred and not self.flow and not trace.get('variable'):
             # The chat router still needs to try its non-program fallback.
             # Publish the unsuccessful search only once that choice is made.
             planner.diagnostic = (world,trace)

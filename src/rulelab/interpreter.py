@@ -1,8 +1,11 @@
 """Translate (input, current world) into data-only operations. Never execute a step here."""
 from dataclasses import dataclass
+import ast
+import json
 import re
 
-from compositional_code import infer_header
+from compositional_code import infer_header, literal, name_words
+from relations.algebra import common, shape
 from spatial import _name
 from world_data import RESERVED
 from world_program import parse_question
@@ -111,6 +114,30 @@ def python_request(text):
         return text,parsed[0] if parsed else None
 
 
+def answer_probe(world,parsed):
+    """Join a labeled probe to the current goal using only published observations."""
+    goals = world.tables.get('synthesis_goals')
+    if not parsed or not goals or not goals.rows or len(parsed[5])!=1:
+        return parsed
+    goal = goals.rows[0]
+    name = parsed[0]
+    if goal.get('function')!=name or 'signature' not in goal:
+        return parsed
+    probe, = parsed[5]
+    votes = world.tables['synthesis_disagreements'].rows
+    if not votes or repr(probe[0])!=votes[0]['inputs']:
+        return parsed
+    def observation(value):
+        return literal(ast.parse(value,mode='eval').body)
+    previous = [(observation(row['inputs']),observation(row['expected']))
+                for row in world.tables['synthesis_examples'].rows]
+    if not common(shape(y) for _,y in previous).accepts(shape(probe[1])):
+        raise ValueError('The probe answer must have the requested result type.')
+    params,header,types,out_type = json.loads(goal['signature'])
+    instruction = world.tables['synthesis_intent'].rows[0]['instruction']
+    return name,params,header,types,name_words(name)+' '+instruction,[*previous,probe],out_type
+
+
 def text_steps(world,data):
     passes,law,beam = data.get('passes',0),data.get('invariant'),data.get('beam')
     if beam is not None and (type(beam) is not int or not 1<=beam<=16 or not passes):
@@ -134,6 +161,8 @@ def text_steps(world,data):
             return program_steps(plan,{})
     t = text.strip()
     if 0<len(t)<=10000 and (request:=python_request(t)):
+        if t.startswith('assert ') and len(t.splitlines())==1:
+            request = request[0],answer_probe(world,request[1])
         config = dict(passes=passes,law=law,beam=beam)
         return (Query('synthesize',(t,*request,config)),Mutation('record_synthesis'))
     if (world.facts or world.scene) and len(text)<=1200 and t.endswith('?'):

@@ -174,6 +174,10 @@ def infer_header(text,*,parsed_out=None):
     return text
 
 
+def name_words(name):
+    return re.sub('([a-z])([A-Z])', r'\1 \2', name).replace('_', ' ').lower()
+
+
 def parse_prompt(text):
     if not text or len(text) > 24000:
         return None
@@ -247,7 +251,7 @@ def parse_prompt(text):
                 cases.extend(parse_examples(row, node.name, params, defaults_by_name))
     cases = [case for i,case in enumerate(cases) if case not in cases[:i]][:12]
     desc = re.split(r'>>>|\b(?:for example|examples?|e\.g\.)\s*:?\s*\n|(?<!\w)' + re.escape(node.name) + r'\s*\(', doc, maxsplit=1, flags=re.I)[0]
-    name = re.sub('([a-z])([A-Z])', r'\1 \2', node.name).replace('_', ' ').lower()
+    name = name_words(node.name)
     cues = (name + ' ' + desc).lower().replace('_', ' ')
     types = [ast.unparse(a.annotation).lower() if a.annotation else '' for a in args]
     return node.name, params, header, types, cues, cases, (sig[3] or '').strip().lower()
@@ -316,7 +320,7 @@ class Search:
     """Rank exact witnesses by natural language support and expression length."""
     def __init__(self, parsed):
         self.name, self.params, self.header, self.types, self.text, self.cases, self.out_type = parsed
-        self.name_words = re.sub('([a-z])([A-Z])', r'\1 \2', self.name).replace('_', ' ').lower()
+        self.name_words = name_words(self.name)
         self.n = len(self.params)
         self.values = [xs for xs, _ in self.cases]
         self.target = [y for _, y in self.cases]

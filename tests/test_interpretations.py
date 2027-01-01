@@ -67,10 +67,24 @@ class InterpretationTests(unittest.TestCase):
         self.assertTrue(all(not p['labeled'] for p in votes))
         self.assertIn('score([1, 0, 1])',reply['answer'])
         self.assertEqual(session.world.tables['synthesis_goals'].rows[0]['unresolved'],'layout')
-        reply = session.submit(request(prompt,[*cases,([1,0,1],0)]))
+        self.assertIn('assert score',reply['answer'])
+        before = session.world
+        with self.assertRaises(ValueError):
+            session.submit({'text':'assert score([1, 0, 1]) == False'})
+        self.assertIs(session.world,before)
+        reply = session.submit({'text':'assert score([1, 0, 1]) == 0'})
         self.assertEqual(reply['trace']['chosen']['binding'],'windows')
         self.assertEqual(reply['trace']['chosen']['checks'],'11')
         self.assertFalse(session.world.tables['synthesis_disagreements'].rows)
+        self.assertNotIn('signature',session.world.tables['synthesis_goals'].rows[0])
+
+    def test_probe_assertion_requires_the_exact_active_call(self):
+        for answer in ('assert other([1, 0, 1]) == 2','assert score([1, 2, 3]) == 2'):
+            session = Session()
+            session.submit(request('Count pairs whose sum is even.',[([1,2],0)]))
+            reply = session.submit({'text':answer})
+            self.assertNotIn('variable',reply['trace']['rulelab'])
+            self.assertEqual(reply['trace']['examples'],1)
 
     def test_partial_evaluation_is_not_disproof(self):
         # 46*45 permutations exceed the limit, but 1035 combinations fit.

@@ -91,7 +91,11 @@ class Chat:
                 if probes:
                     args = probes[0]['inputs']
                     call = planner.trace['function']+(args[:-2]+')' if args.endswith(',)') else args)
-                    return f'Several interpretations fit. What should {call} return?', 'clarify-code'
+                    message = f'Several interpretations fit. What should {call} return?'
+                    goals = planner.world.tables.get('synthesis_goals')
+                    if goals and goals.rows and 'signature' in goals.rows[0]:
+                        message += f' Reply with `assert {call} == <expected value>`.'
+                    return message, 'clarify-code'
             if planner.trace.get('rulelab',{}).get('taught'):
                 return 'I could not verify the taught operation. Which example or rule should change?', 'clarify-code'
             return 'I could not identify a unique plan that fits the examples. Can you give another input and expected output?', 'clarify-code'
