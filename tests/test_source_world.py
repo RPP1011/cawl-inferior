@@ -61,3 +61,56 @@ class SourceTests(unittest.TestCase):
                     {"tags.py":files["tags.py"].replace("label","token")}]:
             self.assertIsNone(self.s.submit({"repair":{"issue":issue,"files":bad}})["answer"])
             self.assertIsNone(self.s.submit({"text":"Count repairs"})["answer"])
+
+    def repair(self, issue, body):
+        result = self.s.submit({"repair":{"issue":issue, "files":{"library.py":body}}})
+        return result["answer"]
+
+    def test_inherited_constructor_keyword(self):
+        body = '''class Parent:
+    def __init__(self, config, verbose=False):
+        self.verbose = verbose
+class Child(Parent):
+    def __init__(self, config):
+        super().__init__(config=config)
+'''
+        issue = "Child got an unexpected keyword argument 'verbose'"
+        patch = self.repair(issue,body)
+        self.assertIn("+    def __init__(self, config, verbose=False)",patch)
+        self.assertIn("config=config, verbose=verbose",patch)
+        self.assertIsNone(self.repair(issue,body.replace("verbose=False","verbose")))
+        self.assertIsNone(self.repair(issue,body.replace("Child(Parent)", "Child(Unrelated)")))
+
+    def test_symmetric_assignment(self):
+        body = '''def arrange(a, b):
+    if isinstance(a, Marker):
+        x = expand(a)
+    else:
+        x = buffer(a.shape)
+        x[:a.height, :] = a
+    if isinstance(b, Marker):
+        y = expand(b)
+    else:
+        y = buffer(b.shape)
+        y[-b.height:, :] = 0
+    return glue(x, y)
+'''
+        issue = "Nested arrays lose a value in arrange."
+        self.assertIn("+        y[-b.height:, :] = b", self.repair(issue,body))
+        self.assertIsNone(self.repair(issue,body.replace("= a\n","= 1\n")))
+        self.assertIsNone(self.repair(issue,body.replace("buffer(a", "other(a")))
+
+    def test_keep_empty_initialization_separate_from_clear(self):
+        body = '''class Cache:
+    def reset(self):
+        self.items = []
+class Reader:
+    def clear(self):
+        self.cache.reset()
+'''
+        issue = "clear() should use the same list of items."
+        patch = self.repair(issue,body)
+        self.assertIn("+        self.items.clear()",patch)
+        self.assertIn("+        self.cache.clear()",patch)
+        self.assertNotIn("-        self.items = []",patch)
+        self.assertIsNone(self.repair("clear() issue",body))

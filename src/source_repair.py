@@ -88,7 +88,6 @@ def guard(world, source, problem):
         yield site.proposal("nonempty_argument", [(start, start, code)])
 
 
-RULES = [guard]
 
 
 def propose(session, problem, files):
@@ -120,3 +119,143 @@ def propose(session, problem, files):
                         candidates=len(options))
     session.world, patch, trace = next(iter(options.values()))
     return patch, dict(ranked=ranked, **trace)
+
+
+def forward(world, source, problem):
+    """Make an inherited optional argument available through a narrower wrapper."""
+    keys = set(re.findall(r"""unexpected keyword argument ['`"](\w+)""", problem))
+    if len(keys) != 1:
+        return
+    key, = keys
+    for scope in source.scopes:
+        fn = source.one(scope)
+        owner, _, method = scope.rpartition(".")
+        cls = source.one(owner)
+        if not isinstance(fn, FUNCTION) or not isinstance(cls, ast.ClassDef) or not mentions(problem, cls.name):
+            continue
+        if fn.args.kwarg or fn.args.vararg or not fn.args.args:
+            continue
+        site = Site(world, source, scope)
+        if key in site.find("parameters", "name"):
+            continue
+        parents = []
+        for base in cls.bases:
+            if not isinstance(base, ast.Name):
+                continue
+            parent = source.one(base.id+"."+method)
+            if isinstance(parent, FUNCTION):
+                parents.extend((base.id, default) for arg, default, mode in arguments(parent)
+                               if arg.arg == key and mode in ("ordinary","keyword")
+                               and isinstance(default, ast.Constant))
+        if len(parents) != 1:
+            continue
+        base, default = parents[0]
+        parent_site = Site(world, source, base+"."+method)
+        if not parent_site.find("parameters", "line", name=key, required=False):
+            continue
+        site.proof.update(parent_site.proof)
+        calls = [n for n in body_nodes(fn) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+                 and n.func.attr == method and isinstance(n.func.value, ast.Call)
+                 and isinstance(n.func.value.func, ast.Name) and n.func.value.func.id == "super"
+                 and all(k.arg and k.arg != key for k in n.keywords) and not n.args]
+        if len(calls) != 1 or not site.find("calls","line",callee=ast.unparse(calls[0].func)):
+            continue
+        call, = calls
+        params = [n for n in (*fn.args.args, *fn.args.kwonlyargs, *fn.args.defaults,
+                             *fn.args.kw_defaults) if n is not None]
+        a = max(source.span(p)[1] for p in params)
+        b = source.span(call.keywords[-1])[1] if call.keywords else source.span(call)[1]-1
+        yield site.proposal("forward_keyword", [(a,a,f", {key}={ast.unparse(default)}"),
+                                               (b,b,(", " if call.keywords else "")+f"{key}={key}")])
+
+
+def copy_branch(node):
+    if not (isinstance(node, ast.If) and len(node.orelse) == 2 and isinstance(node.test, ast.Call)
+            and len(node.test.args) == 2 and isinstance(node.test.args[0], ast.Name)):
+        return
+    allocate, fill = node.orelse
+    if not (isinstance(allocate, ast.Assign) and isinstance(allocate.value, ast.Call)
+            and isinstance(fill, ast.Assign) and len(fill.targets) == 1
+            and isinstance(fill.targets[0], ast.Subscript)
+            and isinstance(fill.targets[0].slice, ast.Tuple)
+            and ast.unparse(fill.targets[0].value) == ast.unparse(allocate.targets[0])):
+        return
+    operand = node.test.args[0].id
+    if not any(isinstance(n, ast.Name) and n.id == operand for n in ast.walk(fill.targets[0].slice)):
+        return
+    signature = (ast.unparse(node.test.func), ast.unparse(node.test.args[1]), ast.unparse(allocate.value.func))
+    return signature, operand, fill
+
+
+def mirror(world, source, problem):
+    """Detect paired array operations where a constant destroys the second operand."""
+    if not re.search(r"\b(?:matrix|matrices|nested|subarray|arrays?)\b", problem, re.I):
+        return
+    for scope in source.scopes:
+        fn = source.one(scope)
+        if not isinstance(fn, FUNCTION):
+            continue
+        for a, b in zip(fn.body, fn.body[1:]):
+            first, second = copy_branch(a), copy_branch(b)
+            if not first or not second or first[0] != second[0] or first[1] == second[1]:
+                continue
+            for good, bad in ((first,second),(second,first)):
+                value = bad[2].value
+                if not (isinstance(value, ast.Constant) and type(value.value) in (int,float)
+                        and isinstance(good[2].value, ast.Name) and good[2].value.id == good[1]):
+                    continue
+                site = Site(world, source, scope)
+                if not {good[1],bad[1]} <= set(site.find("parameters", "name")):
+                    continue
+                if bad[2].lineno not in site.find("assignments", "line", expression="Constant"):
+                    continue
+                yield site.proposal("mirror_operand", [(*source.span(value), bad[1])])
+
+
+def preserve_alias(world, source, problem):
+    """Preserve aliases in an in-place operation while leaving fresh initialization alone."""
+    if not re.search(r"same (?:list|object)|alias|replaced rather than|in[- ]place", problem, re.I):
+        return
+    for scope in source.scopes:
+        fn = source.one(scope)
+        if not isinstance(fn, ast.FunctionDef) or fn.name not in ("clear","reset") or not mentions(problem, fn.name):
+            continue
+        for expr in fn.body:
+            if not isinstance(expr, ast.Expr) or not isinstance(expr.value, ast.Call):
+                continue
+            call = expr.value
+            if (not isinstance(call.func, ast.Attribute) or call.args or call.keywords
+                    or call.func.attr not in ("reset","clear") or call.func.attr == fn.name):
+                continue
+            site = Site(world, source, scope)
+            if not site.find("calls","line",callee=ast.unparse(call.func)):
+                continue
+            for other in source.scopes:
+                owner, _, name = other.rpartition(".")
+                target = source.one(other)
+                if (not owner or name != call.func.attr or not isinstance(target, ast.FunctionDef)
+                        or owner+"."+fn.name in source.scopes or target.decorator_list
+                        or len(list(arguments(target))) != 1):
+                    continue
+                resets = [n for n in target.body if isinstance(n,ast.Assign) and len(n.targets)==1
+                          and isinstance(n.targets[0],ast.Attribute) and mentions(problem,n.targets[0].attr)
+                          and isinstance(n.value,ast.List) and not n.value.elts]
+                if len(resets) != 1:
+                    continue
+                reset, = resets
+                target_site = Site(world,source,other)
+                if not target_site.find("assignments","line",target=ast.unparse(reset.targets[0]),value="[]"):
+                    continue
+                target_site.proof.update(site.proof)
+                a,b = source.span(target)
+                u,v = source.span(reset)
+                header = source.raw[a:u].replace(b"def "+name.encode()+b"(",b"def "+fn.name.encode()+b"(",1)
+                if header == source.raw[a:u]:
+                    continue
+                new = ("\n\n"+" "*target.col_offset+header.decode()
+                       +ast.unparse(reset.targets[0])+".clear()"+source.raw[v:b].decode())
+                end = source.span(call.func)[1]
+                yield target_site.proposal("preserve_alias", [(b,b,new),(end-len(name),end,fn.name)])
+
+
+RULES = [guard, forward, mirror, preserve_alias]
