@@ -36,13 +36,17 @@ def prompts(task):
         for i,row in enumerate(rows(task,["input","answer_prefix"])):
             yield i,row["input"]+row["answer_prefix"]
     else:
-        _,src,dst = task.split("_")
+        style,src,dst = task.split("_")
         corpus = flores()
-        left,right = LANG[src]+": ",LANG[dst]+":"
-        demo = "".join(left+corpus[src,"dev"][i]+"\n"+right+" "+corpus[dst,"dev"][i]+"\n\n"
+        if style=="flores":
+            left,right = LANG[src]+": ","\n"+LANG[dst]+":"
+        else:
+            tags=dict(eng="EN",deu="DE",spa="ES",fra="FR",ita="IT",por="PT")
+            left,right=tags[src]+": "," "+tags[dst]+":"
+        demo = "".join(left+corpus[src,"dev"][i]+right+" "+corpus[dst,"dev"][i]+"\n\n"
                        for i in range(5))
         for i,line in enumerate(corpus[src,"devtest"]):
-            yield i,demo+left+line+"\n"+right
+            yield i,demo+left+line+right
 
 
 def timeout(*_):
