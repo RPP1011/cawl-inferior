@@ -1,6 +1,6 @@
 """Multiple operand productions."""
 import math
-from rulelab.composition import apply, bind_value, compose, item, literal, pipeline
+from rulelab.composition import apply, bind_value, compose, fold, item, literal, pipeline
 from rulelab.discovery.numeric import increment, prime_test
 from rulelab.discovery.support import limited
 from rulelab.flow.expression import Expr
@@ -54,11 +54,13 @@ def right_triangle(*args):
     return apply(Expr('flags',(positive,Expr('==',(squares,twice)))),'all')
 
 
-def area(sides,places):
-    half = Expr('/',(apply(sides,'sum'),literal(2)))
+def area(operands,places):
+    sides = Expr('stack',operands)
+    half = Expr('/',(fold('+',operands),literal(2)))
     valid = Expr('flags',(compose(sides,('low','positive')),Expr('>',(half,apply(sides,'high')))))
-    gaps = apply(sides,Expr('-',(half,item(sides))),'map')
-    result = apply(Expr('*',(half,apply(gaps,'product'))),'sqrt')
+    # A separate product over the gaps would reassociate floating-point factors.
+    gaps = tuple(Expr('-',(half,side)) for side in operands)
+    result = apply(fold('*',(half,*gaps)),'sqrt')
     if places is not None:
         result = Expr('round_to',(result,literal(places)))
     return Expr('if',(apply(valid,'all'),result,literal(-1)))
@@ -92,7 +94,7 @@ def multi(problem):
                 problem.build(r'right.*triangle|pythagor',right_triangle,7)
                 if problem.score('area|heron'):
                     for places in (None,2,1,3):
-                        problem.build('area|heron',lambda *xs:area(Expr('stack',xs),places),6,
+                        problem.build('area|heron',lambda *xs:area(xs,places),6,
                                       extra=[(r'round|decimal' if places==2 else '',2)])
             if problem.n == 4:
                 offer(r'distance|euclidean', 'math.hypot(a-c, b-d)',lambda a,b,c,d:math.hypot(a-c,b-d))

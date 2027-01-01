@@ -13,6 +13,17 @@ def signature(values):
     return tuple(common(map(shape,col)) for col in zip(*values))
 
 
+def fold(op,operands):
+    """Preserve left association for a fixed sequence of typed operands."""
+    terms = iter(operands)
+    result = next(terms,None)
+    if result is None:
+        raise ValueError('A fold needs an initial operand')
+    for term in terms:
+        result = Expr(op,(result,term))
+    return result
+
+
 def bind_value(source,build):
     """Bind a subtree once, including across nested item scopes."""
     value, = arguments((source.type,))

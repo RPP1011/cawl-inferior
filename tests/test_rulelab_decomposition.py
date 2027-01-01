@@ -6,7 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from rulelab.composition import apply, arguments, bind_value, item, literal
+from rulelab.composition import apply, arguments, bind_value, fold, item, literal
 from rulelab.discovery.arguments import paired
 from rulelab.discovery.numeric import prime_test
 from rulelab.discovery.strings import mirrored_extension, shift
@@ -55,6 +55,15 @@ class DecompositionTests(unittest.TestCase):
                 self.assertEqual(plan.run(*args,history=history),expected)
                 self.assertFalse(any(x.primitive for x in plan.root.walk()))
                 ast.parse(plan.python('abcd'),mode='eval')
+
+    def test_fixed_operands_keep_their_original_order(self):
+        types = (NUMBER,)*3
+        tree = fold('*',arguments(types))
+        self.assertEqual(Flow(tree,types).run(1e200,1e-200,1e-200),1e-200)
+        self.assertEqual(tree.python('abc'),'((a * b) * c)')
+        self.assertEqual(Flow(fold('-',arguments(types)),types).run(12,5,3),4)
+        with self.assertRaises(ValueError):
+            fold('+',())
 
     def test_invalid_bindings(self):
         xs,ys = arguments((seq(NUMBER),seq(TEXT)))
