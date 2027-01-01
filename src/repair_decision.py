@@ -58,7 +58,7 @@ def evaluate(state,proposals,incomplete):
     for key,(result,rows) in enumerate(proposals,1):
         _,patch,detail=result
         path,scope=detail["path"],detail["scope"]
-        if key>LIMIT or len(checks)+len(rows)>96:
+        if key>LIMIT or len(checks)+len(rows)>48:
             incomplete=True
             break
         related=[f for f in frames if f["path"]==path and f["scope"] in (scope,scope.split(".")[-1])]
@@ -74,7 +74,7 @@ def evaluate(state,proposals,incomplete):
             links.append(dict(hypothesis=key,relation=row["kind"],issue_line=row["line"],scope=scope[:120]))
         checks.extend(dict(c,hypothesis=key) for c in rows)
         statuses={c["status"] for c in rows}
-        if not related and not expected:
+        if not related and (frames or not expected):
             reason="unlinked_scope"
         elif aligned and not related:
             reason="unlinked_operation"

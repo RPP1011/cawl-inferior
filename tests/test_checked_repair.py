@@ -119,3 +119,17 @@ ValueError: operands could not be broadcast together with shapes (7,1) (7,4,6,9)
                 self.assertFalse(repair(self.code,self.issue.replace(old,new))["answer"])
         duplicate=self.code.replace("    return", "    if True:\n        return gain[:, None] + samples\n    return")
         self.assertFalse(repair(duplicate,self.issue)["answer"])
+
+    def test_unexpanded_matrix(self):
+        code="def scale(data, matrix):\n    return data / matrix\n"
+        report="""mat = np.ones((3, 6))
+x = np.zeros((3, 6))
+y = np.zeros((3, 6, 2, 4))
+scale(x, mat) # passes
+scale(y, mat) # fails
+File /tmp/signals.py:2, in scale(data, matrix)
+---> 2     return data / matrix
+ValueError: could not broadcast shapes (3,6,2,4) (3,6)"""
+        result=repair(code,report)
+        self.assertIn("matrix.reshape(matrix.shape + (1,) * (data.ndim - matrix.ndim))",result["answer"])
+        self.assertFalse(repair(code,report.replace("3,6,2,4","3,6,3,6").replace("3, 6, 2, 4","3, 6, 3, 6"))["answer"])

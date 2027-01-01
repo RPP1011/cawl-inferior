@@ -15,19 +15,22 @@ def axis(node):
 
 
 def layout(node):
-    """Decompose a vector reshaped by singleton insertion on either end."""
+    """Recover a contiguous run of axes and the singleton axes around it."""
+    if isinstance(node,ast.Name):
+        return node.id,0,None,0
     if isinstance(node,ast.Subscript) and isinstance(node.value,ast.Name):
         parts=node.slice.elts if isinstance(node.slice,ast.Tuple) else [node.slice]
         full=[i for i,v in enumerate(parts) if isinstance(v,ast.Slice)
               and v.lower is v.upper is v.step is None]
-        if len(full)==1 and sum(map(axis,parts))==len(parts)-1 and len(parts)>1:
-            return node.value.id,full[0],len(parts)-1-full[0]
+        if (full and full[-1]-full[0]+1==len(full) and
+                sum(map(axis,parts))==len(parts)-len(full)):
+            return node.value.id,full[0],len(full),len(parts)-1-full[-1]
     if (isinstance(node,ast.Call) and isinstance(node.func,ast.Attribute)
             and node.func.attr=="reshape" and not node.keywords and isinstance(node.func.value,ast.Name)):
         parts=node.args[0].elts if len(node.args)==1 and isinstance(node.args[0],ast.Tuple) else node.args
         sizes=[ast.unparse(p) for p in parts]
         if len(sizes)>1 and sizes.count("-1")==1 and sizes.count("1")==len(sizes)-1:
-            return node.func.value.id,sizes.index("-1"),len(sizes)-1-sizes.index("-1")
+            return node.func.value.id,sizes.index("-1"),1,len(sizes)-1-sizes.index("-1")
 
 
 def signature(node):
@@ -66,26 +69,28 @@ def operations(src,frame):
                 spec=layout(v)
                 if not spec or not isinstance(t,ast.Name):
                     continue
-                vector,left,right=spec
+                vector,left,width,right=spec
                 tensor=t.id
                 if vector==tensor or len(vector)+len(tensor)>100:
                     continue
                 small,big=dims[idx],dims[1-idx]
-                if len(small)!=1+left+right or len(small)>=len(big):
+                if width is None:
+                    width=len(small)
+                if not width or len(small)!=width+left+right or len(small)>=len(big):
                     continue
-                size=small[left]
-                if size<=1 or (1,)*left+(size,)+(1,)*right!=small:
+                original=small[left:left+width]
+                if min(original)<=1 or (1,)*left+original+(1,)*right!=small:
                     continue
                 matches.append((fn,v,dict(path=src.path,scope=scope,line=op.lineno,
                     frame=frame["report_line"],op=type(op.op).__name__,tensor=tensor,vector=vector,
                     first=idx==0,left=left,right=right,observed=encode(big),operand=encode(small),
-                    extent=size,anchor="syntax" if snippet else "line")))
+                    original=encode(original),anchor="syntax" if snippet else "line")))
     if len(matches)==1:
         yield matches[0]
 
 
 def compare(group,fn,op):
-    """Bind one dimension of the larger input to the vector length using the passing call."""
+    """Use the control to bind the smaller array to a unique run of axes."""
     target=tuple(json.loads(op["observed"]))
     dims=[json.loads(case["inputs"]) for case in group]
     fail=[i for i,c in enumerate(group) if c["expected"]=="failure"]
@@ -97,35 +102,42 @@ def compare(group,fn,op):
         return
     large=roles[0]
     params=[p.arg for p in fn.args.posonlyargs+fn.args.args]
-    if large!="receiver" and large.isdecimal() and "receiver" not in dims[0]:
-        if int(large)>=len(params) or params[int(large)]!=op["tensor"]:
+    if "receiver" in dims[0] and params[:1]==["self"]:
+        params=params[1:]
+    for role in dims[0]:
+        if role=="receiver" and role==large:
+            continue
+        expected=op["tensor"] if role==large else op["vector"]
+        if role.isdecimal():
+            if int(role)>=len(params) or params[int(role)]!=expected:
+                return
+        elif role!=expected:
             return
-    elif large not in ("receiver",op["tensor"]):
-        return
     # Preserve the physical axis witnessed in a successful call. Do not
     # guess from two equal extents or assume arbitrary reshapes are safe.
     offset=op["left"]
-    rank=offset+1+op["right"]
+    raw=tuple(json.loads(op["original"]))
+    rank=offset+len(raw)+op["right"]
     if any(len(dims[i][large])!=rank for i in keep):
         return
-    if target.count(op["extent"])!=1 or target[offset]!=op["extent"]:
+    if [i for i in range(len(target)) if target[i:i+len(raw)]==raw]!=[offset]:
         return
     for d in dims:
         tensor=d[large]
-        if len(tensor)<rank or tensor[offset]!=op["extent"]:
+        if len(tensor)<rank or tuple(tensor[offset:offset+len(raw)])!=raw:
             return
         for key,value in d.items():
-            if key!=large and value!=[op["extent"]]:
+            if key!=large and tuple(value)!=raw:
                 return
     for side in ("leading","trailing"):
         checks=[]
         for case,d in zip(group,dims):
             tensor=tuple(d[large])
             before=tuple(json.loads(op["operand"]))
-            after=expand((op["extent"],),len(tensor),side)
+            after=expand(raw,len(tensor),side)
             was=broadcast(tensor,before)
             now=broadcast(tensor,after)
-            ok=(now==tensor and after.index(op["extent"])==offset)
+            ok=(now==tensor and after[offset:offset+len(raw)]==raw)
             status="rejected"
             if ok and case["expected"]=="failure" and was is None:
                 status="fixed"
