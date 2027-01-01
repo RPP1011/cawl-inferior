@@ -88,7 +88,7 @@ class PhraseTests(unittest.TestCase):
 
     def test_bound_occurrences_are_not_merged(self):
         r = self.s.submit({'text':'''def analyze(xs):
-            """Sum positive numbers, then sum.
+            """Sum positive numbers, also sum.
             analyze([1,-2]) == 1
             """'''})
         e = r['trace']['encoding']

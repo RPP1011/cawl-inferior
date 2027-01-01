@@ -274,6 +274,8 @@ class Expr:
             if op=='size':
                 return 'len(['+gen+'])'
             return OPS_FLOW[op].spelling.replace('@',gen)
+        if op in ('all','any') and child.op=='flags' and len(child.children)==1:
+            return child.children[0].python(names)
         x = child.python(names)
         if op in COMPARISONS:
             return f'({x} {op} {self.children[1].python(names)})'
@@ -282,10 +284,12 @@ class Expr:
             return f'{x}[:{n}]' if op=='take' else f'({x}[-{n}:] if {n} else [])'
         if op=='not':
             return f'(not {x})'
+        if isinstance(self.program,Scan) and child.op!='argument':
+            # A derived scan reads its input twice. Bind a computed operand
+            # once to keep nested scans linear in the size of the expression.
+            return f'(lambda data: {self.program.python(["data"])})({x})'
         if self.program:
             return self.program.python([x])
-        if op in ('all','any') and child.op=='flags' and len(child.children)==1:
-            return child.children[0].python(names)
         code = OPS_FLOW[op].spelling.replace('@',x)
         return f'list({code})' if op in SCANS and not stream else code
 

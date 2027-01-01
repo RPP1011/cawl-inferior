@@ -8,16 +8,19 @@ import re
 
 from flow_expression import (BOUNDS, FILTERS, MAPS, OPS_FLOW, REDUCE, SCANS,
                              Binding, Expr, Flow, Scan)
-from relation_algebra import FLAG, NUMBER, UNKNOWN, Program, element
+from relation_algebra import FLAG, NUMBER, UNKNOWN, Program, element, seq
 from relation_grammar import HEADS, trained
 
 NUMBER_WORDS = 'zero one two three four five six seven eight nine ten'.split()
 
+
 @lru_cache(maxsize=2)
 def vocabulary(*,stock=False):
     grammar = deepcopy(trained())
-    for xs,ys,words in json.loads(Path(__file__).with_name('flow_lessons.json').read_text()):
+    lessons = json.loads(Path(__file__).with_name('flow_lessons.json').read_text())
+    for xs,ys,words in lessons['operations']:
         grammar.teach(xs,ys,words,operators=OPS_FLOW)
+    learn_order(grammar,lessons['order'])
     if not stock:
         from relation_induction import restore
         grammar.retrieval = json.loads(Path(__file__).with_name('retrieved_lessons.json').read_text())
@@ -103,6 +106,17 @@ class Term:
                 return replace(self.test(x),binding=self.note(self.label))
             item = Expr('item',declared=element(x.type))
             return Expr('filter',(x,self.test(item)),binding=self.note(self.label))
+        if self.op in ('any','all'):
+            tests = []
+            while x.op=='filter':
+                source,pred = x.children
+                tests.insert(0,replace(pred,binding=x.binding))
+                x = source
+            if tests:
+                body = tests[0] if len(tests)==1 else Expr('all',(Expr('flags',tuple(tests)),))
+                x = Expr('map',(x,body))
+            elif x.type!=seq(FLAG):
+                raise ValueError('Quantifier without a predicate')
         if self.op in MAPS and x.type.kind=='sequence':
             item = Expr('item',declared=element(x.type))
             return Expr('map',(x,Expr(self.op,(item,))),binding=self.note('map '+self.op))
@@ -111,11 +125,64 @@ class Term:
                  'reduce' if x.type.kind=='sequence' else 'apply')
         return replace(y,binding=self.note(label+' '+self.op))
 
+    def signature(self):
+        """Transfer attachment by domain and codomain, independent of spelling."""
+        source = seq(FLAG if self.op in ('any','all') else NUMBER)
+        expr = self.apply(argument(0,source))
+        if expr.op in ('map','filter'):
+            return NUMBER,expr.children[1].type
+        return tuple(c.type for c in expr.children)+(expr.type,)
+
+
+def learn_order(grammar,lessons):
+    """Test both readings of each unmarked pair with the regular evaluator."""
+    from compositional_code import equal
+    def term(phrase):
+        words = phrase.split()
+        row, = grammar.read(tuple(words))
+        t = as_term(row,grammar)
+        if row.stop<len(words):
+            if row.stop+1!=len(words) or number(words[-1]) is None:
+                raise ValueError('Incomplete order demonstration')
+            t = replace(t,limit=number(words[-1]))
+        return t
+
+    edges = set()
+    for left,right,xs,target in lessons:
+        a,b = term(left),term(right)
+        matches = []
+        for first,second in ((a,b),(b,a)):
+            try:
+                expr = second.apply(first.apply(argument(0,seq(NUMBER))))
+                if equal(expr.evaluate((xs,)),target):
+                    matches.append((first.signature(),second.signature()))
+            except (ValueError,TypeError,ArithmeticError):
+                continue
+        if len(matches)!=1:
+            raise ValueError('Need a unique order demonstration')
+        edges.add(matches[0])
+    # Close the observed precedence relation. Never infer an order between
+    # equal signatures or override an explicit lexical connector.
+    while True:
+        more = {(a,d) for a,b in edges for c,d in edges if b==c}-edges
+        if not more:
+            break
+        edges |= more
+    if any(a==b for a,b in edges):
+        raise ValueError('Conflicting order demonstrations')
+    for a,b in edges:
+        grammar.links[a,b][0] += 1
+        grammar.links[b,a][1] += 1
+
 
 def connector(words,a,b,grammar):
     """Use the direction learned from demonstrations, including nominal articles."""
     gap = words[a.span[1]:b.span[0]]
-    forms = tuple(w for w in gap if w not in ('a','an','the','its'))
+    forms = tuple(w for w in gap if w not in HEADS and w not in ('a','an','the','its'))
+    # In "last three readings" the noun supplies the sequence being sliced.
+    # A learned expression can occupy the same noun position.
+    if not gap and a.op in ('first','last'):
+        forms = ('of',)
     votes = grammar.links.get(gap) or grammar.links.get(forms)
     if votes:
         if votes[0]==votes[1]:
@@ -139,49 +206,24 @@ def order(terms,words,grammar):
         if key in unique and all(e==1 for e in edges[unique[key][0]:i]):
             key += (i,)
         unique[key] = (i,t)
-    nodes = list(unique.values())
-    def preference(t):
-        if t.op in ('first','last'):
-            return 0
-        if t.op in SCANS or isinstance(t.program,Scan):
-            return 1
-        if t.predicate:
-            return 2
-        if t.op in MAPS:
-            return 3
-        return 4
-    # Resolve only where syntax supplies an order for noncommuting peers.
-    # Multiple predicates over the same item can be conjoined.
-    prior = {}
-    for i,t in nodes:
-        k = preference(t)
-        if k in prior and not t.predicate and not all(e==1 for e in edges[prior[k]:i]):
-            raise ValueError('Unordered operations')
-        prior[k] = i
+    nodes = dict(unique.values())
+    signatures = {i:t.signature() for i,t in nodes.items()}
     result = []
     while nodes:
-        waiting = {i-1 for i,_ in nodes if i and edges[i-1]==1}
-        chosen = min((p for p in nodes if p[0] not in waiting),key=lambda p:preference(p[1]))
-        nodes.remove(chosen)
-        result.append(chosen[1])
+        waiting = {i-1 for i in nodes if i and edges[i-1]==1}
+        ready = [i for i in nodes if i not in waiting]
+        choices = [i for i in ready if not any(
+            grammar.links.get((signatures[j],signatures[i]),{}).get(0) for j in ready)]
+        if not choices or (len(choices)>1 and not all(nodes[i].predicate for i in choices)):
+            raise ValueError('Unordered operations')
+        result.append(nodes.pop(choices[0]))
     return result
 
 
 def compose(terms,words,grammar,source):
-    """A predicate used by a quantifier projects flags instead of removing rows."""
-    ordered = order(terms,words,grammar)
+    """Compose in dependency order. Each application checks the actual input type."""
     x = source
-    for t in ordered:
-        if t.op in ('any','all'):
-            tests = []
-            while x.op=='filter':
-                source,pred = x.children
-                tests.insert(0,replace(pred,binding=x.binding))
-                x = source
-            if not tests:
-                raise ValueError('Quantifier without a predicate')
-            body = tests[0] if len(tests)==1 else Expr('all',(Expr('flags',tuple(tests)),))
-            x = Expr('map',(x,body))
+    for t in order(terms,words,grammar):
         x = t.apply(x)
     return x
 
@@ -251,9 +293,11 @@ def whole_check(words,offsets,text,rows,end,series,params,grammar):
     else:
         return None
     symbol = BOUNDS[grammar.definitions[cmp.name]][0]
-    note = Binding(f'check {lhs.op} {symbol} {label}',lhs.op,' '.join(words[start:end]),
-                   (start,end),grammar.evidence.get(cmp.phrase,''))
+    stop = end if rhs.op in ('argument','literal') else j
+    note = Binding(f'check {lhs.op} {symbol} {label}',cmp.name,' '.join(words[cmp.start:stop]),
+                   (cmp.start,stop),grammar.evidence.get(cmp.phrase,''))
     return Expr(symbol,(lhs,rhs),binding=note)
+
 
 def whole_flow(words,offsets,text,rows,inputs,params,grammar):
     """Coordinate independent whole-input predicates using the existing flag reducers."""
@@ -269,7 +313,7 @@ def whole_flow(words,offsets,text,rows,inputs,params,grammar):
         return None
     inside = {i for r in rows for i in r.positions}
     links = [i for i in range(start,len(words)) if words[i] in ('and','or') and i not in inside]
-    if len(links)>3 or len({words[i] for i in links})>1:
+    if len({words[i] for i in links})>1:
         return None
     checks = []
     for end in [*links,len(words)]:
@@ -325,7 +369,7 @@ def bind(intent,inputs,result,params,audit):
             return whole
         if element(inputs[0]) not in (NUMBER,UNKNOWN):
             return None
-    if not names.intersection(FILTERS|MAPS|set(SCANS)|{'digits'}|grammar.definitions.keys()):
+    if not names.intersection(FILTERS|MAPS|set(SCANS)|{'digits','first','last'}|grammar.definitions.keys()):
         return None
     # A shorter reading must not silently absorb a rejected qualifier.
     # Provenance never determines eligibility for the numeric planner.
@@ -384,7 +428,7 @@ def bind(intent,inputs,result,params,audit):
         else:
             return None
         terms.append(term)
-    if not terms or len(terms)>16 or not any(t.predicate or t.op in MAPS|set(SCANS) or t.program for t in terms):
+    if not terms or len(terms)>16 or not any(t.predicate or t.op in MAPS|set(SCANS)|{'first','last'} or t.program for t in terms):
         return None
     x = compose(terms,words,grammar,argument(0,inputs[0]))
     if x.type.kind=='sequence' and result.kind=='sequence':
