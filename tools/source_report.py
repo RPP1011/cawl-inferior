@@ -31,6 +31,8 @@ diff it proposed. Line numbers refer to the original file. Test results come fro
 separate grader. An abstention means no patch went to the grader.</p>"""
 
 GROUPS = {
+    "fresh": ("Remaining Verified cases", "All Verified cases outside the original 26 source trials."),
+    "lite": ("Disjoint Lite cases", "No shared issue ID or base revision with Verified."),
     "development": ("Development", "These issues informed the repair rules."),
     "transfer": ("Additional issues", "Selected by wording in the issue, with no matching diff pattern."),
     "diff": ("Issues with diff-like lines", "An issue can supply the replacement directly."),

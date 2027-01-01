@@ -13,21 +13,30 @@ from source_trials import cohorts
 
 
 def load(directory):
-    original = {r["instance_id"]:(group,r["base_commit"]) for group,r in cohorts(dataset(False))}
     predictions, traces = [[json.loads(line) for line in (directory/name).read_text().splitlines()]
                            for name in ("predictions.jsonl","trace.jsonl")]
+    groups = {t["cohort"] for t in traces}
+    if groups in ({"fresh"}, {"lite"}):
+        from fresh_swe import fresh, lite, LITE_REVISION
+        from benchmark_swe import REVISION
+        rows, revision = (lite(),LITE_REVISION) if groups=={"lite"} else (fresh(),REVISION)
+        if any(t["revision"] != revision for t in traces):
+            raise ValueError("Incorrect benchmark snapshot.")
+        original = {r["instance_id"]:(next(iter(groups)),r["base_commit"]) for r in rows}
+    else:
+        original = {r["instance_id"]:(group,r["base_commit"]) for group,r in cohorts(dataset(False))}
     ids = [p["instance_id"] for p in predictions]
     if (not ids or ids != [t["instance_id"] for t in traces] or len(ids) != len(set(ids))
             or any(original.get(t["instance_id"]) != (t["cohort"], t["base_commit"]) for t in traces)
             or any(p["model_name_or_path"] != "cawl-source" for p in predictions)):
         raise ValueError("Predictions, source traces and benchmark revisions disagree.")
-    groups = {t["cohort"] for t in traces}
     if set(ids) != {key for key,(group,_) in original.items() if group in groups}:
         raise ValueError("Missing trials from a frozen cohort.")
     return list(zip(predictions, traces))
 
 
-def grade(directory, prediction, namespace):
+def grade(directory, prediction, namespace, cohort="development"):
+    from fresh_swe import LITE
     key = prediction["instance_id"]
     folder = directory/"cases"/key
     folder.mkdir(exist_ok=True, parents=True)
@@ -37,7 +46,7 @@ def grade(directory, prediction, namespace):
     saved.write_text(json.dumps(prediction)+"\n")
     with TemporaryDirectory() as tmp:
         grading = Path(tmp)/"verified.json"
-        rows = pq.read_table(DATA, filters=[("instance_id", "=", key)]).to_pylist()
+        rows = pq.read_table(LITE if cohort=="lite" else DATA, filters=[("instance_id", "=", key)]).to_pylist()
         if len(rows) != 1:
             raise ValueError("Missing grader.")
         grading.write_text(json.dumps(rows))
@@ -91,5 +100,5 @@ if __name__ == "__main__":
     if not args.summary_only:
         for pred, trace in records:
             if pred["model_patch"] and (not args.instance or pred["instance_id"] == args.instance):
-                grade(args.directory, pred, args.namespace)
+                grade(args.directory, pred, args.namespace, trace["cohort"])
     summarize(args.directory, records)
