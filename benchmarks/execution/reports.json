@@ -1,0 +1,11 @@
+{
+  "solver": "3908ca67fd98054fe8055886926f97e3d176ea90",
+  "report_count": 1542,
+  "report_ids_sha256": "904940ed2e3f08bce52dea717bae610857b988e1bb2e5a97fc0e5ce59517d2ed",
+  "reports_sha256": "a06e36671b254616e215ed7b65e767e58a5b9b14477535fa78db54a8f780a1bb",
+  "status": {
+    "no_literal_calls": 1542
+  },
+  "patches": 0,
+  "harness_runs": 0
+}
