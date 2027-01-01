@@ -127,8 +127,7 @@ class Planner:
         options = interpretation.alternatives()
         if not options and not requirements and not interpretation.taught and not interpretation.variable:
             return None
-        plans = [Proposal(c.program.labels,'return '+c.program.python('abcd'[:search.n]),
-                          c.program.run,c.support) for c in options]
+        plans = [Proposal.typed(c.program,c.support) for c in options]
         # An earlier unresolved choice remains inspectable on a failed refinement.
         earlier = self.world,self.trace
         source = self.check(search,plans,relations=options,requirements=requirements,
@@ -161,9 +160,19 @@ class Planner:
         ranked = model.rank(search,uniform=self.ranking=="uniform")
         if not ranked or (incumbent and ranked[0].probability<=0.5):
             return incumbent
-        plans = [Proposal(r.program.steps,r.program.body(),r.program.execute,r.score)
-                 for r in ranked]
-        return self.check(search,plans,ranked=ranked,incumbent=incumbent) or incumbent
+        _,inputs,_ = self.signature(search)
+        plans,valid = [],[]
+        for r in ranked:
+            try:
+                plans.append(Proposal.typed(r.program.bind(inputs[0]),r.score))
+            except ValueError:
+                if incumbent and not valid:
+                    return incumbent
+                continue
+            valid.append(r)
+        if not plans:
+            return incumbent
+        return self.check(search,plans,ranked=valid,incumbent=incumbent) or incumbent
 
     def check(self,search,candidates,*,ranked=None,incumbent=None,relations=None,requirements=None,
               variable=''):
@@ -177,8 +186,9 @@ class Planner:
                              support=round(plan.support,4),**evidence))
             if ranked:
                 rows[-1]["probability"] = round(ranked[i].probability,6)
+            if plan.program:
+                rows[-1]['expression'] = plan.program.root.describe()[:512]
             if relations:
-                rows[-1]['expression'] = relations[i].program.root.describe()[:512]
                 rows[-1]['phrases'] = ' / '.join(relations[i].evidence)[:512]
                 rows[-1]['types'] = ' -> '.join(map(str,relations[i].types))[:512]
                 rows[-1]['semantic'] = not relations[i].missing

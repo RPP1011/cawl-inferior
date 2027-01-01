@@ -4,7 +4,7 @@ import itertools
 import operator
 
 from relations.algebra import (OPS, FLAG, NUMBER, UNKNOWN, SCALARS, SERIES, Operation,
-                              Program, Type, bounded, common, element, numeric, seq, shape)
+                              Program, Type, bounded, common, element, numeric, position, seq, shape)
 from relations.domains import Grouping, LAYOUTS
 
 SCANS = {'running_sum':(operator.add,''),
@@ -13,7 +13,7 @@ SCANS = {'running_sum':(operator.add,''),
 FILTERS = {'even','odd','positive','negative','integer'}
 MAPS = {'square','cube','abs'}
 REDUCE = {'any','all','sum','mean','product','high','low','size'}
-OPS_FLOW = dict(OPS,
+OPS_FLOW = dict(OPS, fourth=position(3),
     cube=Operation(SCALARS,NUMBER,lambda x:x**3,'(@ ** 3)'),
     digits=Operation(SCALARS,NUMBER,lambda x:len(str(abs(x))),'len(str(abs(@)))'),
     integer=Operation(SCALARS,FLAG,lambda x:type(x) is int,'(type(@) is int)'))
@@ -344,7 +344,10 @@ class Expr:
             return f'(lambda data: {self.program.python(["data"])})({x})'
         if self.program:
             return self.program.python([x])
-        code = OPS_FLOW[op].spelling.replace('@',x)
+        pattern = OPS_FLOW[op].spelling
+        if x.isidentifier():
+            pattern = pattern.replace('(@)[','@[')
+        code = pattern.replace('@',x)
         return f'list({code})' if op in SCANS and not stream else code
 
 

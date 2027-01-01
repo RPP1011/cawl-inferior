@@ -20,6 +20,11 @@ class Proposal:
     body: str
     evaluate: object
     support: float
+    program: object = None
+
+    @classmethod
+    def typed(cls,flow,support):
+        return cls(flow.labels,'return '+flow.python('abcd'),flow.run,support,flow)
 
 
 @dataclass(frozen=True)

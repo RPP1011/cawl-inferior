@@ -12,7 +12,7 @@ import math
 from pathlib import Path
 import re
 
-from key_programs import FINISH, TRANSFORMS, apply_key, candidates, kind
+from key_programs import FINISH, TRANSFORMS, apply_key, candidates, kind, observe_finish
 
 
 STOP = frozenset("a an the of from in for to with by and at on as is its".split())
@@ -76,7 +76,7 @@ class Policy:
         elif role=="finish" and keys is not None and len(keys)==len(items):
             choices = FINISH
             def evaluate(name):
-                return FINISH[name][1](items,keys)
+                return observe_finish(name,items,keys)
         else:
             raise ValueError("Unknown lesson or mismatched keys")
         winners = []

@@ -6,29 +6,19 @@ never source text from the request. Rendering happens after an example check.
 from dataclasses import dataclass
 from itertools import product
 import math
-import operator
+from flow.expression import Expr, Flow
+from relations.algebra import seq, shape
+from rulelab.composition import apply, arguments, compose, item
 
 
-@dataclass(frozen=True)
-class Transform:
-    spelling: str
-    apply: object
-
-
+# Names in the learned ranking vocabulary map to operations in the shared algebra.
 TRANSFORMS = {
-    "length": Transform("len({})", len),
-    "magnitude": Transform("abs({})", abs),
-    "square": Transform("({})**2", lambda v:v**2),
-    "sum": Transform("sum({})", sum),
-    "min": Transform("min({})", min),
-    "max": Transform("max({})", max),
-    "unique": Transform("len(set({}))", lambda v:len(set(v))),
-    "lower": Transform("{}.lower()", str.lower),
-    "upper": Transform("{}.upper()", str.upper),
-    "reverse": Transform("{}[::-1]", lambda v:v[::-1]),
+    'length': ('size',), 'magnitude': ('abs',), 'square': ('square',),
+    'sum': ('sum',), 'min': ('low',), 'max': ('high',), 'unique': ('unique','size'),
+    'lower': ('lower',), 'upper': ('upper',), 'reverse': ('reverse',),
+    'field0': ('first',), 'field1': ('second',), 'field2': ('third',),
+    'field3': ('fourth',), 'field-1': ('last',),
 }
-for index in (0,1,2,3,-1):
-    TRANSFORMS[f"field{index}"] = Transform("{}["+str(index)+"]",operator.itemgetter(index))
 
 
 def kind(v):
@@ -68,27 +58,34 @@ def keys_for(values):
 
 
 def apply_key(name,values):
-    fn = TRANSFORMS[name].apply
-    result = [fn(x) for x in values]
+    source, = arguments((shape(values),))
+    key = compose(item(source),TRANSFORMS[name])
+    result = apply(source,key,'map').evaluate((values,))
     if any(kind(v)=="number" and (abs(v)>10**30 or not math.isfinite(v)) for v in result):
         raise ValueError("Projection exceeds numeric budget")
     return result
 
 
-# Selection and sorting return the original record. Mapping and reduction
-# return the derived values. Indices preserve stability on equal keys.
-FINISH = {
-    "ascending": ("sorted(a, key=lambda x: {})",
-                  lambda a,k:[a[i] for i in sorted(range(len(a)),key=k.__getitem__)]),
-    "descending": ("sorted(a, key=lambda x: {}, reverse=True)",
-                   lambda a,k:[a[i] for i in sorted(range(len(a)),key=k.__getitem__,reverse=True)]),
-    "argmax": ("max(a, key=lambda x: {})",lambda a,k:a[max(range(len(a)),key=k.__getitem__)]),
-    "argmin": ("min(a, key=lambda x: {})",lambda a,k:a[min(range(len(a)),key=k.__getitem__)]),
-    "map": ("[{} for x in a]",lambda a,k:k),
-    "total": ("sum({} for x in a)",lambda a,k:sum(k)),
-    "highest": ("max({} for x in a)",lambda a,k:max(k)),
-    "lowest": ("min({} for x in a)",lambda a,k:min(k)),
-}
+FINISH = dict(ascending='by ascending',descending='by descending',argmax='by high',
+              argmin='by low',map='',total='sum',highest='high',lowest='low')
+
+
+def finish(source,key,name):
+    op = FINISH[name]
+    if op.startswith('by '):
+        return apply(source,key,op)
+    values = apply(source,key,'map')
+    return apply(values,op) if op else values
+
+
+def observe_finish(name,items,keys):
+    """A finish lesson supplies the projected column independently of the records."""
+    args = arguments((shape(items),shape(keys)))
+    rows = Expr('align',args)
+    selected = finish(rows,apply(item(rows),'second'),name)
+    if FINISH[name].startswith('by '):
+        selected = apply(selected,'first','map' if selected.type.kind=='sequence' else 'whole')
+    return selected.evaluate((items,keys))
 
 
 @dataclass(frozen=True)
@@ -100,17 +97,16 @@ class Program:
     def steps(self):
         return (*self.path,self.finish)
 
+    def bind(self,t):
+        source, = arguments((t,))
+        key = compose(item(source),[op for name in self.path for op in TRANSFORMS[name]])
+        return Flow(finish(source,key,self.finish),(t,),self.steps)
+
     def execute(self,items):
-        column = items
-        for op in self.path:
-            column = apply_key(op,column)
-        return FINISH[self.finish][1](items,column)
+        return self.bind(shape(items)).run(items)
 
     def body(self):
-        expr = "x"
-        for op in self.path:
-            expr = TRANSFORMS[op].spelling.format(expr)
-        return "return "+FINISH[self.finish][0].format(expr)
+        return "return "+self.bind(seq()).python('a')
 
 
 def candidates(examples):
