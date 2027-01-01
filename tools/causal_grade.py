@@ -14,10 +14,15 @@ from causal_swe import records, live, ARMS
 FIELDS=["test_cmds","log_parser","FAIL_TO_PASS","PASS_TO_PASS","docker_image","rebuild_cmds","test_patch"]
 
 
-def grade(folder,harness,key,arm,control,crane):
-    preds=records(folder,arm)
-    pred,= [p for p,t in preds if p["instance_id"]==key and p["model_patch"]]
-    row,=[r for r in live(FIELDS) if r["instance_id"]==key]
+def grade(folder,harness,key,arm,control,crane,*,submission=None):
+    if submission is None:
+        preds=records(folder,arm)
+        pred,= [p for p,t in preds if p["instance_id"]==key and p["model_patch"]]
+        row,=[r for r in live(FIELDS) if r["instance_id"]==key]
+    else:
+        pred,row=submission
+        if pred["instance_id"]!=key or row["instance_id"]!=key or not pred["model_patch"]:
+            raise ValueError("Mismatched submission")
     row["pred_patch"]="" if control else pred["model_patch"]
     output=folder/("controls" if control else "grades")/arm
     dest=output/key
