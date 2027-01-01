@@ -2,28 +2,59 @@
 from collections import Counter
 from functools import lru_cache
 import math
+from pathlib import Path
 
-from reason import bag
+from reason import bag, stem
+from rulelab.rewrite import Grammar
 
 
-def terms(text):
-    separated = "".join((" " if i and c.isupper() and text[i-1].islower() else "")+c
-                        for i,c in enumerate(text))
-    return frozenset(bag(separated))
+@lru_cache(maxsize=1)
+def vocabulary():
+    """Keep the project's prior English vocabulary as ordinary lexical demonstrations."""
+    pairs=Path(__file__).with_name("catalog_words.tsv").read_text(encoding="utf-8").splitlines()
+    return Grammar([((a,),(b,)) for a,b in (p.split("\t") for p in pairs)])
+
+
+@lru_cache(maxsize=1)
+def seed():
+    return tuple(sorted({stem(word):stem(values[0]) for word,values in vocabulary().lex.items()}.items()))
+
+
+def aliases(world):
+    if world is None or not world.notebook.g:
+        return seed()
+    mapping=dict(seed())
+    for word,values in world.notebook.g.lex.items():
+        if len(values)==1:
+            target=stem(values[0].casefold())
+            mapping[stem(word.casefold())]=dictionary(seed()).get(target,target)
+    return tuple(sorted(mapping.items()))
 
 
 @lru_cache(maxsize=32)
-def fit(examples):
+def dictionary(entries):
+    return dict(entries)
+
+
+def terms(text,lex=()):
+    separated = "".join((" " if i and c.isupper() and text[i-1].islower() else "")+c
+                        for i,c in enumerate(text))
+    mapping=dictionary(lex)
+    return frozenset(mapping.get(t,t) for t in bag(separated))
+
+
+@lru_cache(maxsize=32)
+def fit(examples,lex=()):
     """Inverse document frequencies suppress words shared by many offers."""
-    docs = [(name,terms(name),terms(description)) for name,description in examples]
+    docs = [(name,terms(name,lex),terms(description,lex)) for name,description in examples]
     counts = Counter(t for _,title,body in docs for t in title|body)
     weights = {t:1+math.log((1+len(docs))/(1+n)) for t,n in counts.items()}
-    return docs, weights
+    return docs, weights, lex
 
 
 def rank(text,model,*,context=frozenset(),ignore=frozenset()):
-    docs, weights = model
-    query = terms(text)-ignore
+    docs, weights, lex = model
+    query = terms(text,lex)-ignore
     scored = []
     for name,title,body in docs:
         title=title-ignore

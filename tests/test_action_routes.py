@@ -45,6 +45,15 @@ class RouteTests(unittest.TestCase):
             self.assertEqual("Review → Publish" in r["answer"],meaning=="remaining")
             self.assertTrue(r["question_grammar"]["trace"])
 
+    def test_teaching_overrides_inherited_vocabulary_inside_a_phrase(self):
+        s=Session()
+        query={"procedure":{"instructions":"Resize the photo",
+                            "catalog":[{"name":"Resize image"},{"name":"Resize document"}]}}
+        self.assertEqual(s.submit(query)["answer"],["Resize image"])
+        s.submit({"teach":[["photo","document"]]})
+        self.assertEqual(s.submit(query)["answer"],["Resize document"])
+        self.assertEqual(Session().submit(query)["answer"],["Resize image"])
+
     def test_composition_with_new_spans_and_mixed_vocabulary(self):
         s=Session()
         teach(s,True)

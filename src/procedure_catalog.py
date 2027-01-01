@@ -1,7 +1,7 @@
 """Use the procedure grammar with a vocabulary induced from offered actions."""
 from action_grammar import clauses, folded, tokens, taught
 from world_actions import Clarify
-from offered_words import fit, terms, rank
+from offered_words import fit, terms, rank, aliases
 from procedure_plan import label
 
 
@@ -34,8 +34,9 @@ def match(text,catalog,conditions,world=None):
         raise ValueError("Use measured conditions with registered action schemas.")
     if {"not","never","don't","unless","except","without","instead","otherwise","if","until"} & set(tokens(folded(text))):
         raise ValueError("Resolve negative or conditional instructions first.")
-    model=fit(tuple((n,d[0]) for n,d in entries_by_name.items()))
-    context=terms(text)
+    lex=aliases(world)
+    model=fit(tuple((n,d[0]) for n,d in entries_by_name.items()),lex)
+    context=terms(text,lex)
     nodes,links,unmatched={},{},[]
     for phrase,kind,parts,ordered,trace in clauses(text,catalog=True,world=world):
         if kind=="guard":
