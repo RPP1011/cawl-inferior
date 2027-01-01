@@ -70,7 +70,7 @@ class GroundingTests(unittest.TestCase):
             options = candidates('count equal readings',tuple(map(shape,columns)),NUMBER)
             self.assertEqual(options[0].program.run(*columns),2)
             self.assertGreater(options[0].support,options[1].support)
-        self.assertEqual(trained().lessons,34)
+        self.assertEqual(trained().lessons,35)
 
 
 class SharedRelationTests(unittest.TestCase):

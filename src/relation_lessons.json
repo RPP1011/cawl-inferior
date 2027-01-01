@@ -52,12 +52,21 @@
     ]]
   ],
   "contrasts": [
+    [[["ash","oak"],["red","red"],["oak","ash"]], [true,false,true], ["unequal","not equal"]],
     [[[false, true], [false, false], [true, true], []], [true, false, true, false], ["any", "some", "at least one"]],
     [[[false, true], [true, true], [false, false], []], [false, true, false, true], ["all", "every", "always"]],
     [[-3, 0, 2, 7, -6], [false, true, true, false, true], ["even"]],
     [[-3, 0, 2, 7, -6], [true, false, false, true, false], ["odd"]],
     [[-3, 0, 2, 7, -6], [false, false, true, true, false], ["positive"]],
     [[-3, 0, 2, 7, -6], [true, false, false, false, true], ["negative"]]
+  ],
+  "groupings": [
+    [["ordered","pair","pairs"], "abc", ["ab","ac","ba","bc","ca","cb"]],
+    [["adjacent","consecutive","pair","pairs"], "abc", ["ab","bc"]],
+    [["ordered","triple","triples"], "abc", ["abc","acb","bac","bca","cab","cba"]],
+    [["unordered","triple","triples"], "abcd", ["abc","abd","acd","bcd"]],
+    [["adjacent","consecutive","quadruples"], "abcde", ["abcd","bcde"]],
+    [["unordered","quadruples"], "abcde", ["abcd","abce","abde","acde","bcde"]]
   ],
   "order": [
     ["square of sum", [6,2,1], 81],

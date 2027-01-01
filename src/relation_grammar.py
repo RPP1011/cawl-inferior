@@ -9,6 +9,7 @@ import re
 
 from compositional_code import equal
 from relation_algebra import OPS, Program, Step, shape
+from relation_domains import learn_domains
 
 
 def tokens(text):
@@ -29,6 +30,7 @@ class Reading:
 
 class Grammar:
     def __init__(self):
+        self.group_words = {}
         self.lexicon = defaultdict(Counter)
         self.domains = defaultdict(set)
         self.links = defaultdict(Counter)
@@ -123,6 +125,7 @@ class Grammar:
 def trained():
     data = json.loads(Path(__file__).with_name('relation_lessons.json').read_text())
     grammar = Grammar()
+    grammar.group_words = learn_domains(data['groupings'])
     for x,lessons in data['atoms']:
         for y,phrases in lessons:
             grammar.teach([x],[y],phrases)

@@ -5,6 +5,8 @@ import math
 import operator
 import statistics
 
+from relation_domains import Grouping
+
 
 @dataclass(frozen=True)
 class Type:
@@ -214,6 +216,8 @@ class Step:
 
 
 def source_type(source,inputs):
+    if isinstance(source,Grouping):
+        return seq(Type('record',(element(inputs[source.column]),)*source.width))
     if source=='input' and len(inputs)==1:
         return inputs[0]
     if source=='stack':
@@ -234,7 +238,7 @@ def bounded(value):
 
 @dataclass(frozen=True)
 class Program:
-    source: str
+    source: str | Grouping
     steps: tuple
     # Optionally apply the same relation to every input before aligning.
     prepare: str = ''
@@ -244,12 +248,14 @@ class Program:
     @property
     def labels(self):
         prefix = ('each column '+self.prepare,) if self.prepare else ()
-        return (*prefix,self.source,*map(str,self.steps),*(('return records',) if self.by_key else ()))
+        return (*prefix,str(self.source),*map(str,self.steps),*(('return records',) if self.by_key else ()))
 
     def run(self,*args):
         if self.prepare:
             args = tuple(OPS[self.prepare].apply(x) for x in args)
-        if self.source=='align':
+        if isinstance(self.source,Grouping):
+            value = self.source.run(args)
+        elif self.source=='align':
             value = list(zip(*args))
         elif self.source=='stack':
             value = list(args)
@@ -273,7 +279,11 @@ class Program:
         if self.prepare:
             names = [Step(self.prepare).emit(x) for x in names]
         joined = ', '.join(names)
-        if self.source=='align':
+        if isinstance(self.source,Grouping):
+            expr = self.source.python(names)
+            if not self.steps or self.steps[0].mode=='whole' or self.by_key:
+                expr = f'list({expr})'
+        elif self.source=='align':
             expr = 'list(zip('+joined+'))'
         elif self.source=='stack':
             expr = '['+joined+']'
