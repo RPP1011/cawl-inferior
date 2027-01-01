@@ -42,6 +42,7 @@ class SharedWorld(Grounding):
         self.tables = {}
         self.programs = {}
         self.last = None
+        self.terminal = None
         self._interpret()
 
     def stage(self, *, scene=None, facts=None, tables=None):
@@ -52,6 +53,7 @@ class SharedWorld(Grounding):
         state.steps = []
         state.revision = self.revision + 1
         state.programs = self.programs.copy()
+        state.terminal = self.terminal
         state.tables = self.tables.copy()
         state.last = None
         for name, table in (tables or {}).items():
@@ -255,7 +257,7 @@ class SharedWorld(Grounding):
     def snapshot(self):
         return dict(source="world", origin=self.origin, facts=self.facts,
                     revision=self.revision, collections=world_data.collections(self),
-                    programs=deepcopy(self.programs), last=deepcopy(self.last),
+                    programs=deepcopy(self.programs), last=deepcopy(self.last), terminal=deepcopy(self.terminal),
                     objects=deepcopy(list(self.objects.values())),
                     bindings={name: self.bindings[name][0] if name in self.bindings else None
                               for name in self.legend}, state=self.story.snapshot())

@@ -6,6 +6,8 @@ import re
 
 from file_reports import CountReport, extract_table
 import workbench
+import world_terminal
+import compositional_code
 
 
 LIMIT = 32
@@ -79,7 +81,7 @@ def batches(files):
 def transform(task, inputs, fmt):
     """Use Cawl's ordinary table and Python rules, with no execution of generated text."""
     if not inputs and fmt == "py":
-        source = workbench.python_task(task+"\nRaw code", [])
+        source = compositional_code.synth(task) or workbench.python_task(task+"\nRaw code", [])
         if not source or not any(isinstance(n, ast.FunctionDef) for n in ast.parse(source).body):
             raise ValueError("No supported Python synthesis rule.")
         return source.rstrip()+"\n"
@@ -92,8 +94,8 @@ def transform(task, inputs, fmt):
     raise ValueError("No supported transformation for these inputs.")
 
 
-def run(text, trace):
-    inputs, output = paths(text)
+def run(text, trace, prepared=None):
+    inputs, output = paths(text) if prepared is None else ([], prepared[0])
     fmt = Path(output).suffix[1:]
     trace.update(output=output, inputs=inputs)
     if fmt not in ("csv", "tsv", "json", "jsonl", "py", "txt"):
@@ -101,6 +103,9 @@ def run(text, trace):
     if fmt in ("csv", "tsv", "json", "jsonl") and any(Path(p).suffix == ".py" for p in inputs):
         raise ValueError("Python input is not a data table.")
     manifests = {}
+    if prepared is not None:
+        trace["rule"] = "program"
+        content = world_terminal.materialize(prepared[1], fmt)
 
     def listing(folder):
         if folder not in manifests:
@@ -114,6 +119,26 @@ def run(text, trace):
     destination = Path(output)
     if destination.name in (yield from listing(str(destination.parent))):
         raise ValueError("Output already exists.")
+    if prepared is None:
+        content = yield from transform_files(text, inputs, fmt, trace, listing)
+    if not content or len(content.encode("utf8")) > 32768:
+        raise ValueError("Expected nonempty output up to 32 KiB.")
+    for m in re.finditer(r"\bwithout (?:spaces?|whitespace|commas?|punctuation|newlines?)\b[^.!?\n]*", text, re.I):
+        restrictions = m[0].lower()
+        for word, chars in (("space", " "), ("whitespace", r"\s"), ("comma", ","), ("newline", r"[\r\n]"),
+                            ("punctuation", r"[^\w\s]")):
+            if word in restrictions and re.search(chars, content):
+                raise ValueError("Output violates a formatting constraint.")
+    receipt = yield "create_file", {"path": output, "content": content}
+    if receipt != {"bytes": len(content.encode("utf8"))}:
+        raise ValueError("Missing write confirmation.")
+    actual = yield "read_files", {"paths": [output]}
+    if actual != {output: content}:
+        raise ValueError("Written content differs on readback.")
+    return output, content
+
+
+def transform_files(text, inputs, fmt, trace, listing):
     files = {}
     for name in inputs:
         p = Path(name)
@@ -164,48 +189,49 @@ def run(text, trace):
         else:
             trace.update(rule="workbench")
             content = transform(text, payload, fmt)
-    if not content or len(content.encode("utf8")) > 32768:
-        raise ValueError("Expected nonempty output up to 32 KiB.")
-    for m in re.finditer(r"\bwithout (?:spaces?|whitespace|commas?|punctuation|newlines?)\b[^.!?\n]*", text, re.I):
-        restrictions = m[0].lower()
-        for word, chars in (("space", " "), ("whitespace", r"\s"), ("comma", ","), ("newline", r"[\r\n]"),
-                            ("punctuation", r"[^\w\s]")):
-            if word in restrictions and re.search(chars, content):
-                raise ValueError("Output violates a formatting constraint.")
-    receipt = yield "create_file", {"path": output, "content": content}
-    if receipt != {"bytes": len(content.encode("utf8"))}:
-        raise ValueError("Missing write confirmation.")
-    actual = yield "read_files", {"paths": [output]}
-    if actual != {output: content}:
-        raise ValueError("Written content differs on readback.")
-    return output
+    return content
 
 
 def advance(session, reply=None):
-    job, trace = session.file_job
+    job, trace, steps, computation = session.file_job
+    content = None
     try:
+        if reply:
+            steps[-1]["status"] = "error" if "error" in reply else "returned"
         if reply and "error" in reply:
             raise ValueError(f"Host operation failed: {str(reply['error'])[:240]}")
         name, args = job.send(None if reply is None else reply["content"])
+        if steps:
+            steps[-1]["status"] = "accepted"
         if trace["calls"] >= LIMIT or (name == "create_file" and trace["calls"]+2 > LIMIT):
             raise ValueError("Operation budget exhausted.")
         fields = FIELDS[name]
         fn = {"type": "function", "function": {"name": name, "parameters": {
             "type": "object", "properties": fields, "required": list(fields)}}}
         trace["calls"] += 1
-        return session.tools.issue(fn, args)
+        request = session.tools.issue(fn, args)
+        steps.append(dict(index=len(steps), op=name, status="pending",
+                          call=request["tool_calls"][0]["id"], files=len(args.get("paths", []))))
+        return request
     except StopIteration as done:
-        result = dict(source="terminal", answer=done.value, status="verified", trace=trace)
-    except (ValueError, TypeError, SyntaxError, KeyError, IndexError, ArithmeticError, csv.Error) as exc:
+        path, content = done.value
+        steps[-1]["status"] = "accepted"
+        result = dict(source="terminal", answer=path, status="verified", trace=trace)
+    except (ValueError, TypeError, SyntaxError, KeyError, IndexError, ArithmeticError, RecursionError, csv.Error) as exc:
         result = dict(source="terminal", answer=None, status="stopped", reason=str(exc), trace=trace)
     job.close()
     session.file_job = None
+    session.world = world_terminal.commit(session.world, result, steps, content, computation)
     return result
 
 
 def start(session, text):
+    prepared = None
+    if isinstance(text, dict):
+        prepared = world_terminal.prepare(session.world, text)
+        text = "Materialize world program."
     if not isinstance(text, str) or not text.strip() or len(text) > 10000:
         raise ValueError("Expected a short terminal instruction.")
     trace = {"calls": 0}
-    session.file_job = run(text, trace), trace
+    session.file_job = run(text, trace, prepared), trace, [], prepared[1] if prepared else None
     return advance(session)

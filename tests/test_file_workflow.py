@@ -180,3 +180,47 @@ class WorkflowTests(unittest.TestCase):
         reply = self.perform("Read input.csv. Write the table without commas to out.csv")
         self.assertIn("formatting constraint", reply["reason"])
         self.assertFalse((self.root/"out.csv").exists())
+
+    def test_table_to_story_to_map_to_file(self):
+        (self.root/"in.csv").write_text("item,kg\nparcel,7\nbox,3\n")
+        self.assertEqual(self.perform("Convert in.csv to JSON and write out.json")["status"], "verified")
+        def world(**kwargs):
+            return self.session.submit({"world": kwargs})
+        facts = ("The star marks the port. The circle marks the bank. "
+                 "Eva is at the port. Eva took the parcel. The box is at the bank.")
+        scene = {"instances":[{"concept":"star","position":[0,1]}, {"concept":"circle","position":[3,2]}]}
+        query = {"from":"output", "op":"sum","field":"kg","where":[["item","left","bank"]]}
+        answer = world(scene=scene, facts=facts, program=query, save="weight")
+        self.assertEqual(answer["answer"], 7)
+        self.assertTrue(answer["graph"][0]["origin"].startswith("terminal/"))
+        self.assertEqual(world(question="Count operations where op = read_files")["answer"], 2)
+        task = {"program":"weight", "output":"/app/weight.json", "expect":7}
+        self.assertEqual(self.perform(task)["status"], "verified")
+        self.assertEqual(json.loads((self.root/"weight.json").read_text()), 7)
+        self.assertEqual(world(collection="artifacts")["rows"][0]["bytes"], 2)
+        self.assertEqual(world(inspect=True)["terminal"]["execution"]["status"], "passed")
+        self.assertEqual(world(question="Sum value in output")["answer"], 7)
+        self.assertEqual(world(program="weight")["status"], "unknown")
+
+    def test_constraint_blocks_writes_and_readback_failure_is_observable(self):
+        self.session.submit({"world":{"observe":{"xs":[{"x":3}]}}})
+        job = {"program":{"from":"xs","op":"sum","field":"x"}, "output":"/app/amount.txt", "expect":4}
+        self.assertEqual(self.perform(job)["status"], "stopped")
+        self.assertEqual(self.calls, [])
+        self.assertFalse((self.root/"amount.txt").exists())
+        self.assertEqual(self.session.submit({"world":{"collection":"goals"}})["rows"][0]["constraint"], "failed")
+        reply = self.perform(dict(job,expect=3), lambda name, _, value: {} if name=="read_files" else value)
+        self.assertEqual(reply["status"], "stopped")
+        state = self.session.submit({"world":{"inspect":True}})
+        self.assertNotIn("artifacts", state["collections"])
+        self.assertNotIn("output", state["collections"])
+        self.assertEqual(state["terminal"]["goal"]["status"], "stopped")
+
+    def test_terminal_can_emit_python_from_a_saved_plan(self):
+        self.session.submit({"world":{"observe":{"samples":[{"a":2}]},
+                                      "program":{"from":"samples","op":"max","field":"a"}, "save":"high"}})
+        self.assertEqual(self.perform({"program":"high","output":"/app/high.py"})["status"], "verified")
+        self.assertIn("return max(values)", (self.root/"high.py").read_text())
+        for path in ("/tmp/anything.py", "/app/../escape.py", "/app/.secret", "/app/anything.sh"):
+            with self.assertRaises(ValueError):
+                self.perform({"program":"high", "output":path})
