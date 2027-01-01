@@ -3,7 +3,7 @@ from copy import copy, deepcopy
 
 
 EXAMPLES = {"teach","extend","actions","transitions","observe","facts","scene","raw","interventions","broadcasts"}
-QUERIES = {"predict_action","hypotheses","action_model","action_scope","collection","program","question","run","inspect"}
+QUERIES = {"predict_action","hypotheses","action_model","action_scope","collection","program","relation","question","run","inspect"}
 
 
 def request(session, data):
@@ -31,18 +31,22 @@ def request(session, data):
 
     # Copy the notebook's rules without copying a live teaching interview
     # generator or sharing its progress. All other mutable world data is local.
-    local=type(session)()
+    local=type(session)(ranking=session.ranking)
     book=copy(session.notebook)
     book._stream=None
     local.world=deepcopy(session.world,{id(session.notebook):book})
+    steps=[]
     if "teach" in examples:
-        result=book.teach(examples["teach"],extend=examples.get("extend",False))
+        result=local.submit(dict(teach=examples["teach"],extend=examples.get("extend",False)))
+        steps.extend(local.last_plan)
         if not result["accepted"]:
             return dict(source="context",status="clarify",answer=None,conflicts=result["conflicts"])
     updates={k:v for k,v in examples.items() if k not in ("teach","extend")}
     if updates:
         local.submit({"world":updates})
+        steps.extend(local.last_plan)
     reply=local.submit(query)
+    session.last_plan=steps+local.last_plan
     if "tool_calls" in reply:
         import json
         fn=reply.pop("tool_calls")[0]["function"]

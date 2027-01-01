@@ -16,6 +16,7 @@ class Execution:
         self.world = session.world
         self.result = None
         self.pending = None
+        self.plan_store = session.plan_store
         self.planner = Planner()
 
     def query(self,op,args):
@@ -36,14 +37,19 @@ class Execution:
                 response['trace'] = trace
             return response
         if op=='program':
-            program,controls = args
+            program,controls,grammar = args
             # compute also caches its result. Isolate those writes until remember.
             self.pending = copy(world)
             self.pending.programs = world.programs.copy()
-            return self.pending.compute(program,**controls)
+            response = self.pending.compute(program,**controls)
+            return dict(response,grammar=grammar) if grammar else response
+        if op=='unresolved':
+            return args
         if op=='question':
             # Spatial inference uses a scratch list of proof steps.
-            return copy(world).respond(world.notebook,**args)
+            command,grammar = args
+            response = copy(world).respond(None,**command)
+            return dict(response,grammar=grammar) if grammar else response
         if op=='inspect':
             return world.snapshot()
         if op=='inspect_asset':
@@ -86,6 +92,35 @@ class Execution:
                 return self.result
             answer,source = self.session.chat.answer(args)
             return dict(answer=answer,source=source)
+        if op=='scene':
+            import spatial
+            return spatial.request(self.session,args)
+        if op=='plan':
+            from plan_progress import request
+            return request(self.session,args)
+        if op=='examples':
+            from policy import Portfolio
+            from fill import describe as formula
+            d = args
+            ex=d['examples'];rows=d['rows']
+            if not 1<=len(ex)<=12 or not 1<=len(rows)<=50000:raise ValueError("Expected 1–12 examples and 1–50000 rows.")
+            n=len(ex[0][0])
+            if not 1<=n<=12 or any(not isinstance(y,str) or len(y)>128 for x,y in ex):raise ValueError("Invalid example")
+            if any(not isinstance(x,list) or len(x)!=n or any(t is not None and (not isinstance(t,str) or len(t)>256) for t in x) for x in rows+[x for x,y in ex]):raise ValueError("Check the column count and string lengths.")
+            model=Portfolio(ex)
+            predictions=[model.predict(x) for x in rows]
+            out=dict(answers=[p[0] for p in predictions],sources=[p[-1] for p in predictions])
+            if model.invented and model.invented[0][1][0]=='number' and not model.primary:
+                out['formula']=formula(model.invented[0][1][1],[f'x{i+1}' for i in range(n)])
+            return out
+        if op=='options':
+            import ranker,reason
+            d = args
+            q,v=d['question'],d['options']
+            if not isinstance(q,str) or not isinstance(v,list) or len(q)>10000 or not 2<=len(v)<=36 or any(not isinstance(t,str) or len(t)>2000 for t in v):raise ValueError('Check question and options')
+            scores,src,_=ranker.rank(q,v)
+            i=reason.predict(q,v,scores)
+            return dict(answer=v[i],index=i,source=src)
         raise ValueError('Unknown RuleLab query.')
 
     def mutate(self,op,args):
@@ -120,6 +155,37 @@ class Execution:
             from world_vocabulary import request
             self.world,response = request(self.world,args,by_phrase=op=='phrases')
             return response
+        if op=='wiki':
+            import wiki
+            return wiki.request(self,args)
+        if op in ('plan','procedure'):
+            from world_actions import Clarify
+            if op=='plan':
+                from plan_progress import request
+            else:
+                from world_procedure import procedure as request
+            try:
+                return request(self,args)
+            except Clarify as exc:
+                return exc.reply
+        if op=='reproduce':
+            from procedure_python import reproduce
+            return reproduce(self,args)
+        if op=='teach_operator':
+            from operator_policy import teach
+            return teach(self,args)
+        if op=='experiment':
+            from world_search import experiment
+            return experiment(self,args)
+        if op=='repair':
+            from source_repair import propose
+            if (not isinstance(args,dict) or set(args)-{'issue','files','discover','causal'}
+                    or not {'issue','files'}<=args.keys()
+                    or any(type(args.get(k,False)) is not bool for k in ('discover','causal'))):
+                raise ValueError("Supply repair with issue and files.")
+            patch,trace = propose(self,args['issue'],args['files'],discover=args.get('discover',False),
+                                  causal=args.get('causal',False))
+            return dict(source='repair',answer=patch or None,trace=trace)
         raise ValueError('Unknown RuleLab mutation.')
 
     def run(self,steps):

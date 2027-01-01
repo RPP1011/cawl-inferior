@@ -6,9 +6,6 @@ Offer functions beside "text" with "tools". See docs/tools.md for the result pro
 """
 import sys,json
 from chat import Chat
-from policy import Portfolio
-from fill import describe
-import ranker,reason
 from rulelab.interpreter import interpret
 from rulelab.execution import Execution
 from tool_calls import ToolCalls
@@ -49,9 +46,12 @@ class Session:
 
     def _world_request(self,data):
         result = Execution(self).run(interpret(self.world,{'world':data}))
+        self._prune_stale()
+        return result
+
+    def _prune_stale(self):
         self.stale_observations = {k:v for k,v in self.stale_observations.items()
                                    if self.world.tables.get(k) is v}
-        return result
 
     def submit(self,d):
         self.last_plan = []
@@ -115,64 +115,10 @@ class Session:
             raise ValueError("Return the pending tool result or reset the session.")
         if "remember" in d and "tools" not in d:
             raise ValueError("Use remember with a tool request.")
-        if "wiki" in d:
-            if d.keys() - {"wiki", "reset"}:
-                raise ValueError("Use wiki independently of other requests.")
-            import wiki
-            return wiki.request(self, d["wiki"])
-        if "plan" in d:
-            if d.keys() - {"plan","reset"}:
-                raise ValueError("Use plan independently of other requests.")
-            from plan_progress import request
-            from world_actions import Clarify
-            try:
-                return request(self,d["plan"])
-            except Clarify as exc:
-                return exc.reply
-        if "procedure" in d:
-            if d.keys() - {"procedure", "reset"}:
-                raise ValueError("Use procedure independently of other requests.")
-            from world_procedure import procedure
-            from world_actions import Clarify
-            try:
-                return procedure(self, d["procedure"])
-            except Clarify as exc:
-                return exc.reply
-        if "reproduce" in d:
-            if d.keys() - {"reproduce", "reset"}:
-                raise ValueError("Use reproduce independently of other requests.")
-            from procedure_python import reproduce
-            return reproduce(self, d["reproduce"])
-        if "teach_operator" in d:
-            if d.keys() - {"teach_operator","reset"}:
-                raise ValueError("Teach an operator independently of other requests.")
-            from operator_policy import teach
-            return teach(self,d["teach_operator"])
-        if "experiment" in d:
-            if d.keys() - {"experiment", "reset"}:
-                raise ValueError("Use experiment independently of other requests.")
-            from world_search import experiment
-            return experiment(self, d["experiment"])
-        if "repair" in d:
-            from source_repair import propose
-            task = d["repair"]
-            if (d.keys() - {"repair", "reset"} or not isinstance(task, dict)
-                    or set(task)-{"issue","files","discover","causal"} or not {"issue","files"}<=task.keys()
-                    or any(type(task.get(k,False)) is not bool for k in ("discover","causal"))):
-                raise ValueError("Supply repair with issue and files.")
-            patch, trace = propose(self, task["issue"], task["files"],discover=task.get("discover",False),
-                                   causal=task.get("causal",False))
-            return dict(source="repair", answer=patch or None, trace=trace)
         if 'terminal' in d:
             if d.keys() - {'terminal', 'reset','discover'} or type(d.get("discover",False)) is not bool:
                 raise ValueError("Use terminal independently of other requests.")
             return file_workflow.start(self, d["terminal"],discover=d.get("discover",False))
-        if 'world' in d:
-            if d.keys() - {"world", "reset"}:
-                raise ValueError("Put scene, facts and question inside world.")
-            return self._world_request(d['world'])
-        if 'scene' in d:
-            return spatial.request(self, d)
         if 'tools' in d:
             if (d.keys() - {'text', 'tools', 'reset', 'remember','discover'}
                     or type(d.get("discover",False)) is not bool or ("remember" in d and d.get("discover"))):
@@ -189,25 +135,10 @@ class Session:
                 return response
         steps = interpret(self.world,d)
         if steps:
-            return Execution(self).run(steps)
-        if 'examples' in d:
-            ex=d['examples'];rows=d['rows']
-            if not 1<=len(ex)<=12 or not 1<=len(rows)<=50000:raise ValueError("Expected 1–12 examples and 1–50000 rows.")
-            n=len(ex[0][0])
-            if not 1<=n<=12 or any(not isinstance(y,str) or len(y)>128 for x,y in ex):raise ValueError("Invalid example")
-            if any(not isinstance(x,list) or len(x)!=n or any(t is not None and (not isinstance(t,str) or len(t)>256) for t in x) for x in rows+[x for x,y in ex]):raise ValueError("Check the column count and string lengths.")
-            model=Portfolio(ex)
-            predictions=[model.predict(x) for x in rows]
-            out=dict(answers=[p[0] for p in predictions],sources=[p[-1] for p in predictions])
-            if model.invented and model.invented[0][1][0]=='number' and not model.primary:
-                out['formula']=describe(model.invented[0][1][1],[f'x{i+1}' for i in range(n)])
-            return out
-        if 'options' in d:
-            q,v=d['question'],d['options']
-            if not isinstance(q,str) or not isinstance(v,list) or len(q)>10000 or not 2<=len(v)<=36 or any(not isinstance(t,str) or len(t)>2000 for t in v):raise ValueError('Check question and options')
-            scores,src,_=ranker.rank(q,v)
-            i=reason.predict(q,v,scores)
-            return dict(answer=v[i],index=i,source=src)
+            result = Execution(self).run(steps)
+            if 'world' in d:
+                self._prune_stale()
+            return result
         if d.get('reset'):return dict(reset=True)
         raise ValueError("Use text, examples + rows, or question + options.")
 if __name__=='__main__':
