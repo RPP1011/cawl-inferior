@@ -188,6 +188,8 @@ class Expr:
             return common(ts[1:]) if len(ts)==3 and ts[0]==FLAG else None
         if op in ARITHMETIC:
             return NUMBER if ts==(NUMBER,NUMBER) else None
+        if op=='round_to':
+            return NUMBER if ts==(NUMBER,NUMBER) else None
         if op=='range':
             return seq(NUMBER) if ts==(NUMBER,NUMBER) else None
         if op=='replace':
@@ -359,7 +361,9 @@ class Expr:
                 if history is not None:
                     history.update(i,before=repr(previous)[:64],after=repr(state)[:64],value=repr(y)[:64])
             return values
-        if op=='range':
+        if op=='round_to':
+            result = round(*operands)
+        elif op=='range':
             values = range(*operands)
             if len(values)>2048:
                 raise ValueError('Range exceeds budget')
@@ -474,6 +478,8 @@ class Expr:
         if op in ('all','any') and child.op=='flags' and len(child.children)==1:
             return child.children[0].python(names)
         x = child.python(names)
+        if op=='round_to':
+            return f'round({x}, {self.children[1].python(names)})'
         if op=='range':
             values = f'range({x}, {self.children[1].python(names)})'
             return values if stream else f'list({values})'
