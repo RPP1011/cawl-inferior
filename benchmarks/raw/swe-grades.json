@@ -1,0 +1,130 @@
+{
+  "grades": {
+    "marshmallow-code__marshmallow-1343": {
+      "FAIL_TO_PASS": {
+        "failure": 0,
+        "success": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 24
+      },
+      "output_sha256": "3bc3177e9b23c7ba82c4677483620f87d1f354eb664e3949bcc25f2629ccd723",
+      "patch_sha256": "7aa922058c162ec8c36f7a5e0e8a0c94537e36d0bef6aff82051f3437c8ad10e",
+      "path": "src/marshmallow/schema.py",
+      "ranks": [
+        1,
+        2
+      ],
+      "resolved": true,
+      "rule": "constraint_fallback",
+      "unpatched": {
+        "FAIL_TO_PASS": {
+          "failure": 1,
+          "success": 0
+        },
+        "PASS_TO_PASS": {
+          "failure": 0,
+          "success": 24
+        },
+        "output_sha256": "543bd162a200cd1419ab16b9a3d6cac765282c69a5b8ed1624bfd6e64731d5ac",
+        "resolved": false
+      }
+    },
+    "pydicom__pydicom-900": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 36
+      },
+      "output_sha256": "cb1e5f23ff570ba05deb6b9a604714476ed3a943a9e232856e3d1279dde7bdf0",
+      "patch_sha256": "fea65dc0fba2bcf20bc9d41a5094c6072760b3c72a4615b4efd7487098543594",
+      "path": "pydicom/charset.py",
+      "ranks": [
+        2,
+        1
+      ],
+      "resolved": false,
+      "rule": "constraint_fallback"
+    },
+    "pylint-dev__astroid-1614": {
+      "FAIL_TO_PASS": {
+        "failure": 0,
+        "success": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 9
+      },
+      "output_sha256": "2c5f67ace3e9bbf162fb7abe66e8000d742881f2adba572eb3dda93d06f9f8fa",
+      "patch_sha256": "cc0a5d1df0cf1dfc0e8c045d8f4fa7afce60c08c5ae0f8751bdd111046e2783b",
+      "path": "astroid/brain/brain_builtin_inference.py",
+      "ranks": [
+        2,
+        2
+      ],
+      "resolved": true,
+      "rule": "constraint_fallback",
+      "unpatched": {
+        "FAIL_TO_PASS": {
+          "failure": 1,
+          "success": 0
+        },
+        "PASS_TO_PASS": {
+          "failure": 0,
+          "success": 9
+        },
+        "output_sha256": "5bdf1a38cf9a0c43a1f1bfabe5f9b5d7238c58035d49faa9432f48b5bbe6df70",
+        "resolved": false
+      }
+    },
+    "pylint-dev__astroid-1866": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 10
+      },
+      "output_sha256": "2b04f73b1c8dc6bea45f2edb3c80f23a09a39caca346bd48188f4f9fcea6402b",
+      "patch_sha256": "caac00fa1e1cf10429e3ac9a1d04d38876155b6a37d17e3b537b4f9b1859e20e",
+      "path": "astroid/brain/brain_builtin_inference.py",
+      "ranks": [
+        2,
+        2
+      ],
+      "resolved": false,
+      "rule": "constraint_fallback"
+    },
+    "sqlfluff__sqlfluff-3354": {
+      "FAIL_TO_PASS": {
+        "failure": 3,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 14
+      },
+      "output_sha256": "f5a9dc62e918fb87bb36aed883400d0ab07b0f2a60f8d470d195b66cd4c5754d",
+      "patch_sha256": "f35ac34382490ec7b2f37f9abd2578a2180a72ec5641ff5b1bc141bf12b5d313",
+      "path": "src/sqlfluff/core/linter/linter.py",
+      "ranks": [
+        1,
+        1
+      ],
+      "resolved": false,
+      "rule": "constraint_presence"
+    }
+  },
+  "identical_predictions_sha256": "962884495ccabdf6f9cef3781189c049374a9f208b7583e25f5b7b2a13b3f691",
+  "per_arm": {
+    "abstained": 220,
+    "attempted": 5,
+    "solved": 2,
+    "tasks": 225
+  }
+}
