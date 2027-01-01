@@ -258,4 +258,81 @@ def preserve_alias(world, source, problem):
                 yield target_site.proposal("preserve_alias", [(b,b,new),(end-len(name),end,fn.name)])
 
 
-RULES = [guard, forward, mirror, preserve_alias]
+LITERAL = r"""(?:True|False|None|-?\d+(?:\.\d+)?|'[\w.-]{0,40}'|"[\w.-]{0,40}")"""
+DEFAULT = re.compile(
+    r"(?:change |set )?(?:the )?default (?:value )?(?:of |for )?[`']?(\w+)[`']?\s*"
+    r"(?:(?:should (?:be|change)|is|to)\s+)?(?:from [`]?("+LITERAL+r")[`]?\s+)?"
+    r"(?:to )?[`]?("+LITERAL+r")[`]?(?!\w)", re.I)
+
+
+def update_default(world, source, problem):
+    """Use explicit literal defaults only, checking the old value if specified."""
+    specs = set(DEFAULT.findall(problem))
+    if len(specs) != 1:
+        return
+    name, before, after = specs.pop()
+    new = ast.literal_eval(after)
+    for scope in source.scopes:
+        fn = source.one(scope)
+        if not isinstance(fn, FUNCTION):
+            continue
+        for arg, default, _ in arguments(fn):
+            if arg.arg != name or not isinstance(default, ast.Constant) or repr(default.value)==repr(new):
+                continue
+            if before and repr(default.value)!=repr(ast.literal_eval(before)):
+                continue
+            site = Site(world,source,scope)
+            if site.find("parameters","line",name=name,required=False):
+                yield site.proposal("literal_default", [(*source.span(default),repr(new))])
+
+
+def suggested(world, source, problem):
+    """Ground one suggested before/after line in an existing function. Report separately."""
+    pairs = re.findall(r"^-(?!-)(.+)\n\+(?!\+)(.+)$", problem.replace("\r\n","\n"), re.M)
+    if len(pairs) != 1:
+        return
+    old,new = (s.strip() for s in pairs[0])
+    if not old or old==new or len(new)>400 or ";" in new or "#" in new:
+        return
+    lines = source.text.splitlines()
+    hits = [i for i,line in enumerate(lines,1) if line.strip()==old]
+    if len(hits)!=1:
+        return
+    line, = hits
+    eligible = [(n.lineno,key,n) for key in source.scopes if isinstance(n:=source.one(key), FUNCTION)
+                and n.lineno<=line<=n.end_lineno]
+    if not eligible:
+        return
+    _,scope,fn = max(eligible)
+    site = Site(world,source,scope)
+    facts = set()
+    for relation in ("references","parameters","calls","conditions","assignments"):
+        facts.update(site.find(relation,"line"))
+    if line not in facts:
+        return
+    start = source.starts[line-1]+len(lines[line-1])-len(lines[line-1].lstrip())
+    end = start+len(old.encode())
+    if source.raw[start:end]!=old.encode():
+        return
+    changed = Source(source.path, (source.raw[:start]+new.encode()+source.raw[end:]).decode())
+    other = changed.one(scope)
+    if not isinstance(other, FUNCTION):
+        return
+
+    def effects(node):
+        # Do not add calls, imports, control transfers or new dunder lookups from a prompt.
+        for n in ast.walk(node):
+            if isinstance(n, ast.Call):
+                yield "call", ast.unparse(n.func)
+            if isinstance(n,(ast.Import,ast.ImportFrom,ast.Raise,ast.Delete,ast.Global,ast.Nonlocal)):
+                yield "statement",ast.unparse(n)
+            if isinstance(n,ast.Attribute) and n.attr.startswith("__"):
+                yield "attr",n.attr
+            if isinstance(n, (ast.Return,ast.Break,ast.Continue,ast.Yield)):
+                yield "exit",type(n).__name__
+    if list(effects(source.tree)) != list(effects(changed.tree)) or ast.dump(fn)==ast.dump(other):
+        return
+    yield site.proposal("issue_suggestion", [(start,end,new)])
+
+
+RULES = [guard, forward, mirror, preserve_alias, update_default, suggested]

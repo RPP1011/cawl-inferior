@@ -114,3 +114,12 @@ class Reader:
         self.assertIn("+        self.cache.clear()",patch)
         self.assertNotIn("-        self.items = []",patch)
         self.assertIsNone(self.repair("clear() issue",body))
+
+    def test_default_and_issue_suggestion(self):
+        body = "def load(items, limit=5):\n    return items[:limit]\n"
+        self.assertIn("limit=10",self.repair("Change the default for limit from 5 to 10",body))
+        self.assertIsNone(self.repair("Change the default for limit from 20 to 10",body))
+        prefix = "Suggestion\n-    return items[:limit]\n+    "
+        self.assertIn("items[:limit+1]",self.repair(prefix+"return items[:limit+1]",body))
+        self.assertIsNone(self.repair(prefix+"return external(items)",body))
+        self.assertIsNone(self.repair(prefix+"return items[:limit+1]",body+body.replace("load","view")))
