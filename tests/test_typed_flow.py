@@ -9,10 +9,10 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from flow.expression import Expr, Flow
-from flow.render import render
-from relations.algebra import FLAG, NUMBER, TEXT, seq
-from flow.binder import argument, compile_flow, learn_order, vocabulary
+from rulelab.flow.expression import Expr, Flow
+from rulelab.flow.render import render
+from rulelab.relational.algebra import FLAG, NUMBER, TEXT, seq
+from rulelab.flow.binder import argument, compile_flow, learn_order, vocabulary
 from solve import Session
 
 
@@ -43,7 +43,7 @@ class TypedFlowTests(unittest.TestCase):
         g = deepcopy(vocabulary())
         # Remove just the implicit type links. Keep the lexical connectors.
         g.precedence.clear()
-        with patch('flow.binder.vocabulary',return_value=g):
+        with patch('rulelab.flow.binder.vocabulary',return_value=g):
             self.assertIsNone(plan('Total cubes'))
             self.assertEqual(plan('Total of cubes').run([2,3]),35)
             learn_order(g,[['mean','square',[1,3],4]])

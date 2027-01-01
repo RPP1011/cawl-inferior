@@ -6,7 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from flow.binder import vocabulary
+from rulelab.flow.binder import vocabulary
 from rulelab.rewrite import Grammar
 from solve import Session
 

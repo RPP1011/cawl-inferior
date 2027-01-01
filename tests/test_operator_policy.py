@@ -4,9 +4,10 @@ import sys
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
-from compositional_code import Search, parse_prompt
-from key_programs import Program
-from operator_policy import Policy, trained
+from rulelab.discovery.problem import Problem
+from rulelab.python import parse_prompt
+from rulelab.discovery.keys import Program
+from rulelab.discovery.ranking import Policy, trained
 
 
 def task(desc,items,expected):
@@ -19,7 +20,7 @@ class OperatorTests(unittest.TestCase):
         items = [[2,7,1],[9,3,5]]
         policy.observe("transform",items,[7,3],["dax"])
         policy.observe("finish",["b","c","a"],["c","a","b"],["wug"],[7,2,6])
-        query = Search(parse_prompt(task("wug dax",[(5,9),(2,6)],[])))
+        query = Problem(parse_prompt(task("wug dax",[(5,9),(2,6)],[])))
         best = policy.rank(query)[0]
         self.assertEqual(best.program.steps,("field1","ascending"))
         self.assertEqual(best.program.execute([(6,7),(9,2),(3,2)]),[(9,2),(3,2),(6,7)])
@@ -34,7 +35,7 @@ class OperatorTests(unittest.TestCase):
 
     def test_unseen_composition_and_stability(self):
         values = [("a",1,"long"),("d",3,"x"),("e",2,"y")]
-        q = Search(parse_prompt(task("Rank by length of the third field",values,[])))
+        q = Problem(parse_prompt(task("Rank by length of the third field",values,[])))
         best = trained().rank(q)[0]
         self.assertEqual(best.program,Program(("field2","length"),"ascending"))
         self.assertEqual(best.program.execute(values),[values[1],values[2],values[0]])
@@ -44,7 +45,7 @@ class OperatorTests(unittest.TestCase):
 
     def test_probabilities_ignore_expected_answer(self):
         def options(answer):
-            s = Search(parse_prompt(task("Record with maximum length",[[3],[9,2]],answer)))
+            s = Problem(parse_prompt(task("Record with maximum length",[[3],[9,2]],answer)))
             return trained().rank(s)
         self.assertEqual(options([3]),options([9,2]))
         self.assertEqual(options([3])[0].program.steps,("length","argmax"))
@@ -54,7 +55,7 @@ class OperatorTests(unittest.TestCase):
 class WorldPolicyTests(unittest.TestCase):
     def test_headerless_example_and_safety(self):
         from solve import Session
-        from compositional_code import infer_header
+        from rulelab.python import infer_header
         prompt = "Order by second field.\nassert arrange([('x',7),('y',2)]) == [('y',2),('x',7)]"
         reply = Session().submit({"text":prompt})
         self.assertIn("def arrange(arg0):",reply["answer"])

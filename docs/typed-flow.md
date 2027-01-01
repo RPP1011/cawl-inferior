@@ -1,6 +1,6 @@
 # Typed expressions in Flow
 
-[Expression evaluator](../src/flow/expression.py) · [Grammar binder](../src/flow/binder.py) · [Tests](../tests/test_typed_flow.py) · [Results](../benchmarks/typed-flow/results.json)
+[Expression evaluator](../src/rulelab/flow/expression.py) · [Grammar binder](../src/rulelab/flow/binder.py) · [Tests](../tests/test_typed_flow.py) · [Results](../benchmarks/typed-flow/results.json)
 
 ## What Cawl represents
 
@@ -24,16 +24,16 @@ A synthesis task that uses Flow records the same fields in `synthesis_obligation
 
 ## How it works
 
-* The existing grammar supplies phrase readings and connector directions. The [five additional order demonstrations](../src/flow/flow_lessons.json) cover cases without a connector. The learner tries both orders and requires exactly one to match. It transfers the observed precedence by input and output types. Explicit connectors take priority. For example, the grammar can use `then` to apply a second scan or to transform a completed calculation.
+* The existing grammar supplies phrase readings and connector directions. The [five additional order demonstrations](../src/rulelab/flow/flow_lessons.json) cover cases without a connector. The learner tries both orders and requires exactly one to match. It transfers the observed precedence by input and output types. Explicit connectors take priority. For example, the grammar can use `then` to apply a second scan or to transform a completed calculation.
 * Each expression has operands and an inferred type. A scalar transform can act on a computed number or be mapped across a sequence. Predicates can filter a sequence or produce flags for a quantifier. Both sides of a comparison can be computed independently. The binder rejects type mismatches and unresolved ordering before checking examples.
-* The evaluator, Python and JavaScript renderers, and omission checks consume the same tree. Removing a step requires a type-compatible replacement or a remaining Boolean condition. The old role names are annotations for existing trace queries. They no longer dispatch execution. The [shared relation algebra](../src/relations/algebra.py) supplies primitive meanings and the retrieved programs still carry their evidence.
+* The evaluator, Python and JavaScript renderers, and omission checks consume the same tree. Removing a step requires a type-compatible replacement or a remaining Boolean condition. The old role names are annotations for existing trace queries. They no longer dispatch execution. The [shared relation algebra](../src/rulelab/relational/algebra.py) supplies primitive meanings and the retrieved programs still carry their evidence.
 * The input interface remains one sequence plus an optional numeric parameter. The grammar limits input to fewer than 160 tokens, at most 32 readings and 16 terms in a stream. Mixed Boolean connectives are unresolved. JavaScript covers the safe-integer subset and declines unsupported operations such as learned compound scans. The tests execute 60 Python and 50 JavaScript examples against the evaluator.
 
 ## Where RuleLab fits
 
-The original [rewrite learner](../src/rulelab/rewrite.py) learns token substitutions and how to order arguments. It has no concept of a numeric sequence or a Python example. The first versions of the [relation grammar](../src/relations/grammar.py) handled those types and also stored their own connector directions. This kept the [release checksums](../benchmarks/core.sha256) intact, but teaching the notebook a connector had no effect on a typed plan.
+The original [rewrite learner](../src/rulelab/rewrite.py) learns token substitutions and how to order arguments. It has no concept of a numeric sequence or a Python example. The first versions of the [relation grammar](../src/rulelab/relational/grammar.py) handled those types and also stored their own connector directions. This kept the [release checksums](../benchmarks/core.sha256) intact, but teaching the notebook a connector had no effect on a typed plan.
 
-Starting with `39de5ae`, the typed evaluator tries both orders in each [demonstration](../src/relations/relation_lessons.json). It passes the unique matching order to [RuleLab composition](../src/rulelab/composition.py). The original `Grammar` learns how `of`, `then`, `after` and `followed by` arrange two operands. Flow calls `Grammar.reduce` on distinct operand positions when it binds a connector. The world records the actual rewrite alongside the expression. No file listed in the release manifest changed.
+Starting with `39de5ae`, the typed evaluator tries both orders in each [demonstration](../src/rulelab/relational/relation_lessons.json). It passes the unique matching order to [RuleLab composition](../src/rulelab/composition.py). The original `Grammar` learns how `of`, `then`, `after` and `followed by` arrange two operands. Flow calls `Grammar.reduce` on distinct operand positions when it binds a connector. The world records the actual rewrite alongside the expression. No file listed in the release manifest changed.
 
 The [shared world](../src/shared_world.py) also gives both planners access to the current notebook through `relation_grammar()`. A new lowercase word can name an existing, unambiguous operation. A learned connector must preserve each of its two arguments exactly once. Session lessons cannot override existing operations, supply arbitrary Python or change the trained grammar for other sessions. The [opposite-order experiment](../tests/test_rulelab_flow.py) checks that reversing the lesson changes both answers with identical public examples. [Try it in the README](../README.md#teach-one-rule-and-use-it-twice).
 

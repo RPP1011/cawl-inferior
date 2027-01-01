@@ -4,15 +4,16 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"src"))
-from compositional_code import Search, parse_prompt
-from synthesis.terms import decompose, fits
-from synthesis.pairs import candidates
-from synthesis.planner import Planner
+from rulelab.discovery.problem import Problem
+from rulelab.python import parse_prompt
+from rulelab.discovery.terms import decompose, fits
+from rulelab.discovery.pairs import candidates
+from rulelab.planner import Planner
 from shared_world import SharedWorld
 
 
 def search(doc, args='a'):
-    return Search(parse_prompt('def action('+args+'):\n    """'+doc+'"""'))
+    return Problem(parse_prompt('def action('+args+'):\n    """'+doc+'"""'))
 
 
 class CompositionTests(unittest.TestCase):

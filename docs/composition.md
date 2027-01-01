@@ -47,7 +47,7 @@ Run `python3 -BS src/solve.py` and submit each line in the same session.
 {"text":"Select operation from synthesis_obligations"}
 ```
 
-The threshold is an operand of the comparison. Previously the grouped reader treated it as a possible sequence length. [The binder](../src/flow/binder.py) now applies the same check to a bound item that it can apply to a whole input.
+The threshold is an operand of the comparison. Previously the grouped reader treated it as a possible sequence length. [The binder](../src/rulelab/flow/binder.py) now applies the same check to a bound item that it can apply to a whole input.
 
 ```text
 whole input      <(sum(arg1), arg2)
@@ -66,9 +66,9 @@ The example selects unordered pairs. It supplies no evidence about which layout 
 ## What changed
 
 - [RuleLab](../src/rulelab/composition.py) owns learned order, lifting an operator over items, filtering, keyed selection, and composing a result. Grouping supplies a source of rows. A learned comparison can return the original qualifying rows, count them, or test a quantifier.
-- The [expression tree](../src/flow/expression.py) checks operand scope and types and drives evaluation and rendering. Relation programs and ranked keys no longer implement separate evaluators and Python emitters. A verified, fully bound Flow skips unrestricted Python search. Typed contrasts and omissions still support review.
+- The [expression tree](../src/rulelab/flow/expression.py) checks operand scope and types and drives evaluation and rendering. Relation programs and ranked keys no longer implement separate evaluators and Python emitters. A verified, fully bound Flow skips unrestricted Python search. Typed contrasts and omissions still support review.
 - Sequence search, numeric views, aligned rows, scalar arithmetic, branches, product outputs and beam prefixes now use that tree. The beam caches observed values and substitutes an expression into the next operation. Specialized leaves can still use fixed Python spellings and local evaluators. Some result types are inferred from observed values or remain unknown.
-- Candidate discovery remains split. The [short-program generator](../src/compositional_code.py) still offers direct programs for numeric, string, recurrence and multi-argument cases. The [proposal planner](../src/synthesis/planner.py) still has independent candidate sources and scoring. Several operations such as scatter, original-position lookup, grouped counts and scaling still emit multi-statement programs. The code can represent more expressions than RuleLab can infer from language.
+- Candidate discovery remains split. The [short-program generator](../src/rulelab/planner.py) still offers direct programs for numeric, string, recurrence and multi-argument cases. The [proposal planner](../src/rulelab/planner.py) still has independent candidate sources and scoring. Several operations such as scatter, original-position lookup, grouped counts and scaling still emit multi-statement programs. The code can represent more expressions than RuleLab can infer from language.
 
 Between `5269eea` and `6b4b168`, the old binder, relation modules, key-program module and `compositional_code.py` shrank by 435 lines together. Across all of `src/`, Git reports 968 deleted and 1,160 inserted lines, a **net increase of 192**. This includes moved logic, new expression operations and trace support. It is not a count of independent rules removed.
 

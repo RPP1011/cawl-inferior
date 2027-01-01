@@ -4,18 +4,20 @@ import sys
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from compositional_code import Compose,Search,Witness,parse_prompt
-from world_construction import Construction,admit,derivation,promising
+from rulelab.discovery.beam import Beam, Witness
+from rulelab.discovery.problem import Problem
+from rulelab.python import parse_prompt
+from rulelab.construction import Construction,admit,derivation,promising
 
 
 class ConstructionTests(unittest.TestCase):
     def setUp(self):
-        search = Search(parse_prompt('''def f(xs, k):
+        search = Problem(parse_prompt('''def f(xs, k):
             """Add k to the sum.
             f([2,3], 5) == 10
             f([1], 3) == 4
             """'''))
-        self.c = Compose(search)
+        self.c = Beam(search)
         self.root = next(self.c.seeds())
 
     def test_closed_operands_and_types(self):
@@ -71,7 +73,7 @@ class ConstructionTests(unittest.TestCase):
         self.assertTrue(promising(prefix,1,best))
 
     def test_do_not_prune_parts_of_a_product(self):
-        c = Compose(Search(parse_prompt('''def f(xs, k):
+        c = Beam(Problem(parse_prompt('''def f(xs, k):
             """Return the sum and k together.
             f([1,2], 1) == (3, 1)
             f([1,4], 9) == (5, 9)

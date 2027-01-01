@@ -6,15 +6,15 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from compositional_code import Search
-from relations.algebra import FLAG, NUMBER, seq
+from rulelab.discovery.problem import Problem
+from rulelab.relational.algebra import FLAG, NUMBER, seq
 from rulelab.binding import bind
 from solve import Session
 
 
 class SharedComposerTests(unittest.TestCase):
     def test_certified_reading_skips_python_search(self):
-        with patch.object(Search,'generate',side_effect=AssertionError('duplicate search')):
+        with patch('rulelab.planner.Planner.discover',side_effect=AssertionError('duplicate search')):
             r = Session().submit({'text':'''def metric(xs):
                 """Sum the squares of positive values.
                 metric([-1,2,3]) == 13
@@ -78,7 +78,7 @@ class SharedComposerTests(unittest.TestCase):
 class TreeContractTests(unittest.TestCase):
     def test_quantifiers_see_the_original_population(self):
         from rulelab.composition import apply, arguments, pipeline, item
-        from flow.expression import Flow
+        from rulelab.flow.expression import Flow
         xs, = arguments((seq(NUMBER),))
         predicate = apply(item(xs),'positive')
         for op,answer in [('all',False),('any',True)]:
@@ -88,7 +88,7 @@ class TreeContractTests(unittest.TestCase):
 
     def test_typed_substitution_and_lazy_branches(self):
         from rulelab.composition import apply, arguments, primitive
-        from flow.expression import Expr, Flow
+        from rulelab.flow.expression import Expr, Flow
         xs,limit = arguments((seq(NUMBER),NUMBER))
         condition = Expr('<',(apply(xs,'sum'),limit))
         undefined = primitive('unavailable',(),'None',lambda:self.fail('Unselected branch ran'))
@@ -101,10 +101,10 @@ class TreeContractTests(unittest.TestCase):
                          '<(sum(reverse(arg1)), arg2)')
 
     def test_two_search_sources_use_the_same_tree(self):
-        from compositional_code import parse_prompt
-        from flow.binder import compile_flow
-        from synthesis.sequence import propose
-        search = Search(parse_prompt('''def metric(xs):
+        from rulelab.python import parse_prompt
+        from rulelab.flow.binder import compile_flow
+        from rulelab.discovery.sequence import propose
+        search = Problem(parse_prompt('''def metric(xs):
             """Sum the squares of positive values.
             metric([-1,2,3]) == 13
             metric([-3,0,4]) == 16
@@ -115,8 +115,8 @@ class TreeContractTests(unittest.TestCase):
         self.assertEqual(search.best_program.python('a'),reference.python('a'))
 
     def test_key_ranking_is_a_projection_and_preserves_ties(self):
-        from key_programs import Program
-        from relations.algebra import shape
+        from rulelab.discovery.keys import Program
+        from rulelab.relational.algebra import shape
         rows = [('b','aa'),('a','bb'),('c','z')]
         program = Program(('field1','length'),'ascending').bind(shape(rows))
         self.assertEqual(program.root.describe(),'by ascending(arg1, size(second(item)))')
@@ -126,7 +126,7 @@ class TreeContractTests(unittest.TestCase):
         import json
         import math
         import subprocess
-        from flow.render import render
+        from rulelab.flow.render import render
         notebook = Session().world.notebook
         program = ['import json']
         expected = []

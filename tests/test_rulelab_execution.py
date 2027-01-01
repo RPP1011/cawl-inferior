@@ -83,7 +83,7 @@ class ExecutionTests(unittest.TestCase):
     def test_explicit_rule_blocks_coincidental_shortcut(self):
         self.s.submit({'teach':LESSON})
         # Summation fits both examples. The session's instruction fails the first.
-        with patch('compositional_code.Search.generate',side_effect=AssertionError('bypassed lesson')):
+        with patch('rulelab.planner.Planner.discover',side_effect=AssertionError('bypassed lesson')):
             reply = self.s.submit({'text':QUESTION.replace('== 16','== 12')})
         self.assertEqual(reply['source'],'clarify-code')
         self.assertEqual(reply['trace']['review']['checks'],'01')

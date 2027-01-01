@@ -56,7 +56,10 @@ def probe(root,arm,revisions=REVISIONS):
         raise ValueError('Changed engine')
     sys.path.insert(0,str(engine/'src'))
     from solve import Session
-    from compositional_code import equal
+    if (engine/'src/rulelab/discovery/support.py').exists():
+        from rulelab.discovery.support import equal
+    else:
+        from compositional_code import equal
     records = []
     for intent,goal,fn in PROBES:
         for xs in CASES:
