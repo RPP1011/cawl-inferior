@@ -40,7 +40,12 @@ def replay(root):
 
     def offer(search,*args,**kwargs):
         row['offers'] += 1
-        return add(search,*args,**kwargs)
+        before = search.best
+        result = add(search,*args,**kwargs)
+        if search.best is not before:
+            exact,priority,body = search.best
+            row['leaders'].append(dict(priority=round(priority,4),exact=exact,body=body))
+        return result
 
     def proposals(planner,search,produce):
         nonlocal stage
@@ -68,7 +73,7 @@ def replay(root):
             if key!=item['task_id'] or digest(item['prompt'])!=t['prompt_sha256']:
                 raise ValueError('Changed prompt')
             stage = None
-            row = output[key] = dict(offers=0,attempts=[],stages={},prompt_sha256=t['prompt_sha256'])
+            row = output[key] = dict(offers=0,leaders=[],attempts=[],stages={},prompt_sha256=t['prompt_sha256'])
             reply = Session().submit({'text':item['prompt']})
             if (digest(str(reply['answer']))!=t['reply_sha256'] or reply['source']!=t['route']
                     or json.loads(json.dumps(reply.get('trace',{})))!=t['trace']):
