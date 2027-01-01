@@ -10,8 +10,6 @@ import subprocess
 import sys
 import time
 
-from base_data import rows
-
 
 def digest(value):
     return hashlib.sha256(value.encode()).hexdigest()
@@ -28,7 +26,7 @@ def function_names(text):
         return []
 
 
-def run(engine,out):
+def run(engine,out,prompts=None,protocol=None):
     engine=engine.resolve()
     def git(*args):
         return subprocess.check_output(["git","-C",engine,*args],text=True).strip()
@@ -39,8 +37,10 @@ def run(engine,out):
     from solve import Session
     if Path(sys.modules["solve"].__file__).resolve()!=engine/"src/solve.py":
         raise ValueError("Engine import mismatch")
-    prompts=list(rows("humanevalplus",["task_id","prompt"]))
-    if len(prompts)!=164 or len({r["task_id"] for r in prompts})!=len(prompts):
+    if prompts is None:
+        from base_data import rows
+        prompts=list(rows("humanevalplus",["task_id","prompt"]))
+    if not prompts or (not protocol and len(prompts)!=164) or len({r["task_id"] for r in prompts})!=len(prompts):
         raise ValueError("Incomplete prompt set")
     out.mkdir(parents=True)
     signal.signal(signal.SIGALRM,timeout)
@@ -49,7 +49,6 @@ def run(engine,out):
     with (out/"predictions.jsonl").open("x") as preds,(out/"trace.jsonl").open("x") as log:
         for row in prompts:
             key,prompt=row["task_id"],row["prompt"]
-            expected=function_names(prompt)[-1]
             begin=time.perf_counter()
             try:
                 signal.setitimer(signal.ITIMER_REAL,3)
@@ -62,6 +61,7 @@ def run(engine,out):
             finally:
                 signal.setitimer(signal.ITIMER_REAL,0)
             elapsed=time.perf_counter()-begin
+            expected=row.get("entry_point") or function_names(prompt)[-1]
             offered=expected in function_names(answer)
             counts[route]+=1
             counts["submitted" if offered else "abstained"]+=1
@@ -76,6 +76,8 @@ def run(engine,out):
     record=dict(commit=commit,count=len(prompts),deadline_seconds=3,counts=dict(counts),
                 elapsed=round(time.perf_counter()-start,4),
                 hashes={p.name:digest(p.read_text()) for p in sorted(out.glob("*.jsonl"))})
+    if protocol:
+        record["protocol"]=protocol
     (out/"inference.json").write_text(json.dumps(record,indent=2)+"\n")
     print(record)
 
