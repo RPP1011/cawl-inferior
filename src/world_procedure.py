@@ -1,4 +1,5 @@
 """Bind procedure prerequisites to the current world, plan and replay a simulation."""
+from copy import copy
 import json
 
 from procedure_plan import Action, facts, label, plan
@@ -16,10 +17,10 @@ def observe(world, probes):
                 or spec["equals"] is None or not scalar(spec["equals"])):
             raise ValueError("Each check needs a program and a scalar expected value.")
         program = spec["program"]
-        query = world.programs.get(program) if isinstance(program,str) else Plan.parse(program)
-        if not query or query.source in PROCEDURE:
+        query = Plan.parse(world.programs.get(program) if isinstance(program,str) else program)
+        if query.source in PROCEDURE:
             raise ValueError("Expected a world query independent of procedure predictions.")
-        result = world.compute(query)
+        result = copy(world).compute(query)
         value = result["answer"]
         if isinstance(value,list):
             raise ValueError("Use a scalar query such as count or sum.")
@@ -56,7 +57,7 @@ def replay(start, actions, sequence, goal):
     return "incomplete" if missing else "validated",steps,links,missing
 
 
-def procedure(session, data):
+def prepare(world, data):
     if (not isinstance(data,dict) or data.keys()-{"initial","goal","steps","checks","replay","budget"}
             or len(json.dumps(data))>2_000_000):
         raise ValueError("Supply a bounded procedure with steps and a goal.")
@@ -72,9 +73,15 @@ def procedure(session, data):
     if len(lookup)!=len(actions):
         raise ValueError("Step names must be unique.")
     probes = data.get("checks",{})
-    inputs = observe(session.world,probes)
+    inputs = observe(world,probes)
     if initial.intersection(probes) or any((a.adds|a.removes).intersection(probes) for a in actions):
         raise ValueError("A procedure cannot assert or change a measured fact.")
+    return initial,goal,actions,inputs,budget
+
+
+def procedure(session, data):
+    initial,goal,actions,inputs,budget = prepare(session.world,data)
+    lookup = {a.name:a for a in actions}
     start = initial | {r["fact"] for r in inputs.rows if r["status"]=="pass"}
     expanded = 0
     if "replay" in data:

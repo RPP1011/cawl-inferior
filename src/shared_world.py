@@ -45,6 +45,8 @@ class SharedWorld(Grounding):
         self.searches = {}
         self.last = None
         self.terminal = None
+        self.plans = {}
+        self.plan_fences = {}
         self._interpret()
 
     def stage(self, *, scene=None, facts=None, tables=None):
@@ -57,6 +59,8 @@ class SharedWorld(Grounding):
         state.programs = self.programs.copy()
         state.searches = self.searches.copy()
         state.terminal = self.terminal
+        state.plans = self.plans.copy()
+        state.plan_fences = self.plan_fences.copy()
         state.tables = self.tables.copy()
         state.last = None
         for stale in world_data.PROCEDURE:
@@ -303,6 +307,8 @@ def request(session, data):
                      or any(v is None for v in controls.values())):
         raise ValueError("Supply program controls with a program.")
     old = SharedWorld(notebook=session.notebook) if data.get("clear") else session.world
+    if data.get("clear"):
+        old.plans = session.world.plans.copy()
     facts = old.facts + (clauses(data["facts"]) if "facts" in data else ())
     scene = data.get("scene", old.scene)
     if isinstance(scene, str):

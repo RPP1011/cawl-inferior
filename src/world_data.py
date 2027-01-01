@@ -6,7 +6,8 @@ import math
 import re
 
 NAME = re.compile(r"[a-z][a-z0-9_]{0,47}")
-VIEWS = ("objects", "events", "entities", "places", "rules", "feedback")
+PROGRESS = ("plans", "plan_steps", "plan_events")
+VIEWS = ("objects", "events", "entities", "places", "rules", "feedback", *PROGRESS)
 TRIAL = {"cases", "contracts", "executions", "checks", "branches"}
 PROCEDURE = {"procedure_steps", "procedure_links", "procedure_inputs"}
 LIBRARY = {"libraries", "imports", "apis", "api_calls", "dependencies"}
@@ -66,6 +67,9 @@ class Table:
 
 def view(world, name):
     """Derive rows on demand. A scene replacement cannot leave stale coordinates."""
+    if name in PROGRESS:
+        from plan_progress import projection
+        return projection(world,name)
     if name in world.tables:
         return world.tables[name]
     if name not in VIEWS:

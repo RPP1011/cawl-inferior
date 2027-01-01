@@ -67,6 +67,11 @@ class Session:
                 raise ValueError("Use wiki independently of other requests.")
             import wiki
             return wiki.request(self, d["wiki"])
+        if "plan" in d:
+            if d.keys() - {"plan","reset"}:
+                raise ValueError("Use plan independently of other requests.")
+            from plan_progress import request
+            return request(self,d["plan"])
         if "procedure" in d:
             if d.keys() - {"procedure", "reset"}:
                 raise ValueError("Use procedure independently of other requests.")
