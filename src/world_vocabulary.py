@@ -1,5 +1,6 @@
 """Audit word coverage in the learned program grammar. This never teaches or ranks."""
 from functools import lru_cache
+import keyword
 import re
 
 from operator_policy import trained
@@ -12,6 +13,9 @@ CONTEXT = frozenset("""a an the of from in for to with by at on as is its are wa
     this that it what which you your has have given write function input output
     return returns should must will would can if then otherwise and or but s re ve ll
     true false none do does there when where whose each""".split())
+SYNTAX = frozenset(w.casefold() for w in keyword.kwlist) | {'python'}
+TYPES = frozenset("""list tuple dict str int float bool sequence iterable record mapping
+    number text flag string array dictionary boolean""".split())
 
 
 def policy_words(policy):
@@ -32,7 +36,7 @@ def lexicon():
     return index
 
 
-def inspect(world,text,params=(),*,readings=(),flow=None,matched=False):
+def inspect(world,text,params=(),*,readings=(),flow=None,matched=False,path=()):
     """Report each distinct surface form, its frequency and the evidence available."""
     words = WORD.findall(text.casefold())
     known = lexicon()
@@ -40,6 +44,9 @@ def inspect(world,text,params=(),*,readings=(),flow=None,matched=False):
     local = policy_words(world.operator_policy) if world.operator_policy else ()
     aliases = world.notebook.g.lex if world.notebook.g else ()
     arguments = {w for name in params for w in WORD.findall(name.casefold())}
+    # Only report cues from the actual selected expression. A cue is evidence
+    # of a heuristic match, not a learned meaning or an executable obligation.
+    cues = {w for step in path for w in WORD.findall(step['cue'].casefold())}
     ops = {}
     for r in readings:
         if r['operation']:
@@ -73,13 +80,21 @@ def inspect(world,text,params=(),*,readings=(),flow=None,matched=False):
             status,source = 'context','context'
         elif source:
             status = 'unbound' if flow or readings else 'recognized'
+        elif word in SYNTAX:
+            status,source = 'context','python syntax'
+        elif word in TYPES or (word.endswith('s') and word[:-1] in TYPES):
+            status,source = 'context','type name'
+        elif word in cues:
+            status,source = 'cue','expression'
         else:
             status = 'unknown'
         rows[word] = dict(word=word[:96],position=pos,count=1,status=status,
-                          source=source or '',reading=', '.join(sorted(ops.get(word,())))[:120],
+                          source=source or '',cue=word in cues,
+                          reading=', '.join(sorted(ops.get(word,())))[:120],
                           operation=bound.get(word,''))
     return dict(unknown=[r['word'] for r in rows.values() if r['status']=='unknown'],
                 unbound=[r['word'] for r in rows.values() if r['status']=='unbound'],
+                cue_only=[r['word'] for r in rows.values() if r['status']=='cue'],
                 truncated=len(words)>160 or any(len(w)>96 for w in rows),rows=list(rows.values()))
 
 

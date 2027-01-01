@@ -8,6 +8,16 @@ from solve import Session
 
 
 class VocabularyTests(unittest.TestCase):
+    def test_context_and_expression_cues_are_local(self):
+        from world_vocabulary import inspect
+        world = Session().world
+        text = 'Python strings and tuples. Assert glim. Glim flint.'
+        self.assertEqual(inspect(world,text)['unknown'],['glim','flint'])
+        observed = inspect(world,text,path=[dict(cue='glim')])
+        self.assertEqual(observed['cue_only'],['glim'])
+        self.assertEqual(observed['unknown'],['flint'])
+        self.assertEqual(inspect(world,text)['unknown'],['glim','flint'])
+
     def test_unknown_frequency_and_session_teaching(self):
         s=Session()
         request = dict(world={'vocabulary':'Sum the QUORP values with quorp.'})

@@ -162,6 +162,17 @@ class Review:
         return [dict(candidate=i,inputs=repr(args)[:450],prediction=repr(v),labeled=False)
                 for i,v in votes]
 
+    def coverage(self,planner,search,path=()):
+        from world_vocabulary import inspect
+        readings = self.encoding.get('readings',[])
+        report = inspect(planner.world,search.text.removeprefix(search.name_words+' '),search.params,
+                         readings=readings,flow=self.flow,matched=bool(self.checks and '0' not in self.checks),
+                         path=path)
+        coverage = report.pop('rows')
+        intent = {k:v for k,v in self.encoding.items() if k!='readings'}
+        self.encoding.update(report)
+        return intent,readings,coverage
+
     def finish(self,planner,search,answer):
         original = answer
         preferred = next((h for h in self.items.values() if search.render(h.body)==answer),None)
@@ -174,14 +185,8 @@ class Review:
             # Keep the disagreement inspectable instead of certifying the shortcut.
             preferred = answer = None
         items = sorted(self.items.values(),key=lambda item:-item.support)
-        from world_vocabulary import inspect
-        readings = self.encoding.get('readings',[])
-        report = inspect(planner.world,search.text.removeprefix(search.name_words+' '),search.params,
-                         readings=readings,flow=self.flow,matched=bool(certified))
-        coverage = report.pop('rows')
-        intent = {k:v for k,v in self.encoding.items() if k!='readings'}
-        self.encoding.update(report)
         if not preferred and not self.flow and planner.trace:
+            intent,readings,coverage = self.coverage(planner,search)
             planner.world = planner.world.stage(tables={
                 'synthesis_intent':Table.observe('synthesis_intent',[intent],'python/review'),
                 'synthesis_words':Table.observe('synthesis_words',coverage,'python/review'),
@@ -218,12 +223,14 @@ class Review:
                     row['selected'] = items[row['candidate']] is preferred
                 loop['revised'] = True
         disagreements = self.distinguish(items,loop.get('active') if loop else None)
+        path = search.paths.get(preferred.body,[]) if preferred else []
+        intent,readings,coverage = self.coverage(planner,search,path)
         records = dict(synthesis_hypotheses=rows,synthesis_disagreements=disagreements,
                        synthesis_intent=[intent],synthesis_readings=readings,
                        synthesis_words=coverage,
                        synthesis_obligations=self.flow.obligations() if self.flow else [],
                        synthesis_construction=[search.construction.summary()],
-                       synthesis_derivation=search.paths.get(preferred.body,[]) if preferred else [],
+                       synthesis_derivation=path,
                        synthesis_states=self.history)
         if not planner.trace:
             records.update(synthesis_goals=[],synthesis_plans=[],synthesis_examples=[
