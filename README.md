@@ -32,6 +32,8 @@ on our [BBH, bAbI, SCAN, SICK, PAWS and HumanEval tests](docs/evaluation.md), it
 
 [Discover which facts an action needs or changes](docs/action-scope.md) and [compare inferred rules with simulator definitions](docs/scope-trial.md).
 
+[Learn relations from raw terminal output and Python](docs/raw-observations.md) and [compare paired SWE-bench and Terminal-Bench runs](docs/raw-trial.md).
+
 [Review nine CPU benchmarks for reasoning, math, programming, translation and long context](docs/base-trial.md).
 
 [Ask questions over Simple English Wikipedia](docs/wikipedia.md) and [follow cited facts across articles](docs/wiki-facts.md).
