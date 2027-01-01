@@ -36,6 +36,8 @@ on our [BBH, bAbI, SCAN, SICK, PAWS and HumanEval tests](docs/evaluation.md), it
 
 [Learn how a Python edit changes behavior](docs/causal-edits.md), [run a worked example](tools/causal_example.py) or [inspect fresh SWE-bench Live and Terminal-Bench results](docs/causal-trial.md).
 
+[Compare repair hypotheses, inspect array operations and see the xarray replay and fresh SWE-bench results](docs/checked-repair.md).
+
 [Review nine CPU benchmarks for reasoning, math, programming, translation and long context](docs/base-trial.md).
 
 [Ask questions over Simple English Wikipedia](docs/wikipedia.md) and [follow cited facts across articles](docs/wiki-facts.md).

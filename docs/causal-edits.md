@@ -86,10 +86,11 @@ learned values. Use nonsensitive examples because the tables retain inputs.
 | `causal_sites` | File, scope, line, rule, variable bindings and evidence status |
 | `causal_checks` | Actual issue assertions evaluated before and after a prospective change |
 
-Repair is opt-in. Original rules retain priority, including their ambiguity
-decision. When none proposes a patch the new search scans the same five
-ranked files. The current reader accepts standalone Python assertions
-about bare function names and small literal positional arguments. It
+Repair is opt-in. In the original trial at `75a1685`, static rules had
+priority. The current [checked repair path](checked-repair.md) compares
+their proposals with learned and array edits before selecting any diff.
+The reader accepts simple assertions, including local variables and
+some stateless methods. The primitive evaluator
 interprets simple return expressions and two-way return branches. The
 supported operations include comparisons, arithmetic on bounded numbers,
 Boolean selection, indexing, dictionary lookup and length. Neither issue

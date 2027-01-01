@@ -180,6 +180,9 @@ fixture is excluded from Terminal-Bench.
 
 ## Reproduce
 
+Check out `75a1685` to reproduce this historical trial. The newer
+[evidence checks](checked-repair.md) change the causal solver's decisions.
+
 Use Linux with Docker and separate Python environments for the Live and
 Harbor tools. Run from the repository root. The data tools use pinned
 manifests. The Live scoring stages use reference data only after prediction.
