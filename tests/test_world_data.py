@@ -108,3 +108,27 @@ class DataTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.world(program=bad, observe={"orders":[]})
             self.assertEqual(self.world(inspect=True), before)
+
+    def test_dialogue_and_tools_share_live_rows(self):
+        self.assertEqual(self.session.submit({"text":"Where is the parcel?"})["answer"], "depot")
+        request = {"text":"/call stock", "tools":[{"type":"function","function":{"name":"stock"}}],
+                   "remember":"orders"}
+        def begin():
+            return self.session.submit(request)["tool_calls"][0]["id"]
+        first = begin()
+        with self.assertRaises(ValueError):
+            self.session.submit({"role":"tool", "tool_call_id":"other", "content":[]})
+        self.session.submit({"role":"tool", "tool_call_id":first, "content":[{"item":"mira","qty":8}]})
+        self.assertIn(first, self.world(collection="orders")["origin"])
+        question = {"text": "Sum qty in orders where item is left of hospital"}
+        self.assertEqual(self.session.submit(question)["answer"], 8)
+        with self.assertRaises(ValueError):
+            self.session.submit({"role":"tool", "tool_call_id":begin(), "content":[{"item":{}}]})
+        self.session.submit({"role":"tool", "tool_call_id":begin(), "error":"offline"})
+        self.assertEqual(self.session.submit(question)["answer"], 8)
+        self.session.submit({"teach":[["dax","count orders"]]})
+        self.assertEqual(self.world(run="dax")["answer"], 1)
+        self.assertEqual(self.world(clear=True, collection="rules")["rows"][0]["prompt"], "dax")
+        with self.assertRaises(ValueError):
+            self.session.submit(dict(request, remember="entities"))
+        self.assertIsNone(self.session.tools.pending)

@@ -10,11 +10,11 @@ from policy import Portfolio
 from fill import describe
 import ranker,reason,discover
 from rulelab import unified
-from rulelab.notebook import Notebook
 from tool_calls import ToolCalls
 import spatial
 import shared_world
 import file_workflow
+import world_data
 
 
 class Session:
@@ -23,16 +23,24 @@ class Session:
 
     def _reset(self):
         self.chat = Chat()
-        self.notebook = Notebook()
         self.tools = ToolCalls()
+        self.pending_table = None
         self.file_job = None
         self.scene_command = None
         self.world = shared_world.SharedWorld()
+
+    @property
+    def notebook(self):
+        return self.world.notebook
 
     def submit(self,d):
         if not isinstance(d,dict):raise ValueError("Expected an object")
         if 'tool_call_id' in d or d.get('role') == 'tool':
             result = self.tools.finish(d)
+            name, self.pending_table = self.pending_table, None
+            if name and result["source"] == "tool_result":
+                self.world = self.world.observe_tool(name, result, d["content"])
+                result["collection"] = name
             if self.file_job is not None:
                 return file_workflow.advance(self, d)
             command, self.scene_command = self.scene_command, None
@@ -52,6 +60,8 @@ class Session:
             self._reset()
         if self.tools.pending:
             raise ValueError("Return the pending tool result or reset the session.")
+        if "remember" in d and "tools" not in d:
+            raise ValueError("Use remember with a tool request.")
         if 'terminal' in d:
             if d.keys() - {'terminal', 'reset'}:
                 raise ValueError("Use terminal independently of other requests.")
@@ -63,13 +73,20 @@ class Session:
         if 'scene' in d:
             return spatial.request(self, d)
         if 'tools' in d:
-            if d.keys() - {'text', 'tools', 'reset'}:
+            if d.keys() - {'text', 'tools', 'reset', 'remember'}:
                 raise ValueError("Offer tools with a text request only.")
+            name = world_data.user_name(d["remember"]) if "remember" in d else None
             response = self.tools.plan(d.get('text'), d['tools'])
             if response is not None:
+                if response.get("tool_calls"):
+                    self.pending_table = name
                 return response
         if any(k in d for k in ('pool','reply','teach','run','stories','assignment','select','explain')):
-            return self.notebook.submit(d)
+            before = self.notebook.examples
+            response = self.notebook.submit(d)
+            if before != self.notebook.examples:
+                self.world = self.world.stage()
+            return response
         if 'understand' in d:
             return unified.solve(d['understand']) or dict(answer=None)
         if 'story' in d:
@@ -77,6 +94,8 @@ class Session:
         if 'teach_action' in d:
             return discover.demo(d.get('observed'),d['teach_action'])
         if 'text' in d:
+            if response := self.world.dialogue(d["text"]):
+                return response
             answer,source=self.chat.answer(d['text'])
             return dict(answer=answer,source=source)
         if 'examples' in d:

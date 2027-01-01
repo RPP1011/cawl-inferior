@@ -6,7 +6,7 @@ import math
 import re
 
 NAME = re.compile(r"[a-z][a-z0-9_]{0,47}")
-VIEWS = ("objects", "events", "entities", "places")
+VIEWS = ("objects", "events", "entities", "places", "rules")
 RESERVED = {*VIEWS, "operations", "artifacts", "output", "goals"}
 MAX_TABLES = 16
 MAX_ROWS = 512
@@ -67,9 +67,16 @@ def view(world, name):
         raise Unknown(f"No observation for {name}.")
     if name == "objects" and not world.scene:
         raise Unknown("No scene observed.")
-    if name != "objects" and not world.facts:
+    if name not in ("objects", "rules") and not world.facts:
         raise Unknown("No narrative observed.")
     rows, proof = [], []
+    if name == "rules":
+        if not world.notebook.examples:
+            raise Unknown("No grammar examples.")
+        for i, (x, y) in enumerate(world.notebook.examples):
+            rows.append(dict(prompt=" ".join(x), translation=" ".join(y)))
+            proof.append((f"/rules/{i}",))
+        return Table("grammar", tuple(rows), tuple(proof))
     if name == "objects":
         for obj in world.objects.values():
             x, y = obj["position"]

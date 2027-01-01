@@ -5,6 +5,7 @@ import re
 import language
 import map_queries
 import world_data
+from rulelab.notebook import Notebook
 from world_program import Execution, Plan, parse_question, render
 from scene import Frame, World, key
 from spatial import Grounding, _name
@@ -27,7 +28,7 @@ def clauses(text):
 class SharedWorld(Grounding):
     """One current observation, a named legend, and an ordered text history."""
 
-    def __init__(self, scene=None, facts=()):
+    def __init__(self, scene=None, facts=(), *, notebook=None):
         if len(facts) > 128:
             raise ValueError("Clear the world before exceeding 128 facts.")
         self.scene = {} if scene is None else deepcopy(scene)
@@ -35,6 +36,7 @@ class SharedWorld(Grounding):
         self.origin = _name(self.scene.get("origin", "provided")) if self.scene else None
         self.facts = facts
         self.story = World()
+        self.notebook = notebook if notebook is not None else Notebook()
         self.legend = {}
         self.revision = 0
         self.tables = {}
@@ -46,7 +48,7 @@ class SharedWorld(Grounding):
         """Construct a new revision only after validation. Stored records are immutable by convention."""
         state = (copy(self) if scene is None and facts is None else
                  SharedWorld(self.scene if scene is None else scene,
-                             self.facts if facts is None else facts))
+                             self.facts if facts is None else facts, notebook=self.notebook))
         state.steps = []
         state.revision = self.revision + 1
         state.programs = self.programs.copy()
@@ -60,6 +62,29 @@ class SharedWorld(Grounding):
         if len(state.tables.keys() - world_data.RESERVED) > world_data.MAX_TABLES:
             raise ValueError("Too many named collections.")
         return state
+
+    def observe_tool(self, name, result, content):
+        """Only a named, matched tool reply can replace a user table."""
+        rows = content if isinstance(content, list) else [content]
+        rows = [v if isinstance(v, dict) else {"value": v} for v in rows]
+        table = world_data.Table.observe(world_data.user_name(name), rows,
+                                         "tool/" + result["name"] + "/" + result["tool_call_id"])
+        return self.stage(tables={name: table})
+
+    def dialogue(self, text):
+        """Use existing evidence for short questions. Ordinary chat stays stateless here."""
+        if not isinstance(text, str) or not 1 <= len(text) <= 1200:
+            return None
+        try:
+            plan = parse_question(text)
+        except ValueError:
+            return None
+        if plan and (plan.source in self.tables or plan.source in world_data.RESERVED):
+            return self.compute(plan)
+        if (self.facts or self.scene) and text.rstrip().endswith("?"):
+            result = self.respond(self.notebook, question=text)
+            if result["answer"] is not None:
+                return result
 
     def _interpret(self):
         lines, paths = [], []
@@ -262,7 +287,7 @@ def request(session, data):
     controls = {k: data[k] for k in ("save", "expect", "python") if k in data}
     if controls and ("program" not in data or any(v is None for v in controls.values())):
         raise ValueError("Supply program controls with a program.")
-    old = SharedWorld() if data.get("clear") else session.world
+    old = SharedWorld(notebook=session.notebook) if data.get("clear") else session.world
     facts = old.facts + (clauses(data["facts"]) if "facts" in data else ())
     scene = data.get("scene", old.scene)
     if isinstance(scene, str):
