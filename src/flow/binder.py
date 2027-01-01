@@ -73,7 +73,7 @@ class Term:
     limit: int | None = None
     program: Program | Scan | None = None
     evidence: str = ''
-    rewrite: str = ''
+    links: tuple = ()
 
     @property
     def predicate(self):
@@ -87,7 +87,7 @@ class Term:
         return label
 
     def note(self,label):
-        return Binding(label,self.op,self.phrase,self.span,self.evidence,self.program,self.rewrite)
+        return Binding(label,self.op,self.phrase,self.span,self.evidence,self.program,self.links)
 
     def extent(self):
         return argument(1,NUMBER) if self.limit is None else Expr('literal',value=self.limit)
@@ -243,8 +243,15 @@ def compose(terms,words,grammar,source):
         first,second = rule.order()
         edges.append(first)
         target = terms[i+second]
-        trace = ' | '.join(filter(None,(target.rewrite,rule.describe())))
-        terms[i+second] = replace(target,rewrite=trace[:240])
+        # Keep only the marker's own words in phrase coverage, excluding
+        # surrounding nouns, articles and the implicit link of a slice.
+        marker = tuple(' '.join(rule.marker).split())
+        start,end = terms[i].span[1],terms[i+1].span[0]
+        for j in range(start,end-len(marker)+1):
+            if words[j:j+len(marker)]==marker:
+                link = Binding(rule.describe(),'rewrite',' '.join(marker),(j,j+len(marker)))
+                terms[i+second] = replace(target,links=(*target.links,link))
+                break
     x = source
     for t in order(terms,edges,grammar):
         x = t.apply(x)

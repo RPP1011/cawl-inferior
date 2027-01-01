@@ -81,7 +81,7 @@ class Binding:
     span: tuple = ()
     evidence: str = ''
     program: Program | Scan | None = None
-    rewrite: str = ''
+    links: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -338,6 +338,10 @@ class Flow:
         return tuple(n.binding for n in self.root.walk() if n.binding)
 
     @property
+    def readings(self):
+        return tuple(row for c in self.clauses for row in (c,*c.links))
+
+    @property
     def labels(self):
         return tuple(c.label for c in self.clauses)
 
@@ -349,7 +353,7 @@ class Flow:
                 rows.append(dict(position=len(rows),role=c.label.split()[0],operation=c.label,
                                  phrase=c.phrase[:160],expression=n.describe()[:512],
                                  result_type=str(n.type),operand_types=', '.join(str(x.type) for x in n.children),
-                                 **({'rewrite':c.rewrite} if c.rewrite else {}),
+                                 rewrite=' | '.join(link.label for link in c.links)[:240],
                                  **({'evidence':c.evidence} if c.evidence else {})))
         return rows
 
