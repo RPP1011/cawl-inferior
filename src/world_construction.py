@@ -39,6 +39,10 @@ class Construction:
     missing_operand: int = 0
     repeated: int = 0
     equivalent: int = 0
+    grouped: int = 0
+    reserved: int = 0
+    reopened: int = 0
+    bound_pruned: int = 0
     mismatch: int = 0
     resumed: int = 0
     dominated: int = 0
@@ -46,6 +50,42 @@ class Construction:
 
     def summary(self):
         return vars(self).copy()
+
+
+def admit(frontier,seen,items,stats):
+    """Stream one representative per full observation vector to the next layer.
+
+    The caller checks the witness as a possible terminal before offering it.
+    repr preserves list vs tuple, bool vs int and order in the literal domain.
+    """
+    for w in items:
+        if not w or not all(type(v) in (list,tuple,str) for v in w.observed):
+            continue
+        if max(map(len,w.observed))>512 or sum(map(len,w.observed))>1200:
+            continue
+        digest = repr(w.observed)
+        if len(digest)>15000:
+            continue
+        if digest in seen:
+            stats.grouped += 1
+            continue
+        old = frontier.get(digest)
+        if old is not None:
+            stats.grouped += 1
+            if old.priority>=w.priority:
+                continue
+        frontier[digest] = w
+
+
+def promising(prefix,remaining,best):
+    """Admissible upper bound for descendants of a single-output expression.
+
+    Each operation can gain at most 1.8 times the sum of a text hit (1)
+    and a name hit (0.35). Ignore length and all other nonpositive penalties.
+    Keep ties and a margin for floating point noise.
+    """
+    ceiling = prefix.reward - .72*prefix.depth + remaining*(1.8*1.35-.72)
+    return best is None or ceiling+1e-9>=best.priority
 
 
 def derivation(witness,text):

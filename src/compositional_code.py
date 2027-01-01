@@ -18,7 +18,7 @@ import statistics
 import textwrap
 from dataclasses import dataclass
 from functools import lru_cache
-from world_construction import Construction, derivation
+from world_construction import Construction, admit, derivation, promising
 
 
 def literal(node):
@@ -138,7 +138,7 @@ def parse_examples(doc, name, params, defaults=None):
     return cases[:12]
 
 
-def infer_header(text):
+def infer_header(text,*,parsed_out=None):
     """Treat a literal Python assertion or doctest as a function request.
 
     The name and positional arity come from syntax only. Ignore nested calls,
@@ -166,6 +166,8 @@ def infer_header(text):
             stub = f"def {expr.func.id}({params}):\n" + textwrap.indent(body,"    ")
             parsed = parse_prompt(stub)
             if parsed and parsed[5]:
+                if parsed_out is not None:
+                    parsed_out.append(parsed)
                 return stub
         except (ValueError,TypeError,SyntaxError,RecursionError):
             continue
@@ -1052,10 +1054,11 @@ return sign + (s or '0')""", convert, 7, True)
             self.offer('join|separat|delimiter', 'b.join(a)', lambda a,b:b.join(a))
 
 
-def synth(text: str, *, planner=None) -> str | None:
+def synth(text: str, *, planner=None, parsed=None) -> str | None:
     """Return a complete Python function, or None when the grammar has no answer."""
     try:
-        parsed = parse_prompt(text)
+        if parsed is None:
+            parsed = parse_prompt(text)
         if parsed:
             search = Search(parsed)
             if search.cases and hasattr(planner,'start_review'):
@@ -1120,6 +1123,8 @@ class Compose:
         self.stats = owner.construction
         self.regions = {}
         self.pivot = {}
+        self.recipes = {}
+        self.counts = None
         self.parts = {}
         # Invert a tuple or fixed-length list. Every coordinate becomes a new
         # synthesis goal, all sharing the same search through intermediates.
@@ -1483,11 +1488,8 @@ class Compose:
             emit('dict(collections.Counter(@))',lambda a:dict(collections.Counter(a)),r'frequen|histogram|occur|count')
             emit('dict(@)',dict,r'key|pair|dictionary')
 
-    def expand(self,w,domain):
-        def unsupported(cue):
-            return not self.score(cue) and (w.depth>=2 or len(self.cases)<2)
-        def emit(code,f,cue='',cost=0.):
-            return self.make(w,code,lambda a,*_:f(a),cue,cost)
+    @staticmethod
+    def structural():
         # Order and structural changes can be followed by arbitrary transforms.
         for code,f,cue in [
             ('sorted(@)',sorted,r'sort|ascending|increasing|order|alphabet'),
@@ -1498,27 +1500,46 @@ class Compose:
             ('@[1::2]',lambda a:a[1::2],r'odd.*(?:position|indice|index)'),
             ('[x for x in @ if @.count(x)==1]',lambda a:[x for x in a if a.count(x)==1],r'once|unique|non.repeating'),
             ('[x for x in @ if @.count(x)>1]',lambda a:[x for x in a if a.count(x)>1],r'repeat|duplicate|more than once')]:
-            if not unsupported(cue) and ('.count' not in code or max(map(len,w.observed))<=128):
-                yield emit(code,f,cue)
-        if domain <= {list,tuple}:
-            yield emit('[y for x in @ for y in x]',lambda a:[y for x in a for y in x],r'flatten|nested|matrix')
-            yield emit('[list(x) for x in zip(*@)]',lambda a:[list(x) for x in zip(*a)],r'column|transpose|matrix')
+            yield code,f,cue
+
+    def extents(self):
         cardinal = {'one':1, 'two':2, 'three':3, 'four':4, 'five':5, 'six':6,
                     'seven':7, 'eight':8, 'nine':9, 'ten':10}
         for match in re.finditer(r'\b(first|last|top|bottom) (\d{1,2}|'+ '|'.join(cardinal)+r')\b',self.s.text):
             count = cardinal.get(match[2]) or int(match[2])
             if not 1<=count<=99:
                 continue
-            if match[1] in ('last','bottom'):
-                yield emit(f'@[-{count}:]',lambda v,n=count:v[-n:],match[0])
+            yield match[0],match[1] in ('last','bottom'),count
+
+    def expand(self,w,domain):
+        # All prefixes of the same type and depth class share a grammar.
+        restricted = w.depth>=2 or len(self.cases)<2
+        key = frozenset(domain),restricted
+        if key not in self.recipes:
+            def enabled(rows):
+                return tuple(r for r in rows if not restricted or self.score(r[2]))
+            self.recipes[key] = (enabled(self.structural()),enabled(self.predicates(domain)),
+                                 enabled(self.atomics(domain)))
+        structural,predicates,atomics = self.recipes[key]
+        def emit(code,f,cue='',cost=0.):
+            return self.make(w,code,lambda a,*_:f(a),cue,cost)
+        for code,f,cue in structural:
+            if ('.count' not in code or max(map(len,w.observed))<=128):
+                yield emit(code,f,cue)
+        if domain <= {list,tuple}:
+            yield emit('[y for x in @ for y in x]',lambda a:[y for x in a for y in x],r'flatten|nested|matrix')
+            yield emit('[list(x) for x in zip(*@)]',lambda a:[list(x) for x in zip(*a)],r'column|transpose|matrix')
+        if self.counts is None:
+            self.counts = tuple(self.extents())
+        for text,last,count in self.counts:
+            if last:
+                yield emit(f'@[-{count}:]',lambda v,n=count:v[-n:],text)
             else:
-                yield emit(f'@[:{count}]',lambda v,n=count:v[:n],match[0])
+                yield emit(f'@[:{count}]',lambda v,n=count:v[:n],text)
         if self.arity==2 and self.s.supports(1,int):
             yield self.make(w,'@[:b]',lambda a,b:a[:b],r'first|top|smallest|prefix')
             yield self.make(w,'@[-b:]',lambda a,b:a[-b:],r'last|largest|suffix')
-        for code,test,cue in self.predicates(domain):
-            if unsupported(cue):
-                continue
+        for code,test,cue in predicates:
             yield self.make(w,'[x for x in @ if '+code+']',
                             lambda a,*xs,f=test:[x for x in a if f(x,*xs)],cue)
             if self.types & {list,int} and self.score('index|position|indices|indexes'):
@@ -1529,9 +1550,7 @@ class Compose:
                     self.make(w,fn.__name__+'('+code+' for x in @)',
                               lambda a,*xs,f=test,q=fn:q(f(x,*xs) for x in a),
                               cue, cost=-self.score(quantifier)*1.5,terminal=True)
-        for code,f,cue in self.atomics(domain):
-            if unsupported(cue):
-                continue
+        for code,f,cue in atomics:
             # A compound key can compare or order the *original* elements,
             # without losing them when a projection is many-to-one.
             if self.score(r'order|sort|highest|lowest|smallest|largest|longest|shortest|maximum|minimum|most|least|greatest|closest|farthest') and self.score(cue):
@@ -1559,34 +1578,36 @@ class Compose:
     def search(self):
         if sum(len(repr(a)) for a in self.cases)>7500:
             return
-        seen = {}
-        frontier = list(self.seeds())
+        seen = set()
+        frontier = {}
+        admit(frontier,seen,self.seeds(),self.stats)
         for depth in range(5):
-            chosen = {}
-            for w in frontier:
-                if not w or not all(type(v) in (list,tuple,str) for v in w.observed):
-                    continue
-                if max(map(len,w.observed))>512 or sum(map(len,w.observed))>1200:
-                    continue
-                digest = repr(w.observed)
-                if len(digest)>15000 or digest in seen:
-                    continue
-                if digest not in chosen or w.priority>chosen[digest].priority:
-                    chosen[digest]=w
-            if not chosen:
+            if not frontier:
                 break
-            beam=sorted(chosen.items(),key=lambda kv:kv[1].priority,reverse=True)[:32]
-            frontier=[]
-            for digest,w in beam:
+            beam = sorted(frontier.items(),key=lambda kv:kv[1].priority,reverse=True)[:32]
+            seen.update(key for key,_ in beam)
+            frontier = {}
+            # Reconsider the reserve against the best verified program so far.
+            # A tuple component or a verbal answer needs its own score bound.
+            width = self.s.review.beam if self.s.review and self.s.review.beam else 4
+            self.stats.reserved += max(0,len(beam)-width)
+            for rank,(_,w) in enumerate(beam):
                 if self.limit<=0:
                     break
-                seen[digest]=w.priority
+                if rank>=width:
+                    if self.simple and not promising(w,5-depth,self.best_verified):
+                        self.stats.bound_pruned += 1
+                        continue
+                    self.stats.reopened += 1
                 domain = {type(x) for v in w.observed for x in v}
                 if not domain:
                     continue
+                if depth==4 and self.types=={list} and list not in domain:
+                    self.stats.type_conflict += 1
+                    continue
                 self.finish(w,domain)
                 if depth<4:
-                    frontier.extend(self.expand(w,domain))
+                    admit(frontier,seen,self.expand(w,domain),self.stats)
         if self.parts and self.parts.keys()==self.other.keys():
             components=tuple(self.other[j] for j in range(len(self.parts)))
             form=type(self.goal[0])

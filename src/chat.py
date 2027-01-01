@@ -71,14 +71,15 @@ class Chat:
             self.py.setdefault('turns',[]).append({'user':t,'bot':raw,'module':'external'})
         return raw,src
     def select(self,t,*,planner=None):
+        parsed=[]
         if ("assert" in t or ">>>" in t) and not re.search(r'(?m)^\s*def\s+\w+\s*\(',t):
-            t=python_synth.infer_header(t)
+            t=python_synth.infer_header(t,parsed_out=parsed)
         if ('->' in t or '→' in t or '=>' in t) and not re.search(r'(?m)^\s*def\s+\w+\s*\(',t):
             if (response:=self.learner.turn(t)) is not None:
                 self.trace.append(('program',self.learner.programs[:1]))
                 return response,'induction'
         if re.search(r'(?m)^\s*def\s+\w+\s*\(',t):
-            if ans:=python_synth.synth(t,planner=planner):return ans,'code'
+            if ans:=python_synth.synth(t,planner=planner,parsed=parsed[0] if parsed else None):return ans,'code'
             if planner is not None and planner.trace:
                 return 'I could not identify a unique plan that fits the examples. Can you give another input and expected output?', 'clarify-code'
             if ans:=workbench.solve(t,self.history):return ans,'data'
