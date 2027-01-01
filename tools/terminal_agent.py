@@ -183,7 +183,11 @@ class SurveyAgent(WorkflowAgent):
             steps.append(dict(tool=fn["name"],ok="content" in reply))
             response=s.submit({"role":"tool","tool_call_id":call["id"],**reply})
         report=dict(response,steps=steps,commands=len(steps)+2,survey=info)
+        await self.finish_survey(s,environment,instruction,batch,report)
         (self.logs_dir/"cawl.json").write_text(json.dumps(report,indent=2))
+
+    async def finish_survey(self,session,environment,instruction,batch,report):
+        pass
 
 
 class DiscoveryAgent(SurveyAgent):
