@@ -101,13 +101,13 @@ def guard(world, source, problem):
                             cue=next(m[0] for m in cues if m[1] == param), exception="ValueError")
 
 
-def propose(session, problem, files, *, discover=False):
+def propose(session, problem, files, *, discover=False, causal=False):
     if (not isinstance(problem, str) or not 1 <= len(problem) <= 100000 or
             not isinstance(files, dict) or not all(isinstance(k,str) and isinstance(v,str)
                                                 for k,v in files.items())):
         raise ValueError("Expected an issue and Python source files.")
     rows = rank(problem, files)
-    tables = {name:None for name in (*RELATIONS, "repairs")}
+    tables = {name:None for name in (*RELATIONS, "repairs","causal_sites","causal_checks")}
     if discover:
         from raw_source import rerank
         rows,observations,discovery=rerank(problem,files,rows)
@@ -142,6 +142,9 @@ def propose(session, problem, files, *, discover=False):
     log["candidates"] = len(options)
     if len(options) != 1:
         session.world = world
+        if causal and not options:
+            from causal_repair import resolve
+            return resolve(session,files,problem,dict(log,route="no_supported_edit"))
         return "", dict(log, route="ambiguous" if options else "no_supported_edit")
     session.world, patch, trace = next(iter(options.values()))
     return patch, dict(log, **trace)

@@ -1,0 +1,97 @@
+import sys
+from pathlib import Path
+import unittest
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
+from causal_edits import fit, laboratory
+from solve import Session
+
+
+def repair(session,code,issue,causal=True):
+    return session.submit({"repair":dict(issue=issue,files={"lib/new.py":code},
+                                         discover=True,causal=causal)})
+
+
+def custom():
+    return {"before":"left == right","after":"left <= right",
+            "inputs":[dict(left=x,right=y) for x,y in ((None,None),(4,4),(4,1),(1,4))]}
+
+
+class Causal(unittest.TestCase):
+    def test_contrast_invariants(self):
+        s=Session()
+        s.submit({"world":{"interventions":laboratory()}})
+        self.assertEqual(s.submit({"text":"Count causal_trials"})["answer"],35)
+        rows=s.submit({"world":{"collection":"causal_rules"}})["rows"]
+        self.assertEqual(len(rows),8)
+        self.assertTrue(all(r["contrasts"]>0 and r["preserved"] and r["changed"] for r in rows))
+        previous=s.world
+        for bad in [custom(),dict(laboratory()[0],inputs=[{"a":1,"b":1}]*3),
+                    dict(laboratory()[0],after="__import__('os')"),
+                    dict(laboratory()[0],after="a if b else 345"),
+                    dict(laboratory()[0],inputs=[{"a":a,"b":b} for a,b in [(1,1),(2,2),(3,4)]])]:
+            with self.assertRaises(ValueError):
+                s.submit({"world":{"interventions":[bad]}})
+            self.assertIs(s.world,previous)
+
+    def test_unseen_syntax_learned_in_context(self):
+        s=Session()
+        demonstration=dict(before="a == b",after="a <= b",
+                           inputs=[dict(a=a,b=b) for a,b in [(0,8),(2,2),(2,1),(2,8)]])
+        # No primitive condition distinguishes (0,8) and (2,8) from the unchanged pairs.
+        with self.assertRaises(ValueError):
+            fit([demonstration])
+        # Learn a new operator shape never used in the default lab.
+        demonstration=dict(before="a and b",after="b if a is not None else a",
+                           inputs=[dict(a=a,b=4) for a in (0,"",None,2)])
+        result=s.submit({"context":{"interventions":[demonstration]},"world":{"collection":"causal_rules"}})
+        self.assertEqual(result["rows"][0]["condition"],"v0 falsy but present")
+        self.assertNotIn("causal_rules",s.world.tables)
+        code="def price(tax, fee):\n    return tax and fee\n"
+        req="assert price(0, 100) == 100\nassert price(None, 8) == None"
+        self.assertFalse(repair(s,code,req)["answer"])
+        s.submit({"world":{"interventions":[demonstration]}})
+        answer=repair(s,code,req)
+        self.assertIn("fee if tax is not None else tax",answer["answer"])
+        self.assertEqual(s.submit({"text":"Count causal_checks"})["answer"],2)
+        self.assertEqual(s.submit({"text":"Count causal_sites"})["answer"],1)
+        self.assertFalse(repair(Session(),code,req)["answer"])
+
+    def test_controls_and_scope(self):
+        s=Session()
+        code="def eligible(âge, limit):\n    if âge < limit:\n        return 'yes'\n    return 'no'\n"
+        changed="assert eligible(6,6) == 'yes'"
+        both=changed+"\nassert eligible(1,5) == 'yes'\nassert eligible(5,3) == 'no'"
+        self.assertFalse(repair(s,code,both,False)["answer"])
+        for issue in [changed,"eligible(6,6)","assert eligible(2,4) == 'yes'",both+"\nassert eligible(1,5) == 'no'"]:
+            self.assertFalse(repair(s,code,issue)["answer"])
+        r=repair(s,code,both)
+        self.assertIn("âge <= limit",r["answer"])
+        self.assertEqual(r["trace"]["route"],"causal_edit")
+        self.assertEqual([c["status"] for c in r["trace"]["causality"]["checks"]],
+                         ["fixed","preserved","preserved"])
+        self.assertFalse(repair(s,"@untrusted\n"+code,both)["answer"])
+        self.assertFalse(repair(s,code.replace("if âge", "danger()\n    if âge"),both)["answer"])
+        self.assertNotIn("causal_sites",Session().world.tables)
+
+    def test_trace_is_no_oracle(self):
+        s=Session()
+        code="def seek(table, key):\n    return table[key]\n"
+        issue='File "/tmp/lib/new.py", line 2, in seek\nKeyError: x'
+        trace=repair(s,code,issue)
+        self.assertFalse(trace["answer"])
+        self.assertTrue(trace["trace"]["causality"]["sites"][0]["frame"])
+        req=issue+"\nassert seek({},'q') is None\nassert seek({'p': 9},'p') == 9"
+        self.assertIn("table.get(key)",repair(s,code,req)["answer"])
+        self.assertFalse(repair(s,code,req+"\nassert seek({},'bad') == 100")["answer"])
+        self.assertFalse(repair(s,code,issue+"\nassert seek(__import__('os'),'q') is None")["answer"])
+
+    def test_repeated_fixes_decline_ambiguous(self):
+        code="def calc(x,y):\n    return x < y\n"
+        req=dict(causal=True,issue="assert calc(4,4)\nassert not calc(7,3)",
+                 files={"one.py":code,"two.py":code})
+        result=Session().submit({"repair":req})
+        self.assertEqual(result["trace"]["route"],"ambiguous")
+        self.assertFalse(result["answer"])
+        with self.assertRaises(ValueError):
+            Session().submit({"repair":dict(req,causal=1)})
