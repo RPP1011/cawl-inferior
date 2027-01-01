@@ -8,6 +8,29 @@ from compositional_code import parse_prompt, synth
 
 
 class ExampleTests(unittest.TestCase):
+    def test_mixed_worked_examples(self):
+        prompt = '''def cost(n):
+            """Compute the cost.
+            cost(1) ➞ (3 + 1) * 2 = 8
+            cost(2) ⇒ 1 + 2 = 9
+            cost(3) → 8 // 0
+            cost(4) → 2 ** 10000000
+            cost(5) → other()
+            cost(6) → [7,8][0]
+            cost(7) → "text".upper()
+            Input: n=8
+            Output: 2 * 11
+            For n=9, using the same tariff, the answer is 24.
+            """'''
+        self.assertEqual(parse_prompt(prompt)[5],[((1,),8),((8,),22),((9,),24)])
+
+    def test_find_the_only_documented_stub(self):
+        helper = 'def charge(n):\n    """Compute a charge."""\n    return unknown(n)\n'
+        target = 'def bill(n):\n    """bill(1) ⇒ 2"""\n    ...\n'
+        for source in (helper + target, target + helper):
+            self.assertEqual(parse_prompt(source)[5],[((1,),2)])
+        self.assertIsNone(parse_prompt(target + target.replace('bill','price')))
+
     def test_literal_comment_and_prose_examples(self):
         self.assertEqual(parse_prompt('''def token(x):
             token(1)  # returns "first"
