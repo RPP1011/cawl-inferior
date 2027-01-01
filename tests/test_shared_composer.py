@@ -73,3 +73,81 @@ class SharedComposerTests(unittest.TestCase):
             reading = bind(Session().world.notebook,'Count unordered pairs whose sum is less than '+tail,
                            (seq(NUMBER),NUMBER),NUMBER,params=('xs','n'))
             self.assertFalse(any(not c.missing for c in reading.alternatives()))
+
+
+class TreeContractTests(unittest.TestCase):
+    def test_quantifiers_see_the_original_population(self):
+        from rulelab.composition import apply, arguments, pipeline, item
+        from flow.expression import Flow
+        xs, = arguments((seq(NUMBER),))
+        predicate = apply(item(xs),'positive')
+        for op,answer in [('all',False),('any',True)]:
+            root = pipeline(xs,predicate=predicate,finish=op)
+            self.assertEqual(root.describe(),op+'(map(arg1, positive(item)))')
+            self.assertIs(Flow(root,(xs.type,)).run([-1,1]),answer)
+
+    def test_typed_substitution_and_lazy_branches(self):
+        from rulelab.composition import apply, arguments, primitive
+        from flow.expression import Expr, Flow
+        xs,limit = arguments((seq(NUMBER),NUMBER))
+        condition = Expr('<',(apply(xs,'sum'),limit))
+        undefined = primitive('unavailable',(),'None',lambda:self.fail('Unselected branch ran'))
+        branch = Expr('if',(condition,limit,undefined))
+        self.assertEqual(Flow(branch,(xs.type,NUMBER)).run([1,2],4),4)
+        with self.assertRaises(ValueError):
+            condition.substitute(0,limit)
+        reversed_values = apply(xs,'reverse')
+        self.assertEqual(condition.substitute(0,reversed_values).describe(),
+                         '<(sum(reverse(arg1)), arg2)')
+
+    def test_two_search_sources_use_the_same_tree(self):
+        from compositional_code import parse_prompt
+        from flow.binder import compile_flow
+        from synthesis.sequence import propose
+        search = Search(parse_prompt('''def metric(xs):
+            """Sum the squares of positive values.
+            metric([-1,2,3]) == 13
+            metric([-3,0,4]) == 16
+            """'''))
+        propose(search)
+        reference = compile_flow('Sum the squares of positive values.',(seq(NUMBER),),NUMBER)
+        self.assertEqual(search.best_program.root.describe(),reference.root.describe())
+        self.assertEqual(search.best_program.python('a'),reference.python('a'))
+
+    def test_key_ranking_is_a_projection_and_preserves_ties(self):
+        from key_programs import Program
+        from relations.algebra import shape
+        rows = [('b','aa'),('a','bb'),('c','z')]
+        program = Program(('field1','length'),'ascending').bind(shape(rows))
+        self.assertEqual(program.root.describe(),'by ascending(arg1, size(second(item)))')
+        self.assertEqual(program.run(rows),[rows[2],rows[0],rows[1]])
+
+    def test_python_parity_for_grouped_conditions(self):
+        import json
+        import math
+        import subprocess
+        from flow.render import render
+        notebook = Session().world.notebook
+        program = ['import json']
+        expected = []
+        # Run only renderings of these local fixed test expressions.
+        for action,goal,predicate,reference in [
+                ('Count',NUMBER,'sum is less than',lambda x,n:sum(x)<n),
+                ('Any',FLAG,'product is greater than',lambda x,n:math.prod(x)>n),
+                ('All',FLAG,'mean is equal to',lambda x,n:sum(x)==len(x)*n)]:
+            for layout,enumerate_rows in [('ordered',itertools.permutations),
+                                          ('unordered',itertools.combinations),
+                                          ('adjacent',lambda a,k:zip(a,a[1:]))]:
+                prompt = f'{action} {layout} pairs whose {predicate} n.'
+                reading = bind(notebook,prompt,(seq(NUMBER),NUMBER),goal,params=('xs','n'))
+                flow, = [p.program for p in reading.alternatives() if not p.missing]
+                program.append(render(flow,'python'))
+                for xs,n in [([],0),([1],2),([-4,2,3],1),([3,3,3],3),([7,-2,4,9],6)]:
+                    checks = (reference(row,n) for row in enumerate_rows(xs,2))
+                    answer = {'Count':sum,'Any':any,'All':all}[action](checks)
+                    self.assertEqual(flow.run(xs,n),answer)
+                    expected.append(answer)
+                    program.append(f'print(json.dumps(apply({xs!r},{n})))')
+        out = subprocess.check_output([sys.executable,'-IBS','-'],input='\n'.join(program),
+                                      text=True,timeout=10)
+        self.assertEqual(list(map(json.loads,out.splitlines())),expected)

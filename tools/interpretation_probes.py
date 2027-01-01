@@ -73,9 +73,9 @@ def generate(engine):
             for key,text,_ in questions()}
 
 
-def run(root):
+def run(root,revisions=INTERPRETATIONS):
     programs = {}
-    for arm,revision in INTERPRETATIONS.items():
+    for arm,revision in revisions.items():
         engine = root/(arm+'-engine')
         if (subprocess.check_output(['git','-C',engine,'rev-parse','HEAD'],text=True).strip()!=revision
                 or subprocess.check_output(['git','-C',engine,'status','--porcelain','--','src'])):
@@ -111,7 +111,7 @@ def run(root):
         summary[variable] = dict(total=len(rows),**{
             arm:dict(solved=sum(r[arm]=='1'*24 for r in rows),submitted=sum('-' not in r[arm] for r in rows))
             for arm in programs})
-    return dict(revisions=INTERPRETATIONS,summary=summary,checks=checks,programs=programs,
+    return dict(revisions=revisions,summary=summary,checks=checks,programs=programs,
                 numbers=inputs(False),labels=inputs(True))
 
 
@@ -119,5 +119,10 @@ if __name__=='__main__':
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('root',type=Path)
     cli.add_argument('--emit',action='store_true')
+    cli.add_argument('--composition',action='store_true')
     args = cli.parse_args()
-    print(json.dumps(generate(args.root) if args.emit else run(args.root),indent=2))
+    if args.composition:
+        from composition_trial import FULL
+        print(json.dumps(run(args.root,FULL),indent=2))
+    else:
+        print(json.dumps(generate(args.root) if args.emit else run(args.root),indent=2))
