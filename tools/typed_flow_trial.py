@@ -10,12 +10,13 @@ import sys
 from mbpp_grade import grade
 from operand_trial import grade_he, report
 from plus_run import check_engine
-from relation_trial import generate
 
 
 REVISIONS = {'before':'8a687fde048a884e32677cd7253d051086259d82',
-             'typed':'0ceefd217a443fb7fadf74d70b63ab1d8742177f'}
-# Authored after freezing both revisions. No results or labels go to the model.
+             'typed':'0ceefd217a443fb7fadf74d70b63ab1d8742177f',
+             'checked':'5f60d93ac2892e5b120e8f62043b392f0f3e519c'}
+# Authored after freezing before and typed. The checked revision saw the
+# failure analysis. No results or labels go to the model at inference time.
 CASES = ([5,-6,3,2],[-2,4,-1,-3],[2,3,4,1],[-4,0,2,1],[3,-1,2,-1])
 PROBES = [
     ('Cube of the total','number',lambda x:sum(x)**3),
@@ -105,6 +106,7 @@ if __name__=='__main__':
     if args.probe:
         probe(root,args.probe)
     elif args.infer:
+        from relation_trial import generate
         suite,arm = args.infer
         if suite not in ('he','mbpp') or arm not in REVISIONS:
             cli.error('Use he or mbpp and a listed arm')
