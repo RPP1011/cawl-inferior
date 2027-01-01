@@ -62,7 +62,7 @@ class SharedWorld(Grounding):
         for stale in world_data.PROCEDURE:
             state.tables.pop(stale, None)
         if tables and "symbols" in tables:
-            for stale in world_data.TRIAL:
+            for stale in world_data.TRIAL | world_data.LIBRARY:
                 state.tables.pop(stale, None)
         for name, table in (tables or {}).items():
             if table is None:
@@ -281,7 +281,7 @@ def request(session, data):
 
     if not isinstance(data, dict) or not data or data.keys() - {
             "clear", "scene", "facts", "question", "run", "start", "inspect", "options",
-            "observe", "collection", "program", "save", "expect", "python", "learn", "source", "knowledge"}:
+            "observe", "collection", "program", "save", "expect", "python", "learn", "source", "knowledge", "library"}:
         raise ValueError("Unsupported world request.")
     if ("run" in data and "question" in data) or ("start" in data and "run" not in data):
         raise ValueError("Use a question or a learned command with an optional start.")
@@ -313,6 +313,9 @@ def request(session, data):
     if "source" in data:
         from source_world import observe
         tables.update(observe(data["source"]))
+    if "library" in data:
+        from world_library import observe
+        tables.update(observe(data["library"],data.get("source")))
     if "knowledge" in data:
         from wiki_facts import observe
         tables.update(observe(data["knowledge"]))
