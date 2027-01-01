@@ -1,0 +1,664 @@
+{
+  "revisions": {
+    "baseline": "2a4afee82b4a17fe672ecf9c9ae02bf77addcaf2",
+    "candidate": "82b69919ce4e20b2a73c7ded822a864107d8167c"
+  },
+  "human": {
+    "seconds": 84.872,
+    "image": "sha256:1c2d48de407bf4a3e092b22db0e407d29e43d27f5565a8e71c529ec344a4a539",
+    "unique": 219,
+    "full": {
+      "baseline": {
+        "submitted": 127,
+        "errors": 0,
+        "passed": {
+          "base": 89,
+          "plus": 84
+        },
+        "timeouts": []
+      },
+      "candidate": {
+        "submitted": 127,
+        "errors": 0,
+        "passed": {
+          "base": 89,
+          "plus": 84
+        },
+        "timeouts": []
+      },
+      "base": {
+        "gains": [],
+        "losses": [],
+        "net": 0
+      },
+      "plus": {
+        "gains": [],
+        "losses": [],
+        "net": 0
+      }
+    },
+    "first": {
+      "baseline": {
+        "submitted": 130,
+        "errors": 0,
+        "passed": {
+          "base": 60,
+          "plus": 56
+        },
+        "timeouts": []
+      },
+      "candidate": {
+        "submitted": 130,
+        "errors": 0,
+        "passed": {
+          "base": 60,
+          "plus": 56
+        },
+        "timeouts": []
+      },
+      "base": {
+        "gains": [],
+        "losses": [],
+        "net": 0,
+        "original_gains_still_passing": []
+      },
+      "plus": {
+        "gains": [],
+        "losses": [],
+        "net": 0,
+        "original_gains_still_passing": []
+      }
+    }
+  },
+  "mbpp": {
+    "public_sha256": "783499a4615ce9089324abce73966075361d9bda9f8bc41b3db240f617a2eaa7",
+    "dataset_sha256": "b54e762755248ca411b523c917fa9f93c07b5ff2966bf60b3917b853926a3dad",
+    "image": "sha256:1c2d48de407bf4a3e092b22db0e407d29e43d27f5565a8e71c529ec344a4a539",
+    "seconds": 226.504,
+    "unique_pairs": 378,
+    "baseline": {
+      "commit": "2a4afee82b4a17fe672ecf9c9ae02bf77addcaf2",
+      "count": 378,
+      "submitted": 173,
+      "abstained": 205,
+      "passed": {
+        "base": 120,
+        "plus": 94
+      },
+      "pass_at_1": {
+        "base": 0.31746031746031744,
+        "plus": 0.24867724867724866
+      },
+      "predictions_sha256": "c6d8bb32a15e10d7ddb5a273ec7dd3e1338ab1330ade36e0ce0708bd74b3427d",
+      "errors": 0,
+      "timeouts": [],
+      "incomplete": []
+    },
+    "candidate": {
+      "commit": "82b69919ce4e20b2a73c7ded822a864107d8167c",
+      "count": 378,
+      "submitted": 173,
+      "abstained": 205,
+      "passed": {
+        "base": 120,
+        "plus": 94
+      },
+      "pass_at_1": {
+        "base": 0.31746031746031744,
+        "plus": 0.24867724867724866
+      },
+      "predictions_sha256": "c6d8bb32a15e10d7ddb5a273ec7dd3e1338ab1330ade36e0ce0708bd74b3427d",
+      "errors": 0,
+      "timeouts": [],
+      "incomplete": []
+    },
+    "changes": {
+      "base": {
+        "gains": [],
+        "regressions": []
+      },
+      "plus": {
+        "gains": [],
+        "regressions": []
+      }
+    },
+    "changed_predictions": 0
+  },
+  "evidence": {
+    "he": {
+      "changed": {},
+      "hashes": {
+        "baseline": {
+          "predictions.jsonl": "81409690484b538a7e1fb53fda498895bed27af7775f2437dad08513600abc3b",
+          "trace.jsonl": "60a369e9bf85e3e74badef9dbc8f61d8fcd2da328a82130d1132e1a8381a5f7a"
+        },
+        "candidate": {
+          "predictions.jsonl": "81409690484b538a7e1fb53fda498895bed27af7775f2437dad08513600abc3b",
+          "trace.jsonl": "927f319cbd4d7f79e2b83243c5fc804c16d648234bea8b7ac390edddc643b7a1"
+        }
+      }
+    },
+    "first": {
+      "changed": {},
+      "hashes": {
+        "baseline": {
+          "predictions.jsonl": "f604a8df6ed73523c113060955bb4d9f6164646431de8baf0bee12dfbf400549",
+          "trace.jsonl": "250c9e2919bcac5a4dc1d6aa09112723e4c68950440e07d3c999168866b53abd"
+        },
+        "candidate": {
+          "predictions.jsonl": "f604a8df6ed73523c113060955bb4d9f6164646431de8baf0bee12dfbf400549",
+          "trace.jsonl": "279c54c2d7147d2fcaca32ee481f8ecf59622d93476a7dd3c09a809fc5284c94"
+        }
+      }
+    },
+    "mbpp": {
+      "changed": {},
+      "hashes": {
+        "baseline": {
+          "predictions.jsonl": "c6d8bb32a15e10d7ddb5a273ec7dd3e1338ab1330ade36e0ce0708bd74b3427d",
+          "trace.jsonl": "5efd8b82c402a21ba8bfdd9506aa0daa2cc464e86ed9c1f6e9148e18f9c48894"
+        },
+        "candidate": {
+          "predictions.jsonl": "c6d8bb32a15e10d7ddb5a273ec7dd3e1338ab1330ade36e0ce0708bd74b3427d",
+          "trace.jsonl": "7d71f8635ccd539ae3419918e42c146493f966054c2745497a225f97de2d320f"
+        }
+      }
+    }
+  },
+  "probes": {
+    "compositions": {
+      "total": 63,
+      "baseline": {
+        "solved": [
+          63,
+          62
+        ],
+        "both": 62,
+        "unstable": [
+          "adjacent-2-keep"
+        ]
+      },
+      "candidate": {
+        "solved": [
+          63,
+          62
+        ],
+        "both": 62,
+        "unstable": [
+          "adjacent-2-keep"
+        ]
+      }
+    },
+    "reworded": {
+      "total": 18,
+      "baseline": {
+        "solved": [
+          0,
+          0
+        ],
+        "both": 0,
+        "unstable": [
+          "reworded-unordered-2-distinct"
+        ]
+      },
+      "candidate": {
+        "solved": [
+          12,
+          12
+        ],
+        "both": 12,
+        "unstable": []
+      }
+    }
+  },
+  "training": {
+    "sha256": "4f9b825faa9545711d809bade3fbec681bd509dc8fc674a6c59c750bd939dab4",
+    "instructions": 16,
+    "judgments": 32,
+    "shared_bigrams_with_reworded": 0
+  },
+  "held_out": {
+    "reworded-adjacent-2-same": [
+      [
+        false,
+        false
+      ],
+      [
+        false,
+        false
+      ]
+    ],
+    "reworded-adjacent-2-distinct": [
+      [
+        false,
+        false
+      ],
+      [
+        false,
+        false
+      ]
+    ],
+    "reworded-ordered-2-same": [
+      [
+        false,
+        true
+      ],
+      [
+        false,
+        true
+      ]
+    ],
+    "reworded-ordered-2-distinct": [
+      [
+        false,
+        true
+      ],
+      [
+        false,
+        true
+      ]
+    ],
+    "reworded-unordered-2-same": [
+      [
+        false,
+        true
+      ],
+      [
+        false,
+        true
+      ]
+    ],
+    "reworded-unordered-2-distinct": [
+      [
+        false,
+        true
+      ],
+      [
+        false,
+        true
+      ]
+    ],
+    "reworded-adjacent-3-same": [
+      [
+        false,
+        false
+      ],
+      [
+        false,
+        false
+      ]
+    ],
+    "reworded-adjacent-3-distinct": [
+      [
+        false,
+        false
+      ],
+      [
+        false,
+        false
+      ]
+    ],
+    "reworded-ordered-3-same": [
+      [
+        false,
+        true
+      ],
+      [
+        false,
+        true
+      ]
+    ],
+    "reworded-ordered-3-distinct": [
+      [
+        false,
+        true
+      ],
+      [
+        false,
+        true
+      ]
+    ],
+    "reworded-unordered-3-same": [
+      [
+        false,
+        true
+      ],
+      [
+        false,
+        true
+      ]
+    ],
+    "reworded-unordered-3-distinct": [
+      [
+        false,
+        true
+      ],
+      [
+        false,
+        true
+      ]
+    ],
+    "reworded-adjacent-4-same": [
+      [
+        false,
+        false
+      ],
+      [
+        false,
+        false
+      ]
+    ],
+    "reworded-adjacent-4-distinct": [
+      [
+        false,
+        false
+      ],
+      [
+        false,
+        false
+      ]
+    ],
+    "reworded-ordered-4-same": [
+      [
+        false,
+        true
+      ],
+      [
+        false,
+        true
+      ]
+    ],
+    "reworded-ordered-4-distinct": [
+      [
+        false,
+        true
+      ],
+      [
+        false,
+        true
+      ]
+    ],
+    "reworded-unordered-4-same": [
+      [
+        false,
+        true
+      ],
+      [
+        false,
+        true
+      ]
+    ],
+    "reworded-unordered-4-distinct": [
+      [
+        false,
+        true
+      ],
+      [
+        false,
+        true
+      ]
+    ]
+  },
+  "transfer": {
+    "maps": {
+      "baseline": {
+        "position": {
+          "exact": 0,
+          "correct": 72,
+          "total": 144,
+          "bound": 0
+        },
+        "text": {
+          "exact": 0,
+          "correct": 72,
+          "total": 144,
+          "bound": 0
+        },
+        "multiplicity": {
+          "exact": 0,
+          "correct": 72,
+          "total": 144,
+          "bound": 0
+        },
+        "unfamiliar": {
+          "exact": 0,
+          "correct": 72,
+          "total": 144,
+          "bound": 0
+        },
+        "grouping": {
+          "exact": 0,
+          "correct": 0,
+          "total": 96,
+          "bound": 0
+        }
+      },
+      "candidate": {
+        "position": {
+          "exact": 24,
+          "correct": 144,
+          "total": 144,
+          "bound": 144
+        },
+        "text": {
+          "exact": 24,
+          "correct": 144,
+          "total": 144,
+          "bound": 144
+        },
+        "multiplicity": {
+          "exact": 24,
+          "correct": 144,
+          "total": 144,
+          "bound": 144
+        },
+        "unfamiliar": {
+          "exact": 0,
+          "correct": 72,
+          "total": 144,
+          "bound": 0
+        },
+        "grouping": {
+          "exact": 24,
+          "correct": 96,
+          "total": 96,
+          "bound": 96
+        }
+      },
+      "disabled": {
+        "position": {
+          "exact": 0,
+          "correct": 72,
+          "total": 144,
+          "bound": 0
+        },
+        "text": {
+          "exact": 0,
+          "correct": 72,
+          "total": 144,
+          "bound": 0
+        },
+        "multiplicity": {
+          "exact": 0,
+          "correct": 72,
+          "total": 144,
+          "bound": 0
+        },
+        "unfamiliar": {
+          "exact": 0,
+          "correct": 72,
+          "total": 144,
+          "bound": 0
+        },
+        "grouping": {
+          "exact": 0,
+          "correct": 0,
+          "total": 96,
+          "bound": 0
+        }
+      },
+      "inverted": {
+        "position": {
+          "exact": 0,
+          "correct": 96,
+          "total": 144,
+          "bound": 144
+        },
+        "text": {
+          "exact": 0,
+          "correct": 96,
+          "total": 144,
+          "bound": 144
+        },
+        "multiplicity": {
+          "exact": 0,
+          "correct": 96,
+          "total": 144,
+          "bound": 144
+        },
+        "unfamiliar": {
+          "exact": 0,
+          "correct": 72,
+          "total": 144,
+          "bound": 0
+        },
+        "grouping": {
+          "exact": 0,
+          "correct": 0,
+          "total": 96,
+          "bound": 96
+        }
+      }
+    },
+    "tools": {
+      "baseline": {
+        "position": {
+          "exact": 0,
+          "correct": 72,
+          "total": 144,
+          "bound": 0
+        },
+        "text": {
+          "exact": 0,
+          "correct": 72,
+          "total": 144,
+          "bound": 0
+        },
+        "multiplicity": {
+          "exact": 0,
+          "correct": 72,
+          "total": 144,
+          "bound": 0
+        },
+        "unfamiliar": {
+          "exact": 0,
+          "correct": 72,
+          "total": 144,
+          "bound": 0
+        },
+        "grouping": {
+          "exact": 0,
+          "correct": 0,
+          "total": 96,
+          "bound": 0
+        }
+      },
+      "candidate": {
+        "position": {
+          "exact": 24,
+          "correct": 144,
+          "total": 144,
+          "bound": 144
+        },
+        "text": {
+          "exact": 24,
+          "correct": 144,
+          "total": 144,
+          "bound": 144
+        },
+        "multiplicity": {
+          "exact": 24,
+          "correct": 144,
+          "total": 144,
+          "bound": 144
+        },
+        "unfamiliar": {
+          "exact": 0,
+          "correct": 72,
+          "total": 144,
+          "bound": 0
+        },
+        "grouping": {
+          "exact": 24,
+          "correct": 96,
+          "total": 96,
+          "bound": 96
+        }
+      },
+      "disabled": {
+        "position": {
+          "exact": 0,
+          "correct": 72,
+          "total": 144,
+          "bound": 0
+        },
+        "text": {
+          "exact": 0,
+          "correct": 72,
+          "total": 144,
+          "bound": 0
+        },
+        "multiplicity": {
+          "exact": 0,
+          "correct": 72,
+          "total": 144,
+          "bound": 0
+        },
+        "unfamiliar": {
+          "exact": 0,
+          "correct": 72,
+          "total": 144,
+          "bound": 0
+        },
+        "grouping": {
+          "exact": 0,
+          "correct": 0,
+          "total": 96,
+          "bound": 0
+        }
+      },
+      "inverted": {
+        "position": {
+          "exact": 0,
+          "correct": 96,
+          "total": 144,
+          "bound": 144
+        },
+        "text": {
+          "exact": 0,
+          "correct": 96,
+          "total": 144,
+          "bound": 144
+        },
+        "multiplicity": {
+          "exact": 0,
+          "correct": 96,
+          "total": 144,
+          "bound": 144
+        },
+        "unfamiliar": {
+          "exact": 0,
+          "correct": 72,
+          "total": 144,
+          "bound": 0
+        },
+        "grouping": {
+          "exact": 0,
+          "correct": 0,
+          "total": 96,
+          "bound": 96
+        }
+      }
+    }
+  }
+}
