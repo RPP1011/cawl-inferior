@@ -296,7 +296,7 @@ def request(session, data):
     if not isinstance(data, dict) or not data or data.keys() - {
             "clear", "scene", "facts", "question", "run", "start", "inspect", "options",
             "observe", "collection", "program", "save", "expect", "python", "learn", "source", "knowledge", "library",
-            "actions","transitions","action_model"}:
+            "actions","transitions","action_model","hypotheses","predict_action"}:
         raise ValueError("Unsupported world request.")
     if ("run" in data and "question" in data) or ("start" in data and "run" not in data):
         raise ValueError("Use a question or a learned command with an optional start.")
@@ -312,7 +312,7 @@ def request(session, data):
             raise ValueError("Supply 2 to 36 choices with a question.")
         command["options"] = tuple(_name(o) for o in options)
     if sum((bool(command), "inspect" in data, "collection" in data, "program" in data,
-            "learn" in data, "action_model" in data)) > 1:
+            "learn" in data, "action_model" in data, "hypotheses" in data, "predict_action" in data)) > 1:
         raise ValueError("Use one world query at a time.")
     controls = {k: data[k] for k in ("save", "expect", "python") if k in data}
     if controls and (not ("program" in data or ("learn" in data and "python" not in data))
@@ -363,6 +363,12 @@ def request(session, data):
         response = state.compute(data["program"], **controls)
     elif "collection" in data:
         response = world_data.inspect_table(state, data["collection"])
+    elif "hypotheses" in data:
+        from action_context import hypotheses
+        response=hypotheses(state,data["hypotheses"])
+    elif "predict_action" in data:
+        from action_context import predict
+        response=predict(state,data["predict_action"])
     elif "action_model" in data:
         action=world_data.identifier(data["action_model"])
         if action not in state.models:
