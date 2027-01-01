@@ -1,0 +1,112 @@
+{
+  "input": {
+    "terminal": "lamp maps to box\ncat maps to jar\nFile \"/tmp/src/m.py\", line 2, in make",
+    "files": {
+      "src/m.py": "def make():\n    bus.attach('lamp', build)\n    bus.attach('cat', run)\n"
+    }
+  },
+  "patterns": [
+    {
+      "pattern": "$1 maps to $2",
+      "relation": "maps to",
+      "support": 2
+    },
+    {
+      "pattern": "bus.attach $1 $2",
+      "relation": "bus.attach",
+      "support": 2
+    }
+  ],
+  "evidence": [
+    {
+      "row": {
+        "subject": "terminal",
+        "relation": "frame",
+        "object": "src/m.py#make",
+        "origin": "terminal",
+        "line": 3,
+        "kind": "frame",
+        "support": 1
+      },
+      "proof": [
+        "/raw/terminal#L3"
+      ]
+    },
+    {
+      "row": {
+        "subject": "lamp",
+        "relation": "maps to",
+        "object": "box",
+        "origin": "terminal",
+        "line": 1,
+        "kind": "induced",
+        "support": 2
+      },
+      "proof": [
+        "/raw/terminal#L1"
+      ]
+    },
+    {
+      "row": {
+        "subject": "cat",
+        "relation": "maps to",
+        "object": "jar",
+        "origin": "terminal",
+        "line": 2,
+        "kind": "induced",
+        "support": 2
+      },
+      "proof": [
+        "/raw/terminal#L2"
+      ]
+    },
+    {
+      "row": {
+        "subject": "lamp",
+        "relation": "bus.attach",
+        "object": "build",
+        "origin": "src/m.py",
+        "line": 2,
+        "kind": "induced",
+        "support": 2
+      },
+      "proof": [
+        "/raw/src/m.py#L2"
+      ]
+    },
+    {
+      "row": {
+        "subject": "cat",
+        "relation": "bus.attach",
+        "object": "run",
+        "origin": "src/m.py",
+        "line": 3,
+        "kind": "induced",
+        "support": 2
+      },
+      "proof": [
+        "/raw/src/m.py#L3"
+      ]
+    }
+  ],
+  "query": "Select object in raw_relations where subject = lamp",
+  "objects": [
+    "box",
+    "build"
+  ],
+  "program": {
+    "from": "raw_relations",
+    "op": "select",
+    "field": "object",
+    "where": [
+      [
+        "relation",
+        "=",
+        "frame"
+      ]
+    ]
+  },
+  "frame": [
+    "src/m.py#make"
+  ]
+}
