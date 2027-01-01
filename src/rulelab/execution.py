@@ -16,6 +16,7 @@ class Execution:
         self.world = session.world
         self.result = None
         self.pending = None
+        self.turn = None
         self.plan_store = session.plan_store
         self.planner = Planner()
 
@@ -27,9 +28,8 @@ class Execution:
             original,text,parsed,config = args
             backend = PythonSearch(world,ranking=self.session.ranking,**config)
             answer = compositional_code.synth(text,planner=backend,parsed=parsed,policy=self.planner)
-            chat = self.session.chat
-            chat.trace = []
-            answer,source = chat.record(original,*chat.code_answer(text,answer,backend))
+            answer,source = self.session.chat.code_answer(text,answer,backend)
+            self.turn = original,answer,source
             state,trace = backend.diagnostic or (backend.world,backend.trace)
             response = dict(answer=answer,source=source)
             if trace:
@@ -90,7 +90,7 @@ class Execution:
         if op in ('chat','chat_if_unknown'):
             if op=='chat_if_unknown' and self.result.get('answer') is not None:
                 return self.result
-            answer,source = self.session.chat.answer(args)
+            answer,source = self.session.chat.dialogue(args)
             return dict(answer=answer,source=source)
         if op=='scene':
             import spatial
@@ -198,6 +198,9 @@ class Execution:
                 raise TypeError('Expected a RuleLab query or mutation.')
         if self.result is None or self.pending is not None:
             raise ValueError('Incomplete RuleLab plan.')
+        if self.turn:
+            self.session.chat.trace = []
+            self.result['answer'],self.result['source'] = self.session.chat.record(*self.turn)
         self.session.world = self.world
         self.session.last_plan = describe(steps)
         return self.result

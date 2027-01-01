@@ -41,7 +41,7 @@ class Interpretation:
         return [p for p in plans if set(self.taught).issubset(p.evidence)]
 
 
-def interpret(notebook,intent,inputs,target,*,params=(),constructions=None,allow_flow=True):
+def bind(notebook,intent,inputs,target,*,params=(),constructions=None,allow_flow=True):
     """Read domain constraints first. They apply even when no Flow can be built."""
     goal = read_goal(intent,inputs,target,grammar_for(notebook,grouping=True),
                      constructions=constructions)

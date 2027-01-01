@@ -59,16 +59,20 @@ class Chat:
     def __init__(self):
         self.learner=teach.Learner();self.history=[];self.travel=Travel();self.memo=Notebook();self.py={};self.trace=[]
     def answer(self,text,*,planner=None):
+        from rulelab.interpreter import python_request
+        t=text.strip()
+        if len(t)<=10000 and (request:=python_request(t)):
+            self.trace=[]
+            text,parsed = request
+            answer = python_synth.synth(text,planner=planner,parsed=parsed)
+            return self.record(t,*self.code_answer(text,answer,planner))
+        return self.dialogue(t)
+
+    def dialogue(self,text):
         t=text.strip()
         if not t:return '请发一句话。','empty'
         if len(t)>10000:return '请把要处理的内容分成每段一万字以内发送。','size'
         self.trace=[]
-        # The standalone chat CLI uses the same syntax reader as RuleLab.
-        from rulelab.interpreter import python_request
-        if request:=python_request(t):
-            text,parsed = request
-            answer = python_synth.synth(text,planner=planner,parsed=parsed)
-            return self.record(t,*self.code_answer(text,answer,planner))
         return self.record(t,*self.select(t))
 
     def record(self,t,raw,src):

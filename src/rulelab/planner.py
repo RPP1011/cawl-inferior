@@ -1,13 +1,13 @@
 """Plan from typed instructions. Observations and Python are consumers of the same reading."""
 from relations.algebra import Type, shape
-from rulelab.interpretation import interpret
+from rulelab.binding import bind
 
 
 class Planner:
     """A session's planning policy. Python candidate search is local to a single goal."""
 
     def bind(self, world, intent, inputs, target, *, params=(), allow_flow=True):
-        return interpret(world.notebook,intent,inputs,target,params=params,
+        return bind(world.notebook,intent,inputs,target,params=params,
                          constructions=world.constructions,allow_flow=allow_flow)
 
     def relation(self, world, spec):
@@ -44,8 +44,11 @@ class Planner:
         trace = backend.diagnostic[1] if backend.diagnostic else backend.trace
         if trace is not None:
             trace['rulelab'] = reading.describe()
-            if reading.taught and reading.flow and '0' in review.checks:
-                trace['reason'] = 'The taught expression conflicts with the supplied examples.'
+            if reading.flow and '0' in review.checks:
+                trace['conflict'] = dict(failed_examples=[i for i,v in enumerate(review.checks) if v=='0'],
+                                         fallback=bool(result))
+                if reading.taught:
+                    trace['reason'] = 'The taught expression conflicts with the supplied examples.'
         return result
 
     @staticmethod

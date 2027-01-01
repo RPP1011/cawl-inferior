@@ -248,7 +248,7 @@ class SharedWorld(Grounding):
         return response
 
     def relation_grammar(self,*,grouping=False):
-        from rulelab.interpretation import grammar_for
+        from rulelab.binding import grammar_for
         return grammar_for(self.notebook,grouping=grouping)
 
     def relation_inputs(self,spec):
