@@ -1,5 +1,6 @@
 """Typed sequence views for the example planner. Spelling and evaluator travel together."""
 from dataclasses import dataclass
+from itertools import product
 import math
 import operator
 
@@ -12,19 +13,21 @@ class View:
     code: str
     evaluate: object
     support: float = 0
+    ordered: bool = False
+    tracks_input: bool = False
 
     def where(self, label, test, predicate, score):
         def select(*args):
             return [x for x in self.evaluate(*args) if predicate(x,*args)]
         return View((*self.steps,label), f'[x for x in {self.code} if {test}]',
-                    select, self.support+score)
+                    select, self.support+score, tracks_input=self.tracks_input)
 
 
 def numeric_sources(s):
     """Each source yields a flat numeric sequence."""
     if s.n==1 and s.supports(0,list,tuple):
         if all(type(x) in (int,float) for (a,) in s.values for x in a):
-            yield View(('input',),'a',lambda a:a)
+            yield View(('input',),'a',lambda a:a,tracks_input=True)
             if s.score('index|indices|position'):
                 for symbol,fn in (('<',operator.lt),('>',operator.gt),('==',operator.eq)):
                     yield View(('indices',f'current {symbol} previous'),
@@ -73,7 +76,50 @@ def filters(s):
                     yield prefix+quantifier.__name__+' digits '+label,test,accept,s.score(label)
 
 
+def coordinates(s):
+    """Project matches in ragged tables onto either major axis, with independent directions."""
+    if not (s.n==2 and s.supports(0,list,tuple) and s.score('row|column|coordinat|position|indice')):
+        return
+    if not all(type(row) in (list,tuple) for a,_ in s.values for row in a):
+        return
+    if not all(type(y) is list and all(type(t) is tuple and len(t)==2 for t in y) for y in s.target):
+        return
+    scan = '[(i, j) for i, row in enumerate(a) for j, x in enumerate(row) if x == b]'
+    for first,dx,dy in product((0,1),(1,-1),(1,-1)):
+        key = tuple(('-' if d<0 else '') + f'p[{axis}]' for d,axis in ((dx,first),(dy,1-first)))
+        def project(a,b,k=first,sx=dx,sy=dy):
+            cells = [(i,j) for i,row in enumerate(a) for j,x in enumerate(row) if x==b]
+            return sorted(cells,key=lambda p:(sx*p[k],sy*p[1-k]))
+        order = ', '.join(key)
+        yield View(('matching coordinates','order by '+order),
+                   f'sorted({scan}, key=lambda p: ({order}))',project,ordered=True)
+
+
+def progressions(s):
+    """Fit one constant difference and bind the start and length to input roles."""
+    if s.n>2 or not all(type(x) is int for args in s.values for x in args):
+        return
+    if not all(type(y) is list and all(type(x) is int for x in y) for y in s.target):
+        return
+    differences = {v-u for y in s.target for u,v in zip(y,y[1:])}
+    if len(differences)!=1 or sum(max(0,len(y)-1) for y in s.target)<2:
+        return
+    step = differences.pop()
+    if abs(step)>1024:
+        return
+    roles = 'ab'[:s.n]
+    for start,count in product(roles,repeat=2):
+        if set((start,count))!=set(roles):
+            continue
+        def generate(*args,i=roles.index(start),j=roles.index(count)):
+            return [args[i]+step*t for t in range(limited(args[j]))]
+        yield View((f'start {start}',f'step {step}',f'length {count}'),
+                   f'[{start} + ({step})*i for i in range({count})]',generate,ordered=True)
+
+
 def views(s):
+    yield from coordinates(s)
+    yield from progressions(s)
     for root in numeric_sources(s):
         if root.code!='a':
             yield root
@@ -103,6 +149,8 @@ def terminals(s,view):
     """
     if all(type(y) is list for y in s.target):
         yield 'list', 'list(values)', list, 0
+        if view.ordered:
+            return
         for label,cue,expr,fn in (
                 ('ascending','ascending|increasing|sort','sorted(values)',sorted),
                 ('descending','descending|decreasing','sorted(values, reverse=True)',

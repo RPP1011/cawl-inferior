@@ -118,3 +118,38 @@ class ViewTests(unittest.TestCase):
                 if all(p.evaluate(*args)==y for args,y in search.cases)]
         self.assertEqual(len(fits),1)
         self.assertEqual([fits[0].evaluate(x) for x in (39,0,6258)],[-1,0,96])
+
+
+class BindingTests(unittest.TestCase):
+    def plan(self,prompt):
+        from compositional_code import Search
+        from world_synthesis import proposals
+        search = Search(parse_prompt(prompt))
+        fits = [p for p in proposals(search)
+                if all(p.evaluate(*args)==y for args,y in search.cases)]
+        self.assertEqual(len(fits),1)
+        return fits[0]
+
+    def test_coordinate_order_and_ragged_rows(self):
+        plan = self.plan('''def find_cells(rows, color):
+            """Find coordinates by column descending then row ascending.
+            find_cells([[2,2],[],[2,5,2],[2,2]], 2) => [(2,2),(0,1),(3,1),(0,0),(2,0),(3,0)]
+            find_cells([], 5) => []
+            """''')
+        self.assertEqual(plan.evaluate([[],[6],[4,6],[6]],6),[(2,1),(1,0),(3,0)])
+
+    def test_original_position_and_ties(self):
+        plan = self.plan('''def top(events):
+            """Return index and value for the largest odd measurement.
+            top([5,8,9,9]) => [2,9]
+            top([2,4,6]) => []
+            """''')
+        self.assertEqual(plan.evaluate([20,7,3,7]),[1,7])
+
+    def test_infer_progression_roles_and_negative_step(self):
+        plan = self.plan('''def samples(count, initial):
+            """Build a decreasing sequence.
+            samples(3, 20) => [20, 16, 12]
+            samples(1, 9) => [9]
+            """''')
+        self.assertEqual(plan.evaluate(5,1),[1,-3,-7,-11,-15])

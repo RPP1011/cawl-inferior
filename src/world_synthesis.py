@@ -52,9 +52,33 @@ def reorder(search):
                 yield Proposal((f'slice {position}',method,'scatter'),body,scatter,support+period+parity)
 
 
+def locate(search,view):
+    """Project a filtered extremum and its first position in the original sequence."""
+    if not (view.tracks_input and search.supports(0,list) and search.score('index|position|indice')
+            and all(type(y) is list and len(y) in (0,2) for y in search.target)):
+        return
+    for fn,cue in ((min,'smallest|lowest|minimum|least'),(max,'largest|highest|maximum|greatest')):
+        if not search.score(cue):
+            continue
+        name = fn.__name__
+        for reverse in (False,True):
+            fields = 'a.index(value), value' if reverse else 'value, a.index(value)'
+            body = (f'values = {view.code}\nif not values:\n    return []\n'
+                    f'value = {name}(values)\nreturn [{fields}]')
+            def pair(a,pick=fn,swap=reverse):
+                xs = view.evaluate(a)
+                if not xs:
+                    return []
+                value = pick(xs)
+                result = [value,a.index(value)]
+                return result[::-1] if swap else result
+            yield Proposal((*view.steps,name,fields),body,pair,view.support+search.score(cue))
+
+
 def proposals(search):
     yield from reorder(search)
     for view in views(search):
+        yield from locate(search,view)
         for label,expr,finish,score in terminals(search,view):
             body = f'values = {view.code}\nreturn {expr}'
             def run(*args,source=view.evaluate,op=finish):
