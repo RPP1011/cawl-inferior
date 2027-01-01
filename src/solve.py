@@ -197,12 +197,15 @@ class Session:
         if 'text' in d:
             passes = d.get('passes',0)
             law = d.get('invariant')
+            beam = d.get('beam')
+            if beam is not None and (type(beam) is not int or not 1<=beam<=16 or not passes):
+                raise ValueError("Use a beam of 1 to 16 programs with a positive pass count.")
             if (type(passes) is not int or not 0<=passes<=8 or
                     law not in (None,'permutation','prefix','additive') or (law and not passes)):
                 raise ValueError("Use 1 to 8 synthesis passes with an optional sequence invariant.")
             if response := self.world.dialogue(d["text"]):
                 return response
-            planner = Planner(self.world, ranking=self.ranking, passes=passes, law=law)
+            planner = Planner(self.world, ranking=self.ranking, passes=passes, law=law, beam=beam)
             answer,source=self.chat.answer(d['text'],planner=planner)
             if planner.trace:
                 self.world = planner.world

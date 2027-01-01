@@ -87,16 +87,17 @@ def proposals(search):
 
 
 class Planner:
-    def __init__(self,world,*,ranking="learned",passes=0,law=None):
+    def __init__(self,world,*,ranking="learned",passes=0,law=None,beam=None):
         self.world = world
         self.trace = None
         self.ranking = ranking
         self.passes,self.law = passes,law
+        self.beam = beam
 
     def start_review(self,search):
         from synthesis_review import Review
         if sum(len(repr(case)) for case in search.cases)<=10000:
-            search.review = Review(search,passes=self.passes,law=self.law)
+            search.review = Review(search,passes=self.passes,law=self.law,beam=self.beam)
 
     def compose(self, search):
         """Last resort for unsolved goals. Preserve ambiguous earlier matches."""

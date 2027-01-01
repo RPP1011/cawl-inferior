@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from itertools import combinations
 
 from compositional_code import equal
-from synthesis_review import UNKNOWN
+from synthesis_review import UNKNOWN, structure
 
 
 def consequences(cases,law):
@@ -55,16 +55,45 @@ class State:
     seen: frozenset = frozenset()
 
 
-def advance(state,items,probes,derived):
+def focus(items,review,live):
+    """Park weaker programs reversibly. A finite fingerprint never proves identity."""
+    if review.beam is None:
+        return live,[]
+    active,seen,status = [],{},[]
+    certified = review.flow and review.checks and '0' not in review.checks
+    for i,item in enumerate(items):
+        sig = tuple(None if p is UNKNOWN else (type(p),repr(p)) for p in item.predictions)
+        if i not in live:
+            reason = 'contradicted'
+        elif certified and review.evidence.get(structure(item.body)):
+            reason = 'omission'
+        elif sig in seen:
+            reason = 'same probes'
+        elif len(active)>=review.beam:
+            reason = 'budget'
+        else:
+            reason = 'active'
+            active.append(i)
+            if sum(p is not None for p in sig)>=2:
+                seen[sig] = i
+        status.append(dict(status=reason,representative=seen.get(sig) if reason=='same probes' else None))
+    return tuple(active),status
+
+
+def advance(state,items,probes,derived,active):
     """Choose one observation for the current unresolved pairs, then update."""
     best = None
+    unresolved = [pair for pair in combinations(active,2) if pair in state.unresolved]
     for k in range(len(probes)):
         if k in state.seen:
             continue
-        votes = {i:items[i].predictions[k] for i in state.live
+        # Proven targets check the reserve too. A narrow beam cannot create
+        # false uniqueness or protect a parked program from disproof.
+        roles = state.live if k<len(derived) else active
+        votes = {i:items[i].predictions[k] for i in roles
                  if items[i].predictions[k] is not UNKNOWN}
         reject = {i for i,v in votes.items() if k<len(derived) and not equal(v,derived[k][1])}
-        split = {(a,b) for a,b in state.unresolved if a in votes and b in votes
+        split = {(a,b) for a,b in unresolved if a in votes and b in votes
                  and not equal(votes[a],votes[b])}
         if not split and not reject:
             continue
@@ -95,7 +124,8 @@ def refine(items,review):
         reason = 'inconsistent contract'
     else:
         for _ in range(review.passes):
-            state,change = advance(state,items,review.probes,review.derived)
+            active,_ = focus(items,review,state.live)
+            state,change = advance(state,items,review.probes,review.derived,active)
             if not change:
                 reason = 'fixed point'
                 break
@@ -108,5 +138,9 @@ def refine(items,review):
             if not state.unresolved and not review.derived:
                 reason = 'separated'
                 break
-    return dict(budget=review.passes,law=review.law,stop=reason,rounds=log,votes=votes,
-                live=list(state.live),unresolved=len(state.unresolved))
+    result = dict(budget=review.passes,law=review.law,stop=reason,rounds=log,votes=votes,
+                  live=list(state.live),unresolved=len(state.unresolved))
+    if review.beam:
+        active,status = focus(items,review,state.live)
+        result.update(beam=review.beam,active=list(active),disposition=status)
+    return result

@@ -60,3 +60,33 @@ class RecurrentTests(unittest.TestCase):
         self.assertEqual(r['source'],'clarify-code')
         self.assertEqual(r['trace']['loop']['stop'],'no survivor')
         self.assertNotIn('chosen',r['trace'])
+
+    def test_beam_is_a_reversible_working_set(self):
+        prompt = '''def f(xs):
+            """Is any running total negative?
+            f([1,-2]) == True
+            """'''
+        s = Session()
+        wide = s.submit(dict(text=prompt,passes=8))
+        narrow = s.submit(dict(text=prompt,passes=8,beam=3))
+        self.assertEqual(narrow['answer'],wide['answer'])
+        loop = narrow['trace']['loop']
+        self.assertEqual(loop['live'],wide['trace']['loop']['live'])
+        self.assertEqual(len(loop['active']),3)
+        rows = s.submit({'world':{'collection':'synthesis_hypotheses'}})['rows']
+        self.assertTrue(any(r['status']=='omission' for r in rows))
+        self.assertTrue(all(r['live'] for r in rows))
+        for invalid in (0,-1,17,False):
+            with self.assertRaises(ValueError):
+                s.submit(dict(text=prompt,passes=8,beam=invalid))
+
+    def test_all_parked_candidates_still_receive_contract_checks(self):
+        prompt = '''def f(xs):
+            """Return the maximum or sum.
+            f([1,1,-1]) == 1
+            """'''
+        a,b = [Session().submit(dict(text=prompt,passes=4,beam=k,invariant='additive'))
+               for k in (1,None)]
+        self.assertEqual(a['trace']['loop']['live'],b['trace']['loop']['live'])
+        self.assertEqual(a['answer'],b['answer'])
+        self.assertTrue(any(v['rejected'] and v['candidate']>0 for v in a['trace']['loop']['votes']))

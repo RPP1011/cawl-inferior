@@ -77,9 +77,10 @@ def structure(body):
 
 class Review:
     """Record a frontier without keeping late-bound grammar closures alive."""
-    def __init__(self,search,*,passes=0,law=None):
+    def __init__(self,search,*,passes=0,law=None,beam=None):
         self.probes = questions(search.values)
         self.passes,self.law = passes,law
+        self.beam = beam
         if passes:
             from synthesis_loop import consequences
             self.derived = consequences(search.cases,law)
@@ -139,12 +140,12 @@ class Review:
                                                 self.items[b].support))
             del self.items[drop]
 
-    def distinguish(self,items):
+    def distinguish(self,items,active=None):
         best = None
         for index,args in enumerate(self.probes):
             # Undefined calls never count as opposing votes.
             votes = [(i,item.predictions[index]) for i,item in enumerate(items)
-                     if item.predictions[index] is not UNKNOWN]
+                     if (active is None or i in active) and item.predictions[index] is not UNKNOWN]
             if len(votes)<2 or votes[0][0]!=0:
                 continue
             split = sum(not equal(a,b) for j,(_,a) in enumerate(votes) for _,b in votes[j+1:])
@@ -182,13 +183,14 @@ class Review:
                      support=round(item.support,4),selected=item is preferred,matched=len(search.cases),
                      missing=self.evidence.get(structure(item.body),'unverified') if self.flow else '')
                 for i,item in enumerate(items)]
-        disagreements = self.distinguish(items)
         loop = None
         if self.passes:
             from synthesis_loop import refine
             loop = refine(items,self)
             for row in rows:
                 row['live'] = row['candidate'] in loop['live']
+                if self.beam:
+                    row.update(loop['disposition'][row['candidate']])
             if loop['stop']=='inconsistent contract' or (preferred and not rows[0]['live']):
                 # Do not promote an unverified rival. A replacement must be the
                 # only survivor and have passed every labeled challenge.
@@ -202,6 +204,7 @@ class Review:
                 for row in rows:
                     row['selected'] = items[row['candidate']] is preferred
                 loop['revised'] = True
+        disagreements = self.distinguish(items,loop.get('active') if loop else None)
         records = dict(synthesis_hypotheses=rows,synthesis_disagreements=disagreements,
                        synthesis_obligations=self.flow.obligations() if self.flow else [],
                        synthesis_states=self.history)
