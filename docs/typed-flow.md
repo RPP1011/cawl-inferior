@@ -29,6 +29,16 @@ A synthesis task that uses Flow records the same fields in `synthesis_obligation
 * The evaluator, Python and JavaScript renderers, and omission checks consume the same tree. Removing a step requires a type-compatible replacement or a remaining Boolean condition. The old role names are annotations for existing trace queries. They no longer dispatch execution. The [shared relation algebra](../src/relations/algebra.py) supplies primitive meanings and the retrieved programs still carry their evidence.
 * The input interface remains one sequence plus an optional numeric parameter. The grammar limits input to fewer than 160 tokens, at most 32 readings and 16 terms in a stream. Mixed Boolean connectives are unresolved. JavaScript covers the safe-integer subset and declines unsupported operations such as learned compound scans. The tests execute 60 Python and 50 JavaScript examples against the evaluator.
 
+## Where RuleLab fits
+
+The original [rewrite learner](../src/rulelab/rewrite.py) learns token substitutions and how to order arguments. It has no concept of a numeric sequence or a Python example. The first versions of the [relation grammar](../src/relations/grammar.py) handled those types and also stored their own connector directions. This kept the [release checksums](../benchmarks/core.sha256) intact, but teaching the notebook a connector had no effect on a typed plan.
+
+Starting with `39de5ae`, the typed evaluator tries both orders in each [demonstration](../src/relations/relation_lessons.json). It passes the unique matching order to [RuleLab composition](../src/rulelab/composition.py). The original `Grammar` learns how `of`, `then`, `after` and `followed by` arrange two operands. Flow calls `Grammar.reduce` on distinct operand positions when it binds a connector. The world records the actual rewrite alongside the expression. No file listed in the release manifest changed.
+
+The [shared world](../src/shared_world.py) also gives both planners access to the current notebook through `relation_grammar()`. A new lowercase word can name an existing, unambiguous operation. A learned connector must preserve each of its two arguments exactly once. Session lessons cannot override existing operations, supply arbitrary Python or change the trained grammar for other sessions. The [opposite-order experiment](../tests/test_rulelab_flow.py) checks that reversing the lesson changes both answers with identical public examples. [Try it in the README](../README.md#teach-one-rule-and-use-it-twice).
+
+RuleLab supplies the rewrite. The typed evaluator still defines execution, the binder handles implicit precedence, and the Python planner checks candidate programs. This integration covers these paths. Other solvers still have their own rules.
+
 ## What changed in testing
 
 We froze `8a687fd` and `0ceefd2` before writing [16 targeted table questions](../tools/typed_flow_trial.py). Each question ran on the same five lists through a fresh world session. Cawl saw the table, request text, field and goal type. Expected answers stayed in the scorer. These are targeted development probes with repeated inputs. They do not measure general coding ability.
@@ -38,21 +48,30 @@ We froze `8a687fd` and `0ceefd2` before writing [16 targeted table questions](..
 | Before | 37 | 23 | 20 | 7/16 |
 | Typed expressions | 75 | 5 | 0 | 15/16 |
 | After inspecting the misses, `5f60d93` | 75 | 0 | 5 | 15/16 |
+| With RuleLab, `ad3818f` | 75 | 0 | 5 | 15/16 |
 
 All five misses were **cumulative sums of running minima**. On the first list, the grammar read only `cumulative sums` and returned `[5,-1,2,4]`. The required running minima are `[5,-6,-6,-6]`, which give cumulative sums of `[5,-1,-7,-13]`. Changing the phrase to [running minimum](../benchmarks/typed-flow/singular.json) gave five correct answers with the same engine. The follow-up checks whether an explicit link leads to an incomplete known phrase. It abstains on this example. The plural is still unresolved. No benchmark ID, plural alias or task solution was added to the model.
 
-The [original six samples](headline-rerun.md) also ran on both new builds. The five non-code outcomes and all 164 original HumanEval replies matched `8a687fd`. The original HumanEval score remains 94/164.
+The [original six samples](headline-rerun.md) also ran on all three later builds. The five non-code outcomes and all 164 original HumanEval replies matched `8a687fd`. The original HumanEval score remains 94/164.
+
+### Did tests or documentation affect the results?
+
+For a [separate check](../benchmarks/typed-flow/source-audit.json), we extracted only `src/` from each revision using `git archive`. We ran isolated Python processes with the public prompts and no project tests, scorer or README in the extracted tree. The HumanEval reply hashes matched each revision's full run on all 164 prompts. The three versions supporting table queries reproduced 37, 75 and 75 correct. With `compile_flow` temporarily disabled in those processes, each got 7/80. The profiler recorded `rulelab.rewrite.Grammar.reduce` when answering “cube of the total” only in the integrated revision.
+
+The 37 to 75 gain came with typed expressions. Sharing RuleLab preserved those results and made the outcome controllable by teaching. The probes exercise composition repeatedly, so the gain is specific to that capability.
 
 ## Transfer to Python coding
 
-| Task | Before | Typed expressions | With the additional operand check |
-|---|---:|---:|---:|
-| HumanEval+ | 88/164 | 88/164 | 88/164 |
-| MBPP+ with raw prompts | 94/378 | 94/378 | 94/378 |
+| Task | Before | Typed expressions | Operand check | With RuleLab |
+|---|---:|---:|---:|---:|
+| HumanEval+ | 88/164 | 88/164 | 88/164 | 88/164 |
+| MBPP+ with raw prompts | 94/378 | 94/378 | 94/378 | 94/378 |
 
-All three revisions produced identical prediction files on both suites. Seven HumanEval traces and ten MBPP traces changed. The richer records made the derivations visible without changing the submitted code on these prompts. There is no measured coding gain.
+An intermediate build dropped a submission on `Mbpp/564`. The grouping parser had begun to treat “integers” as an extra filter. We restricted grouping to its own vocabulary plus relevant session lessons and added a [test with two nouns and a taught predicate](../tests/test_rulelab_flow.py). This suite informed development.
 
-EvalPlus 0.3.1 graded each distinct problem and solution once in a network-disabled container. We used the resulting grades for the follow-up after checking the prediction hashes. The [previous trial](operand-binding.md) reported 93 MBPP+ passes. Only `Mbpp/589` flipped from fail to pass on the extended tests with identical source, evaluator image and data. This [variation occurred before](retrieved-grammar.md). Its cause remains unknown and the extra pass is shared by all three builds.
+All four reported revisions produced byte-identical prediction files on both suites. Seven HumanEval traces and ten MBPP traces changed relative to the first build. The richer records made the derivations visible without changing the submitted code on these prompts. There is no measured coding gain.
+
+EvalPlus 0.3.1 graded each distinct problem and solution once in a network-disabled container. We reused the grades for identical solutions after checking the prediction hashes. The [previous trial](operand-binding.md) reported 93 MBPP+ passes. Only `Mbpp/589` flipped from fail to pass on the extended tests with identical source, evaluator image and data. This [variation occurred before](retrieved-grammar.md). Its cause remains unknown and the extra pass is shared by all four builds.
 
 ## Replay
 
@@ -64,7 +83,8 @@ export PYTHONPATH=tools PYTHONHASHSEED=0 OPENBLAS_NUM_THREADS=1
 git worktree add --detach "$OUT/before-engine" 8a687fd
 git worktree add --detach "$OUT/typed-engine" 0ceefd2
 git worktree add --detach "$OUT/checked-engine" 5f60d93
-for arm in before typed checked
+git worktree add --detach "$OUT/integrated-engine" ad3818f
+for arm in before typed checked integrated
 do
     python3 -BS tools/typed_flow_trial.py "$OUT" --probe "$arm"
     "$PY" -B tools/typed_flow_trial.py "$OUT" --infer he "$arm"

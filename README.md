@@ -24,7 +24,7 @@ Run `python3 -BS src/solve.py` and paste these four lines into the same session.
 {"teach":[["dax","square"],["zup","sum"],["dax kel zup","sum square"],["zup kel dax","square sum"]],"run":"dax kel zup"}
 {"world":{"observe":{"signals":[{"v":2},{"v":4},{"v":6}]},"relation":{"from":"signals","fields":["v"],"intent":"Dax kel average","goal":"number","render":"python"}}}
 {"text":"def score(entries):\n    \"\"\"Dax kel average.\n    score([2,2]) == 4\n    score([3,3]) == 9\n    \"\"\""}
-{"text":"Select rewrite from synthesis_obligations where role = apply"}
+{"text":"Select rewrite from synthesis_obligations"}
 ```
 
 The lesson teaches `dax` as square and `kel` as “do the right side first.” It never mentions `average`. The table answer is **16**. The generated function returns `(statistics.mean(a))**2`. The last query shows the rule that determined the order, `kel → $2 $1`.

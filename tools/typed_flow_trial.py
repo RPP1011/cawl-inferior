@@ -14,9 +14,10 @@ from plus_run import check_engine
 
 REVISIONS = {'before':'8a687fde048a884e32677cd7253d051086259d82',
              'typed':'0ceefd217a443fb7fadf74d70b63ab1d8742177f',
-             'checked':'5f60d93ac2892e5b120e8f62043b392f0f3e519c'}
-# Authored after freezing before and typed. The checked revision saw the
-# failure analysis. No results or labels go to the model at inference time.
+             'checked':'5f60d93ac2892e5b120e8f62043b392f0f3e519c',
+             'integrated':'ad3818f8d0959760aae018ea725fcaae885d359f'}
+# Authored after freezing before and typed. The checked and integrated
+# revisions followed failure analysis. No labels go to the model.
 CASES = ([5,-6,3,2],[-2,4,-1,-3],[2,3,4,1],[-4,0,2,1],[3,-1,2,-1])
 PROBES = [
     ('Cube of the total','number',lambda x:sum(x)**3),
