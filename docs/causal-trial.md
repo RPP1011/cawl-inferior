@@ -26,3 +26,153 @@ model. Use independent controlled interventions and log both changes and
 preserved behavior. Record abstentions and distinguish missing evidence,
 failed checks, and ungraded patches. Retain first attempts. No retuning
 against the results.
+
+## What reached the learner
+
+The manifests were committed at `c062984`. The paired repair and terminal
+paths were fixed at `15ea4c4`, and the Live runner at `5ef37e7`. We kept
+the first predictions. Later additions for teaching from outputs alone
+and learning from a sandbox experiment are separate capabilities. The
+external agents received neither user demonstrations nor previous tasks.
+We added no names, input patterns or solutions specific to a benchmark
+instance to the learner.
+
+For [SWE-bench Live Verified](https://huggingface.co/datasets/SWE-bench-Live/SWE-bench-Live),
+each session saw one report and the base revision's admissible Python
+files, excluding tests. Both arms used [raw discovery](raw-observations.md)
+on the same 20 files, searched the same top five with the existing repair
+rules and could submit one diff. A pre-existing ambiguity was left unresolved.
+Only the treatment could try [learned expression changes](causal-edits.md)
+when the original search yielded no candidate.
+
+| Stage | Issues |
+|---|---:|
+| Reserved and run | 185 |
+| Submitted the same diff in both runs | 6 |
+| Existing search returned an ambiguity | 1 |
+| Entered the new search | 178 |
+| At least one matching expression shape | 175 |
+| At least one match in a named scope | 79 |
+| A matched expression on a reported frame line | 0 |
+| At least one replayable assertion | 0 |
+| Additional patches | 0 |
+
+A matching scope means that the enclosing function name appeared in the
+report or a traceback pointed inside it. This is weak evidence. Of 253
+linked expressions, 114 were indexing operations and 92 were length
+calls. The [evidence audit](../benchmarks/causal/evidence.json) found
+25 reports with conventional Python traceback frames. Only five of 185
+reports contained a standalone Python assertion, only two of those used
+a call, and none satisfied the input format. Assertions are not the only
+way to express expected behavior. The reader misses prose, intermediate
+variables, method calls, and interactions with library objects.
+
+A correct reference file appeared first on 73 issues, within the first
+three on 109, and within five on 128. The [file lists](../benchmarks/causal/localization.json)
+were identical across arms. One submitted patch touched a reference file.
+Five proposals used the existing missing-value rule and one used its
+input-preservation rule. The [paired patch hashes](../benchmarks/causal/predictions.json)
+cover every ID including abstentions. Only the runner labels differed.
+No gold patch was used for generation.
+
+## Terminal-Bench 2.0
+
+We used the original instructions, fixtures, Python checks and reward
+logic in [five matched Harbor trials per arm](../benchmarks/causal/terminal-grades.json).
+Both jobs completed without errors or retries. Both agents inspected
+the same paths and files and shared the 32-command budget. After two
+survey commands and the existing file workflow, both could attempt
+source repair on eligible Python files under `/app`. We verified paired
+task and observation hashes.
+
+| Task | Python sources | Matching expressions | Checks passed, each arm | Workflow stopping point |
+|---|---:|---:|---:|---|
+| largest-eigenval | 2 | 2 | 2/3 | Output path |
+| llm-inference-batching-scheduler | 3 | 20 | 1/6 | Output path |
+| modernize-scientific-stack | 1 | 0 | 0/2 | Output path |
+| raman-fitting | 0 | 0 | 0/3 | Unsupported transformation |
+| sparql-university | 0 | 0 | 0/3 | Unsupported output format |
+
+No run wrote or changed a file. Three checks already passed in the
+starting state, two on the existing eigenvalue implementation and one on
+input integrity. The first three tasks reached the source path after
+the ordinary workflow could not bind a single output. No eligible
+intervention had a testable goal. The other two provided no usable
+Python source to edit. Overall both agents solved 0/5 and passed 3/17
+individual checks. This is a small local subset, with a restricted
+file agent.
+
+The offline environments used Python 3.13 slim Bookworm. This replaced
+Ubuntu on the graph task. The scientific stack retained the specified
+Python packages but omitted the system toolchain installation. Pinned
+verifier wheels were installed locally in place of the network bootstrap.
+These adaptations and the restricted adapter limit comparability with
+standard leaderboard runs.
+
+## Independent controls
+
+The [generated exercises](../benchmarks/causal/controls.json) test the
+mechanism under favorable conditions. Each of ten expression patterns
+was repeated with four sets of names and inputs. Two explicit assertions
+per function supplied one failure and one preserved result. After prediction,
+an isolated Python process checked all five calls, including three reserved
+inputs. The baseline repaired 0/40. The default set of eight interventions
+repaired 32/40. Two more demonstrated patterns brought the result to 40/40.
+All three arms declined every case missing its control and every case with
+a contradictory assertion. These are constructed checks of the taught patterns.
+
+A [separate end-to-end fixture](../benchmarks/causal/terminal-control.json)
+ran the same two terminal adapters on a small division function. Only the
+intervention arm changed the file and passed two held-out calls. This
+fixture is excluded from Terminal-Bench.
+
+## Reproduce
+
+Use Linux with Docker and separate Python environments for the Live and
+Harbor tools. Run from the repository root. The data tools use pinned
+manifests. The Live scoring stages use reference data only after prediction.
+Use a fresh output directory for a new comparison.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 PYTHONHASHSEED=0
+python3 -m pip install pyarrow==27.0.0 swebench==4.1.0
+python3 -B tools/causal_data.py --swe
+python3 -B tools/causal_swe.py data/paired
+python3 -B tools/causal_swe.py data/paired --score
+python3 -B tools/causal_audit.py data/paired
+git clone https://github.com/microsoft/SWE-bench-Live data/live-evaluator
+git -C data/live-evaluator checkout c162b30735aeac2c87add60a0f03a6885eaa3604
+git -C data/live-evaluator submodule update --init launch
+python3 -c 'import json,sys; print(*json.load(sys.stdin)["submitted"],sep="\n")' < benchmarks/causal/predictions.json |
+while read -r key
+do
+  python3 -B tools/causal_grade.py data/paired data/live-evaluator "$key"
+done
+python3 -B tools/causal_results.py data/paired data/live-evaluator
+python3 -BS tools/causal_report.py data/paired > traces.html
+```
+
+The archived results checker requires the frozen prediction digests. It
+checks both arms and reruns the Live parser and resolution function on each
+saved test log. The six predictions were identical between arms, so each
+issue and patch pair needed only one grade. The normal grading command
+pulls the published images. On a space-limited Docker VFS machine this
+run instead used `--crane /path/to/crane` with an empty scratch image
+tagged `cawl-eval-empty:pilot`. It streamed each digest-pinned filesystem
+with its environment into a fresh container and used RepoLaunch's Linux
+runtime. Networking was disabled.
+
+```sh
+python3 -m pip install harbor==0.32.0
+python3 -B tools/causal_data.py --terminal data/terminal
+export PYTHONPATH="$PWD"
+for arm in Matched Intervention
+do
+  harbor run --path "$PWD/data/terminal/offline" -a "tools.causal_agent:${arm}Agent" \
+    --jobs-dir "$PWD/data/terminal/jobs" --job-name "causal-$arm" --force-build -n 2
+done
+python3 -BS tools/causal_terminal_results.py data/terminal/jobs
+python3 -B tools/causal_terminal_control.py
+python3 -BS tools/causal_controls.py
+python3 -BS tools/causal_example.py
+```
