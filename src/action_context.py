@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from itertools import combinations
 
-from action_semantics import overlapping_roles, parse
+from action_semantics import missing_inputs, overlapping_roles, parse
 from world_data import identifier
 
 ENUMERATE_LIMIT = 10
@@ -60,9 +60,9 @@ def collect(world, name):
     for r in rows:
         if r.after is not None:
             continue
-        missing=candidates-r.before.present
-        if missing and all(r.before.excludes(f) for f in missing):
-            clauses.append((r.id,missing))
+        missing=missing_inputs(candidates,r)
+        if missing and all(r.before.excludes(f) for f in missing.values()):
+            clauses.append((r.id,frozenset(missing)))
     return rows,model,Requirements(candidates,tuple(clauses))
 
 
@@ -133,7 +133,8 @@ def predict(world, data):
     if state.complete:
         for r in rows:
             if (r.after is None and (r.bindings==query.bindings or identified)
-                    and state.present<=r.before.present):
+                    and state.present<=r.before.present
+                    and not overlapping_roles(model,dict(r.bindings).values())):
                 return dict(result,status="rejected",applicable=False,witness=r.id)
     if transfer and not identified:
         return dict(result,reason="Need successful examples with different argument values.")

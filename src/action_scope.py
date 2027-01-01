@@ -42,14 +42,20 @@ def infer(rows, model):
             if snapshot is not None:
                 universe.update(snapshot.present,snapshot.absent)
     for fact in sorted(universe):
-        absent=next((r.id for r in demonstrated if r.before.excludes(fact)),None)
+        # A fact with a literal argument cannot be tested as background
+        # in a row where that object was lifted to a parameter. Its absence
+        # from the lifted set need not mean absence from the observation.
+        tokens=set(fact.split()[1:])
+        def excludes(r):
+            return r.before.excludes(fact) and not any(v in tokens for _,v in r.bindings)
+        absent=next((r.id for r in demonstrated if excludes(r)),None)
         if absent is not None:
             excluded[fact]=absent
         key=pattern(fact)
         if key in blocked or key in stable or absent is None:
             continue
         on=next((r.id for r in complete if fact in r.before.present),None)
-        off=next((r.id for r in complete if fact not in r.before.present),None)
+        off=next((r.id for r in complete if excludes(r)),None)
         if on is not None and off is not None:
             stable[key]=dict(fact=fact,present=on,absent=off)
     return dict(complete_successes=len(complete),

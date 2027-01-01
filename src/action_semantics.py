@@ -57,6 +57,34 @@ def overlapping_roles(model, values):
     return sorted({t for fact in relevant for t in fact.split() if t in names})
 
 
+def as_observed(fact, slots):
+    """Look up a template in a row where a fixed object may itself be bound."""
+    return " ".join(slots.get(t,t) for t in fact.split()) if slots else fact
+
+
+def missing_inputs(candidates,row):
+    slots={v:"$"+k for k,v in row.bindings}
+    return {f:seen for f in candidates if (seen:=as_observed(f,slots)) not in row.before.present}
+
+
+def possible_inputs(complete,success):
+    if not complete:
+        return set()
+    first=complete[0]
+    possible=set(first.before.present)
+    if first.bindings:
+        # A constant visible in a later example may have been represented
+        # by a slot in the first. Keep it if every success is compatible.
+        slots={v:"$"+k for k,v in first.bindings}
+        for row in complete[1:]:
+            possible.update(f for f in row.before.present-possible
+                            if as_observed(f,slots) in first.before.present)
+    for row in success:
+        slots={v:"$"+k for k,v in row.bindings}
+        possible={f for f in possible if not row.before.excludes(as_observed(f,slots))}
+    return possible
+
+
 def partition(state):
     """Keep global flags and relations whose every argument is a bound variable."""
     def local(fact):
@@ -116,9 +144,8 @@ def infer(observations):
             bindings={dict(r.bindings)[slot] for r in complete}
             if len(bindings)<2:
                 probes.append(dict(kind="vary_argument",parameter=slot))
-    possible=set(complete[0].before.present) if complete else set()
+    possible=possible_inputs(complete,success)
     for r in success:
-        possible={f for f in possible if not r.before.excludes(f)}
         for f in r.after.present:
             if r.before.excludes(f):
                 evidence["adds"][f].append(r.id)
@@ -136,12 +163,12 @@ def infer(observations):
         for r in rejected:
             # All other possible prerequisites must be known true. An unobserved
             # value cannot isolate which condition caused a rejection.
-            missing=possible-r.before.present
+            missing=missing_inputs(possible,r)
             if not missing:
                 conflicts.append(dict(id=r.id,reason="rejected with all candidate inputs present"))
             elif len(missing)==1:
                 f=next(iter(missing))
-                if r.before.excludes(f):
+                if r.before.excludes(missing[f]):
                     evidence["requires"][f].append(r.id)
         for f in sorted(possible-evidence["requires"].keys()):
             probes.append(dict(kind="vary_prerequisite",fact=f,

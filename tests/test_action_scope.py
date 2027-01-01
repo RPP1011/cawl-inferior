@@ -91,6 +91,32 @@ class LearnedScopeTests(unittest.TestCase):
             self.s.submit({"plan":{"name":"task","complete":step["attempt"],"evidence":"obsolete"}})
         self.assertNotIn("done c",self.s.submit({"plan":"task"})["confirmed"])
 
+    def test_lifting_an_object_does_not_prove_a_background_fact_disappeared(self):
+        rows=[transition("s1",["near b"],["near b"],item="a"),
+              transition("s2",["near b"],["near b"],item="b")]
+        self.s.submit({"world":{"actions":{"scan":SIGNATURE},"transitions":rows}})
+        scope=self.scope()
+        self.assertNotIn("near ?0",scope["persistence"])
+        self.assertNotIn("near b",scope["reads"]["excluded"])
+        self.assertEqual(scope["reads"]["possible"],["near b"])
+        self.assertIsNone(self.predict([])["applicable"])
+        self.s.submit({"world":{"actions":{"scan":SIGNATURE},"transitions":rows[::-1]}})
+        self.assertEqual(self.scope()["reads"]["possible"],["near b"])
+        self.assertIsNone(self.predict([])["applicable"])
+        self.s.submit({"world":{"transitions":[transition("s3",[],[],item="c")]}})
+        self.assertEqual(self.scope()["persistence"]["near ?0"]["absent"],"s3")
+
+    def test_rejection_keeps_aliased_prerequisite_present(self):
+        trials=[transition("t1",["near b","safe"],[],item="a"),
+                transition("t2",["near b","safe"],[],item="b"),
+                transition("t3",["near b"],item="b")]
+        # Use unchanged successes so the shared object is a read only.
+        for t in trials[:2]:
+            t["after"]=t["before"]
+        self.s.submit({"world":{"actions":{"scan":SIGNATURE},"transitions":trials}})
+        self.assertEqual(self.scope()["reads"]["required"],{"safe":["t3"]})
+        self.assertEqual(self.predict(["near b"])["status"],"rejected")
+
     def test_counterexample_retracts_copy_in_context_and_in_session(self):
         extra={"transitions":[transition("change",["ready d","open hub","color green"],
                                         ["done d","busy hub"],item="d")]}
