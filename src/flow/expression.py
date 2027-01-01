@@ -81,6 +81,7 @@ class Binding:
     span: tuple = ()
     evidence: str = ''
     program: Program | Scan | None = None
+    rewrite: str = ''
 
 
 @dataclass(frozen=True)
@@ -348,6 +349,7 @@ class Flow:
                 rows.append(dict(position=len(rows),role=c.label.split()[0],operation=c.label,
                                  phrase=c.phrase[:160],expression=n.describe()[:512],
                                  result_type=str(n.type),operand_types=', '.join(str(x.type) for x in n.children),
+                                 **({'rewrite':c.rewrite} if c.rewrite else {}),
                                  **({'evidence':c.evidence} if c.evidence else {})))
         return rows
 

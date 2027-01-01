@@ -267,10 +267,14 @@ class SharedWorld(Grounding):
         self.last = deepcopy(response)
         return response
 
+    def relation_grammar(self):
+        from flow.binder import vocabulary
+        return vocabulary().for_session(self.notebook)
+
     def relation_plans(self, intent, inputs, goal, *, requirements=None, audit=False):
         """The same typed semantic search serves table queries and synthesis."""
         from relations.search import candidates
-        return candidates(intent,inputs,goal,requirements=requirements,audit=audit,
+        return candidates(intent,inputs,goal,self.relation_grammar(),requirements=requirements,audit=audit,
                           constructions=self.constructions)
 
     def relate(self, spec):
@@ -296,14 +300,15 @@ class SharedWorld(Grounding):
         columns = [[r[f] for r in rows] for f in fields]
         types = tuple(map(shape,columns))
         target = Type(spec['goal'])
-        requirements = read_goal(spec['intent'],types,target,constructions=self.constructions)
+        grammar = self.relation_grammar()
+        requirements = read_goal(spec['intent'],types,target,grammar,constructions=self.constructions)
         if requirements:
             response['requirements'] = requirements.describe()
             if requirements.bindings:
                 response['grounding'] = requirements.trace()
         else:
             from flow.binder import compile_flow
-            flow = compile_flow(spec['intent'],types,target)
+            flow = compile_flow(spec['intent'],types,target,grammar=grammar)
             if flow:
                 states = []
                 response.update(obligations=flow.obligations(),states=states)

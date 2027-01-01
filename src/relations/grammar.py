@@ -1,5 +1,6 @@
 """Learn operation labels and composition order from inert observations."""
 from collections import Counter, defaultdict
+from copy import copy
 from dataclasses import dataclass
 from functools import lru_cache
 from itertools import permutations, product
@@ -10,6 +11,7 @@ import re
 from compositional_code import equal
 from relations.algebra import OPS, Program, Step, shape
 from relations.domains import learn_domains
+from rulelab import composition
 
 
 TYPES = frozenset("""list tuple dict str int float bool sequence iterable record mapping
@@ -39,7 +41,9 @@ class Grammar:
         self.group_words = {}
         self.lexicon = defaultdict(Counter)
         self.domains = defaultdict(set)
-        self.links = defaultdict(Counter)
+        self.order_examples = []
+        self.connectors = {}
+        self.precedence = set()
         self.evidence = {}
         self.definitions = {}
         self.unresolved = set()
@@ -114,17 +118,48 @@ class Grammar:
                     continue
         if len(directions)!=1 or not connector:
             raise ValueError('Need an unambiguous order demonstration')
-        self.links[connector][directions.pop()] += 1
+        pair = (left.name,right.name)
+        output = pair[::-1] if directions.pop() else pair
+        rows = [*self.order_examples,(left.name,connector,right.name,output)]
+        self.connectors = composition.learn(rows)
+        self.order_examples = rows
+
+    def for_session(self,notebook):
+        """Ground the session's rewrites in existing meanings without editing trained data."""
+        if not notebook or not notebook.g:
+            return self
+        view = copy(self)
+        view.lexicon = self.lexicon.copy()
+        view.domains = self.domains.copy()
+        view.evidence = self.evidence.copy()
+        view.connectors = self.connectors.copy()
+        for token,output in notebook.g.lex.items():
+            form = (token,)
+            if (not token.isalpha() or token!=token.casefold() or form in self.lexicon
+                    or form in self.connectors or token in HEADS or token in self.group_words):
+                continue
+            names = self.lexicon.get(output)
+            if not names or len(names)!=1:
+                continue
+            name, = names
+            phrase = ' '.join(output)
+            view.lexicon[form] = names.copy()
+            view.domains[name,token] = self.domains.get((name,phrase),set()).copy()
+            view.evidence[token] = ('rulelab: '+token+' → '+phrase+' '+self.evidence.get(phrase,'')).strip()[:240]
+        for form,rule in composition.binary_rules(notebook.g):
+            if (form not in view.lexicon and form not in view.connectors
+                    and all(w.isalpha() and w==w.casefold() for w in form)):
+                view.connectors[form] = rule
+        return view
 
     def score(self,words,path):
         """Each token supports one operation. Learned order breaks ties."""
         score = sum(1 + .25*(r.stop-r.start-1) for r in path)
         for a,b in zip(path,path[1:]):
             first,second = sorted((a,b),key=lambda r:r.start)
-            counts = self.links.get(words[first.stop:second.start])
-            if counts:
-                direction = int(a.start>b.start)
-                score += .5*(counts[direction]-counts[1-direction])/sum(counts.values())
+            rule = self.connectors.get(words[first.stop:second.start])
+            if rule:
+                score += .5 if rule.order()[0]==int(a.start>b.start) else -.5
         return score
 
     def paths(self,text,*,consumed=(),operators=None):

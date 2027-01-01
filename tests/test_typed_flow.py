@@ -42,9 +42,7 @@ class TypedFlowTests(unittest.TestCase):
     def test_learned_attachment_and_explicit_order(self):
         g = deepcopy(vocabulary())
         # Remove just the implicit type links. Keep the lexical connectors.
-        for key in list(g.links):
-            if isinstance(key[0],tuple):
-                del g.links[key]
+        g.precedence.clear()
         with patch('flow.binder.vocabulary',return_value=g):
             self.assertIsNone(plan('Total cubes'))
             self.assertEqual(plan('Total of cubes').run([2,3]),35)

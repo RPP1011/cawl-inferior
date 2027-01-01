@@ -73,6 +73,7 @@ class Term:
     limit: int | None = None
     program: Program | Scan | None = None
     evidence: str = ''
+    rewrite: str = ''
 
     @property
     def predicate(self):
@@ -86,7 +87,7 @@ class Term:
         return label
 
     def note(self,label):
-        return Binding(label,self.op,self.phrase,self.span,self.evidence,self.program)
+        return Binding(label,self.op,self.phrase,self.span,self.evidence,self.program,self.rewrite)
 
     def extent(self):
         return argument(1,NUMBER) if self.limit is None else Expr('literal',value=self.limit)
@@ -170,9 +171,7 @@ def learn_order(grammar,lessons):
         edges |= more
     if any(a==b for a,b in edges):
         raise ValueError('Conflicting order demonstrations')
-    for a,b in edges:
-        grammar.links[a,b][0] += 1
-        grammar.links[b,a][1] += 1
+    grammar.precedence.update(edges)
 
 
 def connector(words,a,b,grammar):
@@ -183,18 +182,14 @@ def connector(words,a,b,grammar):
     # A learned expression can occupy the same noun position.
     if not gap and a.op in ('first','last'):
         forms = ('of',)
-    votes = grammar.links.get(gap) or grammar.links.get(forms)
-    if votes:
-        if votes[0]==votes[1]:
-            raise ValueError('Conflicting directions')
-        return int(votes[1]>votes[0])
+    return grammar.connectors.get(gap) or grammar.connectors.get(forms)
 
 
 def missing_operand(words,readings,grammar,covered):
     """An explicit link must not lose a partially recognized operand."""
     starts = {r.start for r in readings} | covered
     for row in readings:
-        for link in grammar.links:
+        for link in grammar.connectors:
             end = row.stop+len(link)
             if words[row.stop:end]!=link:
                 continue
@@ -207,14 +202,13 @@ def missing_operand(words,readings,grammar,covered):
     return False
 
 
-def order(terms,words,grammar):
+def order(terms,edges,grammar):
     """Learned links impose dependencies. Keep the defaults for unmarked modifiers."""
     # A sequencing link joins completed expressions, so it also constrains
     # nonadjacent words in the two subexpressions.
-    edges = [connector(words,a,b,grammar) for a,b in zip(terms,terms[1:])]
     if 0 in edges:
         i = edges.index(0)+1
-        return order(terms[:i],words,grammar)+order(terms[i:],words,grammar)
+        return order(terms[:i],edges[:i-1],grammar)+order(terms[i:],edges[i:],grammar)
     # Repetition in descriptions is common. Keep distinct applications
     # when linked, and the final mention of an otherwise repeated reading.
     unique = {}
@@ -230,7 +224,7 @@ def order(terms,words,grammar):
         waiting = {i-1 for i in nodes if i and edges[i-1]==1}
         ready = [i for i in nodes if i not in waiting]
         choices = [i for i in ready if not any(
-            grammar.links.get((signatures[j],signatures[i]),{}).get(0) for j in ready)]
+            (signatures[j],signatures[i]) in grammar.precedence for j in ready)]
         if not choices or (len(choices)>1 and not all(nodes[i].predicate for i in choices)):
             raise ValueError('Unordered operations')
         result.append(nodes.pop(choices[0]))
@@ -239,8 +233,20 @@ def order(terms,words,grammar):
 
 def compose(terms,words,grammar,source):
     """Compose in dependency order. Each application checks the actual input type."""
+    terms = list(terms)
+    edges = []
+    for i in range(len(terms)-1):
+        rule = connector(words,terms[i],terms[i+1],grammar)
+        if not rule:
+            edges.append(None)
+            continue
+        first,second = rule.order()
+        edges.append(first)
+        target = terms[i+second]
+        trace = ' | '.join(filter(None,(target.rewrite,rule.describe())))
+        terms[i+second] = replace(target,rewrite=trace[:240])
     x = source
-    for t in order(terms,words,grammar):
+    for t in order(terms,edges,grammar):
         x = t.apply(x)
     return x
 
@@ -346,10 +352,10 @@ def whole_flow(words,offsets,text,rows,inputs,params,grammar):
     return Expr(op,(Expr('flags',tuple(checks)),),binding=note)
 
 
-def compile_flow(intent,inputs,result,params=(),*,audit=None):
+def compile_flow(intent,inputs,result,params=(),*,audit=None,grammar=None):
     """Only expose closed, result-compatible plans to the verifier."""
     try:
-        root = bind(intent,inputs,result,params,audit)
+        root = bind(intent,inputs,result,params,audit,grammar or vocabulary())
         if root is None or not result.accepts(root.type):
             return None
         if {n.value for n in root.walk() if n.op=='argument'}!=set(range(len(inputs))):
@@ -359,7 +365,7 @@ def compile_flow(intent,inputs,result,params=(),*,audit=None):
         return None
 
 
-def bind(intent,inputs,result,params,audit):
+def bind(intent,inputs,result,params,audit,grammar):
     if (not inputs or len(inputs)>2 or inputs[0].kind!='sequence'
             or (len(inputs)==2 and inputs[1]!=NUMBER)
             or (result!=FLAG and element(inputs[0]) not in (NUMBER,UNKNOWN))):
@@ -367,7 +373,6 @@ def bind(intent,inputs,result,params,audit):
     normalized = intent.casefold()
     offsets = list(re.finditer(r'[^\W_]+',normalized))[:160]
     words = tuple(m[0] for m in offsets)
-    grammar = vocabulary()
     readings = list(grammar.read(words))
     if audit is not None:
         from world_construction import spans
@@ -444,6 +449,8 @@ def bind(intent,inputs,result,params,audit):
             term = as_term(r,grammar)
         else:
             return None
+        if not term.evidence and r.phrase in grammar.evidence:
+            term = replace(term,evidence=grammar.evidence[r.phrase])
         terms.append(term)
     if not terms or len(terms)>16 or not any(t.predicate or t.op in MAPS|set(SCANS)|{'first','last'} or t.program for t in terms):
         return None
