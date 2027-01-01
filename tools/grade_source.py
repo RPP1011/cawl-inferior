@@ -1,6 +1,7 @@
 """Run the official harness on each nonempty prediction. Never feed grading data to Cawl."""
 import argparse
 from collections import Counter
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
@@ -51,6 +52,7 @@ def summarize(directory, records):
     for prediction, trace in records:
         key, group = trace["instance_id"], trace["cohort"]
         entry = dict(instance_id=key, cohort=group, rule=trace["route"], status="empty")
+        entry["patch_sha256"] = sha256(prediction["model_patch"].encode()).hexdigest()
         count = stats.setdefault(group, Counter(attempts=0, patches=0, completed=0, resolved=0))
         count["attempts"] += 1
         if prediction["model_patch"]:
