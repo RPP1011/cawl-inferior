@@ -29,7 +29,7 @@
       ]
     }
   },
-  "after_restart": "report has 1 of 2 steps complete. Next up is Convert orders.json to CSV and save to restored.csv.",
+  "after_restart": "report has 1 of 2 steps complete. The next step is \u201cConvert orders.json to CSV and save to restored.csv\u201d.",
   "second": {
     "action": "Convert orders.json to CSV and save to restored.csv",
     "calls": [

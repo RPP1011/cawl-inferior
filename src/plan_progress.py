@@ -130,18 +130,22 @@ def progress_question(world,text):
     status,action=result["status"],result["current"]
     question=m["question"].lower()
     answer=f"{name} has {result['done']} of {result['total']} steps complete."
+    if status in ("unreachable","budget") or status=="blocked" and not action:
+        answer=f"{name} has completed {result['done']} steps."
     if question.startswith("what have we") and result["completed"]:
-        answer+=" We completed "+" → ".join(result["completed"])+"."
+        answer+=" We completed “"+"” → “".join(result["completed"])+"”."
     listing=question=="what remains" or question.endswith(" left")
     if listing and result["remaining"] and status!="cancelled":
         answer+=" Remaining steps are "+" → ".join(result["remaining"])+"."
     if status=="ready":
         if not listing:
-            answer+=f" Next up is {action}."
+            answer+=f" The next step is “{action}”."
     elif status=="running":
-        answer+=f" {action} is in progress."
+        answer+=f" “{action}” is in progress."
     elif status=="blocked":
-        answer+=f" {action or 'The goal'} is waiting for "+", ".join(result["missing"])+"."
+        subject=f"“{action}”" if action else "The goal"
+        missing=", ".join(f"“{fact}”" for fact in result["missing"])
+        answer+=f" {subject} is blocked until we confirm {missing}."
         if result["attempt"]:
             answer+=" The current attempt is still open."
     elif status=="failed":

@@ -22,6 +22,8 @@ on our [BBH, bAbI, SCAN, SICK, PAWS and HumanEval tests](docs/evaluation.md), it
 
 [Plan and verify procedures, index software libraries and assemble reproduction cases](docs/procedures.md).
 
+[Save a plan, check progress and resume after a restart](docs/plan-progress.md) or [see how well Cawl infers workflows from TaskBench requests](docs/language-trial.md).
+
 [Review nine CPU benchmarks for reasoning, math, programming, translation and long context](docs/base-trial.md).
 
 [Ask questions over Simple English Wikipedia](docs/wikipedia.md) and [follow cited facts across articles](docs/wiki-facts.md).
