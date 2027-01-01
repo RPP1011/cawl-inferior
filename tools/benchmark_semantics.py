@@ -8,11 +8,11 @@ import sys
 from benchmark_procedures import tasks, Session
 
 
-def assess(key, task, op, index):
+def assess(key, task, op, index, *, shared_names=None):
     rng=random.Random(f"{key}/semantics/{index}")
     atoms=sorted(task.facts)
     rng.shuffle(atoms)
-    names={x:f"x{i}" for i,x in enumerate(atoms)}
+    names=shared_names if shared_names is not None else {x:f"x{i}" for i,x in enumerate(atoms)}
     def encode(state):
         return sorted(names[x] for x in state)
     probes=set()
@@ -53,6 +53,8 @@ def assess(key, task, op, index):
                                          "action_model":"alpha"}})
     learned=response["status"]=="learned"
     rules=response["rules"]
+    if shared_names is not None:
+        return rules if learned else None,len(probes),len(samples)
     required,adds,removes=(set(rules[k]) for k in ("requires","adds","removes"))
     matches,entire,positive=0,0,0
     cases=[]
