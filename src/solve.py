@@ -62,6 +62,14 @@ class Session:
             raise ValueError("Return the pending tool result or reset the session.")
         if "remember" in d and "tools" not in d:
             raise ValueError("Use remember with a tool request.")
+        if "repair" in d:
+            from source_repair import propose
+            task = d["repair"]
+            if (d.keys() - {"repair", "reset"} or not isinstance(task, dict)
+                    or set(task) != {"issue", "files"}):
+                raise ValueError("Supply repair with issue and files.")
+            patch, trace = propose(self, task["issue"], task["files"])
+            return dict(source="repair", answer=patch or None, trace=trace)
         if 'terminal' in d:
             if d.keys() - {'terminal', 'reset'}:
                 raise ValueError("Use terminal independently of other requests.")

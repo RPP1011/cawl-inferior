@@ -49,3 +49,15 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(source.raw[a:b].decode(),"g(é)")
         self.assertEqual([x["scope"] for x in source.tables("f")["calls"].rows], ["f","f.inner"])
         json.dumps(self.s.submit({"world":{"inspect":True}}))
+
+    def test_guard_uses_bound_parameter_and_rejects_ambiguity(self):
+        issue = "Require a non-empty label for Tags. Raise ValueError on an empty label."
+        files = {"tags.py":"class Tag:\n    def __init__(self, label):\n        self.label = label\n"}
+        out = self.s.submit({"repair":{"issue":issue, "files":files}})
+        self.assertIn("if not label:", out["answer"])
+        self.assertEqual(self.s.submit({"text":"Count repairs"})["answer"], 1)
+        self.assertIn("Tag.__init__", out["trace"]["scope"])
+        for bad in [dict(files, **{"other.py":files["tags.py"]}),
+                    {"tags.py":files["tags.py"].replace("label","token")}]:
+            self.assertIsNone(self.s.submit({"repair":{"issue":issue,"files":bad}})["answer"])
+            self.assertIsNone(self.s.submit({"text":"Count repairs"})["answer"])
