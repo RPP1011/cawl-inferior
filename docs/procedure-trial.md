@@ -24,3 +24,36 @@ the planner before running these 24 cases.
   compare a small set of public API names with source definitions. Keep library
   metadata separate from evidence that a dependency is installed in an execution
   environment. Test the same world-query prerequisites on non-code observations.
+
+## Results
+
+The first trial on tasks 01–04 used planner commit `2149db8` with driver
+`8a73ec7`. After seeing those results we ran the next four tasks per domain
+with the same planner and budget. We selected these early instances in file
+order. They are generally easier than larger problems in the full collection.
+
+| Trial | Independent replay | Renamed and shuffled | Impossible goals rejected | Most states retained |
+|---|---:|---:|---:|---:|
+| [01–04](../benchmarks/procedures/first.jsonl) | 24/24 | 24/24 | 24/24 | 648 |
+| [05–08](../benchmarks/procedures/scaling.jsonl) | 24/24 | 24/24 | 24/24 | 3,018 |
+
+The original plans used 895 actions and the opaque plans used 899. Replay
+checked each transition against the supplied world and every final goal.
+There were 48 distinct tasks. The other forms are paired checks. The
+impossible condition is particularly simple because the added fact has no
+producer. A separate unit test covers mutually exclusive goals whose individual
+facts each have a producer.
+
+## Reproduce
+
+```sh
+python3 -m pip install pyperplan==2.1
+mkdir -p data
+curl -fLsS https://codeload.github.com/aibasel/pyperplan/tar.gz/586b99f060bfe457f359aa8b4bae1a299fa4e8c7 -o data/procedures.tar.gz
+python3 -B tools/benchmark_procedures.py data/first.jsonl
+python3 -B tools/benchmark_procedures.py --first 5 data/scaling.jsonl
+```
+
+The driver verifies the archive before reading only the named PDDL files. It
+writes one record per instance, including both plans decoded to original
+action names, the independent replay results and search sizes.
