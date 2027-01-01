@@ -1,0 +1,172 @@
+{
+  "demonstration": {
+    "before": "a - b",
+    "examples": [
+      {
+        "inputs": {
+          "a": 9,
+          "b": 0
+        },
+        "expect": 9
+      },
+      {
+        "inputs": {
+          "a": 9,
+          "b": 3
+        },
+        "expect": 12
+      },
+      {
+        "inputs": {
+          "a": 9,
+          "b": -4
+        },
+        "expect": 5
+      },
+      {
+        "inputs": {
+          "a": 1,
+          "b": 0
+        },
+        "expect": 1
+      }
+    ]
+  },
+  "problem": {
+    "issue": "assert total(40, 6) == 46\nassert total(20, 0) == 20",
+    "files": {
+      "cost.py": "def total(base, tax):\n    return base - tax\n"
+    },
+    "discover": true,
+    "causal": true
+  },
+  "patch": "--- a/cost.py\n+++ b/cost.py\n@@ -1,2 +1,2 @@\n def total(base, tax):\n-    return base - tax\n+    return (base + tax)\n",
+  "causal_hypotheses": [
+    {
+      "rule": 1,
+      "operation": "Sub_to_Add",
+      "expression": "a + b",
+      "failures": 0,
+      "first_failure": null
+    },
+    {
+      "rule": 1,
+      "operation": "Sub_to_Mult",
+      "expression": "a * b",
+      "failures": 4,
+      "first_failure": 0
+    },
+    {
+      "rule": 1,
+      "operation": "Sub_to_FloorDiv",
+      "expression": "a // b",
+      "failures": 4,
+      "first_failure": 0
+    },
+    {
+      "rule": 1,
+      "operation": "Sub_to_Div",
+      "expression": "a / b",
+      "failures": 4,
+      "first_failure": 0
+    },
+    {
+      "rule": 1,
+      "operation": "Sub_to_Mod",
+      "expression": "a % b",
+      "failures": 4,
+      "first_failure": 0
+    },
+    {
+      "rule": 1,
+      "operation": "reverse_operands",
+      "expression": "b - a",
+      "failures": 4,
+      "first_failure": 0
+    }
+  ],
+  "causal_rules": [
+    {
+      "id": 1,
+      "before": "v0 - v1",
+      "after": "v0 + v1",
+      "condition": "v1 truthy",
+      "changed": 2,
+      "preserved": 2,
+      "contrasts": 2
+    }
+  ],
+  "causal_trials": [
+    {
+      "rule": 1,
+      "case": 0,
+      "inputs": "{\"v0\":9,\"v1\":0}",
+      "before": "{\"value\":9}",
+      "after": "{\"value\":9}",
+      "changed": false,
+      "control": null
+    },
+    {
+      "rule": 1,
+      "case": 1,
+      "inputs": "{\"v0\":9,\"v1\":3}",
+      "before": "{\"value\":6}",
+      "after": "{\"value\":12}",
+      "changed": true,
+      "control": 0
+    },
+    {
+      "rule": 1,
+      "case": 2,
+      "inputs": "{\"v0\":9,\"v1\":-4}",
+      "before": "{\"value\":13}",
+      "after": "{\"value\":5}",
+      "changed": true,
+      "control": 0
+    },
+    {
+      "rule": 1,
+      "case": 3,
+      "inputs": "{\"v0\":1,\"v1\":0}",
+      "before": "{\"value\":1}",
+      "after": "{\"value\":1}",
+      "changed": false,
+      "control": null
+    }
+  ],
+  "causal_sites": [
+    {
+      "site": 1,
+      "path": "cost.py",
+      "scope": "total",
+      "line": 2,
+      "rule": 1,
+      "frame": false,
+      "condition": "v1 truthy",
+      "status": "fits",
+      "bindings": "{\"base\":\"v0\",\"tax\":\"v1\"}"
+    }
+  ],
+  "causal_checks": [
+    {
+      "issue_line": 1,
+      "inputs": "[40,6]",
+      "expected": "46",
+      "before": "{\"value\":34}",
+      "after": "{\"value\":46}",
+      "triggered": true,
+      "status": "fixed",
+      "site": 1
+    },
+    {
+      "issue_line": 2,
+      "inputs": "[20,0]",
+      "expected": "20",
+      "before": "{\"value\":20}",
+      "after": "{\"value\":20}",
+      "triggered": false,
+      "status": "preserved",
+      "site": 1
+    }
+  ]
+}
