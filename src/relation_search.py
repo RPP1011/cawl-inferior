@@ -3,7 +3,8 @@ from dataclasses import dataclass
 
 from relation_algebra import (OPS, ROWS, FLAG, NUMBER, UNKNOWN, Program, Step,
                               Type, element, seq, source_type)
-from relation_grammar import trained, tokens
+from relation_grammar import tokens
+from relation_flow import vocabulary
 from relation_goals import read_goal, violations
 
 
@@ -143,7 +144,7 @@ def chains(t,path,goal):
 
 def candidates(text,inputs,goal,grammar=None,limit=48,*,audit=False,requirements=None,constructions=None):
     """Only type information and request language are available before verification."""
-    grammar = grammar or trained()
+    grammar = grammar or vocabulary()
     if not inputs or len(inputs)>16:
         return []
     requirements = requirements or read_goal(text,inputs,goal,grammar,constructions=constructions)
@@ -164,7 +165,7 @@ def candidates(text,inputs,goal,grammar=None,limit=48,*,audit=False,requirements
             program = Program(domain,())
             found[program] = Candidate(program,1.,requirements.evidence,(rows,),
                                        requirements.missing(program))
-    for path,value in grammar.paths(text,consumed=consumed):
+    for path,value in grammar.paths(text,consumed=consumed,operators=OPS):
         evidence = tuple(r.phrase for r in path)
         for source,t,tail,prepare in sources(inputs,path,requirements):
             for steps,types,by_key in chains(t,tail,goal):

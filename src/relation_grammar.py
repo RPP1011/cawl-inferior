@@ -121,13 +121,15 @@ class Grammar:
                 score += .5*(counts[direction]-counts[1-direction])/sum(counts.values())
         return score
 
-    def paths(self,text,*,consumed=()):
+    def paths(self,text,*,consumed=(),operators=None):
         words = tokens(text)[:160]
         if consumed:
             words = tuple('' if i in consumed else w for i,w in enumerate(words))
         # One occurrence per meaning bounds the chart for long descriptions.
         unique = {}
         for reading in self.read(words):
+            if operators is not None and reading.name not in operators:
+                continue
             old = unique.get(reading.name)
             if old is None or len(self.lexicon[tokens(reading.phrase)]) < len(self.lexicon[tokens(old.phrase)]):
                 unique[reading.name] = reading

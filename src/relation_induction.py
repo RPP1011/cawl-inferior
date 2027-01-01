@@ -186,4 +186,6 @@ def restore(grammar,payload):
         if definition is not None:
             grammar.definitions[name] = definition
         grammar.bind(phrase,name)
+        if not isinstance(definition,tuple):
+            grammar.domains[name,phrase].add(seq(NUMBER))
         grammar.evidence[phrase] = source

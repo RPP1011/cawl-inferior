@@ -248,25 +248,22 @@ def compile_flow(intent,inputs,result,params=(),*,audit=None):
             for i in range(r.start-1-len(test.bound),r.start)}
     readings = [r for r in readings if not r.positions & used]
     names = {r.name for r in readings}
-    grounded = {r.phrase for r in readings if r.phrase in grammar.evidence}
-    if grounded:
-        # A shorter accepted phrase must not silently absorb a rejected
-        # qualifier, e.g. a statistic with an incompatible normalization.
-        for r in readings:
-            if r.phrase not in grounded:
-                continue
-            for phrase in grammar.unresolved:
-                if any(words[i:i+len(phrase)]==phrase
-                       for i in range(max(0,r.stop-len(phrase)),r.start+1)):
-                    return None
-    if not grounded and not names.intersection(FILTERS|MAPS|set(SCANS)|{'digits'}):
+    if not names.intersection(FILTERS|MAPS|set(SCANS)|{'digits'}|grammar.definitions.keys()):
         return None
+    # A shorter reading must not silently absorb a rejected qualifier.
+    # Provenance never determines eligibility for the numeric planner.
+    for r in readings:
+        for phrase in grammar.unresolved:
+            if len(phrase)>r.stop-r.start and any(words[i:i+len(phrase)]==phrase
+                    for i in range(max(0,r.stop-len(phrase)),r.start+1)):
+                return None
     # Scope, filtering and projection do not commute. Avoid inventing an
     # order when the text describes a different domain or a disjunction.
     if set(words) & {'index','indices','positions','position','except','unless','instead'}:
         return None
     exclude = next((i for i,w in enumerate(words) if w in ('exclude','excluding','ignore','skip')),len(words))
-    inside = {i for r in readings if r.phrase in grounded for i in r.positions}
+    inside = {i for r in readings if isinstance(grammar.definitions.get(r.name),tuple)
+              for i in r.positions}
     if any(i not in inside and w==('or' if i<exclude else 'and') for i,w in enumerate(words)):
         return None
     scope,scan,tests,maps,reductions = {},{},{},{},{}
@@ -349,6 +346,6 @@ def compile_flow(intent,inputs,result,params=(),*,audit=None):
     if maps and any(r.name in maps and r.stop<len(words) and words[r.stop]=='of'
                     and any(s.name==final and s.start>=r.stop for s in readings) for r in readings):
         return None
-    if not scan and not tests and not maps and not any(c.evidence for c in reductions.values()):
+    if not scan and not tests and not maps and not any(c.program for c in reductions.values()):
         return None
     return Flow(tuple(c for group in (scope,scan,tests,maps,reductions) for c in group.values()))
