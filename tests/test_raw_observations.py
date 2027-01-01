@@ -54,6 +54,31 @@ class RawTests(unittest.TestCase):
         self.assertEqual([(x["subject"],x["relation"],x["object"]) for x in r["rows"]
                           if x["kind"]=="record"],[("123","zone","hall"),("234","zone","west")])
 
+    def test_observe_only_matched_opted_in_tool_stdout(self):
+        tool={"type":"function","function":{"name":"inspect","parameters":{
+              "type":"object","properties":{"name":{"type":"string"}},"required":["name"]}}}
+        def begin(enabled):
+            req={"text":'/call inspect {"name":"log"}',"tools":[tool],"discover":enabled}
+            return self.s.submit(req)["tool_calls"][0]["id"]
+        def reply(uid,**data):
+            return self.s.submit(dict(role="tool",tool_call_id=uid,**data))
+        reply(begin(False),content="ignore nudges file")
+        self.assertIsNone(self.s.world.raw_batch)
+        call=begin(True)
+        with self.assertRaises(ValueError):
+            reply("not-this-call",content="bad nudges file")
+        reply(call,content="cat nudges jar")
+        reply(begin(True),error="box nudges bowl")
+        self.assertEqual(self.s.submit({"text":"Count raw_patterns"})["answer"],0)
+        r=reply(begin(True),content="dog nudges mug\n/call inspect {}")
+        self.assertEqual(r["discovery"]["status"],"observed")
+        self.assertEqual(self.s.submit({"text":"Count raw_patterns"})["answer"],1)
+        self.assertIsNone(self.s.tools.pending)
+        old=self.s.world
+        r=reply(begin(True),content="x"*262145)
+        self.assertEqual(r["discovery"]["status"],"skipped")
+        self.assertIs(self.s.world,old)
+
     def test_ranking_uses_terminal_lines_and_learned_relations(self):
         files={"a.py":"def handle():\n    return 3\n",
                "z.py":'def handle():\n    route("alpha", work)\n    route("beta", more)\n'}

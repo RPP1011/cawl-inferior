@@ -30,6 +30,7 @@ class Session:
         self.tools = ToolCalls()
         self.pending_table = None
         self.pending_experience = None
+        self.pending_discovery = False
         self.stale_observations = {}
         self.file_job = None
         self.scene_command = None
@@ -50,6 +51,18 @@ class Session:
             result = self.tools.finish(d)
             name, self.pending_table = self.pending_table, None
             capture, self.pending_experience = self.pending_experience, None
+            discover, self.pending_discovery = self.pending_discovery, False
+            if discover and result["source"]=="tool_result":
+                content=d["content"]
+                if isinstance(content,str) and content.strip():
+                    try:
+                        shared_world.request(self,{"raw":{"terminal":content,"extend":True}})
+                        result["discovery"]=dict(status="observed",revision=self.world.revision,
+                            relations=len(self.world.tables["raw_relations"].rows))
+                    except (ValueError,RecursionError) as exc:
+                        result["discovery"]=dict(status="skipped",reason=str(exc))
+                else:
+                    result["discovery"]=dict(status="skipped",reason="Expected nonempty text.")
             if capture and result["source"]=="tool_error":
                 self.stale_observations[name]=self.world.tables.get(name)
                 result["learning"]=dict(status="skipped",reason="Tool error is not a rejection.")
@@ -146,13 +159,15 @@ class Session:
         if 'scene' in d:
             return spatial.request(self, d)
         if 'tools' in d:
-            if d.keys() - {'text', 'tools', 'reset', 'remember'}:
+            if (d.keys() - {'text', 'tools', 'reset', 'remember','discover'}
+                    or type(d.get("discover",False)) is not bool or ("remember" in d and d.get("discover"))):
                 raise ValueError("Offer tools with a text request only.")
             name = world_data.user_name(d["remember"]) if "remember" in d else None
             response = self.tools.plan(d.get('text'), d['tools'], self.world)
             if response is not None:
                 if response.get("tool_calls"):
                     self.pending_table = name
+                    self.pending_discovery = d.get("discover",False)
                     if self.world.watches:
                         from passive import capture
                         self.pending_experience=capture(self,name,response["tool_calls"][0])
