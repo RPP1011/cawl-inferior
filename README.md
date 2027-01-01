@@ -12,6 +12,8 @@ on our [BBH, bAbI, SCAN, SICK, PAWS and HumanEval tests](docs/evaluation.md), it
 
 [Try offline tool calling](docs/tools.md) with a calculator and word counter.
 
+[Ask questions about a scene](docs/spatial.md) or [trace a routing decision and replay the Terminal-Bench pilot](docs/diagnostics.md).
+
 <details>
 <summary>PyBot vs. Cawl Inferior</summary>
 
