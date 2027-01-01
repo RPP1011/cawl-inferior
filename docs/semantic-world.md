@@ -1,5 +1,14 @@
 # Testing shared Python facts on fresh repairs
 
+**Cawl resolved zero fresh issues.** We tested each of the 11 nonempty predictions with the SWE-bench harness. The other 663 cases are abstentions. The new solver proposed edits in cases where the previous solver always abstained. Both scored zero. We kept the unsuccessful results and made no edits to the solver based on them.
+
+| Group | Tasks | No supported edit | Ambiguous | Patches tested | Resolved |
+|---|---:|---:|---:|---:|---:|
+| Verified outside the prior 26 | 474 | 464 | 2 | 8 | 0 |
+| Lite without Verified overlap | 200 | 193 | 4 | 3 | 0 |
+
+The [results file](../benchmarks/fresh-results.json) contains the per-patch test counts, issue cue controls, upstream image digests and test-log hashes. These are local subset runs. The [previous development cases](source-traces.md) are excluded.
+
 ## What the world can now represent
 
 In addition to [syntax and line references](source-traces.md), the Python observer records four more tables. These use the existing world query operators. You can ask follow-up questions in a session that also has a scene, a story, tool results or [Wikipedia facts](wiki-facts.md).
@@ -56,9 +65,12 @@ Nine proposals changed a truth test to distinguish a missing argument from a fal
 
 * **Django 13658.** Cawl proposed `argv if argv is not None else sys.argv[:]`. That distinguishes an empty list from a missing argument. The issue concerned a computed program name that did not reach the command parser. The proposed edit left the missing data flow intact. The target test failed and 181 regression tests passed.
 * **SymPy 14711.** The proposed guard returned `NotImplemented` for non-vectors before the method's special handling for zero. The original failure remained and one regression test failed. A general comparison rule can conflict with a deliberate coercion in the method.
+* **xarray 6599.** The issue concerned evaluating a polynomial with time coordinates. A zero in the report triggered the presence rule for `Dataset.copy`. The patch replaced `if data:` with `if data is not None:`, sending empty mappings through a completeness check. The target test and 226 of 264 benchmark-designated regression tests failed. The repeated exception said that the data must contain all variables. The 38 remaining regression checks passed.
 * **Controls.** The [paired audit](../tools/audit_fresh.py) recovered all 11 patches from the selected file alone. Removing the issue details or supplying the patched file produced 11 abstentions in each condition. Masking every whole-token occurrence of each recorded cue changed or suppressed eight proposals. This operation can also change literals and traceback text. It measures sensitivity to a cue. It cannot establish that the cue describes the right object.
 
 The most useful next test would require an explicit failing example or a trace linking the reported input to the specific expression being changed. For example, before changing the default for `argv`, show a failing case where the path taken by an empty list causes the observed behavior. Check neighboring values against the original function as well.
+
+The report counts benchmark-designated target and regression checks. We did not independently rerun the unpatched repositories to attribute each failing check to a particular edit. A passing subset of a large target group does not establish that the patch fixed those tests. For example, Django 13321 still missed 18 target checks, and pytest 7168 encountered an internal error before completing its target group.
 
 ## Reproduce the experiment
 
@@ -87,3 +99,5 @@ The 32 GB workspace used Docker's VFS driver, which copies the filesystem for ea
 The rootless Docker user namespace required remapping 338 high-numbered owner IDs in the Matplotlib archive. Some xarray exports had dangling hard links in the Conda package cache. We deferred links until their targets existed and omitted unresolved links only under `/opt/miniconda3/pkgs/`. The loader aborts if links elsewhere cannot be resolved. Neither the source files nor the generated evaluation scripts were edited for these retries.
 
 Two Django processes reported a cleanup error when Docker tried to list another container that had already exited. Both had already written their test logs and per-case reports. To check the results independently of that cleanup step, `tools/recheck_grades.py DIRECTORY` verifies the original diff, regenerates the evaluation script from the pinned instance, compares the saved script, and re-runs the SWE-bench grading function on the raw log. An incomplete or inconsistent report fails this check.
+
+All 11 saved reports matched the regraded logs and all applied patch bytes matched the frozen predictions. The three xarray runs each omitted 397 dangling cache entries. The upstream image digests and the import method for each submission are recorded alongside the results.

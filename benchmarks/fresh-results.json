@@ -1,0 +1,541 @@
+{
+  "harness": "swebench==4.1.0",
+  "platform": "linux/amd64",
+  "baseline": "a41ecf3",
+  "candidate": "df9ec4a6b2f7d24e405169e03514ef38d75fd83e",
+  "note": "All 26 earlier source tasks excluded from Verified. Lite excludes all Verified IDs and revisions. No reference solution used in prediction.",
+  "splits": {
+    "Verified": {
+      "localization": {
+        "tasks": 474,
+        "top1": 241,
+        "top3": 343,
+        "top5": 389,
+        "proposals": 8,
+        "proposed_file_hit": 5
+      },
+      "manifest_sha256": "7ca0bab4abf39d770ffddd1ee73b7656b1814074aa61d6a220b9a4776ddb6be8",
+      "dataset_revision": "c104f840cc67f8b6eec6f759ebc8b2693d585d4a",
+      "stats": {
+        "attempts": 474,
+        "patches": 8,
+        "completed": 8,
+        "resolved": 0
+      },
+      "graded": [
+        {
+          "instance_id": "django__django-13658",
+          "cohort": "fresh",
+          "rule": "constraint_presence",
+          "status": "unresolved",
+          "patch_sha256": "44b2cee39596a1fd20ca3e25b581763d8a10e20483c0af8eaf74220e8cf71555",
+          "tests": {
+            "FAIL_TO_PASS": {
+              "success": 0,
+              "failure": 1
+            },
+            "PASS_TO_PASS": {
+              "success": 181,
+              "failure": 0
+            },
+            "FAIL_TO_FAIL": {
+              "success": 0,
+              "failure": 0
+            },
+            "PASS_TO_FAIL": {
+              "success": 0,
+              "failure": 0
+            }
+          },
+          "test_log_sha256": "ac8a318a3fa0792e9fbd0e25896dbfb19cb053cb7a796d7af32f02931dedf5e5",
+          "path": "django/core/management/__init__.py",
+          "scope": "ManagementUtility.__init__",
+          "commit": "0773837e15bb632afffb6848a58c59a791008fa1",
+          "image": "swebench/sweb.eval.x86_64.django_1776_django-13658@sha256:14bd49881bd2989a3a3b4bfd003198521d220242d035d6864927e5cc409b2f86",
+          "transport": "image import"
+        },
+        {
+          "instance_id": "django__django-15503",
+          "cohort": "fresh",
+          "rule": "constraint_presence",
+          "status": "unresolved",
+          "patch_sha256": "cc40c28fa14bf82a1924da7e6b38b03728f8bd65279dda9443f46ee017091594",
+          "tests": {
+            "FAIL_TO_PASS": {
+              "success": 0,
+              "failure": 2
+            },
+            "PASS_TO_PASS": {
+              "success": 78,
+              "failure": 0
+            },
+            "FAIL_TO_FAIL": {
+              "success": 0,
+              "failure": 0
+            },
+            "PASS_TO_FAIL": {
+              "success": 0,
+              "failure": 0
+            }
+          },
+          "test_log_sha256": "35a84e452f68cfb7aaf7181151c1904b61ae193a13e2a09bda1d79b2406517eb",
+          "path": "django/db/models/base.py",
+          "scope": "Model.save",
+          "commit": "859a87d873ce7152af73ab851653b4e1c3ffea4c",
+          "image": "swebench/sweb.eval.x86_64.django_1776_django-15503@sha256:9bbfaa2555a462e4a1e0d0768bc8cb907b91326ff1539cd6e548db4fe64eec67",
+          "transport": "image import"
+        },
+        {
+          "instance_id": "django__django-15916",
+          "cohort": "fresh",
+          "rule": "constraint_presence",
+          "status": "unresolved",
+          "patch_sha256": "7dadd2a974689c280c8189b0d13714e22a7012db6280f245c4083e3b83e7ff6f",
+          "tests": {
+            "FAIL_TO_PASS": {
+              "success": 0,
+              "failure": 2
+            },
+            "PASS_TO_PASS": {
+              "success": 149,
+              "failure": 0
+            },
+            "FAIL_TO_FAIL": {
+              "success": 0,
+              "failure": 0
+            },
+            "PASS_TO_FAIL": {
+              "success": 0,
+              "failure": 0
+            }
+          },
+          "test_log_sha256": "bac319f6382f0ebe070ba9e949b744d91a9cec197426bcc9e1688c65f5df06e3",
+          "path": "django/forms/models.py",
+          "scope": "modelform_factory",
+          "commit": "88e67a54b7ed0210c11523a337b498aadb2f5187",
+          "image": "swebench/sweb.eval.x86_64.django_1776_django-15916@sha256:5ef0d4365a38dac6adb76f5f4ea100a32355b90bf24e9d64506ef9154ea5150e",
+          "transport": "streamed rootfs"
+        },
+        {
+          "instance_id": "matplotlib__matplotlib-26291",
+          "cohort": "fresh",
+          "rule": "constraint_presence",
+          "status": "unresolved",
+          "patch_sha256": "40af9511c59ea2a63154c35aaf99716fcac6fa09fef78c362af7ecbd7389939f",
+          "tests": {
+            "FAIL_TO_PASS": {
+              "success": 0,
+              "failure": 1
+            },
+            "PASS_TO_PASS": {
+              "success": 49,
+              "failure": 0
+            },
+            "FAIL_TO_FAIL": {
+              "success": 0,
+              "failure": 0
+            },
+            "PASS_TO_FAIL": {
+              "success": 0,
+              "failure": 0
+            }
+          },
+          "test_log_sha256": "95822802d34ca7ec7bdeba6bcc60d6e82dc4b4a203a5aefa8b028ab2fa9a28d1",
+          "path": "lib/matplotlib/backend_bases.py",
+          "scope": "FigureCanvasBase.print_figure",
+          "commit": "fa68f46289adf4a8a4bc7ba97ded8258ec9d079c",
+          "image": "swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-26291@sha256:9c568e99e8a534ba8b622af9c48a5c4c157c4f1003237b10ed8d0b82c4b771a5",
+          "transport": "streamed rootfs",
+          "remapped_owners": 338
+        },
+        {
+          "instance_id": "pydata__xarray-3305",
+          "cohort": "fresh",
+          "rule": "constraint_presence",
+          "status": "unresolved",
+          "patch_sha256": "7200b720a4c1e798c85d5220d1536fb21ed042930dc2ee778d359f567289b594",
+          "tests": {
+            "FAIL_TO_PASS": {
+              "success": 0,
+              "failure": 1
+            },
+            "PASS_TO_PASS": {
+              "success": 653,
+              "failure": 0
+            },
+            "FAIL_TO_FAIL": {
+              "success": 0,
+              "failure": 0
+            },
+            "PASS_TO_FAIL": {
+              "success": 0,
+              "failure": 0
+            }
+          },
+          "test_log_sha256": "ba1a5753e11a93329640b6a1fde387e857b9e3137f0cbb6fbe85c6498bc879a8",
+          "path": "xarray/core/dataset.py",
+          "scope": "Dataset.quantile",
+          "commit": "69c7e01e5167a3137c285cb50d1978252bb8bcbf",
+          "image": "swebench/sweb.eval.x86_64.pydata_1776_xarray-3305@sha256:0e234daddf9a42b85a77ba0436f3fcbad90759921c978b127dff90d55cba0f89",
+          "transport": "streamed rootfs",
+          "deferred_hardlinks": 397,
+          "unresolved_cache_links": 397
+        },
+        {
+          "instance_id": "pydata__xarray-6599",
+          "cohort": "fresh",
+          "rule": "constraint_presence",
+          "status": "unresolved",
+          "patch_sha256": "138107c1a3e5da4abb502c079ca765419034ad9dac7a8f76a04376ee2f05de55",
+          "tests": {
+            "FAIL_TO_PASS": {
+              "success": 0,
+              "failure": 1
+            },
+            "PASS_TO_PASS": {
+              "success": 38,
+              "failure": 226
+            },
+            "FAIL_TO_FAIL": {
+              "success": 0,
+              "failure": 0
+            },
+            "PASS_TO_FAIL": {
+              "success": 0,
+              "failure": 0
+            }
+          },
+          "test_log_sha256": "e7bff8a69bfde0728f348b55b79da1a378c102e613721427dfaa7f386211d8e6",
+          "path": "xarray/core/dataset.py",
+          "scope": "Dataset.copy",
+          "commit": "6bb2b855498b5c68d7cca8cceb710365d58e6048",
+          "image": "swebench/sweb.eval.x86_64.pydata_1776_xarray-6599@sha256:1fec461e419dff41dbdb4aa46d8164af3669a7118948c453b80e46861db499d9",
+          "transport": "streamed rootfs",
+          "deferred_hardlinks": 397,
+          "unresolved_cache_links": 397
+        },
+        {
+          "instance_id": "pydata__xarray-6938",
+          "cohort": "fresh",
+          "rule": "constraint_presence",
+          "status": "unresolved",
+          "patch_sha256": "a3ac8075b6399d03d5f18a45462d95b17ba182403795ae990e813da5edb903af",
+          "tests": {
+            "FAIL_TO_PASS": {
+              "success": 0,
+              "failure": 1
+            },
+            "PASS_TO_PASS": {
+              "success": 430,
+              "failure": 0
+            },
+            "FAIL_TO_FAIL": {
+              "success": 0,
+              "failure": 0
+            },
+            "PASS_TO_FAIL": {
+              "success": 0,
+              "failure": 0
+            }
+          },
+          "test_log_sha256": "4462a2e15b1a5d4f77b806e592f6b7389651e8fe377333722952b3f0dfcca9f5",
+          "path": "xarray/core/dataset.py",
+          "scope": "Dataset.copy",
+          "commit": "c4e40d991c28be51de9ac560ce895ac7f9b14924",
+          "image": "swebench/sweb.eval.x86_64.pydata_1776_xarray-6938@sha256:672985f42845cd0b9c53819e1c74c6caa4959d8bf9470587d47fea8115f80dff",
+          "transport": "streamed rootfs",
+          "deferred_hardlinks": 397,
+          "unresolved_cache_links": 397
+        },
+        {
+          "instance_id": "sympy__sympy-14711",
+          "cohort": "fresh",
+          "rule": "constraint_comparison",
+          "status": "unresolved",
+          "patch_sha256": "7ab324f01fc933ab1bc8fcaa03280c0756710cfb10c9d397424a58329c8cf02c",
+          "tests": {
+            "FAIL_TO_PASS": {
+              "success": 0,
+              "failure": 1
+            },
+            "PASS_TO_PASS": {
+              "success": 1,
+              "failure": 1
+            },
+            "FAIL_TO_FAIL": {
+              "success": 0,
+              "failure": 0
+            },
+            "PASS_TO_FAIL": {
+              "success": 0,
+              "failure": 0
+            }
+          },
+          "test_log_sha256": "e02be49dd68de0124ac44be41f361a2f62211655f02d7a696a69c09067983908",
+          "path": "sympy/physics/vector/vector.py",
+          "scope": "Vector.__eq__",
+          "commit": "c6753448b5c34f95e250105d76709fe4d349ca1f",
+          "image": "swebench/sweb.eval.x86_64.sympy_1776_sympy-14711@sha256:db09c7341f3cbf583f2d08dbf56f25673911c1b8d42599c19519411242fa9035",
+          "transport": "streamed rootfs"
+        }
+      ],
+      "cohort": "fresh",
+      "paired": 474,
+      "baseline": {
+        "no_supported_edit": 474
+      },
+      "candidate": {
+        "no_supported_edit": 464,
+        "ambiguous": 2,
+        "constraint_presence": 7,
+        "constraint_comparison": 1
+      },
+      "prediction_hashes": [
+        "86ccf640251d9cd93c981ee38200e3d23f03dbe660dd94981b6adf064b10d165",
+        "4256850f21529ebd7807a6e28777f00834f7148b3c589d887eb738e0e448bd82"
+      ],
+      "controls": [
+        {
+          "instance_id": "django__django-13658",
+          "rule": "constraint_presence",
+          "cue": "0",
+          "same_patch_on_single_file": true,
+          "abstained_without_issue": true,
+          "abstained_after_change": true,
+          "occurrences": 4,
+          "same_patch_after_mask": true
+        },
+        {
+          "instance_id": "django__django-15503",
+          "rule": "constraint_presence",
+          "cue": "0",
+          "same_patch_on_single_file": true,
+          "abstained_without_issue": true,
+          "abstained_after_change": true,
+          "occurrences": 3,
+          "same_patch_after_mask": false
+        },
+        {
+          "instance_id": "django__django-15916",
+          "rule": "constraint_presence",
+          "cue": "blank",
+          "same_patch_on_single_file": true,
+          "abstained_without_issue": true,
+          "abstained_after_change": true,
+          "occurrences": 1,
+          "same_patch_after_mask": false
+        },
+        {
+          "instance_id": "matplotlib__matplotlib-26291",
+          "rule": "constraint_presence",
+          "cue": "0",
+          "same_patch_on_single_file": true,
+          "abstained_without_issue": true,
+          "abstained_after_change": true,
+          "occurrences": 3,
+          "same_patch_after_mask": true
+        },
+        {
+          "instance_id": "pydata__xarray-3305",
+          "rule": "constraint_presence",
+          "cue": "0",
+          "same_patch_on_single_file": true,
+          "abstained_without_issue": true,
+          "abstained_after_change": true,
+          "occurrences": 19,
+          "same_patch_after_mask": false
+        },
+        {
+          "instance_id": "pydata__xarray-6599",
+          "rule": "constraint_presence",
+          "cue": "0",
+          "same_patch_on_single_file": true,
+          "abstained_without_issue": true,
+          "abstained_after_change": true,
+          "occurrences": 15,
+          "same_patch_after_mask": false
+        },
+        {
+          "instance_id": "pydata__xarray-6938",
+          "rule": "constraint_presence",
+          "cue": "0",
+          "same_patch_on_single_file": true,
+          "abstained_without_issue": true,
+          "abstained_after_change": true,
+          "occurrences": 8,
+          "same_patch_after_mask": false
+        },
+        {
+          "instance_id": "sympy__sympy-14711",
+          "rule": "constraint_comparison",
+          "cue": "==",
+          "same_patch_on_single_file": true,
+          "abstained_without_issue": true,
+          "abstained_after_change": true,
+          "occurrences": 1,
+          "same_patch_after_mask": false
+        }
+      ]
+    },
+    "Lite": {
+      "localization": {
+        "tasks": 200,
+        "top1": 99,
+        "top3": 135,
+        "top5": 149,
+        "proposals": 3,
+        "proposed_file_hit": 0
+      },
+      "manifest_sha256": "233c5e9951a56354b34f497e4e66572a12fc626cc3b6c9b79dd57fcbb117a88b",
+      "dataset_revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+      "stats": {
+        "attempts": 200,
+        "patches": 3,
+        "completed": 3,
+        "resolved": 0
+      },
+      "graded": [
+        {
+          "instance_id": "django__django-13321",
+          "cohort": "lite",
+          "rule": "constraint_fallback",
+          "status": "unresolved",
+          "patch_sha256": "9723bdd3d76db31621525fa197d5d2b30db1f52b777533aea08498253fbaded4",
+          "tests": {
+            "FAIL_TO_PASS": {
+              "success": 337,
+              "failure": 18
+            },
+            "PASS_TO_PASS": {
+              "success": 0,
+              "failure": 0
+            },
+            "FAIL_TO_FAIL": {
+              "success": 0,
+              "failure": 0
+            },
+            "PASS_TO_FAIL": {
+              "success": 0,
+              "failure": 0
+            }
+          },
+          "test_log_sha256": "c1ba56fb8ba21d61ade8edb86b6d52894202731f60385cbac7d2f7089b45b3f3",
+          "path": "django/contrib/auth/__init__.py",
+          "scope": "get_user",
+          "commit": "35b03788b0607c1f8d2b64e4fa9e1669b0907ea4",
+          "image": "swebench/sweb.eval.x86_64.django_1776_django-13321@sha256:fb8127077b7bdf03ac0148c52c22afda8a3090f253b0b3cad00a5f135773bc57",
+          "transport": "streamed rootfs"
+        },
+        {
+          "instance_id": "pytest-dev__pytest-7168",
+          "cohort": "lite",
+          "rule": "constraint_presence",
+          "status": "unresolved",
+          "patch_sha256": "d7c1c215c674e9e88dca5e4e6acce9e83054bef2746039aad94878b74516f8a3",
+          "tests": {
+            "FAIL_TO_PASS": {
+              "success": 0,
+              "failure": 11
+            },
+            "PASS_TO_PASS": {
+              "success": 0,
+              "failure": 0
+            },
+            "FAIL_TO_FAIL": {
+              "success": 0,
+              "failure": 0
+            },
+            "PASS_TO_FAIL": {
+              "success": 0,
+              "failure": 0
+            }
+          },
+          "test_log_sha256": "596393c74c4217294247c1cec263e1a6a85eb6708de98067af0ce9c83ca031f9",
+          "path": "src/_pytest/_code/code.py",
+          "scope": "FormattedExcinfo.repr_traceback_entry",
+          "commit": "4787fd64a4ca0dba5528b5651bddd254102fe9f3",
+          "image": "swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-7168@sha256:366912c016c578c45662a842d305fbd94ab8e7b5ccc6328fab388d4e7dda66d8",
+          "transport": "streamed rootfs"
+        },
+        {
+          "instance_id": "sympy__sympy-21171",
+          "cohort": "lite",
+          "rule": "constraint_presence",
+          "status": "unresolved",
+          "patch_sha256": "79fac99b2d6f2a51e152cfffb2fb247ceebb19d2e898c3f89b0a0ba61bc71844",
+          "tests": {
+            "FAIL_TO_PASS": {
+              "success": 0,
+              "failure": 1
+            },
+            "PASS_TO_PASS": {
+              "success": 152,
+              "failure": 0
+            },
+            "FAIL_TO_FAIL": {
+              "success": 0,
+              "failure": 0
+            },
+            "PASS_TO_FAIL": {
+              "success": 0,
+              "failure": 0
+            }
+          },
+          "test_log_sha256": "cb2ce6145d1f00d2b1f7edb135479c3f044926e8ee2eebfdd218cd7d55161df3",
+          "path": "sympy/physics/continuum_mechanics/beam.py",
+          "scope": "Beam.apply_load",
+          "commit": "aa22709cb7df2d7503803d4b2c0baa7aa21440b6",
+          "image": "swebench/sweb.eval.x86_64.sympy_1776_sympy-21171@sha256:866a83aa2c363d38a8b548a7f88862585c9535bbe5fb2d7887907ca5d06918aa",
+          "transport": "streamed rootfs"
+        }
+      ],
+      "cohort": "lite",
+      "paired": 200,
+      "baseline": {
+        "no_supported_edit": 200
+      },
+      "candidate": {
+        "no_supported_edit": 193,
+        "ambiguous": 4,
+        "constraint_fallback": 1,
+        "constraint_presence": 2
+      },
+      "prediction_hashes": [
+        "0799ccfa4e9298a565b9e495ffac14b15db379fa785830514402c6a35d93b9d7",
+        "f139f6ab3293f47ba3a82c3e20fc785ff454262b7b10efc81922a2781d2a214d"
+      ],
+      "controls": [
+        {
+          "instance_id": "django__django-13321",
+          "rule": "constraint_fallback",
+          "cue": "AttributeError",
+          "same_patch_on_single_file": true,
+          "abstained_without_issue": true,
+          "abstained_after_change": true,
+          "occurrences": 1,
+          "same_patch_after_mask": false
+        },
+        {
+          "instance_id": "pytest-dev__pytest-7168",
+          "rule": "constraint_presence",
+          "cue": "0",
+          "same_patch_on_single_file": true,
+          "abstained_without_issue": true,
+          "abstained_after_change": true,
+          "occurrences": 7,
+          "same_patch_after_mask": false
+        },
+        {
+          "instance_id": "sympy__sympy-21171",
+          "rule": "constraint_presence",
+          "cue": "0",
+          "same_patch_on_single_file": true,
+          "abstained_without_issue": true,
+          "abstained_after_change": true,
+          "occurrences": 3,
+          "same_patch_after_mask": true
+        }
+      ]
+    }
+  }
+}
