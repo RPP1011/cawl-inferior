@@ -16,6 +16,8 @@ on our [BBH, bAbI, SCAN, SICK, PAWS and HumanEval tests](docs/evaluation.md), it
 
 [Trace how Cawl reads Python and proposes patches on SWE-bench Verified](docs/source-traces.md).
 
+[Ask questions over Simple English Wikipedia](docs/wikipedia.md) and [follow cited facts across articles](docs/wiki-facts.md).
+
 [Keep a shared world across turns](docs/world.md) and [review the image and story benchmarks](docs/world-evaluation.md).
 
 [Ask questions about a scene](docs/spatial.md) or [trace a routing decision and replay the Terminal-Bench pilot](docs/diagnostics.md).
