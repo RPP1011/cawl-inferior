@@ -20,6 +20,8 @@ on our [BBH, bAbI, SCAN, SICK, PAWS and HumanEval tests](docs/evaluation.md), it
 
 [See how Cawl reached 89/164 HumanEval and 84/164 HumanEval+ passes, including transfer checks](docs/humaneval-growth.md).
 
+[Inspect why the HumanEval gains transferred poorly to MBPP+](docs/transfer-diagnosis.md).
+
 [Compute over a shared world and learn from feedback](docs/world-programs.md) or [review SWE-bench Verified and cross-modal results](docs/coherent-evaluation.md).
 
 [Trace how Cawl reads Python and proposes patches on SWE-bench Verified](docs/source-traces.md).
