@@ -18,6 +18,7 @@ class PhraseTests(unittest.TestCase):
         result = self.inspect('Is the running average less than or equal to the rolling maximum?')
         self.assertEqual(result['unknown'],[])
         self.assertEqual(result['answer'],['running average','less than or equal to'])
+        self.assertEqual(result['answer'],result['unknown_combinations'])
         first,second,last = result['phrases']
         self.assertEqual(first['fragments'],'average')
         self.assertEqual(second['fragments'],'less than | equal')
@@ -25,6 +26,22 @@ class PhraseTests(unittest.TestCase):
         self.assertEqual(self.s.submit({'text':'Select phrase from phrase_coverage where status = unknown'})['answer'],
                          result['answer'])
         self.assertEqual(self.inspect('Is the running total below zero?')['answer'],[])
+
+    def test_compound_boundary_does_not_teach_comparison(self):
+        r = self.inspect('Values greater than or equal to a glinting pebble.')
+        self.assertEqual(r['answer'],['greater than or equal to','glinting pebble'])
+        self.assertEqual(r['unknown_combinations'],['greater than or equal to'])
+        self.assertEqual(self.inspect('Greater than zero')['phrases'][0]['reading'],'positive')
+
+    def test_parameter_and_measurement_are_part_of_the_clause(self):
+        r = self.s.submit({'text':'''def analyze(xs, n):
+            """Sum values with fewer than three digits from the last n entries.
+            analyze([300, 9, 12], 2) == 21
+            """'''})
+        e = r['trace']['encoding']
+        self.assertEqual([(p['phrase'],p['operation']) for p in e['phrases'] if p['status']=='matched'],
+                         [('sum','reduce sum'),('fewer than three digits','test digits < 3'),
+                          ('last n','scope last')])
 
     def test_longest_reading_and_boundaries(self):
         r = self.inspect('Number of times. High water mark. High, water mark. High water mark.')

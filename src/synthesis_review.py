@@ -170,7 +170,7 @@ class Review:
         matched = bool(self.checks and '0' not in self.checks)
         report = inspect(planner.world,text,search.params,readings=readings,flow=self.flow,
                          matched=matched,path=path)
-        report.update(phrase_report(planner.world,text,search.params,flow=self.flow,
+        report.update(phrase_report(planner.world,text,search.params,unknown_words=report['unknown'],flow=self.flow,
                                     matched=matched,attempted='readings' in self.encoding))
         coverage = report.pop('rows')
         intent = {k:v for k,v in self.encoding.items() if k!='readings'}

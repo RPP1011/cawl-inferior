@@ -104,7 +104,7 @@ def request(world,text,*,by_phrase=False):
     if not isinstance(text,str) or not text.strip() or len(text)>3000:
         raise ValueError('Provide a nonempty instruction of at most 3000 characters.')
     report = inspect(world,text)
-    report.update(phrase_report(world,text))
+    report.update(phrase_report(world,text,unknown_words=report['unknown']))
     tables = {name:Table.observe(name,records,'program vocabulary')
               for name,records in (('word_coverage',report.pop('rows')),
                                    ('phrase_coverage',report['phrases']))}
