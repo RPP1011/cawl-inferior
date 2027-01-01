@@ -271,5 +271,10 @@ def start(session, text, *, discover=False):
     relations=links.rows if links else ()
     if discover:
         trace["observed_relations"]=len(relations)
+        if links and any(row["collection"]=="raw_relations" and (row["truncated"] or row["skipped_lines"])
+                         for row in session.world.tables["raw_summary"].rows):
+            # An unseen match can turn an apparent winner into a tie.
+            trace["inference_skipped"]="Incomplete observation"
+            relations=()
     session.file_job = run(text, trace, prepared, relations), trace, [], prepared[1] if prepared else None
     return advance(session)

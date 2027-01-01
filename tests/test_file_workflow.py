@@ -68,6 +68,19 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("stock",result["trace"]["inferred_input"]["evidence"])
         self.assertEqual(json.loads((self.root/"out.json").read_text())[1]["stock"],8)
 
+    def test_clipped_evidence_cannot_decide_between_two_inputs(self):
+        content="city,stock\nLima,3\nParis,8\n"
+        for name in ("first.csv","last.csv"):
+            (self.root/name).write_text(content)
+        for text in ("x"*1025,"\n".join("/app/ref"+str(i)+".bin" for i in range(300))):
+            files={"/app/first.csv":content,"/app/other.txt":text,"/app/last.csv":content}
+            self.session.submit({"world":{"raw":{"files":files}}})
+            result=self.perform("Convert the CSV with stock to JSON and save to out.json",discover=True)
+            self.assertEqual(result["trace"]["inference_skipped"],"Incomplete observation")
+            self.assertNotIn("inferred_input",result["trace"])
+            self.assertEqual(result["status"],"stopped")
+            self.assertFalse((self.root/"out.json").exists())
+
     def test_batches_dates_and_distractors(self):
         folder = self.root/"inbox"
         folder.mkdir()
