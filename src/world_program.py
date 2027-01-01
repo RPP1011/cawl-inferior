@@ -152,6 +152,11 @@ class Execution:
             self.add("filter", "records", predicate=list(condition))
             rows = tuple(row for row in rows if self.matches(row, condition))
             self.nodes[-1]["observed"] = len(rows)
+        if table.origin.startswith("python/") and plan.op == "select":
+            # Preserve row order and repeated values. The scan evidence also includes
+            # rejected rows, so it cannot tell a caller which lines actually matched.
+            locations = {id(row): proof[0] for row, proof in zip(table.rows, table.proof)}
+            self.nodes[-1]["matched"] = [locations[id(row)] for row in rows]
         values = rows
         if plan.column:
             self.add("project", "values", field=plan.column)

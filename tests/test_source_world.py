@@ -42,6 +42,13 @@ class SourceTests(unittest.TestCase):
         w({"path":"x.py","text":"raise RuntimeError('never executed')"})
         self.assertEqual(self.s.submit({"text":"Count symbols"})["answer"],0)
 
+    def test_select_separates_scan_from_matched_locations(self):
+        result = self.s.submit({"text":"Select name in parameters where required = false"})
+        self.assertEqual(result["graph"][0]["observed"], 3)
+        self.assertEqual(len(result["evidence"]), 3)
+        self.assertEqual(result["graph"][1]["matched"],
+                         ["/source/demo/bag.py#L2:18", "/source/demo/bag.py#L2:26"])
+
     def test_scope_separation_and_utf8(self):
         source = Source("demo.py","def f():\n    é = 3; value = g(é)\n    def inner():\n        h()\n")
         code = source.one("f").body[1].value
@@ -57,9 +64,12 @@ class SourceTests(unittest.TestCase):
         self.assertIn("if not label:", out["answer"])
         self.assertEqual(self.s.submit({"text":"Count repairs"})["answer"], 1)
         self.assertIn("Tag.__init__", out["trace"]["scope"])
-        for bad in [dict(files, **{"other.py":files["tags.py"]}),
-                    {"tags.py":files["tags.py"].replace("label","token")}]:
-            self.assertIsNone(self.s.submit({"repair":{"issue":issue,"files":bad}})["answer"])
+        for bad, count in [(dict(files, **{"other.py":files["tags.py"]}), 2),
+                           ({"tags.py":files["tags.py"].replace("label","token")}, 0)]:
+            result = self.s.submit({"repair":{"issue":issue,"files":bad}})
+            self.assertIsNone(result["answer"])
+            self.assertEqual(result["trace"]["rules"]["guard"]["proposals"], count)
+            self.assertEqual(result["trace"]["candidates"], count)
             self.assertIsNone(self.s.submit({"text":"Count repairs"})["answer"])
 
     def repair(self, issue, body):
@@ -75,7 +85,10 @@ class Child(Parent):
         super().__init__(config=config)
 '''
         issue = "Child got an unexpected keyword argument 'verbose'"
-        patch = self.repair(issue,body)
+        out = self.s.submit({"repair":{"issue":issue,"files":{"library.py":body}}})
+        patch = out["answer"]
+        self.assertEqual(out["trace"]["bindings"]["keyword"], "verbose")
+        self.assertEqual(out["trace"]["queries"][1]["matches"][0]["value"], 2)
         self.assertIn("+    def __init__(self, config, verbose=False)",patch)
         self.assertIn("config=config, verbose=verbose",patch)
         self.assertIsNone(self.repair(issue,body.replace("verbose=False","verbose")))
@@ -109,7 +122,14 @@ class Reader:
         self.cache.reset()
 '''
         issue = "clear() should use the same list of items."
-        patch = self.repair(issue,body)
+        out = self.s.submit({"repair":{"issue":issue, "files":{"library.py":body}}})
+        patch = out["answer"]
+        trace = out["trace"]
+        self.assertEqual([q["matches"] for q in trace["queries"]],
+                         [[{"at":"/source/library.py#L6:8", "value":6}],
+                          [{"at":"/source/library.py#L3:8", "value":3}]])
+        self.assertEqual(trace["changes"], self.s.submit({"world":{"collection":"repairs"}})["rows"])
+        json.dumps(out)
         self.assertIn("+        self.items.clear()",patch)
         self.assertIn("+        self.cache.clear()",patch)
         self.assertNotIn("-        self.items = []",patch)

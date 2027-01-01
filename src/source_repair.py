@@ -14,15 +14,21 @@ class Site:
         self.fn = source.one(scope)
         self.state = world.stage(tables=source.tables(scope))
         self.proof = set()
+        self.queries = []
 
     def find(self, relation, field, **conditions):
         plan = {"from":relation, "op":"select", "field":field,
                 "where":[[k,"=",v] for k,v in dict(scope=self.scope, **conditions).items()]}
         result = self.state.compute(plan)
         self.proof.update(result["evidence"])
+        graph = result["graph"]
+        locations = next((node["matched"] for node in graph if "matched" in node), [])
+        self.queries.append(dict(plan=plan, status=result["status"], scanned=graph[0]["observed"],
+                                 matches=[dict(at=at, value=value) for at, value in
+                                          zip(locations, result["answer"] or [])]))
         return result["answer"] or []
 
-    def proposal(self, rule, changes):
+    def proposal(self, rule, changes, **bindings):
         """Use byte spans in descending order. Reparse and compile, never execute."""
         raw = self.source.raw
         limit = len(raw)+1
@@ -44,7 +50,8 @@ class Site:
             return None
         self.state.tables["repairs"] = Table.observe("repairs", rows, "proposal/"+self.source.path)
         return self.state, patch, dict(route=rule, path=self.source.path, scope=self.scope,
-                                       evidence=sorted(self.proof), edits=len(rows))
+                                       evidence=sorted(self.proof), edits=len(rows), changes=rows,
+                                       queries=self.queries, bindings=bindings)
 
 
 def mentions(problem, name):
@@ -85,9 +92,7 @@ def guard(world, source, problem):
             continue
         message = f"'{param}' may not be empty."
         code = f"{indent}if not {param}:\n{indent}    raise ValueError({message!r})\n\n"
-        yield site.proposal("nonempty_argument", [(start, start, code)])
-
-
+        yield site.proposal("nonempty_argument", [(start, start, code)], target=target, argument=param)
 
 
 def propose(session, problem, files):
@@ -101,24 +106,31 @@ def propose(session, problem, files):
     world = session.world.stage(tables=tables)
     ranked = world.compute({"from":"sources","op":"select","field":"path"})["answer"][:5]
     options = {}
+    counts = {rule.__name__:dict(files=0, proposals=0, errors=0) for rule in RULES}
+    log = dict(ranked=ranked, ranking=rows[:5], rules=counts, skipped=[])
     for path in ranked:
         try:
             source = Source(path, files[path])
         except (ValueError, RecursionError):
+            log["skipped"].append(path)
             continue
         for rule in RULES:
+            count = counts[rule.__name__]
+            count["files"] += 1
             try:
                 for result in rule(world, source, problem):
                     if result:
+                        count["proposals"] += 1
                         options[result[1]] = result
             except (SyntaxError, ValueError, RecursionError):
+                count["errors"] += 1
                 continue
+    log["candidates"] = len(options)
     if len(options) != 1:
         session.world = world
-        return "", dict(ranked=ranked, route="ambiguous" if options else "no_supported_edit",
-                        candidates=len(options))
+        return "", dict(log, route="ambiguous" if options else "no_supported_edit")
     session.world, patch, trace = next(iter(options.values()))
-    return patch, dict(ranked=ranked, **trace)
+    return patch, dict(log, **trace)
 
 
 def forward(world, source, problem):
@@ -154,6 +166,7 @@ def forward(world, source, problem):
         if not parent_site.find("parameters", "line", name=key, required=False):
             continue
         site.proof.update(parent_site.proof)
+        site.queries.extend(parent_site.queries)
         calls = [n for n in body_nodes(fn) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
                  and n.func.attr == method and isinstance(n.func.value, ast.Call)
                  and isinstance(n.func.value.func, ast.Name) and n.func.value.func.id == "super"
@@ -166,7 +179,8 @@ def forward(world, source, problem):
         a = max(source.span(p)[1] for p in params)
         b = source.span(call.keywords[-1])[1] if call.keywords else source.span(call)[1]-1
         yield site.proposal("forward_keyword", [(a,a,f", {key}={ast.unparse(default)}"),
-                                               (b,b,(", " if call.keywords else "")+f"{key}={key}")])
+                                               (b,b,(", " if call.keywords else "")+f"{key}={key}")],
+                            parent=base, keyword=key, default=ast.unparse(default))
 
 
 def copy_branch(node):
@@ -209,7 +223,9 @@ def mirror(world, source, problem):
                     continue
                 if bad[2].lineno not in site.find("assignments", "line", expression="Constant"):
                     continue
-                yield site.proposal("mirror_operand", [(*source.span(value), bad[1])])
+                yield site.proposal("mirror_operand", [(*source.span(value), bad[1])],
+                                    copied=good[1], copied_line=good[2].lineno,
+                                    missing=bad[1], constant=value.value)
 
 
 def preserve_alias(world, source, problem):
@@ -247,6 +263,7 @@ def preserve_alias(world, source, problem):
                 if not target_site.find("assignments","line",target=ast.unparse(reset.targets[0]),value="[]"):
                     continue
                 target_site.proof.update(site.proof)
+                target_site.queries = site.queries + target_site.queries
                 a,b = source.span(target)
                 u,v = source.span(reset)
                 header = source.raw[a:u].replace(b"def "+name.encode()+b"(",b"def "+fn.name.encode()+b"(",1)
@@ -255,7 +272,8 @@ def preserve_alias(world, source, problem):
                 new = ("\n\n"+" "*target.col_offset+header.decode()
                        +ast.unparse(reset.targets[0])+".clear()"+source.raw[v:b].decode())
                 end = source.span(call.func)[1]
-                yield target_site.proposal("preserve_alias", [(b,b,new),(end-len(name),end,fn.name)])
+                yield target_site.proposal("preserve_alias", [(b,b,new),(end-len(name),end,fn.name)],
+                                           caller=scope, target=ast.unparse(reset.targets[0]))
 
 
 LITERAL = r"""(?:True|False|None|-?\d+(?:\.\d+)?|'[\w.-]{0,40}'|"[\w.-]{0,40}")"""
@@ -283,7 +301,7 @@ def update_default(world, source, problem):
                 continue
             site = Site(world,source,scope)
             if site.find("parameters","line",name=name,required=False):
-                yield site.proposal("literal_default", [(*source.span(default),repr(new))])
+                yield site.proposal("literal_default", [(*source.span(default),repr(new))], argument=name)
 
 
 def suggested(world, source, problem):
@@ -332,7 +350,7 @@ def suggested(world, source, problem):
                 yield "exit",type(n).__name__
     if list(effects(source.tree)) != list(effects(changed.tree)) or ast.dump(fn)==ast.dump(other):
         return
-    yield site.proposal("issue_suggestion", [(start,end,new)])
+    yield site.proposal("issue_suggestion", [(start,end,new)], provided_by_issue=True)
 
 
 RULES = [guard, forward, mirror, preserve_alias, update_default, suggested]
