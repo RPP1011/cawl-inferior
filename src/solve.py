@@ -18,7 +18,11 @@ import world_data
 
 
 class Session:
-    def __init__(self):
+    def __init__(self, *, plan_db=None):
+        self.plan_store = None
+        if plan_db is not None:
+            from plan_store import PlanStore
+            self.plan_store = PlanStore(plan_db)
         self._reset()
 
     def _reset(self):
@@ -28,6 +32,8 @@ class Session:
         self.file_job = None
         self.scene_command = None
         self.world = shared_world.SharedWorld()
+        if self.plan_store:
+            self.world.plans = self.plan_store.load()
 
     @property
     def notebook(self):
@@ -152,7 +158,10 @@ class Session:
         if d.get('reset'):return dict(reset=True)
         raise ValueError("Use text, examples + rows, or question + options.")
 if __name__=='__main__':
-    session=Session()
+    import argparse
+    parser=argparse.ArgumentParser(description="Run a Cawl JSON Lines session.")
+    parser.add_argument("--plans",help="Dedicated local SQLite file for named plans across sessions.")
+    session=Session(plan_db=parser.parse_args().plans)
     for line in sys.stdin:
         try:output=session.submit(json.loads(line))
         except (ValueError,KeyError,AttributeError,TypeError,IndexError,ArithmeticError,RecursionError) as e:output=dict(error=str(e))

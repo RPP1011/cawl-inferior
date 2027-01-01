@@ -89,6 +89,10 @@ class SharedWorld(Grounding):
         """Use existing evidence for short questions. Ordinary chat stays stateless here."""
         if not isinstance(text, str) or not 1 <= len(text) <= 1200:
             return None
+        if self.plans:
+            from plan_progress import progress_question
+            if reply := progress_question(self,text):
+                return reply
         try:
             plan = parse_question(text)
         except ValueError:

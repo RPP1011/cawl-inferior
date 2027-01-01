@@ -1,5 +1,6 @@
 """Track named plans separately from simulations. Never initiate an external effect."""
 from copy import deepcopy
+import re
 import secrets
 
 from procedure_plan import Action, plan
@@ -104,6 +105,33 @@ def describe(world,name,run,history=False):
     if history:
         result["events"]=run["events"]
     return deepcopy(result)
+
+
+def progress_question(world,text):
+    """Read-only dialogue. Ambiguous questions never choose a plan on the user's behalf."""
+    m=re.fullmatch(r"(?:where did we leave off|what(?:'s| is) next|what remains|"
+                   r"what(?:'s| is) (?:the )?progress|show (?:me )?(?:the )?progress)"
+                   r"(?: (?:for|on|in) (?:plan )?([a-z]\w{0,47}))?\??",text.strip(),re.I)
+    if not m:
+        return
+    name=m[1].lower() if m[1] else None
+    if not name and len(world.plans)==1:
+        name=next(iter(world.plans))
+    if name not in world.plans:
+        return dict(source="plan",status="clarify",answer="Choose a plan by name.",
+                    plans=sorted(world.plans))
+    result=describe(world,name,world.plans[name])
+    status,action=result["status"],result["current"]
+    answer=f"{name} has {result['done']} of {result['total']} steps complete."
+    if status=="ready":
+        answer+=f" Next up is {action}."
+    elif status=="running":
+        answer+=f" {action} is in progress."
+    elif status=="blocked":
+        answer+=f" {action or 'The goal'} is waiting for "+", ".join(result["missing"])+"."
+    elif status!="complete":
+        answer+=f" Current status is {status}."
+    return dict(result,answer=answer)
 
 
 def projection(world,collection):
@@ -218,5 +246,7 @@ def request(session,data):
     run["events"].append(dict(event,version=run["version"]))
     world.plans[name]=run
     reply=describe(world,name,run)
+    if session.plan_store:
+        session.plan_store.write(name,run)
     session.world=world
     return reply
