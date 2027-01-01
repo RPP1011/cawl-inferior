@@ -1,9 +1,10 @@
 """Session-local bindings between a visual scene and Cawl's event interpreter."""
-from copy import deepcopy
+from copy import copy, deepcopy
 import re
 
 import language
 import map_queries
+import world_data
 from scene import Frame, World, key
 from spatial import Grounding, _name
 
@@ -34,7 +35,30 @@ class SharedWorld(Grounding):
         self.facts = facts
         self.story = World()
         self.legend = {}
+        self.revision = 0
+        self.tables = {}
+        self.programs = {}
+        self.last = None
         self._interpret()
+
+    def stage(self, *, scene=None, facts=None, tables=None):
+        """Construct a new revision only after validation. Stored records are immutable by convention."""
+        state = (copy(self) if scene is None and facts is None else
+                 SharedWorld(self.scene if scene is None else scene,
+                             self.facts if facts is None else facts))
+        state.steps = []
+        state.revision = self.revision + 1
+        state.programs = self.programs.copy()
+        state.tables = self.tables.copy()
+        state.last = None
+        for name, table in (tables or {}).items():
+            if table is None:
+                state.tables.pop(name, None)
+            else:
+                state.tables[name] = table
+        if len(state.tables.keys() - world_data.RESERVED) > world_data.MAX_TABLES:
+            raise ValueError("Too many named collections.")
+        return state
 
     def _interpret(self):
         lines, paths = [], []
@@ -175,6 +199,8 @@ class SharedWorld(Grounding):
 
     def snapshot(self):
         return dict(source="world", origin=self.origin, facts=self.facts,
+                    revision=self.revision, collections=world_data.collections(self),
+                    programs=deepcopy(self.programs), last=deepcopy(self.last),
                     objects=deepcopy(list(self.objects.values())),
                     bindings={name: self.bindings[name][0] if name in self.bindings else None
                               for name in self.legend}, state=self.story.snapshot())
@@ -185,8 +211,9 @@ def request(session, data):
     from spatial import inspect_asset
 
     if not isinstance(data, dict) or not data or data.keys() - {
-            "clear", "scene", "facts", "question", "run", "start", "inspect", "options"}:
-        raise ValueError("Use world with scene, facts, question, run, inspect or clear.")
+            "clear", "scene", "facts", "question", "run", "start", "inspect", "options",
+            "observe", "collection"}:
+        raise ValueError("Unsupported world request.")
     if ("run" in data and "question" in data) or ("start" in data and "run" not in data):
         raise ValueError("Use a question or a learned command with an optional start.")
     for field in ("clear", "inspect"):
@@ -200,8 +227,8 @@ def request(session, data):
         if "question" not in command or not isinstance(options, list) or not 2 <= len(options) <= 36:
             raise ValueError("Supply 2 to 36 choices with a question.")
         command["options"] = tuple(_name(o) for o in options)
-    if command and data.get("inspect"):
-        raise ValueError("Use inspect separately from a question.")
+    if sum((bool(command), "inspect" in data, "collection" in data)) > 1:
+        raise ValueError("Use one world query at a time.")
     old = SharedWorld() if data.get("clear") else session.world
     facts = old.facts + (clauses(data["facts"]) if "facts" in data else ())
     scene = data.get("scene", old.scene)
@@ -209,12 +236,23 @@ def request(session, data):
         return inspect_asset(session, scene, {"world": deepcopy(data)})
     if not isinstance(scene, dict):
         raise ValueError("Expected scene geometry or an asset ID.")
-    state = SharedWorld(scene, facts) if "scene" in data or "facts" in data else old
+    tables = {}
+    if "observe" in data:
+        observations = data["observe"]
+        if not isinstance(observations, dict) or not 1 <= len(observations) <= world_data.MAX_TABLES:
+            raise ValueError("Observe a mapping from names to record lists.")
+        for name, rows in observations.items():
+            tables[world_data.user_name(name)] = world_data.Table.observe(name, rows, "user")
+    state = old.stage(scene=data.get("scene"), facts=facts if "facts" in data else None,
+                      tables=tables) if "scene" in data or "facts" in data or tables else old
     if command:
         response = state.respond(session.notebook, **command)
+    elif "collection" in data:
+        response = world_data.inspect_table(state, data["collection"])
     elif data.get("inspect"):
         response = state.snapshot()
     else:
-        response = dict(source="world", updated=True, facts=len(facts), objects=len(state.objects))
+        response = dict(source="world", updated=True, facts=len(facts), objects=len(state.objects),
+                        revision=state.revision)
     session.world = state
     return response

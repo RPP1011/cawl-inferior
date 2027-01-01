@@ -1,0 +1,115 @@
+"""Typed observations and live views of the current scene and event model."""
+from copy import deepcopy
+from dataclasses import dataclass
+import json
+import math
+import re
+
+NAME = re.compile(r"[a-z][a-z0-9_]{0,47}")
+VIEWS = ("objects", "events", "entities", "places")
+RESERVED = {*VIEWS, "operations", "artifacts", "output", "goals"}
+MAX_TABLES = 16
+MAX_ROWS = 512
+
+
+class Unknown(ValueError):
+    """Evidence is missing, as distinct from an observed empty set."""
+
+
+def identifier(name):
+    if not isinstance(name, str) or not NAME.fullmatch(name):
+        raise ValueError("Use a lowercase identifier of up to 48 characters.")
+    return name
+
+
+def user_name(name):
+    if identifier(name) in RESERVED:
+        raise ValueError("That name is a built-in world collection.")
+    return name
+
+
+def scalar(value):
+    return (value is None or type(value) is bool or
+            (type(value) in (float, int) and abs(value) <= 10**15 and math.isfinite(value))
+            or (isinstance(value, str) and len(value) <= 512))
+
+
+@dataclass(frozen=True)
+class Table:
+    origin: str
+    rows: tuple
+    proof: tuple
+
+    @classmethod
+    def observe(cls, name, rows, origin):
+        if not isinstance(rows, list) or len(rows) > MAX_ROWS:
+            raise ValueError("Expected at most 512 records.")
+        for row in rows:
+            if (not isinstance(row, dict) or not 1 <= len(row) <= 24
+                    or any(not isinstance(k, str) or not 1 <= len(k) <= 80
+                           or not scalar(v) for k, v in row.items())):
+                raise ValueError("Use flat records with bounded fields and scalar values.")
+        if len(json.dumps(rows, ensure_ascii=False).encode()) > 65536:
+            raise ValueError("Collection exceeds 64 KiB.")
+        return cls(origin, tuple(dict(row) for row in rows),
+                   tuple((f"/tables/{name}/{i}",) for i in range(len(rows))))
+
+    def describe(self):
+        return dict(origin=self.origin, rows=len(self.rows),
+                    fields=sorted({k for row in self.rows for k in row}))
+
+
+def view(world, name):
+    """Derive rows on demand. A scene replacement cannot leave stale coordinates."""
+    if name in world.tables:
+        return world.tables[name]
+    if name not in VIEWS:
+        raise Unknown(f"No observation for {name}.")
+    if name == "objects" and not world.scene:
+        raise Unknown("No scene observed.")
+    if name != "objects" and not world.facts:
+        raise Unknown("No narrative observed.")
+    rows, proof = [], []
+    if name == "objects":
+        for obj in world.objects.values():
+            x, y = obj["position"]
+            rows.append(dict(id=obj["id"], name=obj["name"], x=x, y=y,
+                             color=obj.get("color"), area=obj.get("area"), score=obj.get("score")))
+            proof.append((obj["path"],))
+    elif name == "events":
+        for i, event in enumerate(world.story.events):
+            actor, target, *rest = event.args
+            rows.append(dict(index=i, op=event.op, actor=actor, target=target,
+                             destination=rest[0] if rest else None))
+            proof.append(event.origins)
+    elif name == "entities":
+        for entity in sorted(world.story.parent):
+            parent, relation, why = world.story.parent[entity]
+            location, where = world.story.root(entity)
+            holder, who = world.story.owner(entity)
+            rows.append(dict(name=entity, relation=relation, parent=parent,
+                             location=location, holder=holder))
+            proof.append(tuple(sorted(set(why + where + who))))
+    else:
+        for place, (marker, path) in world.legend.items():
+            node, steps = world.bindings.get(place, (None, []))
+            rows.append(dict(name=place, marker=marker, id=node))
+            proof.append(tuple(sorted({path} | {p for step in steps for p in step["proof"]})))
+    return Table("vision" if name == "objects" else "grounding" if name == "places" else "text",
+                 tuple(rows), tuple(proof))
+
+
+def collections(world):
+    tables = {name: table.describe() for name, table in world.tables.items()}
+    for name in VIEWS:
+        try:
+            tables[name] = view(world, name).describe()
+        except Unknown:
+            pass
+    return tables
+
+
+def inspect_table(world, name):
+    table = view(world, identifier(name))
+    return dict(source="world", revision=world.revision, collection=name,
+                origin=table.origin, rows=deepcopy(list(table.rows)), proof=table.proof)
