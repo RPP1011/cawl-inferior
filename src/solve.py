@@ -12,6 +12,7 @@ import ranker,reason,discover
 from rulelab import unified
 from rulelab.notebook import Notebook
 from tool_calls import ToolCalls
+import spatial
 
 
 class Session:
@@ -22,15 +23,26 @@ class Session:
         self.chat = Chat()
         self.notebook = Notebook()
         self.tools = ToolCalls()
+        self.scene_command = None
 
     def submit(self,d):
         if not isinstance(d,dict):raise ValueError("Expected an object")
         if 'tool_call_id' in d or d.get('role') == 'tool':
-            return self.tools.finish(d)
+            result = self.tools.finish(d)
+            command, self.scene_command = self.scene_command, None
+            if command is None or result["source"] == "tool_error":
+                return result
+            scene = d["content"]
+            if isinstance(scene, str):
+                scene = json.loads(scene)
+            return dict(spatial.answer(scene, self.notebook, **command),
+                        tool_call_id=result["tool_call_id"])
         if d.get('reset'):
             self._reset()
         if self.tools.pending:
             raise ValueError("Return the pending tool result or reset the session.")
+        if 'scene' in d:
+            return spatial.request(self, d)
         if 'tools' in d:
             if d.keys() - {'text', 'tools', 'reset'}:
                 raise ValueError("Offer tools with a text request only.")
