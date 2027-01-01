@@ -15,8 +15,8 @@ REVISIONS = {
 }
 
 
-def changes(folder):
-    runs = [frozen(folder/k) for k in REVISIONS]
+def changes(folder,*,revisions=REVISIONS):
+    runs = [frozen(folder/k) for k in revisions]
     out = {}
     for left, right in zip(*(r[1] for r in runs),strict=True):
         if (left['task_id'],left['prompt_sha256'])!=(right['task_id'],right['prompt_sha256']):
@@ -26,14 +26,14 @@ def changes(folder):
             out[left['task_id']] = dict(submitted=[left['submitted'],right['submitted']],
                 before=left['trace'].get('chosen'), after=t.get('chosen'),
                 requirements=t.get('requirements'), rejected=t.get('rejected_matches',[]))
-    return dict(changed=out,hashes={arm:r[0]['hashes'] for arm,r in zip(REVISIONS,runs)})
+    return dict(changed=out,hashes={arm:r[0]['hashes'] for arm,r in zip(revisions,runs)})
 
 
-def probe_summary(root):
+def probe_summary(root,*,revisions=REVISIONS):
     """Count complete solves and flag differences between paired executions."""
     records = [json.loads((root/name).read_text()) for name in ('probes.json','probes-confirm.json')]
     first,second = records
-    if (any(r['revisions']!=REVISIONS for r in records) or
+    if (any(r['revisions']!=revisions for r in records) or
             first['inputs']!=second['inputs'] or len(first['inputs'])!=20 or
             first['programs']!=second['programs'] or first['results'].keys()!=second['results'].keys()):
         raise ValueError('Different probe programs, inputs or tasks')
@@ -43,7 +43,7 @@ def probe_summary(root):
         if len(keys)!=n:
             raise ValueError('Missing probes')
         group = groups[name] = dict(total=n)
-        for arm in REVISIONS:
+        for arm in revisions:
             solved = []
             checks = []
             for r in records:
@@ -59,17 +59,17 @@ def probe_summary(root):
     return groups
 
 
-def report(root):
-    he = scores(root/'he',root/'first',revisions=REVISIONS,compare_prior=False)
-    mbpp = transfer(root/'mbpp',revisions=REVISIONS)
+def report(root,*,revisions=REVISIONS):
+    he = scores(root/'he',root/'first',revisions=revisions,compare_prior=False)
+    mbpp = transfer(root/'mbpp',revisions=revisions)
     if he['image']!=mbpp['image']:
         raise ValueError('Mismatched grader')
-    evidence = {k:changes(root/path) for k,path in FOLDERS.items()}
+    evidence = {k:changes(root/path,revisions=revisions) for k,path in FOLDERS.items()}
     if len(evidence['mbpp']['changed'])!=mbpp['changed_predictions']:
         raise ValueError('Submission changes do not match the grade manifest')
-    result = dict(revisions=REVISIONS,human=he,mbpp=mbpp,evidence=evidence)
+    result = dict(revisions=revisions,human=he,mbpp=mbpp,evidence=evidence)
     if (root/'probes.json').exists():
-        result['probes'] = probe_summary(root)
+        result['probes'] = probe_summary(root,revisions=revisions)
     return result
 
 

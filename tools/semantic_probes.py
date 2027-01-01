@@ -82,9 +82,9 @@ def emit(engine):
     return programs
 
 
-def run(root):
+def run(root,*,revisions=REVISIONS):
     programs,results = {},{}
-    for arm,revision in REVISIONS.items():
+    for arm,revision in revisions.items():
         engine = root/(arm+'-engine')
         if (subprocess.check_output(['git','-C',engine,'rev-parse','HEAD'],text=True).strip()!=revision
                 or subprocess.check_output(['git','-C',engine,'status','--porcelain','--','src'])):
@@ -96,11 +96,11 @@ def run(root):
     observed = {}
     with Sandbox() as box:
         for key,spec,intent in tasks():
-            rows = {a:'' for a in REVISIONS}
-            errors = {a:{} for a in REVISIONS}
+            rows = {a:'' for a in revisions}
+            errors = {a:{} for a in revisions}
             for index,xs in enumerate(inputs()):
                 answer = json.loads(json.dumps(expected(*spec,xs)))
-                for arm in REVISIONS:
+                for arm in revisions:
                     code = programs[arm][key]
                     if code is None:
                         rows[arm] += '-'
@@ -120,12 +120,12 @@ def run(root):
     for group,condition in [('compositions',False),('reworded',True)]:
         keys = [k for k in results if k.startswith('reworded-')==condition]
         score[group] = dict(total=len(keys))
-        for arm in REVISIONS:
+        for arm in revisions:
             checks = [results[k]['checks'][arm] for k in keys]
             score[group][arm] = dict(solved=sum(row=='1'*20 for row in checks),
                                      submitted=sum('-' not in row for row in checks),
                                      errors=sum(row.count('E') for row in checks))
-    return dict(revisions=REVISIONS,score=score,inputs=list(inputs()),calls=len(observed),
+    return dict(revisions=revisions,score=score,inputs=list(inputs()),calls=len(observed),
                 programs=programs,results=results)
 
 
