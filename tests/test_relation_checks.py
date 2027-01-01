@@ -56,7 +56,11 @@ class AggregateTests(unittest.TestCase):
                         'intent':'Is the mean greater than the minimum?'}}})
         self.assertIs(record['answer'],True)
         self.assertIn('statistics.mean(a) > min(a)',record['python'])
-        self.assertIn('evidence',record['obligations'][0])
+        comparison, = [r for r in record['obligations'] if r['role']=='check']
+        self.assertTrue(comparison['evidence'])
+        self.assertEqual(comparison['expression'],'>(mean(arg1), low(arg1))')
+        self.assertEqual(comparison['operand_types'],'number, number')
+        self.assertEqual(comparison['result_type'],'flag')
 
 
 class InvarianceTests(unittest.TestCase):
