@@ -56,7 +56,7 @@ def report(folder,harness):
             with contextlib.redirect_stdout(sys.stderr):
                 result=evaluation.run_instance(row,"linux",tmp,overwrite=True)
         saved=read(root/"report.json")
-        entry=dict(rule=right["route"],path=right["path"],resolved=result["resolved"],
+        entry=dict(rule=right["route"],path=right["path"],resolved=result["resolved"],basis="live",
                    image=meta["ref"],log_sha256=meta["log_sha256"])
         if result["resolved"]!=saved["resolved"]:
             raise ValueError("Resolution disagreement.")
@@ -66,8 +66,20 @@ def report(folder,harness):
             missing=sum(evaluation.resolve_test_case(t,statuses) is None for t in row[kind])
             entry[kind]=dict(total=len(row[kind]),missing=missing,
                              **{k:len(v) for k,v in result[kind].items()})
-            if missing!=meta["missing"][kind] or (kind=="FAIL_TO_PASS" and missing):
-                raise ValueError("Missing or inconsistent test statuses for "+key)
+            if missing!=meta["missing"][kind]:
+                raise ValueError("Inconsistent test statuses for "+key)
+        supplemental=folder/"targets"/(key+".target")
+        if supplemental.exists():
+            extra=evaluation.default_pytest_parser(supplemental.read_text())
+            failed=[t for t in row["FAIL_TO_PASS"] if extra.get(t)=="fail"]
+            entry["target_repeat"]=dict(failed=failed,sha256=sha256(supplemental.read_bytes()).hexdigest())
+        if entry["FAIL_TO_PASS"]["missing"] or entry["PASS_TO_PASS"]["missing"]:
+            # A failing required check disproves resolution. Never infer success
+            # from a partial suite, or label this as complete Live coverage.
+            if (not entry.get("target_repeat",{}).get("failed") or result["resolved"]
+                    or set(result["FAIL_TO_PASS"]["success"]) & set(entry["target_repeat"]["failed"])):
+                raise ValueError("No decisive grade for "+key)
+            entry["basis"]="required_target_failure"
         grades[key]=entry
     return dict(revision=pinned,per_arm=dict(tasks=len(pairs),abstained=len(pairs)-len(grades),
                 patches=len(grades),resolved=sum(r["resolved"] for r in grades.values())),grades=grades)

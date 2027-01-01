@@ -37,10 +37,14 @@ def issue(row,pred,overlap,flags,grades,laws):
              f'<p>Base <code>{row["base_commit"][:12]}</code> · {row["files"]} files · '
              f'<code>{escape(row["route"])}</code> · Reference overlap <b>{coverage}</b></p>']
     if grade:
-        content.extend(['<h3>Same patch in both runs</h3><pre>'+escape(pred["model_patch"])+'</pre>',
-                        f'<p>Target tests passed {badge(grade["FAIL_TO_PASS"])} · '
-                        f'Regression tests passed {badge(grade["PASS_TO_PASS"])} · '
-                        f'Unmatched regression IDs {grade["PASS_TO_PASS"]["missing"]}</p>'])
+        content.append('<h3>Same patch in both runs</h3><pre>'+escape(pred["model_patch"])+'</pre>')
+        if grade["basis"]=="required_target_failure":
+            content.append("<p>Full suite incomplete. A separate run on a copy of the patched checkout "
+                           "failed the following required tests. No regression score is inferred.</p>")
+            content.append('<pre>'+escape("\n".join(grade["target_repeat"]["failed"]))+'</pre>')
+        else:
+            content.append(f'<p>Live targets passed {badge(grade["FAIL_TO_PASS"])} · '
+                           f'Regression tests passed {badge(grade["PASS_TO_PASS"])}</p>')
     if data:
         content.append(f'<p>{data["matched"]} matching expressions · {len(sites)} in named scopes · '
                        f'{data["assertions"]} accepted assertions · {len(data["checks"])} local checks</p>')
@@ -70,12 +74,16 @@ def render(folder):
     rules=defaults()["causal_rules"].rows
     checks=read("controls")["arms"]
     stats=grades["per_arm"]
+    full=sum(g["basis"]=="live" for g in grades["grades"].values())
+    partial=stats["patches"]-full
     out=[HEAD.replace("From evidence to edits","Causal edits"),
          '<header>CAWL INFERIOR <span>CAUSAL EDITS &nbsp; / &nbsp; PAIRED CPU TRIAL</span></header>',
          '<h1>When can Cawl justify an edit?</h1>',
          f'<p class="lead">Both runs proposed the same {stats["patches"]} patches. Each resolved '
          f'{stats["resolved"]} of {stats["tasks"]} Live Verified issues and {tb["causal"]["solved"]} of '
          f'{tb["causal"]["tasks"]} Terminal-Bench tasks.</p>',
+         f'<p>{full} patches have complete Live grades. {partial} have a failed required test '
+         'on a separate copy with incomplete full-suite results. Terminal tasks used adapted environments.</p>',
          '<h2>How far the evidence reached</h2><p>The original repair rules ran first. The causal learner '
          'looked for a local expression it could change and a pair of assertions to test the change.</p>']
     for label,key in [("SWE-bench Live issues","tasks"),("Reached causal search","entered"),
@@ -112,7 +120,7 @@ def render(folder):
                f'and the model given two extra demonstrations verified {checks["extended"]["verified"]}/40. '
                'These exercises were built around the available edit families. They measure transfer within those families.</p>'
                '<h2>Inspect every Live prediction</h2><p>Expand any row to see its files and possible edit sites. '
-               'The six submitted patches include results from the upstream Live grader. Syntax indicates a match '
+               'Submitted patches include their test evidence. Syntax indicates a match '
                'outside a scope named in the issue.</p>'
                '<div id="filters"><input id="search" type="search" aria-label="Search issues and files" '
                'placeholder="Search an issue, function or path"><select id="filter" aria-label="Filter issues">'
