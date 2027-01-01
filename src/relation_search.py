@@ -141,12 +141,19 @@ def chains(t,path,goal):
     yield steps+(Step(last),),(*types,result),True
 
 
-def candidates(text,inputs,goal,grammar=None,limit=48,*,audit=False,requirements=None):
+def candidates(text,inputs,goal,grammar=None,limit=48,*,audit=False,requirements=None,constructions=None):
     """Only type information and request language are available before verification."""
     grammar = grammar or trained()
     if not inputs or len(inputs)>16:
         return []
-    requirements = requirements or read_goal(text,inputs,goal,grammar)
+    requirements = requirements or read_goal(text,inputs,goal,grammar,constructions=constructions)
+    if requirements and requirements.comparison:
+        if requirements.unresolved and not audit:
+            return []
+        return [Candidate(requirements.comparison,1.,requirements.evidence,
+                          (*inputs,FLAG),requirements.unresolved)]
+    bindings = requirements.bindings if requirements else ()
+    consumed = {i for b in bindings for i in range(b.start,b.stop)}
     found = {}
     # The requested output may already be the domain itself. In that case a
     # zero-step projection still has to satisfy every declared constraint.
@@ -157,7 +164,7 @@ def candidates(text,inputs,goal,grammar=None,limit=48,*,audit=False,requirements
             program = Program(domain,())
             found[program] = Candidate(program,1.,requirements.evidence,(rows,),
                                        requirements.missing(program))
-    for path,value in grammar.paths(text):
+    for path,value in grammar.paths(text,consumed=consumed):
         evidence = tuple(r.phrase for r in path)
         for source,t,tail,prepare in sources(inputs,path,requirements):
             for steps,types,by_key in chains(t,tail,goal):

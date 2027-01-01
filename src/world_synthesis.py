@@ -110,7 +110,7 @@ class Planner:
 
     def requirements(self, search):
         from relation_goals import read_goal
-        return read_goal(*self.signature(search))
+        return read_goal(*self.signature(search),constructions=self.world.constructions)
 
     def relate(self, search, requirements=None):
         """Use output types for planning. Keep target values for verification."""
@@ -205,6 +205,8 @@ class Planner:
             trace['rejected_matches'] = [r for r in rows if r['matched']==count and not r['semantic']]
         if requirements:
             trace['requirements'] = requirements.describe()
+            if requirements.bindings:
+                trace['grounding'] = requirements.trace()
         if ranked:
             trace.update(policy=self.ranking, incumbent=bool(incumbent),
                          first_choice=rows[0], signals=ranked[0].explain())

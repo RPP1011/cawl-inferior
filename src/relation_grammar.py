@@ -106,8 +106,10 @@ class Grammar:
                 score += .5*(counts[direction]-counts[1-direction])/sum(counts.values())
         return score
 
-    def paths(self,text):
+    def paths(self,text,*,consumed=()):
         words = tokens(text)[:160]
+        if consumed:
+            words = tuple('' if i in consumed else w for i,w in enumerate(words))
         # One occurrence per meaning bounds the chart for long descriptions.
         unique = {}
         for reading in self.read(words):

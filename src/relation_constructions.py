@@ -166,6 +166,25 @@ class Constructions:
             raise ValueError('Use distinct observation IDs.')
         return Constructions(observations)
 
+    def tables(self):
+        from world_data import Table
+        evidence = []
+        for row in self.observations:
+            determined = row.forced
+            evidence.append(dict(lesson=row.key,words=' '.join(row.words)[:512],
+                                 policies=len(row.choices),used=len(determined)==1,
+                                 axis=str(determined[0][0]) if len(determined)==1 else '',
+                                 invariant=determined[0][1] if len(determined)==1 else None))
+        rules = []
+        for kind,entries in [('attribute',self.attributes),('frame',self.rules)]:
+            for key,r in sorted(entries.items()):
+                rules.append(dict(kind=kind,phrase=key if kind=='attribute' else ' '.join(key),
+                                  meaning=str(r.meaning),support=len(r.sources),
+                                  confidence=round(r.confidence,4),
+                                  evidence=' '.join(r.sources)[:512]))
+        return {name:Table.observe(name,rows,'comparison induction')
+                for name,rows in [('comparison_rules',rules),('comparison_evidence',evidence)]}
+
     def bind(self,words):
         matches = []
         for i,w in enumerate(words):

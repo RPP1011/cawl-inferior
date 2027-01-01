@@ -14,6 +14,7 @@ LIBRARY = {"libraries", "imports", "apis", "api_calls", "dependencies"}
 REPAIR = {"repair_frames","repair_cases","repair_links","repair_hypotheses","repair_checks","array_operations"}
 RESERVED = {*VIEWS, *TRIAL, *PROCEDURE, *LIBRARY, *REPAIR, "broadcasts", "action_rules","action_models","action_evidence",
             "synthesis_examples", "synthesis_plans", "synthesis_goals", "operator_history",
+            "comparison_evidence", "comparison_rules",
             "raw_entities","raw_relations","raw_patterns","raw_summary",
             "causal_rules","causal_trials","causal_sites","causal_checks","causal_hypotheses",
             "patterns", "operations", "artifacts", "output", "goals", "buckets", "sources",
@@ -77,6 +78,9 @@ def view(world, name):
         return projection(world,name)
     if name in world.tables:
         return world.tables[name]
+    if name in ('comparison_rules','comparison_evidence'):
+        from relation_constructions import learned
+        return (world.constructions or learned()).tables()[name]
     if name not in VIEWS:
         raise Unknown(f"No observation for {name}.")
     if name == "objects" and not world.scene:

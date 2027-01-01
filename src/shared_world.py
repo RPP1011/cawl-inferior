@@ -52,6 +52,7 @@ class SharedWorld(Grounding):
         self.watches = {}
         self.raw_batch = None
         self.operator_policy = None
+        self.constructions = None
         self.plan_fences = {}
         self._interpret()
 
@@ -72,6 +73,7 @@ class SharedWorld(Grounding):
         state.watches = self.watches
         state.raw_batch = self.raw_batch
         state.operator_policy = self.operator_policy
+        state.constructions = self.constructions
         state.plan_fences = self.plan_fences.copy()
         state.tables = self.tables.copy()
         state.last = None
@@ -260,7 +262,8 @@ class SharedWorld(Grounding):
     def relation_plans(self, intent, inputs, goal, *, requirements=None, audit=False):
         """The same typed semantic search serves table queries and synthesis."""
         from relation_search import candidates
-        return candidates(intent,inputs,goal,requirements=requirements,audit=audit)
+        return candidates(intent,inputs,goal,requirements=requirements,audit=audit,
+                          constructions=self.constructions)
 
     def relate(self, spec):
         """Evaluate a relation directly over columns in a world collection."""
@@ -284,9 +287,11 @@ class SharedWorld(Grounding):
         columns = [[r[f] for r in rows] for f in fields]
         types = tuple(map(shape,columns))
         target = Type(spec['goal'])
-        requirements = read_goal(spec['intent'],types,target)
+        requirements = read_goal(spec['intent'],types,target,constructions=self.constructions)
         if requirements:
             response['requirements'] = requirements.describe()
+            if requirements.bindings:
+                response['grounding'] = requirements.trace()
         options = self.relation_plans(spec['intent'],types,target,requirements=requirements,audit=True)
         response['trace'] = [c.describe() for c in options]
         options = [c for c in options if not c.missing]
@@ -347,7 +352,7 @@ def request(session, data):
             "clear", "scene", "facts", "question", "run", "start", "inspect", "options",
             "observe", "collection", "program", "save", "expect", "python", "learn", "source", "knowledge", "library",
             "actions","transitions","action_model","action_scope","hypotheses","predict_action","watch","raw",
-            "interventions","broadcasts","relation"}:
+            "interventions","broadcasts","relation","contrasts"}:
         raise ValueError("Unsupported world request.")
     if ("run" in data and "question" in data) or ("start" in data and "run" not in data):
         raise ValueError("Use a question or a learned command with an optional start.")
@@ -380,6 +385,10 @@ def request(session, data):
     if not isinstance(scene, dict):
         raise ValueError("Expected scene geometry or an asset ID.")
     tables = {}
+    if "contrasts" in data:
+        from relation_constructions import learned
+        constructions = (old.constructions or learned()).extend(data['contrasts'])
+        tables.update(constructions.tables())
     if "broadcasts" in data:
         from array_world import observe as observe_shapes
         tables["broadcasts"]=observe_shapes(data["broadcasts"])
@@ -416,6 +425,8 @@ def request(session, data):
             tables[world_data.user_name(name)] = world_data.Table.observe(name, rows, "user")
     state = old.stage(scene=data.get("scene"), facts=facts if "facts" in data else None,
                       tables=tables) if tables or data.keys() & {"scene","facts","transitions","watch"} else old
+    if "contrasts" in data:
+        state.constructions = constructions
     if "raw" in data:
         state.raw_batch=batch
     if "actions" in data:
