@@ -1,4 +1,5 @@
 """Keep competing exact programs and ask for informative, unlabeled inputs."""
+import ast
 from copy import deepcopy
 from dataclasses import dataclass
 from itertools import islice
@@ -66,12 +67,53 @@ def predict(fn,args):
     return UNKNOWN
 
 
+def structure(body):
+    """Recognize equivalent parentheses and formatting, without running source."""
+    try:
+        return ast.dump(ast.parse(body))
+    except (SyntaxError,ValueError,RecursionError):
+        return None
+
+
 class Review:
     """Record a frontier without keeping late-bound grammar closures alive."""
     def __init__(self,search):
         self.probes = questions(search.values)
         self.items = {}
         self.extra = 0
+        self.flow = None
+        self.evidence = {}
+        self.history = []
+        self.checks = ''
+
+    def verify(self,search,flow):
+        """Only a complete derivation may displace an earlier answer.
+
+        Also evaluate leave-one-step-out hypotheses to make an omitted
+        obligation visible, even when it is invisible on the given examples.
+        """
+        self.flow = flow
+        for missing,plan in [(None,flow),*flow.alternatives()]:
+            body = 'return '+plan.python('abcd'[:search.n])
+            checks = []
+            for i,(args,expected) in enumerate(search.cases):
+                states = [] if missing is None else None
+                try:
+                    value = plan.run(*args,history=states)
+                    checks.append('1' if equal(value,expected) else '0')
+                except ERRORS:
+                    checks.append('0')
+                if states:
+                    self.history.extend(dict(case=i,**r) for r in states[:64-len(self.history)])
+            if missing is None:
+                self.checks = ''.join(checks)
+            if '0' in checks:
+                continue
+            self.evidence[structure(body)] = missing or ''
+            if body not in self.items:
+                self.record(body,plan.run,0.,'omission' if missing else 'derivation')
+            if not missing:
+                self.complete = body
 
     def explore(self):
         self.extra += 1
@@ -86,7 +128,9 @@ class Review:
         predictions = tuple(predict(fn,x) for x in self.probes)
         self.items[body] = Hypothesis(body,stage,support,predictions)
         if len(self.items)>32:
-            drop = min(self.items,key=lambda b:self.items[b].support)
+            drop = min(self.items,key=lambda b:(b==getattr(self,'complete',None),
+                                                self.items[b].stage!='expression',
+                                                self.items[b].support))
             del self.items[drop]
 
     def distinguish(self,items):
@@ -98,8 +142,9 @@ class Review:
             if len(votes)<2 or votes[0][0]!=0:
                 continue
             split = sum(not equal(a,b) for j,(_,a) in enumerate(votes) for _,b in votes[j+1:])
-            if split:
-                rival = min(i for i,v in votes if not equal(v,votes[0][1]))
+            rivals = [i for i,v in votes if not equal(v,votes[0][1])]
+            if rivals:
+                rival = min(rivals)
                 utility = (-rival,split)
                 if best is None or utility>best[0]:
                     best = utility,args,votes
@@ -110,24 +155,51 @@ class Review:
                 for i,v in votes]
 
     def finish(self,planner,search,answer):
+        original = answer
+        preferred = next((h for h in self.items.values() if search.render(h.body)==answer),None)
+        certified = self.flow and self.checks and '0' not in self.checks
+        if certified and (not preferred or self.evidence.get(structure(preferred.body))!=''):
+            preferred = self.items[self.complete]
+            answer = search.render(preferred.body)
+        elif preferred and self.evidence.get(structure(preferred.body)):
+            # A known omission matched while the full interpretation failed.
+            # Keep the disagreement inspectable instead of certifying the shortcut.
+            preferred = answer = None
         items = sorted(self.items.values(),key=lambda item:-item.support)
-        if not answer or not items:
+        if not preferred and not self.flow:
             return answer
-        preferred = next((item for item in items if search.render(item.body)==answer),None)
-        if preferred is None:
-            return answer
-        items.remove(preferred)
-        items = [preferred]+items[:15]
+        if preferred:
+            items.remove(preferred)
+            items.insert(0,preferred)
+        items = items[:16]
         rows = [dict(candidate=i,origin=item.stage,body=item.body[:480],
-                     support=round(item.support,4),selected=(i==0),matched=len(search.cases))
+                     support=round(item.support,4),selected=item is preferred,matched=len(search.cases),
+                     missing=self.evidence.get(structure(item.body),'unverified') if self.flow else '')
                 for i,item in enumerate(items)]
         disagreements = self.distinguish(items)
-        records = dict(synthesis_hypotheses=rows,synthesis_disagreements=disagreements)
+        records = dict(synthesis_hypotheses=rows,synthesis_disagreements=disagreements,
+                       synthesis_obligations=self.flow.obligations() if self.flow else [],
+                       synthesis_states=self.history)
+        if not planner.trace:
+            records.update(synthesis_goals=[],synthesis_plans=[],synthesis_examples=[
+                dict(case=i,inputs=repr(x)[:256],expected=repr(y)[:256])
+                for i,(x,y) in enumerate(search.cases)])
         world = planner.world.stage(tables={
             key:Table.observe(key,values,'python/review') for key,values in records.items()})
         trace = planner.trace or dict(function=search.name,examples=len(search.cases),
                                       exact=len(rows),policy='expressions')
         trace.update(revision=world.revision,review=dict(hypotheses=rows,
                      disagreement=disagreements,probe_count=len(self.probes)))
+        if self.flow:
+            trace['review'].update(obligations=records['synthesis_obligations'],
+                                   checks=self.checks,changed=original!=answer)
+        if certified:
+            if 'chosen' in trace:
+                trace['earlier_choice'] = trace.pop('chosen')
+            trace.update(policy='obligations',exact=len(rows),finalists=[0],
+                         chosen=dict(steps=' / '.join(self.flow.labels),checks=self.checks))
+        elif original and not answer:
+            trace.pop('chosen',None)
+            trace.update(policy='obligations',finalists=[],reason='Only an incomplete plan matched.')
         planner.world,planner.trace = world,trace
         return answer

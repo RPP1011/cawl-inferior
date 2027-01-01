@@ -292,6 +292,20 @@ class SharedWorld(Grounding):
             response['requirements'] = requirements.describe()
             if requirements.bindings:
                 response['grounding'] = requirements.trace()
+        else:
+            from relation_flow import compile_flow
+            flow = compile_flow(spec['intent'],types,target)
+            if flow:
+                states = []
+                response.update(obligations=flow.obligations(),states=states)
+                try:
+                    result = flow.run(*columns,history=states)
+                except (ValueError,TypeError,IndexError,ArithmeticError):
+                    return dict(response,reason='Flow undefined on these observations.')
+                if not target.accepts(shape(result)):
+                    return dict(response,reason='Result conflicts with the requested type.')
+                chosen = dict(steps=' / '.join(flow.labels))
+                return dict(response,answer=result,chosen=chosen,trace=[chosen])
         options = self.relation_plans(spec['intent'],types,target,requirements=requirements,audit=True)
         response['trace'] = [c.describe() for c in options]
         options = [c for c in options if not c.missing]

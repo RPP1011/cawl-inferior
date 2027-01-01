@@ -36,12 +36,12 @@ class Grammar:
         self.links = defaultdict(Counter)
         self.lessons = self.trials = 0
 
-    def teach(self, observations, targets, phrases):
+    def teach(self, observations, targets, phrases, *, operators=OPS):
         """Infer a single primitive shared by all contrastive observations."""
         if not observations or len(observations)!=len(targets):
             raise ValueError('Supply paired observations.')
         winners = []
-        for name,op in OPS.items():
+        for name,op in operators.items():
             try:
                 if all(op.infer(shape(x)) is not None and equal(op.apply(x),y)
                        for x,y in zip(observations,targets)):
@@ -55,7 +55,7 @@ class Grammar:
             for value in observations:
                 self.domains[winners[0],phrase].add(shape(value))
         self.lessons += 1
-        self.trials += len(OPS)
+        self.trials += len(operators)
         return winners[0]
 
     def read(self,words):

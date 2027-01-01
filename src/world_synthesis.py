@@ -115,7 +115,14 @@ class Planner:
 
     def requirements(self, search):
         from relation_goals import read_goal
-        return read_goal(*self.signature(search),constructions=self.world.constructions)
+        signature = self.signature(search)
+        goal = read_goal(*signature,constructions=self.world.constructions)
+        if not goal and search.review:
+            from relation_flow import compile_flow
+            flow = compile_flow(*signature,search.params)
+            if flow:
+                search.review.verify(search,flow)
+        return goal
 
     def relate(self, search, requirements=None):
         """Use output types for planning. Keep target values for verification."""
@@ -193,7 +200,8 @@ class Planner:
                   for name,records in (("synthesis_examples",examples), ("synthesis_plans",rows))}
         tables['synthesis_goals'] = (Table.observe('synthesis_goals',[requirements.describe()],
                                                   'python/synthesis') if requirements else None)
-        tables.update(synthesis_hypotheses=None,synthesis_disagreements=None)
+        tables.update(synthesis_hypotheses=None,synthesis_disagreements=None,
+                      synthesis_obligations=None,synthesis_states=None)
         world = self.world.stage(tables=tables)
         count = world.compute({"op":"count","from":"synthesis_examples"})["answer"]
         eligible = [["matched","=",count]]
