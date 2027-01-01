@@ -1,0 +1,326 @@
+{
+  "official_sha256": "b54e762755248ca411b523c917fa9f93c07b5ff2966bf60b3917b853926a3dad",
+  "public_sha256": "783499a4615ce9089324abce73966075361d9bda9f8bc41b3db240f617a2eaa7",
+  "image": "sha256:1c2d48de407bf4a3e092b22db0e407d29e43d27f5565a8e71c529ec344a4a539",
+  "grading_seconds": [
+    288.392,
+    272.761
+  ],
+  "unique_pairs": 547,
+  "grade_flips": [],
+  "reproduced_runs": 6,
+  "raw": {
+    "count": 378,
+    "arms": {
+      "start": {
+        "commit": "722ace07e0c980aa8a99bccc7a54ae63d5f5faa0",
+        "submitted": 0,
+        "abstained": 378,
+        "prediction_sha256": "d76f86dcec6736c3d0d84f9d5adbdeca908e0a1e83a71cd398e0af7cc8247e0b",
+        "seconds": 0.4584,
+        "routes": {
+          "clarify-long": 191,
+          "data": 62,
+          "arithmetic": 35,
+          "clarify": 89,
+          "numbers": 1
+        },
+        "planner_traces": 0,
+        "considered": 0,
+        "planner_ties": 0,
+        "selected": 0,
+        "passed": {
+          "base": 0,
+          "plus": 0
+        },
+        "pass_at_1": {
+          "base": 0.0,
+          "plus": 0.0
+        },
+        "timeouts": [],
+        "regrade_passed": {
+          "base": 0,
+          "plus": 0
+        },
+        "regrade_timeouts": [],
+        "regrade_delta": {
+          "base": {
+            "gains": [],
+            "regressions": []
+          },
+          "plus": {
+            "gains": [],
+            "regressions": []
+          }
+        }
+      },
+      "grammar": {
+        "commit": "babb57149510147c9f8ad8dab64569a64be831b4",
+        "submitted": 0,
+        "abstained": 378,
+        "prediction_sha256": "d76f86dcec6736c3d0d84f9d5adbdeca908e0a1e83a71cd398e0af7cc8247e0b",
+        "seconds": 0.7818,
+        "routes": {
+          "clarify-long": 191,
+          "data": 62,
+          "arithmetic": 35,
+          "clarify": 89,
+          "numbers": 1
+        },
+        "planner_traces": 0,
+        "considered": 0,
+        "planner_ties": 0,
+        "selected": 0,
+        "passed": {
+          "base": 0,
+          "plus": 0
+        },
+        "pass_at_1": {
+          "base": 0.0,
+          "plus": 0.0
+        },
+        "timeouts": [],
+        "regrade_passed": {
+          "base": 0,
+          "plus": 0
+        },
+        "regrade_timeouts": [],
+        "regrade_delta": {
+          "base": {
+            "gains": [],
+            "regressions": []
+          },
+          "plus": {
+            "gains": [],
+            "regressions": []
+          }
+        }
+      },
+      "planner": {
+        "commit": "12f0aabf361b2a7a981acadc392f978be8cc422b",
+        "submitted": 0,
+        "abstained": 378,
+        "prediction_sha256": "d76f86dcec6736c3d0d84f9d5adbdeca908e0a1e83a71cd398e0af7cc8247e0b",
+        "seconds": 0.5842,
+        "routes": {
+          "clarify-long": 191,
+          "data": 62,
+          "arithmetic": 35,
+          "clarify": 89,
+          "numbers": 1
+        },
+        "planner_traces": 0,
+        "considered": 0,
+        "planner_ties": 0,
+        "selected": 0,
+        "passed": {
+          "base": 0,
+          "plus": 0
+        },
+        "pass_at_1": {
+          "base": 0.0,
+          "plus": 0.0
+        },
+        "timeouts": [],
+        "regrade_passed": {
+          "base": 0,
+          "plus": 0
+        },
+        "regrade_timeouts": [],
+        "regrade_delta": {
+          "base": {
+            "gains": [],
+            "regressions": []
+          },
+          "plus": {
+            "gains": [],
+            "regressions": []
+          }
+        }
+      }
+    },
+    "comparisons": {
+      "start_to_grammar": {
+        "changed_predictions": 0,
+        "changed_replies": 0,
+        "base": {
+          "gains": [],
+          "regressions": []
+        },
+        "plus": {
+          "gains": [],
+          "regressions": []
+        }
+      },
+      "grammar_to_planner": {
+        "changed_predictions": 0,
+        "changed_replies": 0,
+        "base": {
+          "gains": [],
+          "regressions": []
+        },
+        "plus": {
+          "gains": [],
+          "regressions": []
+        }
+      }
+    }
+  },
+  "signature": {
+    "count": 378,
+    "arms": {
+      "start": {
+        "commit": "722ace07e0c980aa8a99bccc7a54ae63d5f5faa0",
+        "submitted": 169,
+        "abstained": 209,
+        "prediction_sha256": "ac569c0479c734749951b76d12c44717fe88f70fb47776a783c3aa2451c0a4c8",
+        "seconds": 2.4487,
+        "routes": {
+          "clarify-code": 173,
+          "code": 172,
+          "data": 21,
+          "clarify": 8,
+          "clarify-long": 4
+        },
+        "planner_traces": 0,
+        "considered": 0,
+        "planner_ties": 0,
+        "selected": 0,
+        "passed": {
+          "base": 112,
+          "plus": 87
+        },
+        "pass_at_1": {
+          "base": 0.2962962962962963,
+          "plus": 0.23015873015873015
+        },
+        "timeouts": [],
+        "regrade_passed": {
+          "base": 112,
+          "plus": 87
+        },
+        "regrade_timeouts": [],
+        "regrade_delta": {
+          "base": {
+            "gains": [],
+            "regressions": []
+          },
+          "plus": {
+            "gains": [],
+            "regressions": []
+          }
+        }
+      },
+      "grammar": {
+        "commit": "babb57149510147c9f8ad8dab64569a64be831b4",
+        "submitted": 169,
+        "abstained": 209,
+        "prediction_sha256": "ac569c0479c734749951b76d12c44717fe88f70fb47776a783c3aa2451c0a4c8",
+        "seconds": 2.2478,
+        "routes": {
+          "clarify-code": 173,
+          "code": 172,
+          "data": 21,
+          "clarify": 8,
+          "clarify-long": 4
+        },
+        "planner_traces": 0,
+        "considered": 0,
+        "planner_ties": 0,
+        "selected": 0,
+        "passed": {
+          "base": 112,
+          "plus": 87
+        },
+        "pass_at_1": {
+          "base": 0.2962962962962963,
+          "plus": 0.23015873015873015
+        },
+        "timeouts": [],
+        "regrade_passed": {
+          "base": 112,
+          "plus": 87
+        },
+        "regrade_timeouts": [],
+        "regrade_delta": {
+          "base": {
+            "gains": [],
+            "regressions": []
+          },
+          "plus": {
+            "gains": [],
+            "regressions": []
+          }
+        }
+      },
+      "planner": {
+        "commit": "12f0aabf361b2a7a981acadc392f978be8cc422b",
+        "submitted": 169,
+        "abstained": 209,
+        "prediction_sha256": "ac569c0479c734749951b76d12c44717fe88f70fb47776a783c3aa2451c0a4c8",
+        "seconds": 2.1972,
+        "routes": {
+          "clarify-code": 174,
+          "code": 172,
+          "data": 20,
+          "clarify": 8,
+          "clarify-long": 4
+        },
+        "planner_traces": 6,
+        "considered": 46,
+        "planner_ties": 0,
+        "selected": 0,
+        "passed": {
+          "base": 112,
+          "plus": 87
+        },
+        "pass_at_1": {
+          "base": 0.2962962962962963,
+          "plus": 0.23015873015873015
+        },
+        "timeouts": [],
+        "regrade_passed": {
+          "base": 112,
+          "plus": 87
+        },
+        "regrade_timeouts": [],
+        "regrade_delta": {
+          "base": {
+            "gains": [],
+            "regressions": []
+          },
+          "plus": {
+            "gains": [],
+            "regressions": []
+          }
+        }
+      }
+    },
+    "comparisons": {
+      "start_to_grammar": {
+        "changed_predictions": 0,
+        "changed_replies": 0,
+        "base": {
+          "gains": [],
+          "regressions": []
+        },
+        "plus": {
+          "gains": [],
+          "regressions": []
+        }
+      },
+      "grammar_to_planner": {
+        "changed_predictions": 0,
+        "changed_replies": 6,
+        "base": {
+          "gains": [],
+          "regressions": []
+        },
+        "plus": {
+          "gains": [],
+          "regressions": []
+        }
+      }
+    }
+  }
+}

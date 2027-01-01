@@ -14,6 +14,8 @@ on our [BBH, bAbI, SCAN, SICK, PAWS and HumanEval tests](docs/evaluation.md), it
 
 [Inspect Cawl's Python synthesis plans and replay the HumanEval+ comparison](docs/humaneval-plus.md).
 
+[Check how the frozen planner transferred to MBPP+](docs/mbpp-plus.md).
+
 [Compute over a shared world and learn from feedback](docs/world-programs.md) or [review SWE-bench Verified and cross-modal results](docs/coherent-evaluation.md).
 
 [Trace how Cawl reads Python and proposes patches on SWE-bench Verified](docs/source-traces.md).
