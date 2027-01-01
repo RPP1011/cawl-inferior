@@ -7,6 +7,8 @@ can come from different sources.
 
 For temporary examples, competing rules and automatic observations from
 selected tools, follow the [in-context learning guide](in-context.md).
+To inspect which observations can matter and trace tentative answers,
+see [learned action scope](action-scope.md).
 
 ## Run the complete example
 

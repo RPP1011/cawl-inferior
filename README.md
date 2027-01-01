@@ -30,6 +30,8 @@ on our [BBH, bAbI, SCAN, SICK, PAWS and HumanEval tests](docs/evaluation.md), it
 
 [Teach Cawl for one request or learn from tool results during a session](docs/in-context.md) and [see how well rules transfer to new objects](docs/context-trial.md).
 
+[Discover which facts an action needs or changes](docs/action-scope.md) and [compare inferred rules with simulator definitions](docs/scope-trial.md).
+
 [Review nine CPU benchmarks for reasoning, math, programming, translation and long context](docs/base-trial.md).
 
 [Ask questions over Simple English Wikipedia](docs/wikipedia.md) and [follow cited facts across articles](docs/wiki-facts.md).

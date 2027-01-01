@@ -131,4 +131,8 @@ Cawl assumes these other facts have no bearing on applicability and stay
 unchanged. It rejects an observed outside change. It cannot detect every
 hidden dependency. Omit the scope declaration if this assumption is unsafe.
 
+To learn from full states and get separate, explicitly labeled estimates,
+use [learned action scope](action-scope.md). This can capture fixed objects
+outside the arguments, including both requirements and side effects.
+
 [Read the passive benchmark and controls](context-trial.md).
