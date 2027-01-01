@@ -8,7 +8,7 @@ import operator
 from pathlib import Path
 import re
 
-from relation_algebra import (OPS, FLAG, NUMBER, UNKNOWN, SCALARS, Operation,
+from relation_algebra import (OPS, FLAG, NUMBER, UNKNOWN, SCALARS, Operation, Program,
                               bounded, element, seq)
 from relation_grammar import trained
 
@@ -26,17 +26,54 @@ for name,(fn,suffix) in SCANS.items():
     OPS_FLOW[name] = Operation(('sequence',),seq(NUMBER),
         lambda xs,f=fn:list(itertools.accumulate(xs,f)),f'itertools.accumulate(@{suffix})')
 
+
+@dataclass(frozen=True)
+class Scan:
+    """Run independent prefix accumulators and project their current states."""
+    left: str
+    right: str
+    combine: str
+
+    def advance(self,state,x):
+        def update(name,old):
+            if name=='size':
+                return 1 if old is None else old+1
+            return x if old is None else SCANS[name][0](old,x)
+        a,b = state or (None,None)
+        state = update(self.left,a),update(self.right,b)
+        return state,{'/':operator.truediv,'-':operator.sub,'+':operator.add}[self.combine](*state)
+
+    def run(self,xs):
+        state,values = None,[]
+        for x in xs:
+            state,y = self.advance(state,x)
+            if not bounded(state) or not bounded(y):
+                raise ValueError('Scan exceeds budget')
+            values.append(y)
+        return values
+
+    def python(self,names):
+        def stream(name):
+            if name=='size':
+                return f'range(1,len({names[0]})+1)'
+            return OPS_FLOW[name].spelling.replace('@',names[0])
+        return f'[(u {self.combine} v) for u,v in zip({stream(self.left)},{stream(self.right)})]'
+
 NUMBER_WORDS = 'zero one two three four five six seven eight nine ten'.split()
 BOUNDS = {('at','most'):('<=',operator.le),('at','least'):('>=',operator.ge),
           ('less','than'):('<',operator.lt),('more','than'):('>',operator.gt),
           ('fewer','than'):('<',operator.lt),('exactly',):('==',operator.eq)}
 
 
-@lru_cache(maxsize=1)
-def vocabulary():
+@lru_cache(maxsize=2)
+def vocabulary(*,stock=False):
     grammar = deepcopy(trained())
     for xs,ys,words in json.loads(Path(__file__).with_name('flow_lessons.json').read_text()):
         grammar.teach(xs,ys,words,operators=OPS_FLOW)
+    if not stock:
+        from relation_induction import restore
+        grammar.retrieval = json.loads(Path(__file__).with_name('retrieved_lessons.json').read_text())
+        restore(grammar,grammar.retrieval)
     return grammar
 
 
@@ -50,26 +87,31 @@ class Clause:
     limit: int | None = None
     # Occurrence in the input, independent of the meaning of this clause.
     span: tuple = field(default=(),compare=False,repr=False)
+    program: Program | Scan | None = None
+    evidence: str = ''
 
     @property
     def label(self):
         op = ('not ' if self.negate else '')+self.op
         if self.bound:
-            op += ' '+BOUNDS[self.bound][0]+' '+str(self.limit)
+            op += ' '+BOUNDS[self.bound][0]+' '+(str(self.limit) if self.limit is not None else 'argument 2')
         return self.role+' '+op
 
-    def test(self,x):
+    def test(self,x,argument=None):
         if self.op=='digits' and type(x) is not int:
             raise ValueError('Need integer digits')
-        value = OPS_FLOW[self.op].apply(x)
+        value = x if self.op=='identity' else OPS_FLOW[self.op].apply(x)
         if self.bound:
-            value = BOUNDS[self.bound][1](value,self.limit)
+            value = BOUNDS[self.bound][1](value,argument if self.limit is None else self.limit)
         return bool(value)!=self.negate
 
-    def expression(self,x):
-        code = OPS_FLOW[self.op].spelling.replace('@',x)
+    def expression(self,x,argument=None):
+        if self.program:
+            return self.program.python([x])
+        code = x if self.op=='identity' else OPS_FLOW[self.op].spelling.replace('@',x)
         if self.bound:
-            code = f'({code} {BOUNDS[self.bound][0]} {self.limit})'
+            limit = argument if self.limit is None else self.limit
+            code = f'({code} {BOUNDS[self.bound][0]} {limit})'
         return f'(not {code})' if self.negate else code
 
 
@@ -82,7 +124,8 @@ class Flow:
         return tuple(c.label for c in self.clauses)
 
     def obligations(self):
-        return [dict(position=i,role=c.role,operation=c.label,phrase=c.phrase[:160])
+        return [dict(position=i,role=c.role,operation=c.label,phrase=c.phrase[:160],
+                     **({'evidence':c.evidence} if c.evidence else {}))
                 for i,c in enumerate(self.clauses)]
 
     def run(self,*args,history=None):
@@ -105,12 +148,15 @@ class Flow:
             previous = state
             for c in self.clauses[:-1]:
                 if c.role=='state':
-                    state = x if state is None else SCANS[c.op][0](state,x)
-                    if not bounded(state):
+                    if c.program:
+                        state,value = c.program.advance(state,x)
+                    else:
+                        state = x if state is None else SCANS[c.op][0](state,x)
+                        value = state
+                    if not bounded(state) or not bounded(value):
                         raise ValueError('State exceeds budget')
-                    value = state
                 elif c.role=='test':
-                    if not c.test(value):
+                    if not c.test(value,args[1] if len(args)>1 else None):
                         kept = False
                         break
                 elif c.role=='map':
@@ -122,7 +168,9 @@ class Flow:
             if history is not None and len(history)<64:
                 history.append(dict(position=i,input=repr(x)[:64],before=repr(previous)[:64],
                                     after=repr(state)[:64],kept=kept,value=repr(value)[:64]))
-        answer = values if reduction=='collect' else OPS_FLOW[reduction].apply(values)
+        program = self.clauses[-1].program
+        answer = (program.run(values) if program else
+                  values if reduction=='collect' else OPS_FLOW[reduction].apply(values))
         if not bounded(answer):
             raise ValueError('Reduction exceeds budget')
         return answer
@@ -139,7 +187,7 @@ class Flow:
             elif c.role=='state':
                 source = c.expression(source)
             elif c.role=='test':
-                tests.append(c.expression('x'))
+                tests.append(c.expression('x',names[1] if len(names)>1 else None))
             elif c.role=='map':
                 expr = c.expression(expr)
         op = self.clauses[-1].op
@@ -150,6 +198,8 @@ class Flow:
             expr,op = '1','sum'
         condition = ' if '+predicate if tests else ''
         gen = f'{expr} for x in {source}'+condition
+        if self.clauses[-1].program:
+            return self.clauses[-1].expression('['+gen+']')
         if op=='collect':
             return '['+gen+']'
         return OPS_FLOW[op].spelling.replace('@',gen)
@@ -187,7 +237,8 @@ def compile_flow(intent,inputs,result,params=(),*,audit=None):
             or (len(inputs)==2 and inputs[1]!=NUMBER)):
         return None
     words = tuple(re.findall(r'[^\W_]+',intent.casefold()))[:160]
-    readings = list(vocabulary().read(words))
+    grammar = vocabulary()
+    readings = list(grammar.read(words))
     if audit is not None:
         from world_construction import spans
         audit['route'] = 'unbound flow'
@@ -197,20 +248,41 @@ def compile_flow(intent,inputs,result,params=(),*,audit=None):
             for i in range(r.start-1-len(test.bound),r.start)}
     readings = [r for r in readings if not r.positions & used]
     names = {r.name for r in readings}
-    if not names.intersection(FILTERS|MAPS|set(SCANS)|{'digits'}):
+    grounded = {r.phrase for r in readings if r.phrase in grammar.evidence}
+    if not grounded and not names.intersection(FILTERS|MAPS|set(SCANS)|{'digits'}):
         return None
     # Scope, filtering and projection do not commute. Avoid inventing an
     # order when the text describes a different domain or a disjunction.
     if set(words) & {'index','indices','positions','position','except','unless','instead'}:
         return None
     exclude = next((i for i,w in enumerate(words) if w in ('exclude','excluding','ignore','skip')),len(words))
-    if 'or' in words[:exclude] or 'and' in words[exclude:]:
+    inside = {i for r in readings if r.phrase in grounded for i in r.positions}
+    if any(i not in inside and w==('or' if i<exclude else 'and') for i,w in enumerate(words)):
         return None
     scope,scan,tests,maps,reductions = {},{},{},{},{}
     for r in readings:
         op = r.name
         span = (r.start,r.stop)
-        if op in ('first','last'):
+        evidence = grammar.evidence.get(r.phrase,'')
+        definition = grammar.definitions.get(op)
+        if isinstance(definition,tuple):
+            j = r.stop
+            if words[j:j+1]==('to',):
+                j += 1
+            if j>=len(words):
+                return None
+            limit = number(words[j])
+            if limit is None and not (len(params)==2 and params[1].casefold()==words[j]):
+                return None
+            if (r.start and words[r.start-1] in ('not','never')) or r.start>exclude:
+                return None
+            tests[op,limit] = Clause('test','identity',' '.join(words[r.start:j+1]),
+                                     bound=definition,limit=limit,span=(r.start,j+1),evidence=evidence)
+        elif isinstance(definition,Program):
+            reductions[op] = Clause('reduce',op,r.phrase,span=span,program=definition,evidence=evidence)
+        elif isinstance(definition,Scan):
+            scan[op] = Clause('state',op,r.phrase,span=span,program=definition,evidence=evidence)
+        elif op in ('first','last'):
             if r.stop>=len(words):
                 return None
             arg = words[r.stop]
@@ -219,7 +291,7 @@ def compile_flow(intent,inputs,result,params=(),*,audit=None):
                 return None
             scope[op] = Clause('scope',op,r.phrase+' '+arg,limit=n,span=(r.start,r.stop+1))
         elif op in SCANS:
-            scan[op] = Clause('state',op,r.phrase,span=span)
+            scan[op] = Clause('state',op,r.phrase,span=span,evidence=evidence)
         elif op in FILTERS:
             if op=='integer' and r.start<exclude and words[max(0,r.start-1):r.start]!=('not',):
                 continue
@@ -240,10 +312,11 @@ def compile_flow(intent,inputs,result,params=(),*,audit=None):
                 continue
             if op in ('any','all') and result!=FLAG:
                 continue
-            reductions[op] = Clause('reduce',op,r.phrase,span=span)
+            reductions[op] = Clause('reduce',op,r.phrase,span=span,evidence=evidence)
         else:
             return None
-    if len(inputs)==2 and not any(c.limit is None for c in scope.values()):
+    if len(inputs)==2 and not (any(c.limit is None for c in scope.values())
+            or any(c.bound and c.limit is None for c in tests.values())):
         return None
     if not reductions and result.kind=='sequence':
         reductions['collect'] = Clause('reduce','collect','sequence result')
@@ -259,6 +332,6 @@ def compile_flow(intent,inputs,result,params=(),*,audit=None):
     if maps and any(r.name in maps and r.stop<len(words) and words[r.stop]=='of'
                     and any(s.name==final and s.start>=r.stop for s in readings) for r in readings):
         return None
-    if not scan and not tests and not maps:
+    if not scan and not tests and not maps and not any(c.evidence for c in reductions.values()):
         return None
     return Flow(tuple(c for group in (scope,scan,tests,maps,reductions) for c in group.values()))

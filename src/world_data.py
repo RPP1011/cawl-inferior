@@ -14,7 +14,7 @@ LIBRARY = {"libraries", "imports", "apis", "api_calls", "dependencies"}
 REPAIR = {"repair_frames","repair_cases","repair_links","repair_hypotheses","repair_checks","array_operations"}
 RESERVED = {*VIEWS, *TRIAL, *PROCEDURE, *LIBRARY, *REPAIR, "broadcasts", "action_rules","action_models","action_evidence",
             "synthesis_examples", "synthesis_plans", "synthesis_goals", "operator_history",
-            "comparison_evidence", "comparison_rules",
+            "comparison_evidence", "comparison_rules", "grammar_evidence", "grammar_bindings",
             "synthesis_hypotheses", "synthesis_disagreements",
             "synthesis_obligations", "synthesis_states",
             "synthesis_rounds", "synthesis_votes",
@@ -84,6 +84,10 @@ def view(world, name):
         return projection(world,name)
     if name in world.tables:
         return world.tables[name]
+    if name in ('grammar_evidence','grammar_bindings'):
+        from relation_flow import vocabulary
+        from relation_induction import tables
+        return tables(vocabulary().retrieval)[name]
     if name in ('comparison_rules','comparison_evidence'):
         from relation_constructions import learned
         return (world.constructions or learned()).tables()[name]

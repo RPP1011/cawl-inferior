@@ -320,7 +320,10 @@ class SharedWorld(Grounding):
                     if language=='javascript' and any(type(x) is not int for x in columns[0]):
                         return dict(response,answer=result,chosen=chosen,trace=[chosen],
                                     render_error='JavaScript rendering requires integer observations.')
-                    response[language] = render(flow,language)
+                    try:
+                        response[language] = render(flow,language)
+                    except ValueError as exc:
+                        response['render_error'] = str(exc)
                 return dict(response,answer=result,chosen=chosen,trace=[chosen])
         if 'render' in spec:
             response['render_error'] = 'Only numeric flows can be rendered here.'

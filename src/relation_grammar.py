@@ -34,10 +34,14 @@ class Grammar:
         self.lexicon = defaultdict(Counter)
         self.domains = defaultdict(set)
         self.links = defaultdict(Counter)
+        self.evidence = {}
+        self.definitions = {}
+        self.width = 4
         self.lessons = self.trials = 0
 
-    def teach(self, observations, targets, phrases, *, operators=OPS):
-        """Infer a single primitive shared by all contrastive observations."""
+    @staticmethod
+    def identify(observations,targets,operators=OPS):
+        """Enumerate all interpretations consistent with the observations."""
         if not observations or len(observations)!=len(targets):
             raise ValueError('Supply paired observations.')
         winners = []
@@ -48,21 +52,31 @@ class Grammar:
                     winners.append(name)
             except (ArithmeticError,ValueError,TypeError,IndexError):
                 pass
+        return winners
+
+    def teach(self, observations, targets, phrases, *, operators=OPS):
+        """Infer a single primitive shared by all contrastive observations."""
+        winners = self.identify(observations,targets,operators)
         if len(winners)!=1:
             raise ValueError(f'Ambiguous demonstration for {phrases}: {winners}')
         for phrase in phrases:
-            self.lexicon[tokens(phrase)][winners[0]] += 1
+            self.bind(phrase,winners[0])
             for value in observations:
                 self.domains[winners[0],phrase].add(shape(value))
         self.lessons += 1
         self.trials += len(operators)
         return winners[0]
 
+    def bind(self,phrase,name):
+        form = tokens(phrase)
+        self.lexicon[form][name] += 1
+        self.width = max(self.width,len(form))
+
     def read(self,words):
         """Keep the longest learned spans, including alternative meanings."""
         at = 0
         while at<len(words):
-            for width in range(min(4,len(words)-at),0,-1):
+            for width in range(min(self.width,len(words)-at),0,-1):
                 phrase = words[at:at+width]
                 if phrase in self.lexicon:
                     for name in self.lexicon[phrase]:

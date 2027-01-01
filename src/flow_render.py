@@ -22,7 +22,7 @@ def constant(n):
 
 
 def render(flow,language):
-    dynamic = any(c.role=='scope' and c.limit is None for c in flow.clauses)
+    dynamic = any((c.role=='scope' or c.bound) and c.limit is None for c in flow.clauses)
     if language=='python':
         expr = flow.python('ab')
         imports = ''.join(f'    import {m}\n' for m in ('math','statistics','operator','itertools')
@@ -30,6 +30,8 @@ def render(flow,language):
         return 'def apply('+('a, b' if dynamic else 'a')+'):\n'+imports+'    return '+expr
     if language!='javascript':
         raise ValueError('Unknown output language.')
+    if any(c.program for c in flow.clauses):
+        raise ValueError('No JavaScript rendering for a derived numeric program.')
     lines = ['function apply('+('xs, n' if dynamic else 'xs')+') {',
              '  function safe(x) {',
              '    if (!Number.isSafeInteger(x)) throw new RangeError("Expected a safe integer");',
@@ -52,10 +54,10 @@ def render(flow,language):
     tests = []
     for c in flow.clauses[:-1]:
         if c.role=='test':
-            term = TESTS[c.op]
+            term = 'x' if c.op=='identity' else TESTS[c.op]
             if c.bound:
                 op = BOUNDS[c.bound][0]
-                term += ' '+('===' if op=='==' else op)+' '+constant(c.limit)
+                term += ' '+('===' if op=='==' else op)+' '+('n' if c.limit is None else constant(c.limit))
             tests.append(('!' if c.negate else '')+'('+term+')')
     op = flow.clauses[-1].op
     if tests:

@@ -162,6 +162,7 @@ OPS = {
                            'sorted(@, reverse=True)'),
     'abs':Operation(SCALARS,NUMBER,abs,'abs(@)'),
     'square':Operation(SCALARS,NUMBER,lambda x:x**2,'(@)**2'),
+    'sqrt':Operation(SCALARS,NUMBER,math.sqrt,'math.sqrt(@)'),
     'round':Operation(SCALARS,NUMBER,round,'round(@)'),
     'even':Operation(SCALARS,FLAG,lambda x:x%2==0,'(@ % 2 == 0)'),
     'odd':Operation(SCALARS,FLAG,lambda x:x%2!=0,'(@ % 2 != 0)'),
@@ -186,6 +187,8 @@ class Step:
             return op.infer(t)
         if t.kind not in ROWS:
             return None
+        if self.mode=='center':
+            return seq(NUMBER) if numeric(t) and op.infer(t)==NUMBER else None
         result = op.infer(element(t))
         if result is None:
             return None
@@ -196,6 +199,9 @@ class Step:
 
     def run(self,values):
         f = OPS[self.name].apply
+        if self.mode=='center':
+            reference = f(values)
+            return [x-reference for x in values]
         if self.mode=='map':
             return [f(x) for x in values]
         if self.mode=='keep':
@@ -204,6 +210,9 @@ class Step:
 
     def emit(self,values):
         token = OPS[self.name].spelling
+        if self.mode=='center':
+            ref = token.replace('@','row')
+            return f'(lambda row: [v-base for base in [{ref}] for v in row])({values})'
         if self.mode=='whole':
             return token.replace('@',values)
         expr = token.replace('@','item')
