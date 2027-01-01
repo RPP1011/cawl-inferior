@@ -15,22 +15,22 @@ class PhraseTests(unittest.TestCase):
         return self.s.submit({'world':{'phrases':text}})
 
     def test_known_words_are_insufficient(self):
-        result = self.inspect('Is the running average less than or equal to the rolling maximum?')
+        result = self.inspect('Is the rolling average fewer than or equal to the rolling maximum?')
         self.assertEqual(result['unknown'],[])
-        self.assertEqual(result['answer'],['running average','less than or equal to'])
+        self.assertEqual(result['answer'],['rolling average','fewer than or equal to'])
         self.assertEqual(result['answer'],result['unknown_combinations'])
         first,second,last = result['phrases']
         self.assertEqual(first['fragments'],'average')
-        self.assertEqual(second['fragments'],'less than | equal')
+        self.assertEqual(second['fragments'],'fewer than | equal')
         self.assertEqual((last['phrase'],last['reading']),('rolling maximum','running_high'))
         self.assertEqual(self.s.submit({'text':'Select phrase from phrase_coverage where status = unknown'})['answer'],
                          result['answer'])
         self.assertEqual(self.inspect('Is the running total below zero?')['answer'],[])
 
     def test_compound_boundary_does_not_teach_comparison(self):
-        r = self.inspect('Values greater than or equal to a glinting pebble.')
-        self.assertEqual(r['answer'],['greater than or equal to','glinting pebble'])
-        self.assertEqual(r['unknown_combinations'],['greater than or equal to'])
+        r = self.inspect('Values more than or equal to a glinting pebble.')
+        self.assertEqual(r['answer'],['more than or equal to','glinting pebble'])
+        self.assertEqual(r['unknown_combinations'],['more than or equal to'])
         self.assertEqual(self.inspect('Greater than zero')['phrases'][0]['reading'],'positive')
 
     def test_parameter_and_measurement_are_part_of_the_clause(self):
@@ -74,17 +74,17 @@ class PhraseTests(unittest.TestCase):
 
     def test_nested_match_does_not_hide_unknown_compound(self):
         r = self.s.submit({'text':'''def analyze(xs):
-            """Return the running average of positive numbers.
+            """Return the rolling average of positive numbers.
             analyze([1]) == 1
             """'''})
         e = r['trace']['encoding']
         self.assertEqual(e['unknown'],[])
-        self.assertEqual(e['unknown_phrases'],['running average'])
+        self.assertEqual(e['unknown_phrases'],['rolling average'])
         outer,inner = e['phrases'][:2]
         self.assertEqual((outer['start'],outer['stop'],outer['operation']),(2,4,''))
         self.assertEqual((inner['start'],inner['stop'],inner['operation']),(3,4,'reduce mean'))
         self.assertEqual(self.s.submit({'text':'Select phrase from synthesis_phrases where status = unknown'})['answer'],
-                         ['running average'])
+                         ['rolling average'])
 
     def test_bound_occurrences_are_not_merged(self):
         r = self.s.submit({'text':'''def analyze(xs):

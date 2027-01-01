@@ -111,3 +111,81 @@ def emit(engine):
             values.append(response['answer'])
         outputs[key] = dict(code=code,table=values,example=example,trace=result.get('trace',{}))
     return outputs
+
+
+def scores(results,*,first=False):
+    def passes(row,mode):
+        if first and mode=='python' and any(v.get('timeouts') for v in row['observations']):
+            return False
+        return row[mode]=='1'*20
+
+    groups = {'all':list(results)}
+    for style in STYLES:
+        groups[style] = [k for k in results if k.endswith('-'+style)]
+    for family in sorted({k.split('-')[0] for k in TASKS}):
+        groups[family] = [k for k in results if k.startswith(family+'-')]
+    summary = {}
+    for group,keys in groups.items():
+        row = dict(total=len(keys))
+        for arm in REVISIONS:
+            success = {mode:{key for key in keys if passes(results[key][arm],mode)}
+                       for mode in ('table','python')}
+            row[arm] = dict(table=len(success['table']),python=len(success['python']),
+                            both=len(success['table'] & success['python']))
+        summary[group] = row
+    return summary
+
+
+def run(root):
+    outputs,results = {},{}
+    for arm,commit in REVISIONS.items():
+        engine = root/(arm+'-engine')
+        if (subprocess.check_output(['git','-C',engine,'rev-parse','HEAD'],text=True).strip()!=commit
+                or subprocess.check_output(['git','-C',engine,'status','--porcelain','--','src'])):
+            raise ValueError('Changed engine')
+        source = subprocess.check_output([sys.executable,'-BS',__file__,engine,'--emit'],text=True)
+        outputs[arm] = json.loads(source)
+    sys.path.insert(0,str((root/'candidate-engine/src').resolve()))
+    from compositional_code import equal
+    from world_execution import Sandbox
+    observed = {}
+    with Sandbox() as box:
+        for key,goal,oracle,intent in tasks():
+            row = results[key] = dict(goal=goal,prompt=prompt(intent,oracle))
+            for arm in REVISIONS:
+                record = outputs[arm][key]
+                code = record['code']
+                checks = row[arm] = dict(table='',python='',observations=[])
+                for xs,value in zip(inputs(),record['table'],strict=True):
+                    answer = oracle(xs)
+                    checks['table'] += '-' if value is None else str(int(equal(answer,value)))
+                    if not code:
+                        checks['python'] += '-'
+                        continue
+                    trial = code,tuple(xs)
+                    if trial not in observed:
+                        # Count a hard 250 ms sandbox timeout as a failure on the
+                        # first pass. Separately report an identical-call replay.
+                        for attempt in range(4):
+                            result = box.call(code,'transform',dict(args=[xs]))
+                            if result.get('error')!='Timeout':
+                                break
+                        observed[trial] = dict(result,timeouts=attempt+int(result.get('error')=='Timeout'))
+                    result = observed[trial]
+                    checks['observations'].append({k:result[k] for k in ('error','value','before','after','timeouts')
+                                                   if k in result})
+                    if 'value' not in result:
+                        checks['python'] += 'E'
+                    else:
+                        ok = result['before']==result['after'] and equal(answer,result['value'])
+                        checks['python'] += str(int(ok))
+    return dict(revisions=REVISIONS,inputs=list(inputs()),calls=len(observed),results=results,
+                first=scores(results,first=True),scores=scores(results),outputs=outputs)
+
+
+if __name__=='__main__':
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('root',type=Path)
+    cli.add_argument('--emit',action='store_true')
+    args = cli.parse_args()
+    print(json.dumps(emit(args.root) if args.emit else run(args.root),indent=2))
