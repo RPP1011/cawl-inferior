@@ -33,11 +33,11 @@ print("\nCAWL_EVALPLUS_RESULT=" + json.dumps(grades))
 WORKER = pooled_worker("mbpp")
 
 
-def pool(root):
+def pool(root, *, modes=MODES, revisions=REVISIONS):
     """Trace and prediction hashes are verified here even during an offline audit."""
     runs, samples = {}, {}
-    for mode in MODES:
-        for arm,commit in REVISIONS.items():
+    for mode in modes:
+        for arm,commit in revisions.items():
             meta, trace, solutions = frozen(root/mode/arm)
             protocol = dict(dataset="mbpp",version="v0.2.0",mode=mode,public_sha256=PUBLIC)
             if (meta["commit"]!=commit or meta["protocol"]!=protocol
@@ -53,13 +53,13 @@ def pool(root):
     return runs,samples
 
 
-def verify_prompts(root,runs,samples):
+def verify_prompts(root,runs,samples, *, modes=MODES, revisions=REVISIONS):
     public = root/"public.jsonl"
     if sha(public)!=PUBLIC:
         raise ValueError("Public projection changed")
-    for mode in MODES:
+    for mode in modes:
         expected = inputs(public,mode)
-        for arm in REVISIONS:
+        for arm in revisions:
             _,trace,keys = runs[mode,arm]
             for r,t in zip(expected,trace,strict=True):
                 if t["task_id"]!=r["task_id"] or t["prompt_sha256"]!=digest(r["prompt"]):
@@ -78,9 +78,9 @@ def statuses(grades,samples):
     return pairs
 
 
-def grade(root,out):
-    runs,samples = pool(root)
-    verify_prompts(root,runs,samples)
+def grade(root,out, *, modes=MODES, revisions=REVISIONS):
+    runs,samples = pool(root, modes=modes, revisions=revisions)
+    verify_prompts(root,runs,samples,modes=modes,revisions=revisions)
     official = root/"official.jsonl"
     if sha(official)!=OFFICIAL:
         raise ValueError("Expected pinned MbppPlus v0.2.0")
