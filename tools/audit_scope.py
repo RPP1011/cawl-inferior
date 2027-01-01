@@ -76,6 +76,7 @@ def boundaries(raw,operators,facts,task,convert,models):
 
 def audit(folder):
     report=json.loads((folder/"scores.json").read_text())
+    modes=(*MODES,"minimum") if report["task"]==16 else MODES
     assert sha256((folder/"log.jsonl").read_bytes()).hexdigest()==report["sha256"]
     logs=unique_index(folder/"log.jsonl",lambda r:(r["task"],r["ground"]["id"]))
     traces=unique_index(folder/"predictions.jsonl",lambda r:(r["task"],r["context"],r["id"]))
@@ -92,12 +93,12 @@ def audit(folder):
             models={name:learned.pop((key,n,name))["model"] for name in {r["action"] for r in history.values()}}
             seen={key_of(r) for r in raw[:n]}
             known={r["action"] for r in raw[:n]}
-            totals={mode:Counter() for mode in MODES}
+            totals={mode:Counter() for mode in modes}
             for row in raw[256:]:
                 target=convert(row)
                 applicable="after" in target
                 batch=traces.pop((key,n,row["id"]))["predictions"]
-                assert set(batch)==set(MODES)
+                assert set(batch)==set(modes)
                 for mode,p in batch.items():
                     assert p["evidence"]==[i for i,r in history.items() if r["action"]==target["action"]]
                     decision=p["answer"] is applicable
@@ -107,7 +108,24 @@ def audit(folder):
                     unseen=row["action"] not in known
                     estimated=check_estimate(p,models.get(target["action"]),target["before"],history)
                     if estimated:
-                        assert mode=="learned" and batch["full"]["after"] is None
+                        assert mode in ("learned","minimum") and batch["full"]["after"] is None
+                    if mode=="minimum":
+                        extra=p["status"]=="conditional"
+                        if extra:
+                            assert batch["learned"]["answer"] is None and p["answer"] is True
+                            m=models[target["action"]]
+                            reads=m["relevance"]["reads"]
+                            assert set(p["requires"])==bind(reads["minimum"]["requires"],target["arguments"])
+                            assert set(p["requires"])<=set(target["before"])
+                            assert set(p["unverified"])==bind(reads["possible"],target["arguments"])-set(target["before"])
+                            for rid in p["evidence"]:
+                                r=history[rid]
+                                if "after" not in r:
+                                    assert bind(reads["minimum"]["requires"],r["arguments"])-set(r["before"])
+                        else:
+                            assert p==batch["learned"]
+                        totals[mode].update(extra=int(extra),extra_rejected=int(extra and not applicable),
+                                            extra_unfinished=int(extra and answer is None))
                     totals[mode].update(total=1,answered=int(p["answer"] is not None),correct=int(decision),
                         positive=int(applicable),predicted=int(answer is not None),exact=int(exact),
                         next_state=int(exact and applicable),lookup=int(repeated),
