@@ -79,9 +79,10 @@ def parse(row, schemas, *, prediction=False):
     before=snapshot(row.get("before"),slots)
     after=snapshot(row["after"],slots) if applicable else None
     background=Snapshot(frozenset(),frozenset(),False)
-    if schema.get("scope")=="arguments":
+    if schema.get("scope") in ("arguments","learned"):
         if any(f.split()[0].startswith("$") for s in (before,after) if s for f in s.present|s.absent):
             raise ValueError("Keep predicate symbols distinct from object names.")
+    if schema.get("scope")=="arguments":
         before,background=partition(before)
         if after:
             after,other=partition(after)
@@ -162,6 +163,9 @@ def update(state, batch):
     effective=deepcopy(state.actions)
     summaries=[]
     for name,model in models.items():
+        if state.actions[name].get("scope")=="learned":
+            from action_scope import infer as infer_scope
+            model["relevance"]=infer_scope(groups[name],model)
         if model["status"]=="learned":
             effective[name].update(model["rules"])
         summaries.append(dict(action=name,status=model["status"],successes=model["successes"],
@@ -186,7 +190,7 @@ def schema(world, name):
         raise Clarify("Declare the action signature.",missing=[name])
     model=world.models.get(name)
     if model is None:
-        if name in world.watches:
+        if name in world.watches or world.actions[name].get("scope")=="learned":
             raise Clarify("No matched observations for this action yet.",action=name)
         return world.actions[name]
     if model["status"]!="learned":

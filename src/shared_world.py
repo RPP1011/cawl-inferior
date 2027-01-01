@@ -298,7 +298,7 @@ def request(session, data):
     if not isinstance(data, dict) or not data or data.keys() - {
             "clear", "scene", "facts", "question", "run", "start", "inspect", "options",
             "observe", "collection", "program", "save", "expect", "python", "learn", "source", "knowledge", "library",
-            "actions","transitions","action_model","hypotheses","predict_action","watch"}:
+            "actions","transitions","action_model","action_scope","hypotheses","predict_action","watch"}:
         raise ValueError("Unsupported world request.")
     if ("run" in data and "question" in data) or ("start" in data and "run" not in data):
         raise ValueError("Use a question or a learned command with an optional start.")
@@ -314,7 +314,8 @@ def request(session, data):
             raise ValueError("Supply 2 to 36 choices with a question.")
         command["options"] = tuple(_name(o) for o in options)
     if sum((bool(command), "inspect" in data, "collection" in data, "program" in data,
-            "learn" in data, "action_model" in data, "hypotheses" in data, "predict_action" in data)) > 1:
+            "learn" in data, "action_model" in data, "action_scope" in data,
+            "hypotheses" in data, "predict_action" in data)) > 1:
         raise ValueError("Use one world query at a time.")
     controls = {k: data[k] for k in ("save", "expect", "python") if k in data}
     if controls and (not ("program" in data or ("learn" in data and "python" not in data))
@@ -333,6 +334,9 @@ def request(session, data):
     if "actions" in data:
         from world_actions import register
         actions, tables["action_rules"] = register(data["actions"])
+        if any(s.get("scope")=="learned" and any(s.get(k) for k in ("requires","adds","removes"))
+               for s in actions.values()):
+            raise ValueError("Learn scope from observations on a signature without authored rules.")
         tables.update(action_models=None,action_evidence=None)
     if "source" in data:
         from source_world import observe
@@ -374,6 +378,9 @@ def request(session, data):
     elif "predict_action" in data:
         from action_context import predict
         response=predict(state,data["predict_action"])
+    elif "action_scope" in data:
+        from action_scope import describe
+        response=describe(state,data["action_scope"])
     elif "action_model" in data:
         action=world_data.identifier(data["action_model"])
         if action not in state.models:

@@ -24,8 +24,8 @@ def register(raw):
         identifier(name)
         if not isinstance(schema, dict) or schema.keys() - {"parameters","requires","adds","removes","tool","scope"}:
             raise ValueError("Use parameters, requires, adds, removes and an optional tool.")
-        if "scope" in schema and schema["scope"]!="arguments":
-            raise ValueError("Use scope 'arguments' only for predicates local to the bound objects.")
+        if "scope" in schema and schema["scope"] not in ("arguments","learned"):
+            raise ValueError("Use 'arguments' for a supplied boundary or 'learned' to infer one.")
         params = schema.get("parameters", [])
         if not isinstance(params, list) or len(params) > 8:
             raise ValueError("Use up to eight ordered parameters.")

@@ -146,6 +146,9 @@ def predict(world, data):
                     alternatives=dict(accept_if_present=bind(compatible),
                                       reject_if_any_absent=bind(req.candidates)))
     pos,neg,uncertain=effects(rows,state)
+    if "relevance" in model:
+        from action_scope import estimate
+        result.update(estimate(model["relevance"],state,pos,uncertain,bind))
     pos.extend(background.present)
     neg.extend(background.absent)
     return dict(result,status="applicable",applicable=True,

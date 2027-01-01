@@ -3,7 +3,7 @@ from copy import copy, deepcopy
 
 
 EXAMPLES = {"teach","extend","actions","transitions","observe","facts","scene"}
-QUERIES = {"predict_action","hypotheses","action_model","collection","program","question","run","inspect"}
+QUERIES = {"predict_action","hypotheses","action_model","action_scope","collection","program","question","run","inspect"}
 
 
 def request(session, data):
