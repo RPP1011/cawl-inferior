@@ -9,10 +9,10 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from flow_expression import Expr, Flow
-from flow_render import render
-from relation_algebra import FLAG, NUMBER, TEXT, seq
-from relation_flow import argument, compile_flow, learn_order, vocabulary
+from flow.expression import Expr, Flow
+from flow.render import render
+from relations.algebra import FLAG, NUMBER, TEXT, seq
+from flow.binder import argument, compile_flow, learn_order, vocabulary
 from solve import Session
 
 
@@ -45,7 +45,7 @@ class TypedFlowTests(unittest.TestCase):
         for key in list(g.links):
             if isinstance(key[0],tuple):
                 del g.links[key]
-        with patch('relation_flow.vocabulary',return_value=g):
+        with patch('flow.binder.vocabulary',return_value=g):
             self.assertIsNone(plan('Total cubes'))
             self.assertEqual(plan('Total of cubes').run([2,3]),35)
             learn_order(g,[['mean','square',[1,3],4]])

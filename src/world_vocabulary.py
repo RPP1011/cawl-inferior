@@ -4,9 +4,9 @@ import keyword
 import re
 
 from operator_policy import trained
-from relation_constructions import learned
-from relation_flow import BOUNDS,NUMBER_WORDS,vocabulary
-from relation_grammar import TYPES
+from relations.constructions import learned
+from flow.binder import BOUNDS,NUMBER_WORDS,vocabulary
+from relations.grammar import TYPES
 
 WORD = re.compile(r'[^\W_]+')
 # These tokens are excluded from the shortlist, but retained in the table.

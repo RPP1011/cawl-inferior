@@ -3,10 +3,10 @@ from dataclasses import dataclass
 from functools import lru_cache
 from itertools import permutations
 
-from relation_algebra import FLAG, NUMBER, SERIES, Step, element, seq
-from relation_constructions import AXES, Comparison, learned
-from relation_domains import Grouping, LAYOUTS
-from relation_grammar import tokens, trained
+from relations.algebra import FLAG, NUMBER, SERIES, Step, element, seq
+from relations.constructions import AXES, Comparison, learned
+from relations.domains import Grouping, LAYOUTS
+from relations.grammar import tokens, trained
 
 
 @dataclass(frozen=True)

@@ -5,7 +5,7 @@ import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
 from solve import Session
-from synthesis_review import questions
+from synthesis.review import questions
 
 
 class ReviewTests(unittest.TestCase):

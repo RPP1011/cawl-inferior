@@ -14,7 +14,7 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
 from library_index import symbols
-from relation_induction import learn
+from relations.induction import learn
 from shared_world import SharedWorld
 
 HOST = 'https://raw.githubusercontent.com/'

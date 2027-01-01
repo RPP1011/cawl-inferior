@@ -4,9 +4,9 @@ import sys
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from relation_algebra import FLAG, NUMBER, TEXT, UNKNOWN, Program, Step, common, seq, shape
-from relation_grammar import Grammar, trained
-from relation_search import candidates
+from relations.algebra import FLAG, NUMBER, TEXT, UNKNOWN, Program, Step, common, seq, shape
+from relations.grammar import Grammar, trained
+from relations.search import candidates
 
 
 class AlgebraTests(unittest.TestCase):

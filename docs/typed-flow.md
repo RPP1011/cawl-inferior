@@ -1,6 +1,6 @@
 # Typed expressions in Flow
 
-[Expression evaluator](../src/flow_expression.py) · [Grammar binder](../src/relation_flow.py) · [Tests](../tests/test_typed_flow.py) · [Results](../benchmarks/typed-flow/results.json)
+[Expression evaluator](../src/flow/expression.py) · [Grammar binder](../src/flow/binder.py) · [Tests](../tests/test_typed_flow.py) · [Results](../benchmarks/typed-flow/results.json)
 
 ## What Cawl represents
 
@@ -24,9 +24,9 @@ A synthesis task that uses Flow records the same fields in `synthesis_obligation
 
 ## How it works
 
-* The existing grammar supplies phrase readings and connector directions. The [five additional order demonstrations](../src/flow_lessons.json) cover cases without a connector. The learner tries both orders and requires exactly one to match. It transfers the observed precedence by input and output types. Explicit connectors take priority. For example, the grammar can use `then` to apply a second scan or to transform a completed calculation.
+* The existing grammar supplies phrase readings and connector directions. The [five additional order demonstrations](../src/flow/flow_lessons.json) cover cases without a connector. The learner tries both orders and requires exactly one to match. It transfers the observed precedence by input and output types. Explicit connectors take priority. For example, the grammar can use `then` to apply a second scan or to transform a completed calculation.
 * Each expression has operands and an inferred type. A scalar transform can act on a computed number or be mapped across a sequence. Predicates can filter a sequence or produce flags for a quantifier. Both sides of a comparison can be computed independently. The binder rejects type mismatches and unresolved ordering before checking examples.
-* The evaluator, Python and JavaScript renderers, and omission checks consume the same tree. Removing a step requires a type-compatible replacement or a remaining Boolean condition. The old role names are annotations for existing trace queries. They no longer dispatch execution. The [shared relation algebra](../src/relation_algebra.py) supplies primitive meanings and the retrieved programs still carry their evidence.
+* The evaluator, Python and JavaScript renderers, and omission checks consume the same tree. Removing a step requires a type-compatible replacement or a remaining Boolean condition. The old role names are annotations for existing trace queries. They no longer dispatch execution. The [shared relation algebra](../src/relations/algebra.py) supplies primitive meanings and the retrieved programs still carry their evidence.
 * The input interface remains one sequence plus an optional numeric parameter. The grammar limits input to fewer than 160 tokens, at most 32 readings and 16 terms in a stream. Mixed Boolean connectives are unresolved. JavaScript covers the safe-integer subset and declines unsupported operations such as learned compound scans. The tests execute 60 Python and 50 JavaScript examples against the evaluator.
 
 ## What changed in testing

@@ -269,15 +269,15 @@ class SharedWorld(Grounding):
 
     def relation_plans(self, intent, inputs, goal, *, requirements=None, audit=False):
         """The same typed semantic search serves table queries and synthesis."""
-        from relation_search import candidates
+        from relations.search import candidates
         return candidates(intent,inputs,goal,requirements=requirements,audit=audit,
                           constructions=self.constructions)
 
     def relate(self, spec):
         """Evaluate a relation directly over columns in a world collection."""
         import json
-        from relation_algebra import Type, shape
-        from relation_goals import read_goal
+        from relations.algebra import Type, shape
+        from relations.goals import read_goal
         if (not isinstance(spec,dict) or set(spec)-{'render'}!={'from','fields','intent','goal'}
                 or spec.get('render','python') not in ('python','javascript')
                 or not isinstance(spec['intent'],str) or not 1<=len(spec['intent'])<=1200
@@ -302,7 +302,7 @@ class SharedWorld(Grounding):
             if requirements.bindings:
                 response['grounding'] = requirements.trace()
         else:
-            from relation_flow import compile_flow
+            from flow.binder import compile_flow
             flow = compile_flow(spec['intent'],types,target)
             if flow:
                 states = []
@@ -315,7 +315,7 @@ class SharedWorld(Grounding):
                     return dict(response,reason='Result conflicts with the requested type.')
                 chosen = dict(steps=' / '.join(flow.labels))
                 if 'render' in spec:
-                    from flow_render import render
+                    from flow.render import render
                     language = spec['render']
                     if language=='javascript' and any(type(x) is not int for x in columns[0]):
                         return dict(response,answer=result,chosen=chosen,trace=[chosen],
@@ -428,7 +428,7 @@ def request(session, data):
         from html_world import observe as read_html
         tables["html_nodes"] = read_html(data["html"])
     if "contrasts" in data:
-        from relation_constructions import learned
+        from relations.constructions import learned
         constructions = (old.constructions or learned()).extend(data['contrasts'])
         tables.update(constructions.tables())
     if "broadcasts" in data:

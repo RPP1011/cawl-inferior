@@ -4,9 +4,9 @@ import sys
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from flow_render import render
-from relation_algebra import NUMBER, FLAG, seq
-from relation_flow import compile_flow
+from flow.render import render
+from relations.algebra import NUMBER, FLAG, seq
+from flow.binder import compile_flow
 from solve import Session
 
 
@@ -65,8 +65,8 @@ class AggregateTests(unittest.TestCase):
 
 class InvarianceTests(unittest.TestCase):
     def test_operation_is_selected_from_observations(self):
-        from relation_flow import OPS_FLOW
-        from relation_grammar import Grammar
+        from flow.binder import OPS_FLOW
+        from relations.grammar import Grammar
         g = Grammar()
         self.assertEqual(g.teach([[2,7,2],[3,5],[4,4],[5,2,2]], [True,False,True,False],
                                  ['vorsa'],operators=OPS_FLOW),'unchanged by reverse')

@@ -11,7 +11,7 @@ import operator
 import re
 
 from compositional_code import equal, prime
-from synthesis_views import filters
+from synthesis.views import filters
 
 
 @dataclass(frozen=True)

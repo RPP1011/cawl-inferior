@@ -60,7 +60,7 @@ def probe(root,arm):
             records.append(dict(intent=intent,goal=goal,signals=xs,answer=actual,expected=expected,
                                 correct=equal(actual,expected),steps=reply.get('chosen'),
                                 obligations=reply.get('obligations',[])))
-    if not check_engine(engine).get('relation_flow'):
+    if not {'relation_flow','flow.binder'}.intersection(check_engine(engine)):
         raise ValueError('Missing Flow')
     with (root/(arm+'-tables.json')).open('x') as f:
         json.dump(dict(revision=REVISIONS[arm],records=records),f,indent=2)

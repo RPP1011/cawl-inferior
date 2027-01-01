@@ -32,13 +32,15 @@ def check_engine(engine):
     if Path(sys.path[0]).resolve()!=source:
         raise ValueError("Changed model import path")
     origins = {}
-    for path in sorted(source.glob("*.py")):
-        module = sys.modules.get(path.stem)
+    for path in sorted(source.rglob("*.py")):
+        parts = path.relative_to(source).with_suffix("").parts
+        name = ".".join(parts[:-1] if parts[-1]=="__init__" else parts)
+        module = sys.modules.get(name)
         if module is None:
             continue
         if Path(module.__file__).resolve()!=path:
-            raise ValueError("Mixed model checkout for "+path.stem)
-        origins[path.stem] = hashlib.sha256(path.read_bytes()).hexdigest()
+            raise ValueError("Mixed model checkout for "+name)
+        origins[name] = hashlib.sha256(path.read_bytes()).hexdigest()
     return origins
 
 

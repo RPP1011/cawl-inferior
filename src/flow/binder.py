@@ -6,10 +6,10 @@ import json
 from pathlib import Path
 import re
 
-from flow_expression import (BOUNDS, FILTERS, MAPS, OPS_FLOW, REDUCE, SCANS,
+from flow.expression import (BOUNDS, FILTERS, MAPS, OPS_FLOW, REDUCE, SCANS,
                              Binding, Expr, Flow, Scan)
-from relation_algebra import FLAG, NUMBER, UNKNOWN, Program, element, seq
-from relation_grammar import HEADS, trained
+from relations.algebra import FLAG, NUMBER, UNKNOWN, Program, element, seq
+from relations.grammar import HEADS, trained
 
 NUMBER_WORDS = 'zero one two three four five six seven eight nine ten'.split()
 
@@ -22,7 +22,7 @@ def vocabulary(*,stock=False):
         grammar.teach(xs,ys,words,operators=OPS_FLOW)
     learn_order(grammar,lessons['order'])
     if not stock:
-        from relation_induction import restore
+        from relations.induction import restore
         grammar.retrieval = json.loads(Path(__file__).with_name('retrieved_lessons.json').read_text())
         restore(grammar,grammar.retrieval)
     return grammar

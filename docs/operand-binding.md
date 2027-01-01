@@ -43,7 +43,7 @@ The examples accidentally make a count of survivors predict the right answer. Th
 
 The first change lets a whole-sequence operation supply the left side of a comparison. A literal, an explicitly named second argument or another reduction can supply the right side. The existing `Flow` can combine several independent checks with `all` or `any`. The comparison alone still accepts the first public case. This intermediate build kept the original submission.
 
-The second change adds a general way to ask whether a transformation leaves a sequence unchanged. I supplied the terms and short labeled examples in [flow_lessons.json](../src/flow_lessons.json). The existing grammar matcher selected reversal for “palindromic” using lists of colors and letters. It selected ascending and descending order for the other two lessons. These labels were chosen after examining this failure. No task ID, specific argument name, flight vocabulary or solution template enters the model.
+The second change adds a general way to ask whether a transformation leaves a sequence unchanged. I supplied the terms and short labeled examples in [flow_lessons.json](../src/flow/flow_lessons.json). The existing grammar matcher selected reversal for “palindromic” using lists of colors and letters. It selected ascending and descending order for the other two lessons. These labels were chosen after examining this failure. No task ID, specific argument name, flight vocabulary or solution template enters the model.
 
 Cawl emitted the following program after both changes.
 

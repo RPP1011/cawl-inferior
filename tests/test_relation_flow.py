@@ -4,8 +4,8 @@ import sys
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from relation_algebra import NUMBER, FLAG, seq
-from relation_flow import compile_flow
+from relations.algebra import NUMBER, FLAG, seq
+from flow.binder import compile_flow
 from solve import Session
 
 

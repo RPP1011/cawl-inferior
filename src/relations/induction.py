@@ -9,9 +9,9 @@ from itertools import product
 from collections import defaultdict
 from copy import deepcopy
 
-from relation_algebra import NUMBER, FLAG, Operation, Program, Step, seq
-from relation_flow import OPS_FLOW, BOUNDS, SCANS, Scan, vocabulary
-from relation_grammar import Grammar, tokens
+from relations.algebra import NUMBER, FLAG, Operation, Program, Step, seq
+from flow.binder import OPS_FLOW, BOUNDS, SCANS, Scan, vocabulary
+from relations.grammar import Grammar, tokens
 from world_data import Table
 
 

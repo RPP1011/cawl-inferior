@@ -8,8 +8,8 @@ from pathlib import Path
 import re
 
 from compositional_code import equal
-from relation_algebra import OPS, Program, Step, shape
-from relation_domains import learn_domains
+from relations.algebra import OPS, Program, Step, shape
+from relations.domains import learn_domains
 
 
 TYPES = frozenset("""list tuple dict str int float bool sequence iterable record mapping

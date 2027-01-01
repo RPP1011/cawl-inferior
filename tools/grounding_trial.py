@@ -25,7 +25,7 @@ def bigrams(strings):
 
 def audit(root):
     record = report(root,revisions=REVISIONS)
-    data = (Path(__file__).resolve().parents[1]/'src/comparison_lessons.json').read_bytes()
+    data = (Path(__file__).resolve().parents[1]/'src/relations/comparison_lessons.json').read_bytes()
     if sha256(data).hexdigest()!=LESSONS:
         raise ValueError('Changed training data')
     lessons = json.loads(data)

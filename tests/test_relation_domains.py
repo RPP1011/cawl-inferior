@@ -4,9 +4,9 @@ import sys
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from relation_algebra import NUMBER, TEXT, Program, Step, Type, seq, source_type
-from relation_domains import Grouping, learn_domains
-from relation_grammar import trained
+from relations.algebra import NUMBER, TEXT, Program, Step, Type, seq, source_type
+from relations.domains import Grouping, learn_domains
+from relations.grammar import trained
 
 
 class DomainTests(unittest.TestCase):

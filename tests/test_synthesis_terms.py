@@ -5,9 +5,9 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"src"))
 from compositional_code import Search, parse_prompt
-from synthesis_terms import decompose, fits
-from synthesis_pairs import candidates
-from world_synthesis import Planner
+from synthesis.terms import decompose, fits
+from synthesis.pairs import candidates
+from synthesis.planner import Planner
 from shared_world import SharedWorld
 
 

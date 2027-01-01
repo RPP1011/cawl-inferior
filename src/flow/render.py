@@ -1,6 +1,6 @@
 """Render the checked expression with fixed identifiers and validated constants."""
-from flow_expression import COMPARISONS
-from relation_algebra import NUMBER, seq
+from flow.expression import COMPARISONS
+from relations.algebra import NUMBER, seq
 
 TESTS = dict(negative='x < 0',positive='x > 0',even='x % 2 === 0',
              odd='x % 2 !== 0',integer='Number.isSafeInteger(x)',

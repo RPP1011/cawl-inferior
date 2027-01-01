@@ -15,7 +15,7 @@ import spatial
 import shared_world
 import file_workflow
 import world_data
-from world_synthesis import Planner
+from synthesis.planner import Planner
 
 
 class Session:

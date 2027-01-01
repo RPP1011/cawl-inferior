@@ -6,8 +6,8 @@ from itertools import product
 import json
 from pathlib import Path
 
-from relation_algebra import Step
-from relation_grammar import tokens
+from relations.algebra import Step
+from relations.grammar import tokens
 
 # Each axis is a possible way to canonicalize a sequence. Order matters here:
 # folding text before deduplication also merges case variants.

@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from itertools import combinations
 
 from compositional_code import equal
-from synthesis_review import UNKNOWN, structure
+from synthesis.review import UNKNOWN, structure
 
 
 def consequences(cases,law):

@@ -3,9 +3,9 @@ from collections import defaultdict
 from functools import lru_cache
 
 from operator_policy import trained
-from relation_constructions import learned
-from relation_flow import BOUNDS,FILTERS,NUMBER_WORDS,measured,vocabulary
-from relation_grammar import HEADS
+from relations.constructions import learned
+from flow.binder import BOUNDS,FILTERS,NUMBER_WORDS,measured,vocabulary
+from relations.grammar import HEADS
 from world_vocabulary import WORD,CONTEXT,SYNTAX
 
 # Function words can occur inside learned expressions. They delimit only gaps.

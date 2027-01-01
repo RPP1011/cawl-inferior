@@ -4,9 +4,9 @@ import sys
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from relation_algebra import Step
-from relation_constructions import Constructions, learned, observe
-from relation_grammar import tokens
+from relations.algebra import Step
+from relations.constructions import Constructions, learned, observe
+from relations.grammar import tokens
 
 
 def lessons(swap=False):

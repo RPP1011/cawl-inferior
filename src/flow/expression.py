@@ -3,7 +3,7 @@ from dataclasses import dataclass, field, replace
 import itertools
 import operator
 
-from relation_algebra import (OPS, FLAG, NUMBER, UNKNOWN, SCALARS, Operation,
+from relations.algebra import (OPS, FLAG, NUMBER, UNKNOWN, SCALARS, Operation,
                               Program, Type, bounded, element, seq, shape)
 
 SCANS = {'running_sum':(operator.add,''),

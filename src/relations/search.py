@@ -1,11 +1,11 @@
 """Plan over types and learned phrases. No target values reach this module."""
 from dataclasses import dataclass
 
-from relation_algebra import (OPS, ROWS, FLAG, NUMBER, UNKNOWN, Program, Step,
+from relations.algebra import (OPS, ROWS, FLAG, NUMBER, UNKNOWN, Program, Step,
                               Type, element, seq, source_type)
-from relation_grammar import tokens
-from relation_flow import vocabulary
-from relation_goals import read_goal, violations
+from relations.grammar import tokens
+from flow.binder import vocabulary
+from relations.goals import read_goal, violations
 
 
 @dataclass(frozen=True)

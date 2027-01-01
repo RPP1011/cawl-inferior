@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from itertools import islice
 
 from compositional_code import equal
-from relation_algebra import bounded
+from relations.algebra import bounded
 from world_data import Table
 
 
@@ -82,7 +82,7 @@ class Review:
         self.passes,self.law = passes,law
         self.beam = beam
         if passes:
-            from synthesis_loop import consequences
+            from synthesis.loop import consequences
             self.derived = consequences(search.cases,law)
             examples = tuple(x for x,y,parent in self.derived or ())
             self.probes = examples + tuple(x for x in self.probes if x not in examples)
@@ -208,7 +208,7 @@ class Review:
                 for i,item in enumerate(items)]
         loop = None
         if self.passes and items:
-            from synthesis_loop import refine
+            from synthesis.loop import refine
             loop = refine(items,self)
             for row in rows:
                 row['live'] = row['candidate'] in loop['live']
