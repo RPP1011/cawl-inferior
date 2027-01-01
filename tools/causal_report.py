@@ -45,6 +45,9 @@ def issue(row,pred,overlap,flags,grades,laws):
         else:
             content.append(f'<p>Live targets passed {badge(grade["FAIL_TO_PASS"])} · '
                            f'Regression tests passed {badge(grade["PASS_TO_PASS"])}</p>')
+            if grade["failed_targets"]:
+                content.append('<h3>Failed required tests</h3><pre>'+
+                               escape("\n".join(grade["failed_targets"]))+'</pre>')
     if data:
         content.append(f'<p>{data["matched"]} matching expressions · {len(sites)} in named scopes · '
                        f'{data["assertions"]} accepted assertions · {len(data["checks"])} local checks</p>')

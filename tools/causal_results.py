@@ -57,6 +57,7 @@ def report(folder,harness):
                 result=evaluation.run_instance(row,"linux",tmp,overwrite=True)
         saved=read(root/"report.json")
         entry=dict(rule=right["route"],path=right["path"],resolved=result["resolved"],basis="live",
+                   failed_targets=sorted(result["FAIL_TO_PASS"]["failure"]),
                    image=meta["ref"],log_sha256=meta["log_sha256"])
         if result["resolved"]!=saved["resolved"]:
             raise ValueError("Resolution disagreement.")
@@ -70,14 +71,17 @@ def report(folder,harness):
                 raise ValueError("Inconsistent test statuses for "+key)
         supplemental=folder/"targets"/(key+".target")
         if supplemental.exists():
-            extra=evaluation.default_pytest_parser(supplemental.read_text())
-            failed=[t for t in row["FAIL_TO_PASS"] if extra.get(t)=="fail"]
+            # The binary Live parser maps setup ERROR and FAILED alike.
+            # Require an actual failed test, never a setup or collection error.
+            extra=evaluation.parse_log_pytest(supplemental.read_text(),None)
+            failed=[t for t in row["FAIL_TO_PASS"] if extra.get(t)=="FAILED"]
+            if set(result["FAIL_TO_PASS"]["success"]) & set(failed):
+                raise ValueError("Conflicting target evidence for "+key)
             entry["target_repeat"]=dict(failed=failed,sha256=sha256(supplemental.read_bytes()).hexdigest())
         if entry["FAIL_TO_PASS"]["missing"] or entry["PASS_TO_PASS"]["missing"]:
             # A failing required check disproves resolution. Never infer success
             # from a partial suite, or label this as complete Live coverage.
-            if (not entry.get("target_repeat",{}).get("failed") or result["resolved"]
-                    or set(result["FAIL_TO_PASS"]["success"]) & set(entry["target_repeat"]["failed"])):
+            if not entry.get("target_repeat",{}).get("failed") or result["resolved"]:
                 raise ValueError("No decisive grade for "+key)
             entry["basis"]="required_target_failure"
         grades[key]=entry
