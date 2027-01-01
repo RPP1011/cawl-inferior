@@ -34,10 +34,10 @@ def verify(root,suite):
     return arms
 
 
-def timing(cost):
+def timing(cost,*,paired=False):
     rows = cost['runs']
     if (cost['clock']!='process_time_ns' or cost['modes']!={'default':{},'review':dict(passes=8,beam=4)}
-            or [r['arm'] for r in rows]!=['baseline','final','final','baseline']*2
+            or [r['arm'] for r in rows]!=['baseline','final','final','baseline']*(1 if paired else 2)
             or any(r['revision']!=REVISIONS[r['arm']] for r in rows)):
         raise ValueError('Invalid CPU trial')
     result = {}
@@ -101,6 +101,16 @@ def report(root):
                           passed={k:len(v) for k,v in summary['passed'].items()},
                           timeouts=summary['timeouts'],diagnostics=observe(trace))
     out['cpu'] = timing(json.loads((root/'final-cost.json').read_text()))
+    out['cpu_interleaved'] = timing(json.loads((root/'paired-cost.json').read_text()),paired=True)
+    if not (root/'previous-mbpp-grades.json').exists():
+        return out
+    prior = json.loads((root/'previous-mbpp-grades.json').read_text())
+    if any(prior[k]!=mb[k] for k in ('image','dataset_sha256','public_sha256')):
+        raise ValueError('Different historical grading protocol')
+    previous = statuses(prior['grades'],samples)
+    out['prior_verdict_changes'] = [dict(task_id=k[0],solution_sha256=k[1],
+                                        previous=previous[k],current=v)
+                                    for k,v in sorted(pairs.items()) if previous[k]!=v]
     return out
 
 
