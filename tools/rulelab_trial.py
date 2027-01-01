@@ -24,12 +24,12 @@ LEGACY = {'flow','relations','synthesis','compositional_code','operator_policy',
           'key_programs','world_construction'}
 
 
-def replay(root):
+def replay(root,arm='refined',revisions=REVISIONS,*,details=False):
     """Check surviving plans after enumeration, with no access to grader inputs."""
-    engine = (root/'refined-engine').resolve()
+    engine = (root/f'{arm}-engine').resolve()
     def git(*args):
         return subprocess.check_output(['git','-C',engine,*args],text=True).strip()
-    if git('rev-parse','HEAD')!=REVISIONS['refined'] or git('status','--porcelain','--','src'):
+    if git('rev-parse','HEAD')!=revisions[arm] or git('status','--porcelain','--','src'):
         raise ValueError('Wrong engine')
     sys.path.insert(0,str(engine/'src'))
     from base_data import rows
@@ -40,8 +40,8 @@ def replay(root):
                'mbpp':inputs(root/'mbpp/public.jsonl','raw')}
     evidence = {}
     for key in SUITES:
-        meta,trace,_ = frozen(root/FOLDERS[key]/'refined')
-        if meta['commit']!=REVISIONS['refined']:
+        meta,trace,_ = frozen(root/FOLDERS[key]/arm)
+        if meta['commit']!=revisions[arm]:
             raise ValueError('Wrong inference revision')
         results = evidence[key] = []
         for row,turn in zip(prompts[key],trace,strict=True):
@@ -70,9 +70,12 @@ def replay(root):
             results.append(dict(task=turn['task_id'],examples=len(cases),
                                 form='single primitive' if single else 'mixed' if primitives else 'algebra',
                                 unknown_output=plan.root.type.kind=='unknown'))
+            if details:
+                results[-1].update(nodes=[node.op for node in plan.root.walk()],
+                                   expression=plan.root.describe(),primitives=len(primitives))
     if LEGACY.intersection(m.split('.')[0] for m in check_engine(engine)):
         raise ValueError('Imported a retired module')
-    return dict(revision=REVISIONS['refined'],programs=evidence)
+    return dict(revision=revisions[arm],programs=evidence)
 
 
 def results(root):
@@ -130,13 +133,16 @@ def results(root):
     return out
 
 
-if __name__=='__main__':
-    cli = argparse.ArgumentParser(description=__doc__)
+def main(revisions=REVISIONS,summary=results,*,details=False,description=__doc__):
+    cli = argparse.ArgumentParser(description=description)
     cli.add_argument('root',type=Path)
     action = cli.add_mutually_exclusive_group()
     action.add_argument('--infer',nargs=2,metavar=('SUITE','ARM'))
-    action.add_argument('--probe',choices=REVISIONS)
-    action.add_argument('--replay',action='store_true')
+    action.add_argument('--probe',choices=revisions)
+    if details:
+        action.add_argument('--replay',choices=revisions)
+    else:
+        action.add_argument('--replay',action='store_true')
     action.add_argument('--contrasts',action='store_true')
     action.add_argument('--grade-he',type=Path)
     action.add_argument('--grade-mbpp',action='store_true')
@@ -144,19 +150,24 @@ if __name__=='__main__':
     root = args.root
     if args.infer:
         suite,arm = args.infer
-        if suite not in SUITES or arm not in REVISIONS:
+        if suite not in SUITES or arm not in revisions:
             cli.error('Expected he or mbpp, then before or refined')
-        generate(root,suite,arm,revisions=REVISIONS)
+        generate(root,suite,arm,revisions=revisions)
     elif args.probe:
-        probe(root,args.probe,REVISIONS)
+        probe(root,args.probe,revisions)
     elif args.replay:
-        print(json.dumps(replay(root),indent=2))
+        arm = args.replay if details else 'refined'
+        print(json.dumps(replay(root,arm,revisions,details=details),indent=2))
     elif args.contrasts:
         from interpretation_probes import run
-        print(json.dumps(run(root,revisions=REVISIONS),indent=2))
+        print(json.dumps(run(root,revisions=revisions),indent=2))
     elif args.grade_he:
-        grade_he(root,args.grade_he,REVISIONS)
+        grade_he(root,args.grade_he,revisions)
     elif args.grade_mbpp:
-        grade(root/'mbpp',root/'mbpp/grades.json',modes=('raw',),revisions=REVISIONS)
+        grade(root/'mbpp',root/'mbpp/grades.json',modes=('raw',),revisions=revisions)
     else:
-        print(json.dumps(results(root),indent=2))
+        print(json.dumps(summary(root),indent=2))
+
+
+if __name__=='__main__':
+    main()
