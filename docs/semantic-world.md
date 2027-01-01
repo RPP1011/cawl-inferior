@@ -39,6 +39,17 @@ The [flow analyzer](../src/source_semantics.py) and [constraint generator](../sr
 * The old solver proposed zero patches in either group. The new solver proposed eight on Verified and three on Lite. Six other cases produced multiple distinct edits, causing abstention. The remaining 657 produced no supported edit. None of the 11 submitted edits used a suggested patch from the issue.
 * We graded the frozen predictions locally with SWE-bench 4.1.0 in Docker on x86-64 Linux. Empty predictions were skipped. We compare each stored grader diff with the original prediction bytes. We did not change or resubmit predictions in response to failures.
 
+### Did it find relevant files?
+
+After prediction, a [separate scorer](../tools/fresh_localization.py) compared file paths with those changed by the reference patch. Both systems ranked exactly the same files. A hit here only requires one overlapping file. It may miss other needed files or identify the wrong function.
+
+| Group | Top 1 | Top 3 | Top 5 | Submitted patch touched a reference file |
+|---|---:|---:|---:|---:|
+| Verified | 241/474 | 343/474 | 389/474 | 5/8 |
+| Lite | 99/200 | 135/200 | 149/200 | 0/3 |
+
+On 538 of 674 issues, the shortlist contained at least one relevant file. Only five of the eleven proposed patches selected such a file. Even selecting the right file leaves the harder task of identifying which operation is responsible for the failure.
+
 ## Why more proposals can still fail
 
 Nine proposals changed a truth test to distinguish a missing argument from a false value. One tried a comparison protocol guard. One extended an exception handler. The rules for isolating inputs and forwarding dropped arguments worked on authored examples but yielded no unique submission in this experiment.
@@ -60,6 +71,7 @@ python3.12 -m venv .venv
 .venv/bin/python tools/fresh_swe.py --lite --download
 .venv/bin/python tools/fresh_predict.py data/verified-fresh
 .venv/bin/python tools/fresh_predict.py data/lite-fresh --lite
+.venv/bin/python tools/fresh_localization.py data/verified-fresh data/lite-fresh
 .venv/bin/python tools/grade_source.py data/verified-fresh
 .venv/bin/python tools/grade_source.py data/lite-fresh
 .venv/bin/python tools/source_report.py data/verified-fresh data/verified-traces.html

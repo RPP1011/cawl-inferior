@@ -58,10 +58,11 @@ def case_html(trace, patch, grade):
     info = [f'<summary>{escape(trace["instance_id"])} <span>{escape(trace["route"])}'
             f' · {escape(status)}</span></summary><section>']
     if "tests" in grade:
-        for category, label in [("FAIL_TO_PASS", "Failing tests fixed"),
-                                ("PASS_TO_PASS", "Regression tests preserved")]:
+        for category, label in [("FAIL_TO_PASS", "Target tests passed"),
+                                ("PASS_TO_PASS", "Regression tests passed")]:
             counts = grade["tests"][category]
-            info.append(f'<b>{label} {counts["success"]}/{sum(counts.values())}</b> &nbsp; ')
+            if sum(counts.values()):
+                info.append(f'<b>{label} {counts["success"]}/{sum(counts.values())}</b> &nbsp; ')
     info.append(f'<h3>File ranking</h3>{int(trace["files"])} Python files available at '
                 +code(trace["base_commit"][:12])+"<ol>")
     for row in trace["ranking"]:
