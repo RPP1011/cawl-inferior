@@ -79,7 +79,9 @@ def grade(root,out):
     if sha(official)!=OFFICIAL:
         raise ValueError("Expected pinned MbppPlus v0.2.0")
     predictions = "".join(json.dumps(v)+"\n" for v in samples.values())
-    image,seconds,grades = isolated_grade(official.read_text(),predictions,WORKER)
+    # The full upstream reference cache exceeds the HumanEval image's 256 MiB tmpfs.
+    image,seconds,grades = isolated_grade(official.read_text(),predictions,WORKER,
+                                         memory="6g",scratch="3g")
     statuses(grades,samples)
     record = dict(dataset_sha256=OFFICIAL,public_sha256=PUBLIC,image=image,
                   seconds=seconds,unique_pairs=len(samples),grades=grades)

@@ -91,15 +91,15 @@ def grade(run, official):
         raise RuntimeError("Partial grades")
 
 
-def isolated_grade(data,predictions,worker):
+def isolated_grade(data,predictions,worker,*,memory="3g",scratch="256m"):
     """Run an upstream evaluator with immutable image selection and no host mounts."""
     image = subprocess.check_output(["docker", "image", "inspect", "--format", "{{.Id}}", IMAGE],
                                     text=True).strip()
     start = time.perf_counter()
     command = ["docker","run","--rm","--pull=never","--network","none","--read-only","-i",
                "--user","65534:65534","--cap-drop","ALL","--security-opt=no-new-privileges",
-               "--memory","3g","--cpus","2","--pids-limit","96","--shm-size","128m",
-               "--tmpfs","/tmp:rw,nosuid,nodev,size=256m,mode=1777",image,"python","-IBu","-c",worker]
+               "--memory",memory,"--cpus","2","--pids-limit","96","--shm-size","128m",
+               "--tmpfs",f"/tmp:rw,nosuid,nodev,size={scratch},mode=1777",image,"python","-IBu","-c",worker]
     result = subprocess.run(command, input=json.dumps([data,predictions]), text=True,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=600)
     if result.returncode or MARKER not in result.stdout:
