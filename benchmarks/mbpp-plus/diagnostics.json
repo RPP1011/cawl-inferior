@@ -1,0 +1,103 @@
+{
+  "counts": {
+    "has_raw_header": 0,
+    "added_header": 366,
+    "unmatched_header": 17,
+    "matched_header": 361,
+    "submitted_with_examples": 164,
+    "unanswered_with_examples": 190,
+    "empty_search": 184,
+    "nonempty_search": 6,
+    "no_parsed_examples": 7,
+    "submitted_without_examples": 5
+  },
+  "parsed_examples_histogram": {
+    "1": 354
+  },
+  "literal_overlap": {
+    "python_files": 118,
+    "descriptions": 0,
+    "assertions": 0,
+    "checked": 378
+  },
+  "unsuccessful_searches": [
+    {
+      "task_id": "Mbpp/64",
+      "function": "subject_marks",
+      "tried": 35,
+      "exact": 0,
+      "first_operations": {
+        "slice": 35
+      },
+      "final_operations": {
+        "scatter": 35
+      }
+    },
+    {
+      "task_id": "Mbpp/126",
+      "function": "sum",
+      "tried": 2,
+      "exact": 0,
+      "first_operations": {
+        "inclusive": 1,
+        "unordered": 1
+      },
+      "final_operations": {
+        "sum": 2
+      }
+    },
+    {
+      "task_id": "Mbpp/724",
+      "function": "power_base_sum",
+      "tried": 3,
+      "exact": 0,
+      "first_operations": {
+        "inclusive": 1,
+        "unordered": 1,
+        "decimal": 1
+      },
+      "final_operations": {
+        "sum": 3
+      }
+    },
+    {
+      "task_id": "Mbpp/739",
+      "function": "find_Index",
+      "tried": 1,
+      "exact": 0,
+      "first_operations": {
+        "digits": 1
+      },
+      "final_operations": {
+        "minimum": 1
+      }
+    },
+    {
+      "task_id": "Mbpp/745",
+      "function": "divisible_by_digits",
+      "tried": 3,
+      "exact": 0,
+      "first_operations": {
+        "inclusive": 1,
+        "unordered": 1,
+        "decimal": 1
+      },
+      "final_operations": {
+        "list": 3
+      }
+    },
+    {
+      "task_id": "Mbpp/799",
+      "function": "left_rotate",
+      "tried": 2,
+      "exact": 0,
+      "first_operations": {
+        "inclusive": 1,
+        "unordered": 1
+      },
+      "final_operations": {
+        "sum": 2
+      }
+    }
+  ]
+}
