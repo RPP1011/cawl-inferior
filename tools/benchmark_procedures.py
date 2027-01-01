@@ -18,7 +18,7 @@ DOMAINS = "blocks gripper logistics miconic movie satellite".split()
 DIGEST = "4d146e1b79f9c1542318acc415321b445f4644e4180887749c98fe7d747fc490"
 
 
-def tasks(first=1):
+def tasks(first=1,count=4):
     path = ROOT/"data/procedures.tar.gz"
     if sha256(path.read_bytes()).hexdigest()!=DIGEST:
         raise ValueError("Wrong Pyperplan snapshot.")
@@ -27,7 +27,7 @@ def tasks(first=1):
         for domain in DOMAINS:
             def read(stem):
                 return archive.extractfile(files[f"benchmarks/{domain}/{stem}.pddl"]).read().decode()
-            for i in range(first,first+4):
+            for i in range(first,first+count):
                 name = f"task{i:02}"
                 parser = Parser("", "")
                 parser.domInput = read("domain")
