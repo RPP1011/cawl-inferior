@@ -13,6 +13,14 @@ INSPECT = {"type": "function", "patterns": [], "function": {
         "properties": {"asset_id": {"type": "string"}}, "required": ["asset_id"]}}}
 
 
+def inspect_asset(session, asset_id, command):
+    if not re.fullmatch(r"[\w.-]{1,128}", asset_id) or asset_id in (".", ".."):
+        raise ValueError("Expected an opaque asset ID.")
+    call = session.tools.plan("/call inspect_scene " + json.dumps({"asset_id": asset_id}), [INSPECT])
+    session.scene_command = command
+    return call
+
+
 def request(session, data):
     """An asset ID is opaque. Only a host can turn it into a scene."""
     if (data.keys() - {"scene", "question", "run", "start", "reset"}
@@ -24,11 +32,7 @@ def request(session, data):
         raise ValueError("Use short nonempty scene commands.")
     scene = data["scene"]
     if isinstance(scene, str):
-        if not re.fullmatch(r"[\w.-]{1,128}", scene) or scene in (".", ".."):
-            raise ValueError("Expected an opaque asset ID.")
-        call = session.tools.plan("/call inspect_scene " + json.dumps({"asset_id": scene}), [INSPECT])
-        session.scene_command = command
-        return call
+        return inspect_asset(session, scene, command)
     return answer(scene, session.notebook, **command)
 
 

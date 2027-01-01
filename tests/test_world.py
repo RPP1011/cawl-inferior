@@ -63,3 +63,73 @@ class SharedWorldTests(unittest.TestCase):
         for bad in ["The moon shines.", "The blue square marks a warehouse.", "The station went to Rome."]:
             with self.assertRaises(ValueError):
                 SharedWorld(MAP, clauses(KEY + " " + bad))
+
+
+class WorldSessionTests(unittest.TestCase):
+    def setUp(self):
+        from solve import Session
+        self.session = Session()
+
+    def world(self, **kwargs):
+        return self.session.submit({"world": kwargs})
+
+    def test_incremental_and_isolated(self):
+        from solve import Session
+        self.world(facts=KEY)
+        self.world(scene=MAP)
+        self.world(facts=START)
+        self.assertEqual(self.world(question=ROUTE)["answer"], "Southeast")
+        self.assertEqual(self.world(facts="The truck went to the station.", question=ROUTE)["answer"],
+                         "Southeast")
+        self.assertEqual(self.world(question="Where is the truck?")["answer"], "station")
+        self.assertIsNone(Session().submit({"world": {"question": ROUTE}})["answer"])
+        self.assertIsNone(self.session.submit({"scene": MAP, "question": ROUTE})["answer"])
+        self.session.submit({"reset": True})
+        self.assertIsNone(self.world(question=ROUTE)["answer"])
+
+    def test_atomic_update_and_rebinding(self):
+        self.world(scene=MAP, facts=KEY+" "+START)
+        before = self.world(inspect=True)
+        with self.assertRaises(ValueError):
+            self.world(scene={}, facts="The green star marks a warehouse.")
+        self.assertEqual(before, self.world(inspect=True))
+        changed = {"instances": [dict(x, position=[200-x["position"][0], x["position"][1]])
+                                 for x in reversed(MAP["instances"])]}
+        self.assertEqual(self.world(scene=changed, question=ROUTE)["answer"], "Southwest")
+        self.assertIsNone(self.world(scene={}, question=ROUTE)["answer"])
+        self.assertEqual(self.world(clear=True, inspect=True)["facts"], ())
+
+    def test_world_tool_suspends_and_commits_once(self):
+        import json
+        pending = self.world(scene="map", facts=KEY+" "+START, question=ROUTE)
+        call, = pending["tool_calls"]
+        self.assertEqual(json.loads(call["function"]["arguments"]), {"asset_id": "map"})
+        with self.assertRaises(ValueError):
+            self.session.submit({"role": "tool", "tool_call_id": "other", "content": MAP})
+        with self.assertRaises(ValueError):
+            self.world(inspect=True)
+        out = self.session.submit(dict(role="tool", tool_call_id=call["id"], content=json.dumps(MAP)))
+        self.assertEqual(out["answer"], "Southeast")
+        self.assertEqual(self.world(question=ROUTE)["answer"], out["answer"])
+        with self.assertRaises(ValueError):
+            self.session.submit(dict(role="tool", tool_call_id=call["id"], content=MAP))
+
+    def test_tool_error_or_malformed_scene_does_not_commit(self):
+        self.world(scene=MAP, facts=KEY+" "+START)
+        for failure in (dict(error="no image"), dict(content={"instances": [None]})):
+            pending = self.world(clear=True, scene="bad", facts="Ada is at the park.")
+            response = dict(role="tool", tool_call_id=pending["tool_calls"][0]["id"], **failure)
+            if "error" in response:
+                self.assertEqual(self.session.submit(response)["source"], "tool_error")
+            else:
+                with self.assertRaises(ValueError):
+                    self.session.submit(response)
+            self.assertEqual(self.world(question=ROUTE)["answer"], "Southeast")
+
+    def test_learned_command_resolves_landmark(self):
+        self.session.submit({"teach": [["dax", "left"], ["zup", "right"], ["dax twice", "left left"]]})
+        self.world(facts=KEY+" "+START, scene=MAP)
+        result = self.world(run="zup twice", start="truck")
+        self.assertEqual(result["grammar"]["answer"], "right right")
+        self.assertEqual(result["answer"], "hospital")
+        self.assertIn("/facts/1", result["evidence"])

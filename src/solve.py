@@ -13,6 +13,7 @@ from rulelab import unified
 from rulelab.notebook import Notebook
 from tool_calls import ToolCalls
 import spatial
+import shared_world
 
 
 class Session:
@@ -24,6 +25,7 @@ class Session:
         self.notebook = Notebook()
         self.tools = ToolCalls()
         self.scene_command = None
+        self.world = shared_world.SharedWorld()
 
     def submit(self,d):
         if not isinstance(d,dict):raise ValueError("Expected an object")
@@ -35,12 +37,21 @@ class Session:
             scene = d["content"]
             if isinstance(scene, str):
                 scene = json.loads(scene)
-            return dict(spatial.answer(scene, self.notebook, **command),
-                        tool_call_id=result["tool_call_id"])
+            if not isinstance(scene, dict):
+                raise ValueError("Expected scene geometry.")
+            if "world" in command:
+                reply = shared_world.request(self, dict(command["world"], scene=scene))
+            else:
+                reply = spatial.answer(scene, self.notebook, **command)
+            return dict(reply, tool_call_id=result["tool_call_id"])
         if d.get('reset'):
             self._reset()
         if self.tools.pending:
             raise ValueError("Return the pending tool result or reset the session.")
+        if 'world' in d:
+            if d.keys() - {"world", "reset"}:
+                raise ValueError("Put scene, facts and question inside world.")
+            return shared_world.request(self, d["world"])
         if 'scene' in d:
             return spatial.request(self, d)
         if 'tools' in d:

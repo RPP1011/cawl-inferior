@@ -167,3 +167,38 @@ class SharedWorld(Grounding):
                     objects=deepcopy(list(self.objects.values())),
                     bindings={name: self.bindings[name][0] if name in self.bindings else None
                               for name in self.legend}, state=self.story.snapshot())
+
+
+def request(session, data):
+    """Stage updates until both host validation and interpretation succeed."""
+    from spatial import inspect_asset
+
+    if not isinstance(data, dict) or not data or data.keys() - {
+            "clear", "scene", "facts", "question", "run", "start", "inspect"}:
+        raise ValueError("Use world with scene, facts, question, run, inspect or clear.")
+    if ("run" in data and "question" in data) or ("start" in data and "run" not in data):
+        raise ValueError("Use a question or a learned command with an optional start.")
+    for field in ("clear", "inspect"):
+        if field in data and data[field] is not True:
+            raise ValueError(f"Use true for {field}.")
+    command = {k: data[k] for k in ("question", "run", "start") if k in data}
+    if any(not isinstance(v, str) or not v.strip() or len(v) > 1200 for v in command.values()):
+        raise ValueError("Use short nonempty world commands.")
+    if command and data.get("inspect"):
+        raise ValueError("Use inspect separately from a question.")
+    old = SharedWorld() if data.get("clear") else session.world
+    facts = old.facts + (clauses(data["facts"]) if "facts" in data else ())
+    scene = data.get("scene", old.scene)
+    if isinstance(scene, str):
+        return inspect_asset(session, scene, {"world": dict(data)})
+    if not isinstance(scene, dict):
+        raise ValueError("Expected scene geometry or an asset ID.")
+    state = SharedWorld(scene, facts) if "scene" in data or "facts" in data else old
+    if command:
+        response = state.respond(session.notebook, **command)
+    elif data.get("inspect"):
+        response = state.snapshot()
+    else:
+        response = dict(source="world", updated=True, facts=len(facts), objects=len(state.objects))
+    session.world = state
+    return response
