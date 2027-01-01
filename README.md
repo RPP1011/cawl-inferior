@@ -16,6 +16,8 @@ on our [BBH, bAbI, SCAN, SICK, PAWS and HumanEval tests](docs/evaluation.md), it
 
 [Ask questions about a scene](docs/spatial.md) or [trace a routing decision and replay the Terminal-Bench pilot](docs/diagnostics.md).
 
+[Review the Terminal-Bench file workflow, first attempts and reruns](docs/terminal.md).
+
 <details>
 <summary>PyBot vs. Cawl Inferior</summary>
 

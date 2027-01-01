@@ -46,7 +46,11 @@ PYTHONPATH="$PWD" .harbor/bin/harbor run --path "$PWD/data/terminal-offline" \
 
 For the upstream online installer, omit `--wheels` and prepare a different task directory. Inspect each trial's `agent/cawl.json`, `verifier/ctrf.json` and `verifier/reward.txt`. A reward without a completed test report can conceal an environment failure.
 
-## Next experiment
+## Follow-up
+
+The [file workflow and new trials](terminal.md) implement the bounded loop below. The original pilot remains the baseline.
+
+## Evaluation practice
 
 1. Measure first-action selection on original, unseen tasks in a disposable workspace. Compare equivalent requests with changed filenames, paraphrases, misleading words and ambiguous instructions. Record whether Cawl identifies the input, required output and first useful action. Keep ordinary summary requests as negative controls.
 2. Offer narrow, typed operations for listing a directory and reading a file. Return observations to an explicit task state. Then test a bounded sequence of read, transform, write and verify. Track which operation failed, the evidence used and the stopping condition. Keep all side effects in the host.

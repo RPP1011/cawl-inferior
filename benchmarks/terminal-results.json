@@ -1,0 +1,485 @@
+{
+  "upstream_revision": "f2e8c75e23add71613117eecc9498f53bcd7e04e",
+  "jobs": [
+    {
+      "job": "cawl-2",
+      "split": "pilot",
+      "tasks_passed": 0,
+      "tasks": 3,
+      "checks_passed": 0,
+      "checks": 10,
+      "trials": [
+        {
+          "task": "cancel-async-tasks",
+          "checksum": "77e69966988035b9cda77be6932878f036cdd5cdeee5a2eb79909c056d0596fc",
+          "adapter": "cawl-inferior",
+          "reward": 0,
+          "passed": 0,
+          "checks": 6,
+          "agent_seconds": 0.0268,
+          "calls": 0,
+          "status": "clarify-tool",
+          "observations": {},
+          "steps": []
+        },
+        {
+          "task": "code-from-image",
+          "checksum": "2e49e9d743e205e48080531e58805b862176f13f6809b44cfb9fcb3224e206ad",
+          "adapter": "cawl-inferior",
+          "reward": 0,
+          "passed": 0,
+          "checks": 2,
+          "agent_seconds": 0.0211,
+          "calls": 0,
+          "status": "clarify-long",
+          "observations": {},
+          "steps": []
+        },
+        {
+          "task": "log-summary-date-ranges",
+          "checksum": "a0c448252df80e14a12c48ca69d375193815b2625e5c0f133ceda45cd95635d5",
+          "adapter": "cawl-inferior",
+          "reward": 0,
+          "passed": 0,
+          "checks": 2,
+          "agent_seconds": 0.0023,
+          "calls": 0,
+          "status": "summary",
+          "observations": {},
+          "steps": []
+        }
+      ]
+    },
+    {
+      "job": "cawl-work-1",
+      "split": "pilot",
+      "tasks_passed": 1,
+      "tasks": 3,
+      "checks_passed": 2,
+      "checks": 10,
+      "trials": [
+        {
+          "task": "cancel-async-tasks",
+          "checksum": "77e69966988035b9cda77be6932878f036cdd5cdeee5a2eb79909c056d0596fc",
+          "adapter": "cawl-workflow",
+          "reward": 0,
+          "passed": 0,
+          "checks": 6,
+          "agent_seconds": 1.2068,
+          "calls": 1,
+          "status": "stopped",
+          "observations": {
+            "files": 0,
+            "rule": "workbench"
+          },
+          "steps": [
+            {
+              "tool": "list_files",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "task": "code-from-image",
+          "checksum": "2e49e9d743e205e48080531e58805b862176f13f6809b44cfb9fcb3224e206ad",
+          "adapter": "cawl-workflow",
+          "reward": 0,
+          "passed": 0,
+          "checks": 2,
+          "agent_seconds": 2.6092,
+          "calls": 2,
+          "status": "stopped",
+          "observations": {
+            "files": 1,
+            "ocr_chars": 199
+          },
+          "steps": [
+            {
+              "tool": "list_files",
+              "ok": true
+            },
+            {
+              "tool": "read_image",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "task": "log-summary-date-ranges",
+          "checksum": "a0c448252df80e14a12c48ca69d375193815b2625e5c0f133ceda45cd95635d5",
+          "adapter": "cawl-workflow",
+          "reward": 1,
+          "passed": 2,
+          "checks": 2,
+          "agent_seconds": 13.1772,
+          "calls": 16,
+          "status": "verified",
+          "observations": {
+            "files": 164,
+            "rows": 94547,
+            "matches": 89553,
+            "rule": "count",
+            "windows": [
+              "today",
+              "last_7_days",
+              "last_30_days",
+              "month_to_date",
+              "total"
+            ]
+          },
+          "steps": [
+            {
+              "tool": "list_files",
+              "ok": true
+            },
+            {
+              "tool": "list_files",
+              "ok": true
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 14
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 11
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 10
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 14
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 18
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 18
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 16
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 18
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 13
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 11
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 10
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 11
+            },
+            {
+              "tool": "create_file",
+              "ok": true
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "job": "cawl-transfer-1",
+      "split": "transfer",
+      "tasks_passed": 0,
+      "tasks": 3,
+      "checks_passed": 0,
+      "checks": 10,
+      "trials": [
+        {
+          "task": "count-dataset-tokens",
+          "checksum": "b263b73a56ab0c9a74d5608b55e072a7c8e25f923d7b5021c750c96af5d063c7",
+          "adapter": "cawl-workflow",
+          "reward": 0,
+          "passed": 0,
+          "checks": 1,
+          "agent_seconds": 0.009,
+          "calls": 0,
+          "status": "stopped",
+          "observations": {},
+          "steps": []
+        },
+        {
+          "task": "large-scale-text-editing",
+          "checksum": "f8b2a8a21bd999d6beb54ff95369ca9a326a6a61ebd9412e8778759028ba74dd",
+          "adapter": "cawl-workflow",
+          "reward": 0,
+          "passed": 0,
+          "checks": 5,
+          "agent_seconds": 0.3332,
+          "calls": 1,
+          "status": "stopped",
+          "observations": {
+            "files": 2
+          },
+          "steps": [
+            {
+              "tool": "list_files",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "task": "regex-chess",
+          "checksum": "49e5582af334d6e1933b2455ce6bd4a9a055a8690d61168277feab83da40c6f1",
+          "adapter": "cawl-workflow",
+          "reward": 0,
+          "passed": 0,
+          "checks": 4,
+          "agent_seconds": 0.0047,
+          "calls": 0,
+          "status": "stopped",
+          "observations": {},
+          "steps": []
+        }
+      ]
+    },
+    {
+      "job": "cawl-work-2",
+      "split": "pilot",
+      "tasks_passed": 1,
+      "tasks": 3,
+      "checks_passed": 2,
+      "checks": 10,
+      "trials": [
+        {
+          "task": "cancel-async-tasks",
+          "checksum": "77e69966988035b9cda77be6932878f036cdd5cdeee5a2eb79909c056d0596fc",
+          "adapter": "cawl-workflow",
+          "reward": 0,
+          "passed": 0,
+          "checks": 6,
+          "agent_seconds": 0.5915,
+          "calls": 1,
+          "status": "stopped",
+          "observations": {
+            "files": 0,
+            "rule": "workbench"
+          },
+          "steps": [
+            {
+              "tool": "list_files",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "task": "code-from-image",
+          "checksum": "2e49e9d743e205e48080531e58805b862176f13f6809b44cfb9fcb3224e206ad",
+          "adapter": "cawl-workflow",
+          "reward": 0,
+          "passed": 0,
+          "checks": 2,
+          "agent_seconds": 1.6313,
+          "calls": 2,
+          "status": "stopped",
+          "observations": {
+            "files": 1,
+            "ocr_chars": 199
+          },
+          "steps": [
+            {
+              "tool": "list_files",
+              "ok": true
+            },
+            {
+              "tool": "read_image",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "task": "log-summary-date-ranges",
+          "checksum": "a0c448252df80e14a12c48ca69d375193815b2625e5c0f133ceda45cd95635d5",
+          "adapter": "cawl-workflow",
+          "reward": 1,
+          "passed": 2,
+          "checks": 2,
+          "agent_seconds": 9.4199,
+          "calls": 16,
+          "status": "verified",
+          "observations": {
+            "files": 164,
+            "rows": 94547,
+            "matches": 89553,
+            "rule": "count",
+            "windows": [
+              "today",
+              "last_7_days",
+              "last_30_days",
+              "month_to_date",
+              "total"
+            ]
+          },
+          "steps": [
+            {
+              "tool": "list_files",
+              "ok": true
+            },
+            {
+              "tool": "list_files",
+              "ok": true
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 14
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 11
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 10
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 14
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 18
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 18
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 16
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 18
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 13
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 11
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 10
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 11
+            },
+            {
+              "tool": "create_file",
+              "ok": true
+            },
+            {
+              "tool": "read_files",
+              "ok": true,
+              "files": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "job": "cawl-transfer-2",
+      "split": "transfer",
+      "tasks_passed": 0,
+      "tasks": 3,
+      "checks_passed": 0,
+      "checks": 10,
+      "trials": [
+        {
+          "task": "count-dataset-tokens",
+          "checksum": "b263b73a56ab0c9a74d5608b55e072a7c8e25f923d7b5021c750c96af5d063c7",
+          "adapter": "cawl-workflow",
+          "reward": 0,
+          "passed": 0,
+          "checks": 1,
+          "agent_seconds": 0.5274,
+          "calls": 1,
+          "status": "stopped",
+          "observations": {
+            "files": 0,
+            "rule": "workbench"
+          },
+          "steps": [
+            {
+              "tool": "list_files",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "task": "large-scale-text-editing",
+          "checksum": "f8b2a8a21bd999d6beb54ff95369ca9a326a6a61ebd9412e8778759028ba74dd",
+          "adapter": "cawl-workflow",
+          "reward": 0,
+          "passed": 0,
+          "checks": 5,
+          "agent_seconds": 0.0015,
+          "calls": 0,
+          "status": "stopped",
+          "observations": {},
+          "steps": []
+        },
+        {
+          "task": "regex-chess",
+          "checksum": "49e5582af334d6e1933b2455ce6bd4a9a055a8690d61168277feab83da40c6f1",
+          "adapter": "cawl-workflow",
+          "reward": 0,
+          "passed": 0,
+          "checks": 4,
+          "agent_seconds": 0.0043,
+          "calls": 0,
+          "status": "stopped",
+          "observations": {},
+          "steps": []
+        }
+      ]
+    }
+  ]
+}
