@@ -43,12 +43,12 @@ class Problem:
                 elif self.types[0] == 'str' and self.score(r'\b(?:string|text|characters?)\b'):
                     self.out_type = 'str'
 
-
         annotations = {str:TEXT, int:NUMBER, float:NUMBER, bool:FLAG, list:seq(),
                        tuple:Type('record'), dict:Type('mapping')}
         self.inputs = signature(self.values) or tuple(
             annotations.get(fallback_type(t),UNKNOWN) for t in self.types)
         self.args = arguments(self.inputs)
+        self.goal = annotations.get(fallback_type(self.out_type),UNKNOWN)
 
     @property
     def best_program(self):
@@ -94,20 +94,8 @@ class Problem:
         if not self.target and relevance < 3:
             return
         expr = flow.python('abcd')
-        body = flow.root.primitive and flow.root.primitive.statements
-        if not self.target and not body and self.out_type:
-            expected = fallback_type(self.out_type)
-            actual = None
-            if expr.startswith(('[','list(','sorted(')):
-                actual = list
-            elif expr.startswith(("''.join(", "' '.join(", 'str(', 'a.upper(', 'a.lower(', 'a.strip(')):
-                actual = str
-            elif expr.startswith(('all(', 'any(')) or re.search(r'^\\w+ (?:==|!=|>|<|>=|<=) ', expr):
-                actual = bool
-            elif expr.startswith(('sum(', 'len(', 'int(')):
-                actual = int
-            if expected is not None and actual is not None and actual != expected and {expected,actual} != {int,float}:
-                return
+        if not self.target and not self.goal.accepts(flow.root.type):
+            return
         if len(self.target) == 1 and relevance < 1:
             return
         complexity = len(expr) * 0.009 + expr.count('\n') * .035

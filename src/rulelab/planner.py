@@ -1,9 +1,8 @@
 """Plan from typed instructions. Observations and Python are consumers of the same reading."""
-from rulelab.relational.algebra import Type, shape
-from rulelab.binding import bind
-
-
 from itertools import islice
+
+from rulelab.binding import bind
+from rulelab.relational.algebra import Type, common, shape
 
 from rulelab.discovery import arguments, collections, numeric, sequence, strings
 from rulelab.discovery.beam import Beam
@@ -26,6 +25,7 @@ class Planner:
             from shared_world import SharedWorld
             world = SharedWorld()
         self.world = world
+        self.structured = False
         self.trace = None
         self.diagnostic = self.selected = None
         self.ranking = ranking
@@ -33,22 +33,30 @@ class Planner:
         self.beam = beam
 
     def solve_text(self,text,parsed=None):
+        self.structured = False
+        self.trace = self.diagnostic = self.selected = None
         try:
+            if not parsed:
+                from rulelab.interpreter import python_request
+                request = python_request(text)
+                if request:
+                    text,parsed = request
             parsed = parsed or parse_prompt(text)
             if parsed:
+                self.structured = True
                 return self.synthesize(Problem(parsed))
         except (ArithmeticError,ValueError,KeyError,TypeError,SyntaxError,IndexError,RecursionError):
             return None
 
-    def bind(self, world, intent, inputs, target, *, params=(), allow_flow=True):
-        return bind(world.notebook,intent,inputs,target,params=params,
-                         constructions=world.constructions,allow_flow=allow_flow)
+    def bind(self, intent, inputs, target, *, params=(), allow_flow=True):
+        return bind(self.world.notebook,intent,inputs,target,params=params,
+                    constructions=self.world.constructions,allow_flow=allow_flow)
 
-    def relation(self, world, spec):
-        columns,response = world.relation_inputs(spec)
+    def relation(self, spec):
+        columns,response = self.world.relation_inputs(spec)
         if columns is None:
             return response
-        reading = self.bind(world,spec['intent'],tuple(map(shape,columns)),Type(spec['goal']))
+        reading = self.bind(spec['intent'],tuple(map(shape,columns)),Type(spec['goal']))
         return self.evaluate_relation(spec,columns,response,reading)
 
     @staticmethod
@@ -102,18 +110,13 @@ class Planner:
 
     def synthesize(self, search):
         self.trace = self.diagnostic = self.selected = None
-        if not search.cases:
-            self.selected = self.discover(search)
-            if self.selected:
-                self.trace = dict(policy='expressions',function=search.name,examples=0,exact=0,
-                                  construction=search.construction.summary(),
-                                  rulelab=dict(expression=self.selected.root.describe()[:512]))
-                return search.render(self.selected.body())
-            return None
-        self.start_review(search)
+        if search.cases:
+            self.start_review(search)
         review = search.review
-        reading = self.bind(self.world,*self.signature(search),params=search.params,
-                            allow_flow=review is not None)
+        reading = self.bind(*self.signature(search),params=search.params,
+                            allow_flow=review is not None or not search.cases)
+        if not search.cases:
+            return self.unobserved(search,reading)
         if review:
             review.encoding = reading.encoding.copy()
         if reading.flow:
@@ -148,6 +151,24 @@ class Planner:
                 if reading.taught:
                     trace['reason'] = 'The taught expression conflicts with the supplied examples.'
         return search.render(result.body()) if result else None
+
+    def unobserved(self,search,reading):
+        """An instruction without labels can ground a plan but cannot verify it."""
+        result = reading.flow
+        if not result and not (reading.variable or reading.taught or reading.requirements):
+            result = self.discover(search)
+        if not result:
+            return None
+        description = reading.describe()
+        description['expression'] = result.root.describe()[:512]
+        row = dict(candidate=0,steps=' / '.join(result.labels)[:512],matched=0,
+                   expression=description['expression'],checks='',status='unverified')
+        self.publish(search,[],[row])
+        self.selected = result
+        self.trace = dict(policy='expressions',function=search.name,examples=0,exact=0,
+                          construction=search.construction.summary(),revision=self.world.revision,
+                          rulelab=description,chosen=row)
+        return search.render(result.body())
 
     def search(self,search,reading):
         """Retain the existing bounded search when no explicit lesson forces a path."""
@@ -199,14 +220,11 @@ class Planner:
 
     @staticmethod
     def signature(search):
-        from rulelab.relational.algebra import common, shape
-        from rulelab.composition import signature
-        inputs = signature(search.values)
-        goal = common(map(shape,search.target))
+        goal = common(map(shape,search.target)) if search.cases else search.goal
         # Treat identifiers as opaque. A name may accidentally express a
         # different operation from the description supplied by the caller.
         intent = search.text.removeprefix(search.name_words+' ')
-        return intent,inputs,goal
+        return intent,search.inputs,goal
 
     def relate(self, search, interpretation):
         """Use output types for planning. Keep target values for verification."""
@@ -266,6 +284,19 @@ class Planner:
             return incumbent
         return self.check(search,plans,ranked=valid,incumbent=incumbent) or incumbent
 
+    def publish(self,search,examples,rows,requirements=None):
+        tables = {name:Table.observe(name,records,"python/synthesis")
+                  for name,records in (("synthesis_examples",examples), ("synthesis_plans",rows))}
+        tables['synthesis_goals'] = (Table.observe('synthesis_goals',[requirements.describe()],
+                                                  'python/synthesis') if requirements else None)
+        tables.update(synthesis_hypotheses=None,synthesis_disagreements=None,
+                      synthesis_obligations=None,synthesis_states=None,
+                      synthesis_rounds=None,synthesis_votes=None,
+                      synthesis_intent=None,synthesis_readings=None,synthesis_words=None,synthesis_phrases=None,
+                      synthesis_derivation=None,synthesis_construction=Table.observe(
+                          'synthesis_construction',[search.construction.summary()],'python/synthesis'))
+        self.world = self.world.stage(tables=tables)
+
     def check(self,search,candidates,*,ranked=None,incumbent=None,relations=None,requirements=None,
               variable=''):
         examples = [dict(case=i, inputs=repr(args)[:256], expected=repr(target)[:256])
@@ -289,17 +320,8 @@ class Planner:
                 stage = 'relations' if relations else 'ranking' if ranked else 'world'
                 search.review.record(plan.program,plan.support,stage,
                                      binding=evidence.get('binding',''))
-        tables = {name:Table.observe(name,records,"python/synthesis")
-                  for name,records in (("synthesis_examples",examples), ("synthesis_plans",rows))}
-        tables['synthesis_goals'] = (Table.observe('synthesis_goals',[requirements.describe()],
-                                                  'python/synthesis') if requirements else None)
-        tables.update(synthesis_hypotheses=None,synthesis_disagreements=None,
-                      synthesis_obligations=None,synthesis_states=None,
-                      synthesis_rounds=None,synthesis_votes=None,
-                      synthesis_intent=None,synthesis_readings=None,synthesis_words=None,synthesis_phrases=None,
-                      synthesis_derivation=None,synthesis_construction=Table.observe(
-                          'synthesis_construction',[search.construction.summary()],'python/synthesis'))
-        world = self.world.stage(tables=tables)
+        self.publish(search,examples,rows,requirements)
+        world = self.world
         count = world.compute({"op":"count","from":"synthesis_examples"})["answer"]
         eligible = [["matched","=",count]]
         if relations is not None:

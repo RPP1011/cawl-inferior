@@ -261,17 +261,21 @@ def slots(spelling,arity):
 
 
 def render(problem, body):
-    aliases = list('abcd'[:problem.n])
+    return function(problem.name,problem.params,problem.header,body)
+
+
+def function(name,params,header,body):
+    aliases = list('abcdefghijklmnop'[:len(params)])
     imports = []
     for mod in ('statistics', 'math', 'collections', 'itertools', 're', 'operator', 'functools'):
         if re.search(r'\b' + mod + r'\.', body):
             imports.append('import ' + mod)
-    defline = f'def {problem.name}({", ".join(problem.header)}):'
+    defline = f'def {name}({", ".join(header)}):'
     steps = []
-    if aliases != problem.params:
-        steps.append(', '.join(aliases) + ' = ' + ', '.join(problem.params))
+    if aliases != list(params):
+        steps.append(', '.join(aliases) + ' = ' + ', '.join(params))
     steps.extend(imports)
-    shadowed = sorted(x for x in problem.params if hasattr(builtins, x) and re.search(r'\b' + x + r'\b', body))
+    shadowed = sorted(x for x in params if hasattr(builtins, x) and re.search(r'\b' + x + r'\b', body))
     if shadowed:
         steps.append('from builtins import ' + ', '.join(shadowed))
     steps.append(body)

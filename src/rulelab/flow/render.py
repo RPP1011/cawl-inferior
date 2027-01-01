@@ -66,10 +66,8 @@ def render(flow,language):
     dynamic = len(flow.inputs)==2
     if language=='python':
         names = 'abcdefghijklmnop'[:len(flow.inputs)]
-        expr = flow.python(names)
-        imports = ''.join(f'    import {m}\n' for m in ('math','statistics','operator','itertools','collections','functools')
-                          if m+'.' in expr)
-        return 'def apply('+', '.join(names)+'):\n'+imports+'    return '+expr
+        from rulelab.python import function
+        return function('apply',names,names,flow.body(names))
     if language!='javascript':
         raise ValueError('Unknown output language.')
     if len(flow.inputs)!=1 and flow.inputs[1:]!=(NUMBER,):

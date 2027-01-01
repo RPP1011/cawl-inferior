@@ -20,7 +20,7 @@ class Execution:
     def query(self,op,args):
         world = self.world
         if op=='relation':
-            return Planner(world).relation(world,args)
+            return Planner(world).relation(args)
         if op=='synthesize':
             original,text,parsed,config = args
             planner = Planner(world,ranking=self.session.ranking,**config)
