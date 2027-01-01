@@ -36,6 +36,7 @@ class Grammar:
         self.links = defaultdict(Counter)
         self.evidence = {}
         self.definitions = {}
+        self.unresolved = set()
         self.width = 4
         self.lessons = self.trials = 0
 

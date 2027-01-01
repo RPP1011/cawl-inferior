@@ -87,7 +87,7 @@ def induce(examples,checks):
     return 'verified',name,len(matches)
 
 
-def expand(grammar,forms):
+def expand(grammar,forms,attested):
     """Transfer a modifier only if at least three distinct heads agree.
 
     For example, an expanding window can acquire the modifier used with
@@ -120,7 +120,7 @@ def expand(grammar,forms):
             if len(shared)>=3 and all(frame[k]==correspondence[k] for k in shared):
                 prefixes.add(prefix)
         for word,op in sorted(heads.items()):
-            if (op==key and seq(NUMBER) in grammar.domains.get((key,word),set())):
+            if (word in attested and op==key and seq(NUMBER) in grammar.domains.get((key,word),set())):
                 for prefix in sorted(prefixes):
                     yield f'{prefix} {word}',name,modifier
 
@@ -128,7 +128,7 @@ def expand(grammar,forms):
 def learn(world,lessons):
     """Read source-backed examples, stage the accepted and declined interpretations."""
     grammar = deepcopy(vocabulary(stock=True))
-    findings,forms,origins = [],{},{}
+    findings,forms,origins,attested = [],{},{},set()
     for record,examples,checks in lessons:
         status,name,count = induce(examples,checks)
         finding = dict(record,status=status,operation=name,matches=count,
@@ -140,6 +140,7 @@ def learn(world,lessons):
         for phrase in record['phrases'].split(' | '):
             if not phrase or ' '.join(tokens(phrase))!=phrase or len(tokens(phrase))>6:
                 raise ValueError('Invalid reference phrase')
+            attested.add(tokens(phrase)[-1])
             if tokens(phrase) in grammar.lexicon:
                 continue
             if phrase in forms and forms[phrase]!=name:
@@ -149,7 +150,7 @@ def learn(world,lessons):
             origins[phrase] = record['id']
     forms = {p:n for p,n in forms.items() if n}
     derived = {}
-    for phrase,name,modifier in expand(grammar,forms):
+    for phrase,name,modifier in expand(grammar,forms,attested):
         if phrase in forms or tokens(phrase) in grammar.lexicon:
             continue
         source = next(p for p,n in forms.items() if n==name and p.startswith(modifier+' '))
@@ -174,6 +175,8 @@ def tables(payload):
 def restore(grammar,payload):
     verified = {row['id']:row['operation'] for row in payload['evidence']
                 if row['status']=='verified'}
+    grammar.unresolved = {tokens(p) for row in payload['evidence'] if row['status']!='verified'
+                          for p in row['phrases'].split(' | ')}
     for binding in payload['bindings']:
         phrase,name,source = (binding[k] for k in ('phrase','operation','evidence'))
         if (tokens(phrase) in grammar.lexicon or ' '.join(tokens(phrase))!=phrase

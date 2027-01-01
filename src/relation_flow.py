@@ -249,6 +249,16 @@ def compile_flow(intent,inputs,result,params=(),*,audit=None):
     readings = [r for r in readings if not r.positions & used]
     names = {r.name for r in readings}
     grounded = {r.phrase for r in readings if r.phrase in grammar.evidence}
+    if grounded:
+        # A shorter accepted phrase must not silently absorb a rejected
+        # qualifier, e.g. a statistic with an incompatible normalization.
+        for r in readings:
+            if r.phrase not in grounded:
+                continue
+            for phrase in grammar.unresolved:
+                if any(words[i:i+len(phrase)]==phrase
+                       for i in range(max(0,r.stop-len(phrase)),r.start+1)):
+                    return None
     if not grounded and not names.intersection(FILTERS|MAPS|set(SCANS)|{'digits'}):
         return None
     # Scope, filtering and projection do not commute. Avoid inventing an
@@ -270,6 +280,13 @@ def compile_flow(intent,inputs,result,params=(),*,audit=None):
             if words[j:j+1]==('to',):
                 j += 1
             if j>=len(words):
+                return None
+            # The word lexer discards signs and decimal points. Decline a
+            # complex threshold instead of changing its numeric value.
+            normalized = intent.casefold()
+            offsets = list(re.finditer(r'[^\W_]+',normalized))
+            if (normalized[offsets[j-1].end():offsets[j].start()].strip()
+                    or re.match(r'[.,]\d',normalized[offsets[j].end():])):
                 return None
             limit = number(words[j])
             if limit is None and not (len(params)==2 and params[1].casefold()==words[j]):
