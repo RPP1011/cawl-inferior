@@ -78,22 +78,10 @@ def grade(run, official):
     prompts = {r["task_id"]:digest(r["prompt"]) for r in map(json.loads,data.splitlines())}
     if len(prompts) != 164 or prompts != {t["task_id"]:t["prompt_sha256"] for t in trace}:
         raise ValueError("Unmatched public prompts")
-    image = subprocess.check_output(["docker", "image", "inspect", "--format", "{{.Id}}", IMAGE],
-                                    text=True).strip()
-    start = time.perf_counter()
-    command = ["docker","run","--rm","--pull=never","--network","none","--read-only","-i",
-               "--user","65534:65534","--cap-drop","ALL","--security-opt=no-new-privileges",
-               "--memory","3g","--cpus","2","--pids-limit","96","--shm-size","128m",
-               "--tmpfs","/tmp:rw,nosuid,nodev,size=256m,mode=1777",image,"python","-IBu","-c",WORKER]
-    result = subprocess.run(command, input=json.dumps([data,predictions]), text=True,
-                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=600)
-    if result.returncode or MARKER not in result.stdout:
-        raise RuntimeError("Grader failed\n" + result.stderr[-1800:])
-    grades = json.loads(result.stdout.rsplit(MARKER,1)[1])
+    image,seconds,grades = isolated_grade(data,predictions,WORKER)
     summary = summarize(trace,grades)
     record = dict(commit=report["commit"], predictions_sha256=digest(predictions), image=image,
-                  dataset_sha256=DATA_SHA,seconds=round(time.perf_counter()-start,3),
-                  grades=grades, **summary)
+                  dataset_sha256=DATA_SHA,seconds=seconds, grades=grades, **summary)
     with (run/"grades.json").open("x") as out:
         json.dump(record,out,indent=2,sort_keys=True)
     print({k:len(v) for k,v in summary["passed"].items()},summary["pass_at_1"],
@@ -101,6 +89,23 @@ def grade(run, official):
           "grading seconds",record["seconds"])
     if summary["incomplete"]:
         raise RuntimeError("Partial grades")
+
+
+def isolated_grade(data,predictions,worker):
+    """Run an upstream evaluator with immutable image selection and no host mounts."""
+    image = subprocess.check_output(["docker", "image", "inspect", "--format", "{{.Id}}", IMAGE],
+                                    text=True).strip()
+    start = time.perf_counter()
+    command = ["docker","run","--rm","--pull=never","--network","none","--read-only","-i",
+               "--user","65534:65534","--cap-drop","ALL","--security-opt=no-new-privileges",
+               "--memory","3g","--cpus","2","--pids-limit","96","--shm-size","128m",
+               "--tmpfs","/tmp:rw,nosuid,nodev,size=256m,mode=1777",image,"python","-IBu","-c",worker]
+    result = subprocess.run(command, input=json.dumps([data,predictions]), text=True,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=600)
+    if result.returncode or MARKER not in result.stdout:
+        raise RuntimeError("Grader failed\n" + result.stderr[-1800:])
+    grades = json.loads(result.stdout.rsplit(MARKER,1)[1])
+    return image,round(time.perf_counter()-start,3),grades
 
 
 if __name__ == "__main__":
