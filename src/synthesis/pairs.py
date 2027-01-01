@@ -3,61 +3,67 @@ from collections import Counter
 import operator
 import statistics
 
+from flow.expression import Expr, Flow
+from relations.algebra import NUMBER, TEXT, Type, element, seq
+from relations.domains import Grouping
+from rulelab.composition import apply, arguments, item, pipeline, primitive, signature
 from synthesis.terms import Proposal
 
 
-def pairs(s):
-    if s.n == 2 and s.supports(1, list, tuple, str):
-        yield 'align', 'zip(a, b)', zip, s.score('each|element|correspond|pair|position')
-    if s.n != 1:
+def pairs(s,args):
+    if s.n==2:
+        yield 'align',Expr('align',args),s.score('each|element|correspond|pair|position')
+    if s.n!=1:
         return
-    yield 'neighbors', 'zip(a, a[1:])', lambda a: zip(a, a[1:]), s.score('neighbor|consecutive|adjacent')
-    yield 'reflect', 'zip(a[:len(a)//2], reversed(a))', (
-        lambda a: zip(a[:len(a)//2], reversed(a))), s.score('palindrom|mirror|backward|symmetr')
-    for offset, start in ((0, 0), (0, 1), (1, 1)):
-        code = f'enumerate(a[{offset}:], {start})'
-        yield 'position', code, lambda a, k=offset, i=start: enumerate(a[k:], i), (
-            s.score('position|index|coefficient|weight|indice'))
+    yield 'neighbors',Grouping('windows',2).bind(args),s.score('neighbor|consecutive|adjacent')
+    t = element(args[0].type)
+    mirror = primitive('reflect',args,'list(zip(@0[:len(@0)//2], reversed(@0)))',
+                       lambda a:list(zip(a[:len(a)//2],reversed(a))),seq(Type('record',(t,t))))
+    yield 'reflect',mirror,s.score('palindrom|mirror|backward|symmetr')
+    for offset,start in ((0,0),(0,1),(1,1)):
+        positions = primitive('position',args,f'list(enumerate(@0[{offset}:], {start}))',
+            lambda a,k=offset,i=start:list(enumerate(a[k:],i)),seq(Type('record',(NUMBER,t))))
+        yield 'position',positions,s.score('position|index|coefficient|weight|indice')
 
 
-def maps(s):
-    yield 'x != y', operator.ne, s.score('different|change|mismatch|distance')
-    yield 'x == y', operator.eq, s.score('equal|match|same')
-    if all(type(x) in (int, float) for args in s.values for seq in args for x in seq):
-        for expr, fn, cue in (
-                ('x*y', operator.mul, r'product|multipl|weight|derivative|\*'),
-                ('x+y', operator.add, 'add|sum|plus'),
-                ('y-x', lambda x,y: y-x, 'difference|subtract|change'),
-                ('abs(x-y)', lambda x,y: abs(x-y), 'absolute|gap|distance')):
-            yield expr, fn, s.score(cue)
-    if all(type(x) in (str, int) and x in (0, 1, '0', '1')
-           for args in s.values for seq in args for x in seq):
-        for token, op, cue in (('^', operator.xor, 'xor|exclusive'), ('&', operator.and_, 'and'),
-                               ('|', operator.or_, 'or')):
+def maps(s,row):
+    x,y = apply(row,'first'),apply(row,'second')
+    if x.type.accepts(y.type):
+        same = Expr('==',(x,y))
+        yield Expr('not',(same,)),s.score('different|change|mismatch|distance')
+        yield same,s.score('equal|match|same')
+    if x.type==y.type==NUMBER:
+        yield Expr('*',(x,y)),s.score(r'product|multipl|weight|derivative|\*')
+        yield Expr('+',(x,y)),s.score('add|sum|plus')
+        yield Expr('-',(y,x)),s.score('difference|subtract|change')
+        yield apply(Expr('-',(x,y)),'abs'),s.score('absolute|gap|distance')
+    if all(type(v) in (str,int) and v in (0,1,'0','1')
+           for args in s.values for xs in args for v in xs):
+        for token,op,cue in (('^',operator.xor,'xor|exclusive'),('&',operator.and_,'and'),
+                             ('|',operator.or_,'or')):
             if s.score(rf'\b(?:{cue})\b'):
-                yield f'int(x) {token} int(y)', lambda x, y, f=op: f(int(x), int(y)), 1
-
-
-def aggregate(s):
-    for kind, template, fn in (
-            (list, 'list(@)', list), (str, '"".join(map(str, @))', lambda z: ''.join(map(str, z))),
-            (int, 'sum(@)', sum), (bool, 'all(@)', all), (bool, 'any(@)', any)):
-        if all(type(y) is kind for y in s.target):
-            yield template, fn
+                yield primitive(token,(x,y),f'int(@0) {token} int(@1)',
+                                lambda a,b,f=op:f(int(a),int(b)),NUMBER),1
 
 
 def alignments(s):
-    if not all(s.supports(i, list, tuple, str) for i in range(s.n)):
+    if s.n>2 or not all(s.supports(i,list,tuple,str) for i in range(s.n)):
         return
-    for label, code, view, support in pairs(s):
-        for expr, fn, credit in maps(s):
-            if not credit and (not support or len(s.cases) < 2):
+    inputs = signature(s.values)
+    consumers = {list:('',),str:('join',),int:('sum',),bool:('all','any')}
+    for label,rows,support in pairs(s,arguments(inputs)):
+        for value,credit in maps(s,item(rows)):
+            if not credit and (not support or len(s.cases)<2):
                 continue
-            for template, op in aggregate(s):
-                body = 'return ' + template.replace('@', f'({expr} for x, y in {code})')
-                def run(*xs, source=view, f=fn, reduce=op):
-                    return reduce(f(x, y) for x, y in source(*xs))
-                yield Proposal((label, expr, template), body, run, credit+support)
+            for op in consumers.get(type(s.target[0]),()):
+                if op=='join':
+                    value = primitive('str',(value,),'str(@0)',str,TEXT)
+                try:
+                    root = pipeline(rows,transform=value,finish=op)
+                except ValueError:
+                    continue
+                flow = Flow(root,inputs,(label,value.describe(),op or 'collect'))
+                yield Proposal.typed(flow,credit+support)
 
 
 def scales(s):

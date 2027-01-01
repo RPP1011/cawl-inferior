@@ -3,65 +3,89 @@ from dataclasses import dataclass
 from itertools import product
 import math
 import operator
+import re
 
-from compositional_code import digits, limited, prime, checked_product
+from compositional_code import digits, limited, prime
+from flow.expression import Expr, OPS_FLOW
+from relations.algebra import FLAG, TEXT, seq
+from rulelab.composition import apply, arguments, item, primitive, signature
 
 
 @dataclass(frozen=True)
 class View:
     steps: tuple
-    code: str
-    evaluate: object
+    root: Expr
+    inputs: tuple
     support: float = 0
     ordered: bool = False
     tracks_input: bool = False
 
-    def where(self, label, test, predicate, score):
-        def select(*args):
-            return [x for x in self.evaluate(*args) if predicate(x,*args)]
-        return View((*self.steps,label), f'[x for x in {self.code} if {test}]',
-                    select, self.support+score, tracks_input=self.tracks_input)
+    @property
+    def code(self):
+        return self.root.python('abcd')
+
+    def evaluate(self,*args):
+        return self.root.evaluate(args)
+
+    def where(self,label,test,predicate,score):
+        row = item(self.root)
+        if label in OPS_FLOW:
+            check = apply(row,label)
+        else:
+            pattern = re.sub(r'\b([xab])\b',lambda m:'@'+str('xab'.index(m[1])),test)
+            check = primitive(label,(row,*arguments(self.inputs)),pattern,predicate,FLAG)
+        return View((*self.steps,label),apply(self.root,check,'keep'),self.inputs,
+                    self.support+score,tracks_input=self.tracks_input)
+
+
+def source(s,steps,code=None,fn=None,support=0,**options):
+    inputs = signature(s.values)
+    args = arguments(inputs)
+    if code is None:
+        root = args[0]
+    elif code=='words':
+        root = apply(args[0],'words')
+    else:
+        pattern = re.sub(r'\b([ab])\b',lambda m:'@'+str('ab'.index(m[1])),code)
+        root = primitive(steps[0],args,pattern,fn,seq())
+    return View(steps,root,inputs,support,**options)
 
 
 def numeric_sources(s):
     """Each source yields a flat numeric sequence."""
     if s.n==1 and s.supports(0,list,tuple):
         if all(type(x) in (int,float) for (a,) in s.values for x in a):
-            yield View(('input',),'a',lambda a:a,tracks_input=True)
+            yield source(s,('input',),tracks_input=True)
             if s.score('index|indices|position'):
                 for symbol,fn in (('<',operator.lt),('>',operator.gt),('==',operator.eq)):
-                    yield View(('indices',f'current {symbol} previous'),
+                    yield source(s,('indices',f'current {symbol} previous'),
                                f'[i for i in range(1, len(a)) if a[i] {symbol} a[i-1]]',
                                lambda a,f=fn:[i for i in range(1,len(a)) if f(a[i],a[i-1])],
                                s.score('previous|preced|adjacent'))
     if s.n==1 and s.supports(0,int):
         if s.score('digit'):
-            yield View(('digits',),'list(map(int, str(abs(a))))',digits,s.score('digit'))
+            yield source(s,('digits',),'list(map(int, str(abs(a))))',digits,s.score('digit'))
         if s.score('factorial|!') and all(0<=a<=64 for (a,) in s.values):
-            yield View(('integers from 1','factorial'),
+            yield source(s,('integers from 1','factorial'),
                        '[math.factorial(i) for i in range(1, a+1)]',
                        lambda a:[math.factorial(i) for i in range(1,a+1)],s.score('factorial'))
     if s.n==2 and s.supports(0,int) and s.supports(1,int):
         def inclusive(a,b):
             limited(abs(a-b),2048)
             return range(a,b+1)
-        yield View(('inclusive interval',),'range(a, b+1)',inclusive)
-        yield View(('unordered interval',),'range(min(a, b), max(a, b)+1)',
+        yield source(s,('inclusive interval',),'range(a, b+1)',inclusive)
+        yield source(s,('unordered interval',),'range(min(a, b), max(a, b)+1)',
                    lambda a,b:inclusive(min(a,b),max(a,b)))
         if s.score('digit'):
-            yield View(('decimal digits','between bounds'),
+            yield source(s,('decimal digits','between bounds'),
                        '[i for i in range(10) if min(a,b) <= i <= max(a,b)]',
                        lambda a,b:[i for i in range(10) if min(a,b)<=i<=max(a,b)],s.score('digit'))
 
 
 def filters(s):
-    for label,expr,fn in (
-            ('negative','x < 0',lambda x,*_:x<0),
-            ('positive','x > 0',lambda x,*_:x>0),
-            ('even','x % 2 == 0',lambda x,*_:x%2==0),
-            ('odd','x % 2 != 0',lambda x,*_:x%2!=0)):
+    for label in ('negative','positive','even','odd'):
         if s.score(label):
-            yield label,expr,fn,s.score(label)
+            yield label,None,None,s.score(label)
     if s.score('digit') and s.supports(0,list,tuple) and all(
             type(x) is int for args in s.values for x in args[0]):
         for label,parity in (('even',0),('odd',1)):
@@ -91,7 +115,7 @@ def coordinates(s):
             cells = [(i,j) for i,row in enumerate(a) for j,x in enumerate(row) if x==b]
             return sorted(cells,key=lambda p:(sx*p[k],sy*p[1-k]))
         order = ', '.join(key)
-        yield View(('matching coordinates','order by '+order),
+        yield source(s,('matching coordinates','order by '+order),
                    f'sorted({scan}, key=lambda p: ({order}))',project,ordered=True)
 
 
@@ -113,7 +137,7 @@ def progressions(s):
             continue
         def generate(*args,i=roles.index(start),j=roles.index(count)):
             return [args[i]+step*t for t in range(limited(args[j]))]
-        yield View((f'start {start}',f'step {step}',f'length {count}'),
+        yield source(s,(f'start {start}',f'step {step}',f'length {count}'),
                    f'[{start} + ({step})*i for i in range({count})]',generate,ordered=True)
 
 
@@ -126,7 +150,7 @@ def views(s):
         for label,expr,fn,score in filters(s):
             yield root.where(label,expr,fn,score)
     if s.supports(0,str) and s.score('word|split|token'):
-        words = View(('split',),'a.split()',lambda a,*_:a.split())
+        words = source(s,('split',),'words')
         if s.n==1 and s.score('prime'):
             yield words.where('prime length',
                 'len(x)>=2 and all(len(x)%d for d in range(2, math.isqrt(len(x))+1))',
@@ -148,35 +172,39 @@ def terminals(s,view):
     from consistent observations of an empty view and a conventional sentinel.
     """
     if all(type(y) is list for y in s.target):
-        yield 'list', 'list(values)', list, 0
+        yield 'list',apply(view.root,'collect'),0
         if view.ordered:
             return
-        for label,cue,expr,fn in (
-                ('ascending','ascending|increasing|sort','sorted(values)',sorted),
-                ('descending','descending|decreasing','sorted(values, reverse=True)',
-                 lambda xs:sorted(xs,reverse=True))):
+        for label,cue in (('ascending','ascending|increasing|sort'),
+                          ('descending','descending|decreasing')):
             if s.score(cue):
-                yield label,expr,fn,s.score(cue)
+                yield label,apply(view.root,label),s.score(cue)
     if all(type(y) is str for y in s.target):
-        yield 'join','" ".join(values)'," ".join,s.score('word|space')
+        yield 'join',primitive('space join',(view.root,),'" ".join(@0)'," ".join,TEXT),s.score('word|space')
     if not all(y is None or type(y) in (int,float) for y in s.target):
         return
     try:
         empty = [y for args,y in s.cases if not view.evaluate(*args)]
     except (ValueError,TypeError,ArithmeticError):
         return
-    for op,cue,code,fn in (
-            ('maximum','largest|biggest|maximum|greatest|highest','max(values)',max),
-            ('minimum','smallest|minimum|lowest|least','min(values)',min),
-            ('sum','sum|total','sum(values)',sum),
-            ('count','count|number of|how many','len(values)',len),
-            ('product','product|multipli|multiply|[*!]','math.prod(values)',checked_product)):
+    for op,cue,name in (
+            ('maximum','largest|biggest|maximum|greatest|highest','high'),
+            ('minimum','smallest|minimum|lowest|least|min','low'),
+            ('sum','sum|total','sum'), ('count','count|number of|how many','size'),
+            ('product','product|multipli|multiply|[*!]','product')):
         score = s.score(cue)
         if not score:
             continue
+        try:
+            result = apply(view.root,name)
+        except ValueError:
+            continue
         if empty and empty[0] in (None,-1,0,1) and all(y==empty[0] for y in empty):
             default = empty[0]
-            yield op+f' or {default}',f'{code} if values else {default!r}', (
-                lambda xs,f=fn,d=default:f(xs) if xs else d),score
-        else:
-            yield op,code,fn,score
+            operation = OPS_FLOW[name]
+            code = operation.spelling.replace('@','values')
+            result = primitive('nonempty '+name,(view.root,),
+                f'(lambda values: {code} if values else {default!r})(@0)',
+                lambda xs,f=operation.apply,d=default:f(xs) if xs else d)
+            op += f' or {default}'
+        yield op,result,score

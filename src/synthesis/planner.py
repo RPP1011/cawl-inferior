@@ -6,6 +6,7 @@ unique best plan that matched *all* observations before Python is rendered.
 from itertools import islice
 
 from compositional_code import equal
+from flow.expression import Flow
 from operator_policy import trained
 from rulelab.verification import assess
 from synthesis.terms import Proposal, decompose
@@ -18,7 +19,6 @@ STRIDES = ("two|second", "three|third", "four|fourth", "five|fifth",
 
 
 def compositions(search):
-    from flow.expression import Flow
     from rulelab.composition import signature
     inputs = signature(search.values)
     for label,term in decompose(search):
@@ -83,11 +83,9 @@ def proposals(search):
     yield from reorder(search)
     for view in views(search):
         yield from locate(search,view)
-        for label,expr,finish,score in terminals(search,view):
-            body = f'values = {view.code}\nreturn {expr}'
-            def run(*args,source=view.evaluate,op=finish):
-                return op(source(*args))
-            yield Proposal((*view.steps,label),body,run,view.support+score)
+        for label,root,score in terminals(search,view):
+            flow = Flow(root,view.inputs,(*view.steps,label))
+            yield Proposal.typed(flow,view.support+score)
 
 
 class Planner:
