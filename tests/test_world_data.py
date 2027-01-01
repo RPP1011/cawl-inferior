@@ -65,6 +65,12 @@ class DataTests(unittest.TestCase):
         self.assertEqual([n["op"] for n in out["graph"]], ["read", "filter", "project", "sum", "check"])
         self.assertEqual(out["graph"][1]["observed"], 1)
         self.assertTrue({"/facts/3", "/instances/0", "/tables/orders/0"} <= set(out["evidence"]))
+        chain = out["groundings"]["parcel"]
+        self.assertEqual(chain["object"], "instance_1")
+        self.assertEqual([s["query"][0] for s in chain["steps"]], ["hold","place","represents"])
+        chain["steps"][-1]["answer"] = "changed"
+        self.assertEqual(self.world(program="dispatch")["groundings"]["parcel"]["steps"][-1]["answer"],
+                         "instance_1")
         # Exercise only our fixed fixture and renderer in an isolated interpreter.
         script = out["python"] + "\nimport json, sys\nprint(compute(*json.load(sys.stdin)))"
         result = subprocess.run([sys.executable, "-IS", "-c", script], text=True, capture_output=True,

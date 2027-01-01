@@ -1,5 +1,7 @@
 """A small typed query language shared by observations, grammar commands and programs."""
+from copy import deepcopy
 from dataclasses import dataclass
+import json
 import operator
 import re
 
@@ -59,7 +61,6 @@ class Plan:
 
 
 def value(text):
-    import json
     try:
         return json.loads(text)
     except ValueError:
@@ -107,6 +108,7 @@ class Execution:
         self.nodes = []
         self.proof = set()
         self.positions = {}
+        self.groundings = {}
 
     def add(self, op, kind, **fields):
         i = len(self.nodes)
@@ -118,12 +120,15 @@ class Execution:
         if name not in self.positions:
             self.world.steps = []
             node = self.world.bind(name)
+            steps = deepcopy(self.world.steps)
+            self.groundings[name] = dict(object=node, steps=steps)
+            for step in steps:
+                self.proof.update(step["proof"])
             if not node:
                 raise Unknown("Unresolved or ambiguous spatial reference.")
             obj = self.world.objects[node]
             self.proof.add(obj["path"])
-            for step in self.world.steps:
-                self.proof.update(step["proof"])
+            self.groundings[name]["path"] = obj["path"]
             self.positions[name] = list(obj["position"])
         return self.positions[name]
 
@@ -165,7 +170,8 @@ class Execution:
 
     def result(self, *, expected=None):
         result = dict(source="world", revision=self.world.revision, program=self.plan.spec(),
-                      graph=self.nodes, positions=self.positions, answer=None, status="unknown")
+                      graph=self.nodes, positions=self.positions, groundings=self.groundings,
+                      answer=None, status="unknown")
         try:
             answer = self.run()
             result.update(answer=answer, status="computed")
