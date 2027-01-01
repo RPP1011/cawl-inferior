@@ -54,6 +54,17 @@ class TypedFlowTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             learn_order(g,[['mean','square',[1,1],1]])
 
+    def test_dangling_links_and_incomplete_operands(self):
+        for text in ('Running maximum of the rolling spread',
+                     'Running product then cumulative displacement',
+                     'Running average followed by'):
+            with self.subTest(text=text):
+                self.assertIsNone(plan(text,seq(NUMBER)))
+        self.assertEqual(plan('Running average of the rolling maximum',seq(NUMBER)).run([4,2]),[4,4])
+        nested = plan('Running average of the running mean',seq(NUMBER))
+        self.assertEqual(nested.run([2,6,10]),[2,3,4])
+        self.assertEqual(plan('Running total of readings',seq(NUMBER)).run([4,2]),[4,6])
+
     def test_repeated_application_and_omission(self):
         f = plan('Square of the sum of the squares of positive values')
         self.assertEqual(f.root.describe(),'square(sum(map(filter(arg1, positive(item)), square(item))))')
@@ -121,7 +132,7 @@ class TypedFlowTests(unittest.TestCase):
         ]
         if language=='python':
             cases.extend([('Running average of squares',seq(NUMBER)),
-                          ('Running average of running averages',seq(NUMBER))])
+                          ('Running average of the running mean',seq(NUMBER))])
         expected,code = [],[]
         for text,goal in cases:
             f = plan(text,goal)

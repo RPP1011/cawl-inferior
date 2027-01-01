@@ -190,6 +190,23 @@ def connector(words,a,b,grammar):
         return int(votes[1]>votes[0])
 
 
+def missing_operand(words,readings,grammar,covered):
+    """An explicit link must not lose a partially recognized operand."""
+    starts = {r.start for r in readings} | covered
+    for row in readings:
+        for link in grammar.links:
+            end = row.stop+len(link)
+            if words[row.stop:end]!=link:
+                continue
+            while end<len(words) and words[end] in ('a','an','the','its'):
+                end += 1
+            if end==len(words):
+                return True
+            if end not in starts and any(key[0]==words[end] for key in grammar.lexicon):
+                return True
+    return False
+
+
 def order(terms,words,grammar):
     """Learned links impose dependencies. Keep the defaults for unmarked modifiers."""
     # A sequencing link joins completed expressions, so it also constrains
@@ -360,7 +377,7 @@ def bind(intent,inputs,result,params,audit):
     used = {i for r in readings if r.name=='digits' and (test:=measured(words,r))
             for i in range(r.start-1-len(test.bound),r.start)}
     readings = [r for r in readings if not r.positions & used]
-    if len(words)==160 or len(readings)>32:
+    if len(words)==160 or len(readings)>32 or missing_operand(words,readings,grammar,used):
         return None
     names = {r.name for r in readings}
     if result==FLAG:
