@@ -1,0 +1,879 @@
+{
+  "revisions": {
+    "baseline": "79d4403198d13f8a61d5629a231705784fd90d63",
+    "frontier": "4233564df6374bf244f86f7ea184be2326b2b4f4",
+    "flow": "b222f37c3365564ad054f0a7492b4d4b29044f6e",
+    "candidate": "a18d3acb42ef2d2327c462e0dac7312d60fcc10a"
+  },
+  "image": "sha256:1c2d48de407bf4a3e092b22db0e407d29e43d27f5565a8e71c529ec344a4a539",
+  "unique_programs": {
+    "human": 241,
+    "mbpp": 378
+  },
+  "full": {
+    "scores": {
+      "baseline": {
+        "count": 164,
+        "submitted": 127,
+        "passes": {
+          "base": 89,
+          "plus": 84
+        },
+        "errors": [],
+        "timeouts": [],
+        "review": {
+          "reviewed": 0,
+          "multiple": 0,
+          "disagreement": 0,
+          "obligations": {}
+        }
+      },
+      "frontier": {
+        "count": 164,
+        "submitted": 127,
+        "passes": {
+          "base": 89,
+          "plus": 84
+        },
+        "errors": [],
+        "timeouts": [],
+        "review": {
+          "reviewed": 111,
+          "multiple": 40,
+          "disagreement": 23,
+          "obligations": {}
+        }
+      },
+      "flow": {
+        "count": 164,
+        "submitted": 127,
+        "passes": {
+          "base": 92,
+          "plus": 86
+        },
+        "errors": [],
+        "timeouts": [],
+        "review": {
+          "reviewed": 111,
+          "multiple": 42,
+          "disagreement": 24,
+          "obligations": {
+            "HumanEval/3": {
+              "steps": [
+                "state running_sum",
+                "test negative",
+                "reduce any"
+              ],
+              "checks": "11",
+              "changed": true
+            },
+            "HumanEval/4": {
+              "steps": [
+                "map abs",
+                "reduce mean"
+              ],
+              "checks": "0",
+              "changed": false
+            },
+            "HumanEval/9": {
+              "steps": [
+                "state running_high",
+                "reduce collect"
+              ],
+              "checks": "1",
+              "changed": true
+            },
+            "HumanEval/30": {
+              "steps": [
+                "test positive",
+                "reduce collect"
+              ],
+              "checks": "11",
+              "changed": false
+            },
+            "HumanEval/122": {
+              "steps": [
+                "scope first",
+                "test digits <= 2",
+                "reduce sum"
+              ],
+              "checks": "1",
+              "changed": true
+            },
+            "HumanEval/151": {
+              "steps": [
+                "test odd",
+                "test not negative",
+                "test integer",
+                "map square",
+                "reduce sum"
+              ],
+              "checks": "111",
+              "changed": true
+            }
+          }
+        }
+      },
+      "candidate": {
+        "count": 164,
+        "submitted": 124,
+        "passes": {
+          "base": 93,
+          "plus": 87
+        },
+        "errors": [],
+        "timeouts": [],
+        "review": {
+          "reviewed": 115,
+          "multiple": 42,
+          "disagreement": 23,
+          "obligations": {
+            "HumanEval/3": {
+              "steps": [
+                "state running_sum",
+                "test negative",
+                "reduce any"
+              ],
+              "checks": "11",
+              "changed": true
+            },
+            "HumanEval/4": {
+              "steps": [
+                "map abs",
+                "reduce mean"
+              ],
+              "checks": "0",
+              "changed": false
+            },
+            "HumanEval/9": {
+              "steps": [
+                "state running_high",
+                "reduce collect"
+              ],
+              "checks": "1",
+              "changed": true
+            },
+            "HumanEval/30": {
+              "steps": [
+                "test positive",
+                "reduce collect"
+              ],
+              "checks": "11",
+              "changed": false
+            },
+            "HumanEval/122": {
+              "steps": [
+                "scope first",
+                "test digits <= 2",
+                "reduce sum"
+              ],
+              "checks": "1",
+              "changed": true
+            },
+            "HumanEval/151": {
+              "steps": [
+                "test odd",
+                "test not negative",
+                "test integer",
+                "map square",
+                "reduce sum"
+              ],
+              "checks": "1111",
+              "changed": true
+            }
+          }
+        }
+      }
+    },
+    "changes": {
+      "baseline-to-frontier": {
+        "predictions": [],
+        "base": {
+          "gains": [],
+          "losses": []
+        },
+        "plus": {
+          "gains": [],
+          "losses": []
+        }
+      },
+      "frontier-to-flow": {
+        "predictions": [
+          "HumanEval/122",
+          "HumanEval/151",
+          "HumanEval/3",
+          "HumanEval/9"
+        ],
+        "base": {
+          "gains": [
+            "HumanEval/122",
+            "HumanEval/151",
+            "HumanEval/3"
+          ],
+          "losses": []
+        },
+        "plus": {
+          "gains": [
+            "HumanEval/122",
+            "HumanEval/3"
+          ],
+          "losses": []
+        }
+      },
+      "flow-to-candidate": {
+        "predictions": [
+          "HumanEval/10",
+          "HumanEval/126",
+          "HumanEval/132",
+          "HumanEval/134",
+          "HumanEval/137",
+          "HumanEval/32",
+          "HumanEval/50",
+          "HumanEval/67",
+          "HumanEval/72",
+          "HumanEval/74",
+          "HumanEval/84"
+        ],
+        "base": {
+          "gains": [
+            "HumanEval/10"
+          ],
+          "losses": []
+        },
+        "plus": {
+          "gains": [
+            "HumanEval/10"
+          ],
+          "losses": []
+        }
+      },
+      "baseline-to-candidate": {
+        "predictions": [
+          "HumanEval/10",
+          "HumanEval/122",
+          "HumanEval/126",
+          "HumanEval/132",
+          "HumanEval/134",
+          "HumanEval/137",
+          "HumanEval/151",
+          "HumanEval/3",
+          "HumanEval/32",
+          "HumanEval/50",
+          "HumanEval/67",
+          "HumanEval/72",
+          "HumanEval/74",
+          "HumanEval/84",
+          "HumanEval/9"
+        ],
+        "base": {
+          "gains": [
+            "HumanEval/10",
+            "HumanEval/122",
+            "HumanEval/151",
+            "HumanEval/3"
+          ],
+          "losses": []
+        },
+        "plus": {
+          "gains": [
+            "HumanEval/10",
+            "HumanEval/122",
+            "HumanEval/3"
+          ],
+          "losses": []
+        }
+      }
+    }
+  },
+  "first": {
+    "scores": {
+      "baseline": {
+        "count": 164,
+        "submitted": 130,
+        "passes": {
+          "base": 60,
+          "plus": 56
+        },
+        "errors": [],
+        "timeouts": [],
+        "review": {
+          "reviewed": 0,
+          "multiple": 0,
+          "disagreement": 0,
+          "obligations": {}
+        }
+      },
+      "frontier": {
+        "count": 164,
+        "submitted": 130,
+        "passes": {
+          "base": 60,
+          "plus": 56
+        },
+        "errors": [],
+        "timeouts": [],
+        "review": {
+          "reviewed": 114,
+          "multiple": 60,
+          "disagreement": 48,
+          "obligations": {}
+        }
+      },
+      "flow": {
+        "count": 164,
+        "submitted": 130,
+        "passes": {
+          "base": 63,
+          "plus": 58
+        },
+        "errors": [],
+        "timeouts": [],
+        "review": {
+          "reviewed": 114,
+          "multiple": 62,
+          "disagreement": 49,
+          "obligations": {
+            "HumanEval/3": {
+              "steps": [
+                "state running_sum",
+                "test negative",
+                "reduce any"
+              ],
+              "checks": "1",
+              "changed": true
+            },
+            "HumanEval/4": {
+              "steps": [
+                "map abs",
+                "reduce mean"
+              ],
+              "checks": "0",
+              "changed": false
+            },
+            "HumanEval/9": {
+              "steps": [
+                "state running_high",
+                "reduce collect"
+              ],
+              "checks": "1",
+              "changed": true
+            },
+            "HumanEval/30": {
+              "steps": [
+                "test positive",
+                "reduce collect"
+              ],
+              "checks": "1",
+              "changed": false
+            },
+            "HumanEval/122": {
+              "steps": [
+                "scope first",
+                "test digits <= 2",
+                "reduce sum"
+              ],
+              "checks": "1",
+              "changed": true
+            },
+            "HumanEval/151": {
+              "steps": [
+                "test odd",
+                "test not negative",
+                "test integer",
+                "map square",
+                "reduce sum"
+              ],
+              "checks": "1",
+              "changed": true
+            }
+          }
+        }
+      },
+      "candidate": {
+        "count": 164,
+        "submitted": 133,
+        "passes": {
+          "base": 64,
+          "plus": 59
+        },
+        "errors": [],
+        "timeouts": [],
+        "review": {
+          "reviewed": 124,
+          "multiple": 68,
+          "disagreement": 53,
+          "obligations": {
+            "HumanEval/3": {
+              "steps": [
+                "state running_sum",
+                "test negative",
+                "reduce any"
+              ],
+              "checks": "1",
+              "changed": true
+            },
+            "HumanEval/4": {
+              "steps": [
+                "map abs",
+                "reduce mean"
+              ],
+              "checks": "0",
+              "changed": false
+            },
+            "HumanEval/9": {
+              "steps": [
+                "state running_high",
+                "reduce collect"
+              ],
+              "checks": "1",
+              "changed": true
+            },
+            "HumanEval/30": {
+              "steps": [
+                "test positive",
+                "reduce collect"
+              ],
+              "checks": "1",
+              "changed": false
+            },
+            "HumanEval/122": {
+              "steps": [
+                "scope first",
+                "test digits <= 2",
+                "reduce sum"
+              ],
+              "checks": "1",
+              "changed": true
+            },
+            "HumanEval/151": {
+              "steps": [
+                "test odd",
+                "test not negative",
+                "test integer",
+                "map square",
+                "reduce sum"
+              ],
+              "checks": "1",
+              "changed": true
+            }
+          }
+        }
+      }
+    },
+    "changes": {
+      "baseline-to-frontier": {
+        "predictions": [],
+        "base": {
+          "gains": [],
+          "losses": []
+        },
+        "plus": {
+          "gains": [],
+          "losses": []
+        }
+      },
+      "frontier-to-flow": {
+        "predictions": [
+          "HumanEval/122",
+          "HumanEval/151",
+          "HumanEval/3",
+          "HumanEval/9"
+        ],
+        "base": {
+          "gains": [
+            "HumanEval/122",
+            "HumanEval/151",
+            "HumanEval/3"
+          ],
+          "losses": []
+        },
+        "plus": {
+          "gains": [
+            "HumanEval/122",
+            "HumanEval/3"
+          ],
+          "losses": []
+        }
+      },
+      "flow-to-candidate": {
+        "predictions": [
+          "HumanEval/10",
+          "HumanEval/125",
+          "HumanEval/132",
+          "HumanEval/134",
+          "HumanEval/137",
+          "HumanEval/32",
+          "HumanEval/50",
+          "HumanEval/67",
+          "HumanEval/72",
+          "HumanEval/74",
+          "HumanEval/84"
+        ],
+        "base": {
+          "gains": [
+            "HumanEval/10"
+          ],
+          "losses": []
+        },
+        "plus": {
+          "gains": [
+            "HumanEval/10"
+          ],
+          "losses": []
+        }
+      },
+      "baseline-to-candidate": {
+        "predictions": [
+          "HumanEval/10",
+          "HumanEval/122",
+          "HumanEval/125",
+          "HumanEval/132",
+          "HumanEval/134",
+          "HumanEval/137",
+          "HumanEval/151",
+          "HumanEval/3",
+          "HumanEval/32",
+          "HumanEval/50",
+          "HumanEval/67",
+          "HumanEval/72",
+          "HumanEval/74",
+          "HumanEval/84",
+          "HumanEval/9"
+        ],
+        "base": {
+          "gains": [
+            "HumanEval/10",
+            "HumanEval/122",
+            "HumanEval/151",
+            "HumanEval/3"
+          ],
+          "losses": []
+        },
+        "plus": {
+          "gains": [
+            "HumanEval/10",
+            "HumanEval/122",
+            "HumanEval/3"
+          ],
+          "losses": []
+        }
+      }
+    }
+  },
+  "mbpp": {
+    "scores": {
+      "baseline": {
+        "count": 378,
+        "submitted": 173,
+        "passes": {
+          "base": 120,
+          "plus": 94
+        },
+        "errors": [],
+        "timeouts": [],
+        "review": {
+          "reviewed": 0,
+          "multiple": 0,
+          "disagreement": 0,
+          "obligations": {}
+        }
+      },
+      "frontier": {
+        "count": 378,
+        "submitted": 173,
+        "passes": {
+          "base": 120,
+          "plus": 94
+        },
+        "errors": [],
+        "timeouts": [],
+        "review": {
+          "reviewed": 173,
+          "multiple": 79,
+          "disagreement": 67,
+          "obligations": {}
+        }
+      },
+      "flow": {
+        "count": 378,
+        "submitted": 173,
+        "passes": {
+          "base": 120,
+          "plus": 94
+        },
+        "errors": [],
+        "timeouts": [],
+        "review": {
+          "reviewed": 173,
+          "multiple": 79,
+          "disagreement": 67,
+          "obligations": {
+            "Mbpp/8": {
+              "steps": [
+                "map square",
+                "reduce collect"
+              ],
+              "checks": "1",
+              "changed": false
+            },
+            "Mbpp/66": {
+              "steps": [
+                "test positive",
+                "reduce size"
+              ],
+              "checks": "1",
+              "changed": false
+            },
+            "Mbpp/133": {
+              "steps": [
+                "test negative",
+                "reduce sum"
+              ],
+              "checks": "1",
+              "changed": false
+            },
+            "Mbpp/166": {
+              "steps": [
+                "test even",
+                "reduce size"
+              ],
+              "checks": "0",
+              "changed": false
+            },
+            "Mbpp/412": {
+              "steps": [
+                "test odd",
+                "reduce collect"
+              ],
+              "checks": "0",
+              "changed": false
+            },
+            "Mbpp/426": {
+              "steps": [
+                "test odd",
+                "reduce collect"
+              ],
+              "checks": "1",
+              "changed": false
+            },
+            "Mbpp/436": {
+              "steps": [
+                "test negative",
+                "reduce collect"
+              ],
+              "checks": "1",
+              "changed": false
+            },
+            "Mbpp/447": {
+              "steps": [
+                "map cube",
+                "reduce collect"
+              ],
+              "checks": "1",
+              "changed": false
+            },
+            "Mbpp/554": {
+              "steps": [
+                "test odd",
+                "reduce collect"
+              ],
+              "checks": "1",
+              "changed": false
+            },
+            "Mbpp/629": {
+              "steps": [
+                "test even",
+                "reduce collect"
+              ],
+              "checks": "1",
+              "changed": false
+            }
+          }
+        }
+      },
+      "candidate": {
+        "count": 378,
+        "submitted": 173,
+        "passes": {
+          "base": 120,
+          "plus": 94
+        },
+        "errors": [],
+        "timeouts": [],
+        "review": {
+          "reviewed": 173,
+          "multiple": 79,
+          "disagreement": 67,
+          "obligations": {
+            "Mbpp/8": {
+              "steps": [
+                "map square",
+                "reduce collect"
+              ],
+              "checks": "1",
+              "changed": false
+            },
+            "Mbpp/66": {
+              "steps": [
+                "test positive",
+                "reduce size"
+              ],
+              "checks": "1",
+              "changed": false
+            },
+            "Mbpp/133": {
+              "steps": [
+                "test negative",
+                "reduce sum"
+              ],
+              "checks": "1",
+              "changed": false
+            },
+            "Mbpp/166": {
+              "steps": [
+                "test even",
+                "reduce size"
+              ],
+              "checks": "0",
+              "changed": false
+            },
+            "Mbpp/412": {
+              "steps": [
+                "test odd",
+                "reduce collect"
+              ],
+              "checks": "0",
+              "changed": false
+            },
+            "Mbpp/426": {
+              "steps": [
+                "test odd",
+                "reduce collect"
+              ],
+              "checks": "1",
+              "changed": false
+            },
+            "Mbpp/436": {
+              "steps": [
+                "test negative",
+                "reduce collect"
+              ],
+              "checks": "1",
+              "changed": false
+            },
+            "Mbpp/447": {
+              "steps": [
+                "map cube",
+                "reduce collect"
+              ],
+              "checks": "1",
+              "changed": false
+            },
+            "Mbpp/554": {
+              "steps": [
+                "test odd",
+                "reduce collect"
+              ],
+              "checks": "1",
+              "changed": false
+            },
+            "Mbpp/629": {
+              "steps": [
+                "test even",
+                "reduce collect"
+              ],
+              "checks": "1",
+              "changed": false
+            }
+          }
+        }
+      }
+    },
+    "changes": {
+      "baseline-to-frontier": {
+        "predictions": [],
+        "base": {
+          "gains": [],
+          "losses": []
+        },
+        "plus": {
+          "gains": [],
+          "losses": []
+        }
+      },
+      "frontier-to-flow": {
+        "predictions": [],
+        "base": {
+          "gains": [],
+          "losses": []
+        },
+        "plus": {
+          "gains": [],
+          "losses": []
+        }
+      },
+      "flow-to-candidate": {
+        "predictions": [],
+        "base": {
+          "gains": [],
+          "losses": []
+        },
+        "plus": {
+          "gains": [],
+          "losses": []
+        }
+      },
+      "baseline-to-candidate": {
+        "predictions": [],
+        "base": {
+          "gains": [],
+          "losses": []
+        },
+        "plus": {
+          "gains": [],
+          "losses": []
+        }
+      }
+    }
+  },
+  "probes": {
+    "compositions": {
+      "total": 63,
+      "baseline": {
+        "solved": [
+          63,
+          63
+        ],
+        "both": 63,
+        "unstable": []
+      },
+      "candidate": {
+        "solved": [
+          63,
+          63
+        ],
+        "both": 63,
+        "unstable": []
+      }
+    },
+    "reworded": {
+      "total": 18,
+      "baseline": {
+        "solved": [
+          12,
+          12
+        ],
+        "both": 12,
+        "unstable": []
+      },
+      "candidate": {
+        "solved": [
+          12,
+          12
+        ],
+        "both": 12,
+        "unstable": []
+      }
+    }
+  }
+}

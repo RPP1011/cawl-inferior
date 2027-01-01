@@ -1,0 +1,78 @@
+{
+  "revision": "199ad03f80492bc4c299071311c163cf3b4c6df5",
+  "he": {
+    "prompts": 164,
+    "unchanged": 164,
+    "reviews": 115,
+    "pairs": 568,
+    "unresolved": [
+      363,
+      322
+    ],
+    "separated": [
+      205,
+      246
+    ],
+    "improved": [
+      "HumanEval/3",
+      "HumanEval/23",
+      "HumanEval/26",
+      "HumanEval/35",
+      "HumanEval/82",
+      "HumanEval/109",
+      "HumanEval/127",
+      "HumanEval/146"
+    ],
+    "reached_budget": 0
+  },
+  "mbpp": {
+    "prompts": 378,
+    "unchanged": 378,
+    "reviews": 173,
+    "pairs": 1996,
+    "unresolved": [
+      882,
+      692
+    ],
+    "separated": [
+      1114,
+      1304
+    ],
+    "improved": [
+      "Mbpp/8",
+      "Mbpp/19",
+      "Mbpp/56",
+      "Mbpp/61",
+      "Mbpp/66",
+      "Mbpp/71",
+      "Mbpp/119",
+      "Mbpp/131",
+      "Mbpp/132",
+      "Mbpp/141",
+      "Mbpp/168",
+      "Mbpp/222",
+      "Mbpp/269",
+      "Mbpp/281",
+      "Mbpp/296",
+      "Mbpp/398",
+      "Mbpp/428",
+      "Mbpp/436",
+      "Mbpp/447",
+      "Mbpp/456",
+      "Mbpp/477",
+      "Mbpp/588",
+      "Mbpp/624",
+      "Mbpp/629",
+      "Mbpp/635",
+      "Mbpp/741",
+      "Mbpp/748",
+      "Mbpp/763",
+      "Mbpp/775",
+      "Mbpp/790",
+      "Mbpp/798",
+      "Mbpp/800",
+      "Mbpp/809"
+    ],
+    "reached_budget": 0
+  }
+}

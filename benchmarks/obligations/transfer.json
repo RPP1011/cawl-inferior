@@ -1,0 +1,573 @@
+{
+  "revisions": {
+    "baseline": "79d4403198d13f8a61d5629a231705784fd90d63",
+    "candidate": "a18d3acb42ef2d2327c462e0dac7312d60fcc10a"
+  },
+  "inputs": [
+    [
+      1
+    ],
+    [
+      -1
+    ],
+    [
+      0
+    ],
+    [
+      5,
+      -4,
+      -3,
+      2
+    ],
+    [
+      99,
+      100,
+      -10,
+      9
+    ],
+    [
+      -3,
+      -3,
+      2,
+      0,
+      5
+    ],
+    [
+      17,
+      102
+    ],
+    [
+      -2,
+      1,
+      11
+    ],
+    [
+      -2,
+      -101,
+      0,
+      -101
+    ],
+    [
+      17,
+      1,
+      4,
+      -101,
+      2
+    ],
+    [
+      -2,
+      4,
+      2,
+      0,
+      1,
+      -101
+    ],
+    [
+      4,
+      -2,
+      1,
+      -101,
+      102,
+      102,
+      4
+    ],
+    [
+      0,
+      -25
+    ],
+    [
+      2,
+      0,
+      -2
+    ],
+    [
+      102,
+      4,
+      2,
+      -9
+    ],
+    [
+      102,
+      2,
+      -25,
+      1,
+      -25
+    ],
+    [
+      -101,
+      -2,
+      4,
+      1,
+      -9,
+      -2
+    ],
+    [
+      4,
+      17,
+      2,
+      -101,
+      -25,
+      2,
+      2
+    ],
+    [
+      -101,
+      2
+    ],
+    [
+      1,
+      4,
+      11
+    ],
+    [
+      -2,
+      2,
+      102,
+      4
+    ],
+    [
+      102,
+      -9,
+      -25,
+      -101,
+      17
+    ],
+    [
+      1,
+      -9,
+      4,
+      17,
+      1,
+      1
+    ],
+    [
+      -101,
+      2,
+      -101,
+      17,
+      -25,
+      1,
+      17
+    ]
+  ],
+  "summary": {
+    "baseline": {
+      "tables": 0,
+      "python": 2,
+      "both": 0,
+      "shared_operations": 0
+    },
+    "candidate": {
+      "tables": 10,
+      "python": 10,
+      "both": 10,
+      "shared_operations": 10
+    }
+  },
+  "results": {
+    "baseline": {
+      "meter": {
+        "prompt": "def apply(xs):\n    \"\"\"Is any cumulative sum below zero?\n    apply([4, -2, 11, 3]) == False\n    \"\"\"",
+        "code": "def apply(xs):\n    a = xs\n    return any(x == 0 for x in a)",
+        "policy": "learned",
+        "obligations": [],
+        "table": "------------------------",
+        "python": "100011101010101100010000",
+        "shared": false
+      },
+      "inventory": {
+        "prompt": "def apply(xs):\n    \"\"\"Are all running totals positive?\n    apply([4, -2, 11, 3]) == True\n    \"\"\"",
+        "code": "def apply(xs):\n    a = xs\n    return any(x > 0 for x in a)",
+        "policy": null,
+        "obligations": [],
+        "table": "111101111111110011111111",
+        "python": "111010101000101100010000",
+        "shared": false
+      },
+      "temperatures": {
+        "prompt": "def apply(xs):\n    \"\"\"Report the running minimum.\n    apply([4, -2, 11, 3]) == [4, -2, -2, -2]\n    \"\"\"",
+        "code": "def apply(xs):\n    a = xs\n    import itertools\n    return list(itertools.accumulate(a, min))",
+        "policy": null,
+        "obligations": [],
+        "table": "------------------------",
+        "python": "111111111111111111111111",
+        "shared": false
+      },
+      "coefficients": {
+        "prompt": "def apply(xs):\n    \"\"\"Report the running product.\n    apply([4, -2, 11, 3]) == [4, -8, -88, -264]\n    \"\"\"",
+        "code": null,
+        "policy": null,
+        "obligations": [],
+        "table": "------------------------",
+        "python": "------------------------",
+        "shared": false
+      },
+      "payments": {
+        "prompt": "def apply(xs):\n    \"\"\"Sum squares of odd positive payments.\n    apply([4, -2, 11, 3]) == 130\n    \"\"\"",
+        "code": "def apply(xs):\n    a = xs\n    return sum(x ** 2 for x in a if x % 2 != 0)",
+        "policy": "learned",
+        "obligations": [],
+        "table": "101010110000010000011000",
+        "python": "101010110000010000011000",
+        "shared": false
+      },
+      "signals": {
+        "prompt": "def apply(xs):\n    \"\"\"Sum cubes of even negative signals.\n    apply([4, -2, 11, 3]) == -8\n    \"\"\"",
+        "code": "def apply(xs):\n    a = xs\n    return sum(x ** 3 for x in a if x < 0)",
+        "policy": null,
+        "obligations": [],
+        "table": "------------------------",
+        "python": "101010110000010000011000",
+        "shared": false
+      },
+      "prices": {
+        "prompt": "def apply(xs):\n    \"\"\"Product of prices with more than one digit from the last three entries.\n    apply([4, -2, 11, 3]) == 11\n    \"\"\"",
+        "code": "def apply(xs):\n    a = xs\n    import math\n    return math.prod(x for x in a if x > sum(a) / len(a))",
+        "policy": null,
+        "obligations": [],
+        "table": "------------------------",
+        "python": "111000010001000000011000",
+        "shared": false
+      },
+      "batches": {
+        "prompt": "def apply(xs):\n    \"\"\"Sum values with exactly two digits from the first three batches.\n    apply([4, -2, 11, 3]) == 11\n    \"\"\"",
+        "code": "def apply(xs):\n    a = xs\n    return sum(x for x in a if x > sum(a) / len(a))",
+        "policy": null,
+        "obligations": [],
+        "table": "------------------------",
+        "python": "111000010000000000010000",
+        "shared": false
+      },
+      "changes": {
+        "prompt": "def apply(xs):\n    \"\"\"Count negative running totals.\n    apply([4, -2, 11, 3]) == 0\n    \"\"\"",
+        "code": "def apply(xs):\n    a = xs\n    return sum(1 for x in a if x == 0)",
+        "policy": null,
+        "obligations": [],
+        "table": "111000100010100000011000",
+        "python": "100010100000101100010000",
+        "shared": false
+      },
+      "records": {
+        "prompt": "def apply(xs):\n    \"\"\"Sum the running maximum.\n    apply([4, -2, 11, 3]) == 30\n    \"\"\"",
+        "code": "def apply(xs):\n    a = xs\n    return sum([max(x) for x in [a[:i+1] for i in range(len(a))]])",
+        "policy": null,
+        "obligations": [],
+        "table": "------------------------",
+        "python": "111111111111111111111111",
+        "shared": false
+      },
+      "stock": {
+        "prompt": "def apply(xs):\n    \"\"\"Does stock ever dip into the red if it starts at zero and each entry is a change?\n    apply([4, -2, 11, 3]) == False\n    \"\"\"",
+        "code": "def apply(xs):\n    a = xs\n    return all(x == 0 for x in a)",
+        "policy": "learned",
+        "obligations": [],
+        "table": "------------------------",
+        "python": "100010100000011100010000",
+        "shared": false
+      },
+      "elevation": {
+        "prompt": "def apply(xs):\n    \"\"\"Give the lowest altitude seen so far at each step.\n    apply([4, -2, 11, 3]) == [4, -2, -2, -2]\n    \"\"\"",
+        "code": null,
+        "policy": null,
+        "obligations": [],
+        "table": "------------------------",
+        "python": "------------------------",
+        "shared": false
+      }
+    },
+    "candidate": {
+      "meter": {
+        "prompt": "def apply(xs):\n    \"\"\"Is any cumulative sum below zero?\n    apply([4, -2, 11, 3]) == False\n    \"\"\"",
+        "code": "def apply(xs):\n    a = xs\n    import itertools\n    return any((x < 0) for x in itertools.accumulate(a))",
+        "policy": "obligations",
+        "obligations": [
+          {
+            "position": 0,
+            "role": "state",
+            "operation": "state running_sum",
+            "phrase": "cumulative sum"
+          },
+          {
+            "position": 1,
+            "role": "test",
+            "operation": "test negative",
+            "phrase": "below zero"
+          },
+          {
+            "position": 2,
+            "role": "reduce",
+            "operation": "reduce any",
+            "phrase": "any"
+          }
+        ],
+        "table": "111111111111111111111111",
+        "python": "111111111111111111111111",
+        "shared": true
+      },
+      "inventory": {
+        "prompt": "def apply(xs):\n    \"\"\"Are all running totals positive?\n    apply([4, -2, 11, 3]) == True\n    \"\"\"",
+        "code": "def apply(xs):\n    a = xs\n    import itertools\n    return all((x > 0) for x in itertools.accumulate(a))",
+        "policy": "obligations",
+        "obligations": [
+          {
+            "position": 0,
+            "role": "state",
+            "operation": "state running_sum",
+            "phrase": "running totals"
+          },
+          {
+            "position": 1,
+            "role": "test",
+            "operation": "test positive",
+            "phrase": "positive"
+          },
+          {
+            "position": 2,
+            "role": "reduce",
+            "operation": "reduce all",
+            "phrase": "all"
+          }
+        ],
+        "table": "111111111111111111111111",
+        "python": "111111111111111111111111",
+        "shared": true
+      },
+      "temperatures": {
+        "prompt": "def apply(xs):\n    \"\"\"Report the running minimum.\n    apply([4, -2, 11, 3]) == [4, -2, -2, -2]\n    \"\"\"",
+        "code": "def apply(xs):\n    a = xs\n    import itertools\n    return [x for x in itertools.accumulate(a, min)]",
+        "policy": "obligations",
+        "obligations": [
+          {
+            "position": 0,
+            "role": "state",
+            "operation": "state running_low",
+            "phrase": "running minimum"
+          },
+          {
+            "position": 1,
+            "role": "reduce",
+            "operation": "reduce collect",
+            "phrase": "sequence result"
+          }
+        ],
+        "table": "111111111111111111111111",
+        "python": "111111111111111111111111",
+        "shared": true
+      },
+      "coefficients": {
+        "prompt": "def apply(xs):\n    \"\"\"Report the running product.\n    apply([4, -2, 11, 3]) == [4, -8, -88, -264]\n    \"\"\"",
+        "code": "def apply(xs):\n    a = xs\n    import itertools\n    import operator\n    return [x for x in itertools.accumulate(a, operator.mul)]",
+        "policy": "obligations",
+        "obligations": [
+          {
+            "position": 0,
+            "role": "state",
+            "operation": "state running_product",
+            "phrase": "running product"
+          },
+          {
+            "position": 1,
+            "role": "reduce",
+            "operation": "reduce collect",
+            "phrase": "sequence result"
+          }
+        ],
+        "table": "111111111111111111111111",
+        "python": "111111111111111111111111",
+        "shared": true
+      },
+      "payments": {
+        "prompt": "def apply(xs):\n    \"\"\"Sum squares of odd positive payments.\n    apply([4, -2, 11, 3]) == 130\n    \"\"\"",
+        "code": "def apply(xs):\n    a = xs\n    return sum((x)**2 for x in a if (x % 2 != 0) and (x > 0))",
+        "policy": "obligations",
+        "obligations": [
+          {
+            "position": 0,
+            "role": "test",
+            "operation": "test odd",
+            "phrase": "odd"
+          },
+          {
+            "position": 1,
+            "role": "test",
+            "operation": "test positive",
+            "phrase": "positive"
+          },
+          {
+            "position": 2,
+            "role": "map",
+            "operation": "map square",
+            "phrase": "squares"
+          },
+          {
+            "position": 3,
+            "role": "reduce",
+            "operation": "reduce sum",
+            "phrase": "sum"
+          }
+        ],
+        "table": "111111111111111111111111",
+        "python": "111111111111111111111111",
+        "shared": true
+      },
+      "signals": {
+        "prompt": "def apply(xs):\n    \"\"\"Sum cubes of even negative signals.\n    apply([4, -2, 11, 3]) == -8\n    \"\"\"",
+        "code": "def apply(xs):\n    a = xs\n    return sum((x ** 3) for x in a if (x % 2 == 0) and (x < 0))",
+        "policy": "obligations",
+        "obligations": [
+          {
+            "position": 0,
+            "role": "test",
+            "operation": "test even",
+            "phrase": "even"
+          },
+          {
+            "position": 1,
+            "role": "test",
+            "operation": "test negative",
+            "phrase": "negative"
+          },
+          {
+            "position": 2,
+            "role": "map",
+            "operation": "map cube",
+            "phrase": "cubes"
+          },
+          {
+            "position": 3,
+            "role": "reduce",
+            "operation": "reduce sum",
+            "phrase": "sum"
+          }
+        ],
+        "table": "111111111111111111111111",
+        "python": "111111111111111111111111",
+        "shared": true
+      },
+      "prices": {
+        "prompt": "def apply(xs):\n    \"\"\"Product of prices with more than one digit from the last three entries.\n    apply([4, -2, 11, 3]) == 11\n    \"\"\"",
+        "code": "def apply(xs):\n    a = xs\n    import math\n    return math.prod(x for x in (a[-3:] if 3 else []) if (len(str(abs(x))) > 1))",
+        "policy": "obligations",
+        "obligations": [
+          {
+            "position": 0,
+            "role": "scope",
+            "operation": "scope last",
+            "phrase": "last three"
+          },
+          {
+            "position": 1,
+            "role": "test",
+            "operation": "test digits > 1",
+            "phrase": "more than one digit"
+          },
+          {
+            "position": 2,
+            "role": "reduce",
+            "operation": "reduce product",
+            "phrase": "product"
+          }
+        ],
+        "table": "111111111111111111111111",
+        "python": "111111111111111111111111",
+        "shared": true
+      },
+      "batches": {
+        "prompt": "def apply(xs):\n    \"\"\"Sum values with exactly two digits from the first three batches.\n    apply([4, -2, 11, 3]) == 11\n    \"\"\"",
+        "code": "def apply(xs):\n    a = xs\n    return sum(x for x in a[:3] if (len(str(abs(x))) == 2))",
+        "policy": "obligations",
+        "obligations": [
+          {
+            "position": 0,
+            "role": "scope",
+            "operation": "scope first",
+            "phrase": "first three"
+          },
+          {
+            "position": 1,
+            "role": "test",
+            "operation": "test digits == 2",
+            "phrase": "exactly two digits"
+          },
+          {
+            "position": 2,
+            "role": "reduce",
+            "operation": "reduce sum",
+            "phrase": "sum"
+          }
+        ],
+        "table": "111111111111111111111111",
+        "python": "111111111111111111111111",
+        "shared": true
+      },
+      "changes": {
+        "prompt": "def apply(xs):\n    \"\"\"Count negative running totals.\n    apply([4, -2, 11, 3]) == 0\n    \"\"\"",
+        "code": "def apply(xs):\n    a = xs\n    import itertools\n    return sum(1 for x in itertools.accumulate(a) if (x < 0))",
+        "policy": "obligations",
+        "obligations": [
+          {
+            "position": 0,
+            "role": "state",
+            "operation": "state running_sum",
+            "phrase": "running totals"
+          },
+          {
+            "position": 1,
+            "role": "test",
+            "operation": "test negative",
+            "phrase": "negative"
+          },
+          {
+            "position": 2,
+            "role": "reduce",
+            "operation": "reduce size",
+            "phrase": "count"
+          }
+        ],
+        "table": "111111111111111111111111",
+        "python": "111111111111111111111111",
+        "shared": true
+      },
+      "records": {
+        "prompt": "def apply(xs):\n    \"\"\"Sum the running maximum.\n    apply([4, -2, 11, 3]) == 30\n    \"\"\"",
+        "code": "def apply(xs):\n    a = xs\n    import itertools\n    return sum(x for x in itertools.accumulate(a, max))",
+        "policy": "obligations",
+        "obligations": [
+          {
+            "position": 0,
+            "role": "state",
+            "operation": "state running_high",
+            "phrase": "running maximum"
+          },
+          {
+            "position": 1,
+            "role": "reduce",
+            "operation": "reduce sum",
+            "phrase": "sum"
+          }
+        ],
+        "table": "111111111111111111111111",
+        "python": "111111111111111111111111",
+        "shared": true
+      },
+      "stock": {
+        "prompt": "def apply(xs):\n    \"\"\"Does stock ever dip into the red if it starts at zero and each entry is a change?\n    apply([4, -2, 11, 3]) == False\n    \"\"\"",
+        "code": "def apply(xs):\n    a = xs\n    return all(x == 0 for x in a)",
+        "policy": "learned",
+        "obligations": [],
+        "table": "------------------------",
+        "python": "100010100000011100010000",
+        "shared": false
+      },
+      "elevation": {
+        "prompt": "def apply(xs):\n    \"\"\"Give the lowest altitude seen so far at each step.\n    apply([4, -2, 11, 3]) == [4, -2, -2, -2]\n    \"\"\"",
+        "code": null,
+        "policy": null,
+        "obligations": [],
+        "table": "------------------------",
+        "python": "------------------------",
+        "shared": false
+      }
+    }
+  }
+}
