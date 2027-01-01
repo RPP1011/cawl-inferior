@@ -18,7 +18,7 @@ DOMAINS = "blocks gripper logistics miconic movie satellite".split()
 DIGEST = "4d146e1b79f9c1542318acc415321b445f4644e4180887749c98fe7d747fc490"
 
 
-def tasks():
+def tasks(first=1):
     path = ROOT/"data/procedures.tar.gz"
     if sha256(path.read_bytes()).hexdigest()!=DIGEST:
         raise ValueError("Wrong Pyperplan snapshot.")
@@ -27,7 +27,7 @@ def tasks():
         for domain in DOMAINS:
             def read(stem):
                 return archive.extractfile(files[f"benchmarks/{domain}/{stem}.pddl"]).read().decode()
-            for i in range(1,5):
+            for i in range(first,first+4):
                 name = f"task{i:02}"
                 parser = Parser("", "")
                 parser.domInput = read("domain")
@@ -88,9 +88,10 @@ def trial(task, key, mode):
 if __name__=="__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("output",type=Path)
+    cli.add_argument("--first", type=int, choices=[1,5], default=1)
     args = cli.parse_args()
     with args.output.open("x") as log:
-        for key,task in tasks():
+        for key,task in tasks(args.first):
             modes = {m:trial(task,key,m) for m in ("original","opaque","impossible")}
             row = dict(task=key,operators=len(task.operators),**modes)
             print(json.dumps(row,sort_keys=True),file=log,flush=True)
