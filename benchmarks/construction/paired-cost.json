@@ -1,0 +1,65 @@
+{
+  "clock": "process_time_ns",
+  "python": "3.12.14",
+  "machine": "x86_64",
+  "cpus": [
+    4
+  ],
+  "modes": {
+    "default": {},
+    "review": {
+      "passes": 8,
+      "beam": 4
+    }
+  },
+  "runs": [
+    {
+      "arm": "baseline",
+      "revision": "6195fc0b95d8674b33254e746f01b35c9552f520",
+      "he": {
+        "default": 5421873819,
+        "review": 5285371278
+      },
+      "mbpp": {
+        "default": 1910711058,
+        "review": 2016621904
+      }
+    },
+    {
+      "arm": "final",
+      "revision": "c926cb658fb26b8fff08ba4ad9e84b020f16ae37",
+      "he": {
+        "default": 2825886170,
+        "review": 2647352566
+      },
+      "mbpp": {
+        "default": 1606021613,
+        "review": 1630685191
+      }
+    },
+    {
+      "arm": "final",
+      "revision": "c926cb658fb26b8fff08ba4ad9e84b020f16ae37",
+      "he": {
+        "default": 2797770183,
+        "review": 2968948525
+      },
+      "mbpp": {
+        "default": 1515869769,
+        "review": 1449820794
+      }
+    },
+    {
+      "arm": "baseline",
+      "revision": "6195fc0b95d8674b33254e746f01b35c9552f520",
+      "he": {
+        "default": 5551385135,
+        "review": 5592769477
+      },
+      "mbpp": {
+        "default": 1633313178,
+        "review": 1784514071
+      }
+    }
+  ]
+}

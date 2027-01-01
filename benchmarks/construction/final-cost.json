@@ -1,0 +1,113 @@
+{
+  "clock": "process_time_ns",
+  "python": "3.12.14",
+  "machine": "x86_64",
+  "cpus": [
+    4
+  ],
+  "modes": {
+    "default": {},
+    "review": {
+      "passes": 8,
+      "beam": 4
+    }
+  },
+  "runs": [
+    {
+      "arm": "baseline",
+      "revision": "6195fc0b95d8674b33254e746f01b35c9552f520",
+      "he": {
+        "default": 10041514541,
+        "review": 8137147274
+      },
+      "mbpp": {
+        "default": 2474844446,
+        "review": 2963159190
+      }
+    },
+    {
+      "arm": "final",
+      "revision": "c926cb658fb26b8fff08ba4ad9e84b020f16ae37",
+      "he": {
+        "default": 4113662158,
+        "review": 3347446823
+      },
+      "mbpp": {
+        "default": 1661860295,
+        "review": 1853683974
+      }
+    },
+    {
+      "arm": "final",
+      "revision": "c926cb658fb26b8fff08ba4ad9e84b020f16ae37",
+      "he": {
+        "default": 3089422190,
+        "review": 2881628140
+      },
+      "mbpp": {
+        "default": 1866566843,
+        "review": 2030160588
+      }
+    },
+    {
+      "arm": "baseline",
+      "revision": "6195fc0b95d8674b33254e746f01b35c9552f520",
+      "he": {
+        "default": 5906855787,
+        "review": 6004560202
+      },
+      "mbpp": {
+        "default": 2259060148,
+        "review": 2392946716
+      }
+    },
+    {
+      "arm": "baseline",
+      "revision": "6195fc0b95d8674b33254e746f01b35c9552f520",
+      "he": {
+        "default": 5204789999,
+        "review": 5492956783
+      },
+      "mbpp": {
+        "default": 1705785679,
+        "review": 1637577230
+      }
+    },
+    {
+      "arm": "final",
+      "revision": "c926cb658fb26b8fff08ba4ad9e84b020f16ae37",
+      "he": {
+        "default": 2422451770,
+        "review": 2398718126
+      },
+      "mbpp": {
+        "default": 1851791609,
+        "review": 2150349711
+      }
+    },
+    {
+      "arm": "final",
+      "revision": "c926cb658fb26b8fff08ba4ad9e84b020f16ae37",
+      "he": {
+        "default": 3784734067,
+        "review": 3577797262
+      },
+      "mbpp": {
+        "default": 1841680788,
+        "review": 1817247037
+      }
+    },
+    {
+      "arm": "baseline",
+      "revision": "6195fc0b95d8674b33254e746f01b35c9552f520",
+      "he": {
+        "default": 5691714976,
+        "review": 5603090799
+      },
+      "mbpp": {
+        "default": 2190777635,
+        "review": 2236258602
+      }
+    }
+  ]
+}
