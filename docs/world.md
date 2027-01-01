@@ -1,5 +1,7 @@
 # A shared world for text and images
 
+For programs over records, text, images and tool responses, see [Computing over a shared world](world-programs.md).
+
 A session can now remember one visual observation, a legend and a sequence of events. Cawl links the places in a story to visual objects by description. It can follow a change in ownership, update an object's position and answer a spatial question using the same map.
 
 Run the bundled example without dependencies.

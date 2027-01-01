@@ -171,3 +171,14 @@ class DataTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.world(learn=spec, save="tryit", expect=0)
         self.assertEqual(self.world(inspect=True)["searches"], {})
+
+    def test_published_walkthrough(self):
+        import json
+        import re
+        guide = Path(__file__).resolve().parents[1]/"docs/world-programs.md"
+        examples = re.findall(r"```jsonl\n(.*?)```", guide.read_text(), re.S)
+        session = Session()
+        results = [session.submit(json.loads(line)) for block in examples for line in block.splitlines()]
+        self.assertEqual([r["answer"] for r in results if r.get("answer") is not None], [4,0,11,11,7])
+        self.assertEqual([r["status"] for r in results if "remaining" in r],
+                         ["ambiguous","probe","identified"])
