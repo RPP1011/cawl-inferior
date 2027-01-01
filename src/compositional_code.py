@@ -995,6 +995,8 @@ def synth(text: str, *, planner=None) -> str | None:
                     result = planner(search)
                 if hasattr(planner,"rank") and not (planner.trace and planner.trace["exact"]):
                     result = planner.rank(search,result)
+                if result is None and hasattr(planner, "compose"):
+                    result = planner.compose(search)
             return result
     except (ArithmeticError, ValueError, KeyError, TypeError, SyntaxError, IndexError, RecursionError):
         return None
@@ -1222,7 +1224,7 @@ class Compose:
                 yield 'bin(x).count("1")',lambda x:bin(x).count('1'),r'bits?\b|binary|number of ones'
                 yield 'x % 2',lambda x:x%2,r'parity|odd|even'
         if domain <= {str,list,tuple}:
-            yield 'len(x)',len,r'length|size|longest|shortest|number of'
+            yield 'len(x)',len,r'length|size|longest|shortest|number of(?!\s+(?:unique|distinct|different))'
             yield 'len(set(x))',lambda x:len(set(x)),r'unique|distinct|different'
             yield 'x[0]',operator.itemgetter(0),r'first|initial|start'
             yield 'x[-1]',operator.itemgetter(-1),r'last|final|end'

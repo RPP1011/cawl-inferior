@@ -8,6 +8,7 @@ from itertools import islice
 
 from compositional_code import equal
 from operator_policy import trained
+from synthesis_terms import decompose
 from synthesis_views import terminals, views
 from world_data import Table
 
@@ -92,6 +93,21 @@ class Planner:
         self.world = world
         self.trace = None
         self.ranking = ranking
+
+    def compose(self, search):
+        """Last resort for unsolved goals. Preserve ambiguous earlier matches."""
+        if self.trace and self.trace["exact"]:
+            return None
+        if sum(len(repr(x)) for x in search.cases) > 10000:
+            return None
+        plans = {}
+        for index, (label, term) in enumerate(islice(decompose(search), 129)):
+            plans[term.code] = Proposal((label, term.code), 'return '+term.code,
+                                        term.run, term.support)
+            if index == 128:
+                return None
+        if plans:
+            return self.check(search, list(plans.values()))
 
     def __call__(self,search):
         if sum(len(repr(item)) for item in search.cases) > 10000:
