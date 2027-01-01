@@ -62,6 +62,8 @@ class Ranked:
 class Policy:
     def __init__(self):
         self.outcomes = defaultdict(Counter)
+        # Preserve the complete demonstrated wording alongside ranking features.
+        self.phrases = defaultdict(set)
         self.trials = 0
         self.lessons = 0
 
@@ -87,6 +89,10 @@ class Policy:
         if len(winners)!=1 or not phrases:
             raise ValueError(f"Need one unambiguous demonstration, found {winners}")
         shape = domain(items if keys is None else keys)
+        for phrase in phrases:
+            form = tuple(re.findall(r'[^\W_]+',phrase.casefold()))
+            if form:
+                self.phrases[form].add((role,winners[0]))
         for name in choices:
             won = name==winners[0]
             self.outcomes[role,name,"shape",shape][won] += 1

@@ -1,6 +1,6 @@
 """Evidence-backed obligations for a bounded, one-stream computation."""
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 import itertools
 import json
@@ -48,6 +48,8 @@ class Clause:
     negate: bool = False
     bound: tuple = ()
     limit: int | None = None
+    # Occurrence in the input, independent of the meaning of this clause.
+    span: tuple = field(default=(),compare=False,repr=False)
 
     @property
     def label(self):
@@ -175,7 +177,7 @@ def measured(words,reading):
         start = i-1-len(op)
         if start>=0 and words[start:i-1]==op:
             return Clause('test',reading.name,' '.join(words[start:reading.stop]),
-                          bound=op,limit=n)
+                          bound=op,limit=n,span=(start,reading.stop))
 
 
 def compile_flow(intent,inputs,result,params=(),*,audit=None):
@@ -207,6 +209,7 @@ def compile_flow(intent,inputs,result,params=(),*,audit=None):
     scope,scan,tests,maps,reductions = {},{},{},{},{}
     for r in readings:
         op = r.name
+        span = (r.start,r.stop)
         if op in ('first','last'):
             if r.stop>=len(words):
                 return None
@@ -214,16 +217,17 @@ def compile_flow(intent,inputs,result,params=(),*,audit=None):
             n = number(arg)
             if n is None and not (len(params)==2 and params[1].casefold()==arg):
                 return None
-            scope[op] = Clause('scope',op,r.phrase+' '+arg,limit=n)
+            scope[op] = Clause('scope',op,r.phrase+' '+arg,limit=n,span=(r.start,r.stop+1))
         elif op in SCANS:
-            scan[op] = Clause('state',op,r.phrase)
+            scan[op] = Clause('state',op,r.phrase,span=span)
         elif op in FILTERS:
             if op=='integer' and r.start<exclude and words[max(0,r.start-1):r.start]!=('not',):
                 continue
-            negate = (r.start>exclude) != (r.start>0 and words[r.start-1]=='not')
-            tests[op,negate] = Clause('test',op,r.phrase,negate)
+            local_not = r.start>0 and words[r.start-1]=='not'
+            negate = (r.start>exclude) != local_not
+            tests[op,negate] = Clause('test',op,r.phrase,negate,span=(r.start-local_not,r.stop))
         elif op in MAPS:
-            maps[op] = Clause('map',op,r.phrase)
+            maps[op] = Clause('map',op,r.phrase,span=span)
         elif op=='digits':
             test = measured(words,r)
             if not test:
@@ -236,7 +240,7 @@ def compile_flow(intent,inputs,result,params=(),*,audit=None):
                 continue
             if op in ('any','all') and result!=FLAG:
                 continue
-            reductions[op] = Clause('reduce',op,r.phrase)
+            reductions[op] = Clause('reduce',op,r.phrase,span=span)
         else:
             return None
     if len(inputs)==2 and not any(c.limit is None for c in scope.values()):
