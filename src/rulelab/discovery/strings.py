@@ -1,6 +1,50 @@
 """String and bracket productions."""
 import re
 
+from rulelab.composition import apply, bind_value, compose, item, literal, pipeline
+from rulelab.flow.expression import Expr
+
+
+def join_words(source):
+    return Expr('join_by',(source,literal(' ')))
+
+
+def slices(a,prefix):
+    size = apply(a,'size')
+    indices = Expr('range',(literal(1),Expr('+',(size,literal(1))))) if prefix else Expr('range',(literal(0),size))
+    part = Expr('before' if prefix else 'after',(a,item(indices)))
+    return apply(indices,part,'map')
+
+
+def sort_letters(a):
+    words = apply(a,'words')
+    return join_words(apply(words,compose(item(words),('ascending','join')),'map'))
+
+
+def palindrome(a):
+    clean = pipeline(apply(a,'casefold'),predicate='isalnum',finish='join')
+    return bind_value(clean,lambda v:Expr('==',(v,apply(v,'reverse'))))
+
+
+def shift(a,offset):
+    x = item(a)
+    code = apply(x,'ordinal')
+    base = literal(ord('a'))
+    delta = Expr('+',(Expr('-',(code,base)),literal(offset)))
+    value = apply(Expr('+',(Expr('%',(delta,literal(26))),base)),'character')
+    inside = Expr('all',(Expr('flags',(Expr('>=',(code,base)),Expr('<=',(code,literal(ord('z')))))),))
+    return pipeline(a,transform=Expr('if',(inside,value,x)),finish='join')
+
+
+def character(a,op):
+    x = item(a)
+    if op in ('vowel','consonant'):
+        test = Expr('contains',(literal('aeiou'),apply(x,'lower')))
+        if op=='vowel':
+            return test
+        return apply(Expr('flags',(apply(x,'isalpha'),apply(test,'not'))),'all')
+    return apply(x,op)
+
 
 def string(problem):
     for operation,cue in (
@@ -14,60 +58,55 @@ def string(problem):
             (('words', 'groups'), r'word frequenc|count.*each word'),
         ):
         problem.operation(operation,cue)
+    problem.build(r'swap.?case|toggle.*case|flip.*case|reverse.*case|upper.*lower.*vice versa', lambda a:apply(a,'swapcase'))
+    problem.build(r'trim|strip', lambda a:apply(a,'strip'))
+    problem.build(r'normalize|collapse|multiple spaces', lambda a:join_words(apply(a,'words')))
+    problem.build(r'reverse.*words', lambda a:join_words(compose(a,('words','reverse'))))
+    problem.build(r'initials|first (?:letter|character) of each|acronym', lambda a:pipeline(apply(a,'words'),transform='first',finish='join'))
+    problem.build(r'distinct characters|different characters|unique characters', lambda a:compose(a,('lower','unique','size')))
+    problem.build(r'only digits|numeric', lambda a:apply(a,'isdigit'))
+    problem.build(r'only (?:alphabet|letters)', lambda a:apply(a,'isalpha'))
+    problem.build(r'upper.?case', lambda a:apply(a,'isupper'))
+    problem.build(r'lower.?case', lambda a:apply(a,'islower'))
+    problem.build(r'prefixes|all prefixes', lambda a:slices(a,True))
+    problem.build(r'suffixes', lambda a:slices(a,False))
+    problem.build(r'length.*words?', lambda a:apply(apply(a,'words'),'size','map'))
+    problem.build(r'longest word', lambda a:apply(apply(a,'words'),'size','by high'))
+    problem.build(r'shortest word', lambda a:apply(apply(a,'words'),'size','by low'))
+    problem.build(r'sort.*words', lambda a:join_words(compose(a,('words','ascending'))))
+    problem.build(r'reverse each word', lambda a:join_words(apply(apply(a,'words'),'reverse','map')))
+    problem.build(r'sort.*(?:letters|characters).*word', sort_letters)
     for expr, fn, cue in [
-        ('a.swapcase()', str.swapcase, r'swap.?case|toggle.*case|flip.*case|reverse.*case|upper.*lower.*vice versa'),
         ('a.capitalize()', str.capitalize, r'capitalize.*first'),
         ('a.title()', str.title, r'title case|capitalize.*word'),
-        ('a.strip()', str.strip, r'trim|strip'),
         ('a.splitlines()', str.splitlines, r'lines'),
-        ("' '.join(a.split())", lambda a: ' '.join(a.split()), r'normalize|collapse|multiple spaces'),
-        ("' '.join(a.split()[::-1])", lambda a: ' '.join(a.split()[::-1]), r'reverse.*words'),
-        ("''.join(x[0] for x in a.split())", lambda a: ''.join(x[0] for x in a.split()), r'initials|first (?:letter|character) of each|acronym'),
-        ('len(set(a.lower()))', lambda a: len(set(a.lower())), r'distinct characters|different characters|unique characters'),
-        ('a.isdigit()', str.isdigit, r'only digits|numeric'),
-        ('a.isalpha()', str.isalpha, r'only (?:alphabet|letters)'),
-        ('a.isupper()', str.isupper, r'upper.?case'),
-        ('a.islower()', str.islower, r'lower.?case'),
         ('int(a, 2)', lambda a: int(a,2), r'binary to decimal|binary string'),
         ('int(a, 16)', lambda a: int(a,16), r'hexadecimal'),
-        ('[a[:i] for i in range(1, len(a) + 1)]', lambda a: [a[:i] for i in range(1,len(a)+1)], r'prefixes|all prefixes'),
-        ('[a[i:] for i in range(len(a))]', lambda a: [a[i:] for i in range(len(a))], r'suffixes'),
-        ('[len(x) for x in a.split()]', lambda a: [len(x) for x in a.split()], r'length.*words?'),
-        ('max(a.split(), key=len)', lambda a: max(a.split(), key=len), r'longest word'),
-        ('min(a.split(), key=len)', lambda a: min(a.split(), key=len), r'shortest word'),
-        ("' '.join(sorted(a.split()))", lambda a: ' '.join(sorted(a.split())), r'sort.*words'),
-        ("' '.join(x[::-1] for x in a.split())", lambda a: ' '.join(x[::-1] for x in a.split()), r'reverse each word'),
-        ("' '.join(''.join(sorted(x)) for x in a.split())", lambda a: ' '.join(''.join(sorted(x)) for x in a.split()), r'sort.*(?:letters|characters).*word'),
     ]:
         problem.offer(cue, expr, fn)
     if problem.score(r'palindrom'):
-        problem.offer(r'ignor|case.insensitive|alphanumeric', 'value = "".join(x for x in a.casefold() if x.isalnum())\nreturn value == value[::-1]', lambda a: (s:=''.join(x for x in a.casefold() if x.isalnum()))==s[::-1], 7, True)
+        problem.build(r'ignor|case.insensitive|alphanumeric',palindrome,7)
         problem.offer(r'append|extend|shortest|adding|make', 'for i in range(len(a) + 1):\n    if a[i:] == a[i:][::-1]:\n        return a + a[:i][::-1]', lambda a: next(a+a[:i][::-1] for i in range(len(a)+1) if a[i:]==a[i:][::-1]), 7, True)
     if problem.score(r'paren|bracket|balanced|nesting|nested|matching'):
         brackets(problem)
     if problem.score(r'cipher|shift|rotat|encode|decode|alphabet'):
         for offset in (-1,1,-2,2,-3,3,13):
-            def rotated(a,offset=offset):
-                return ''.join(chr((ord(x)-97+offset)%26+97) if 'a' <= x <= 'z' else x for x in a)
-            code = f"''.join(chr((ord(x) - 97 + ({offset})) % 26 + 97) if 'a' <= x <= 'z' else x for x in a)"
             cue = r'decode|backward' if offset<0 else r'encode|forward'
-            problem.leaf(code, rotated, [(cue, 2), ('shift|cipher', 2), (rf'\b{abs(offset)}\b', 2)])
+            problem.build(cue,lambda a:shift(a,offset),2,extra=[('shift|cipher',2),(rf'\b{abs(offset)}\b',2)])
     if problem.score(r'words?|digits?|characters?|letters?|upper|lower|vowel|consonant'):
-        for rule, fn, cue in [
-            ('x.isupper()', str.isupper, 'upper|capital'),
-            ('x.islower()', str.islower, 'lower'),
-            ('x.lower() in "aeiou"', lambda x:x.lower() in 'aeiou', 'vowel'),
-            ('x.isalpha() and x.lower() not in "aeiou"', lambda x:x.isalpha() and x.lower() not in 'aeiou', 'consonant'),
-            ('x.isdigit()', str.isdigit, 'digit'),
-            ('x.isalpha()', str.isalpha, 'alphabet|letter'),
-        ]:
+        for op,cue in [('isupper','upper|capital'),('islower','lower'),('vowel','vowel'),
+                       ('consonant','consonant'),('isdigit','digit'),('isalpha','alphabet|letter')]:
             if not problem.score(cue):
                 continue
-            problem.leaf('sum(ord(x) for x in a if ' + rule + ')', lambda a,fn=fn: sum(ord(x) for x in a if fn(x)), [(cue,3), ('ascii|code|ordinal',4)])
-            problem.leaf('sum(' + rule + ' for x in a)', lambda a,fn=fn: sum(fn(x) for x in a), [(cue,3), (r'count|number of',3)])
-            problem.leaf("''.join(x for x in a if not (" + rule + '))', lambda a,fn=fn: ''.join(x for x in a if not fn(x)), [(cue, 3), ('remove|exclude|without', 3)])
+            problem.build(cue,lambda a:pipeline(a,predicate=character(a,op),transform='ordinal',finish='sum'),
+                          3,extra=[('ascii|code|ordinal',4)])
+            problem.build(cue,lambda a:pipeline(a,predicate=character(a,op),finish='size'),
+                          3,extra=[('count|number of',3)])
+            problem.build(cue,lambda a:pipeline(a,predicate=apply(character(a,op),'not'),finish='join'),
+                          3,extra=[('remove|exclude|without',3)])
     for old, new in re.findall(r"""(?:replace|substitute)\s+(?:all\s+)?["']([^"'\n]{1,16})["']\s+(?:with|by)\s+["']([^"'\n]{0,16})["']""", problem.text):
-        problem.offer('replace|substitute', f'a.replace({old!r}, {new!r})', lambda a,old=old,new=new: a.replace(old,new), 7)
+        problem.build('replace|substitute',lambda a:Expr('replace',(a,literal(old),literal(new))),7)
+
 
 def brackets(problem):
     pairs = [('(',')'), ('[',']'), ('<','>'), ('{','}')]
