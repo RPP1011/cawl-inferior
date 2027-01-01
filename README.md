@@ -23,6 +23,8 @@ The [RuleLab interpreter](src/rulelab/interpreter.py) reads **the input and the 
 
 Use `python3 -BS tools/trace_request.py` to see the plan alongside the answer. [Inspect a conflict, a recovery and the paired benchmark results](docs/rulelab-plan.md).
 
+When a request leaves the grouping of positions or the order of operations open, RuleLab can [compare competing interpretations](docs/interpretations.md). It keeps each prediction in `synthesis_plans`. If several readings fit the examples, Cawl can propose an input that distinguishes them and use your answer in the same session.
+
 ### Teach one rule and use it twice
 
 Run `python3 -BS src/solve.py` and paste these four lines into the same session.
