@@ -1,0 +1,197 @@
+{
+  "47884e0": {
+    "identical_humaneval_replies": 164
+  },
+  "8a687fd": {
+    "identical_humaneval_replies": 164,
+    "cube_of_total": {
+      "answer": 4,
+      "chosen": {
+        "steps": "input / sum",
+        "support": 1.15,
+        "phrases": [
+          "total"
+        ],
+        "types": [
+          "sequence[number]",
+          "number"
+        ],
+        "missing": []
+      },
+      "calls": {
+        "solve.Session.submit": 1,
+        "shared_world.request": 1,
+        "shared_world.SharedWorld.stage": 1,
+        "shared_world.SharedWorld.relate": 1,
+        "relation_grammar.tokens": 3,
+        "relation_flow.compile_flow": 1,
+        "relation_grammar.Grammar.read": 6,
+        "relation_grammar.__create_fn__.<locals>.__init__": 4,
+        "relation_grammar.Reading.positions": 3,
+        "relation_flow.__create_fn__.<locals>.__init__": 2,
+        "shared_world.SharedWorld.relation_plans": 1,
+        "relation_grammar.Grammar.paths": 2,
+        "relation_grammar.Grammar.score": 1
+      }
+    },
+    "tables": {
+      "correct": 37,
+      "abstained": 20
+    },
+    "no_flow": {
+      "correct": 7,
+      "abstained": 45
+    },
+    "changed_humaneval_without_flow": [
+      3,
+      9,
+      72,
+      122,
+      151
+    ]
+  },
+  "5f60d93": {
+    "identical_humaneval_replies": 164,
+    "cube_of_total": {
+      "answer": 64,
+      "chosen": {
+        "steps": "reduce sum / apply cube"
+      },
+      "calls": {
+        "solve.Session.submit": 1,
+        "shared_world.request": 1,
+        "shared_world.SharedWorld.stage": 1,
+        "shared_world.SharedWorld.relate": 1,
+        "relation_grammar.tokens": 1,
+        "relation_flow.compile_flow": 1,
+        "relation_flow.bind": 1,
+        "relation_grammar.Grammar.read": 3,
+        "relation_grammar.__create_fn__.<locals>.__init__": 2,
+        "relation_grammar.Reading.positions": 2,
+        "relation_flow.missing_operand": 1,
+        "relation_flow.as_term": 2,
+        "relation_flow.__create_fn__.<locals>.__init__": 2,
+        "relation_flow.Term.predicate": 5,
+        "relation_flow.argument": 3,
+        "flow_expression.__create_fn__.<locals>.__init__": 17,
+        "flow_expression.Expr.__post_init__": 12,
+        "flow_expression.Expr.infer": 12,
+        "relation_flow.compose": 1,
+        "relation_flow.order": 1,
+        "relation_flow.connector": 1,
+        "relation_flow.Term.signature": 2,
+        "relation_flow.Term.apply": 4,
+        "relation_flow.Term.note": 4,
+        "flow_expression.Expr.accepts_item": 5,
+        "flow_expression.Expr.walk": 36,
+        "flow_expression.Flow.__post_init__": 1,
+        "flow_expression.Flow.obligations": 1,
+        "flow_expression.Expr.describe": 5,
+        "flow_expression.Flow.run": 1,
+        "flow_expression.History.__init__": 1,
+        "flow_expression.Expr.evaluate": 3,
+        "flow_expression.History.start": 1,
+        "flow_expression.Flow.labels": 1,
+        "flow_expression.Flow.clauses": 1
+      }
+    },
+    "tables": {
+      "correct": 75,
+      "abstained": 5
+    },
+    "no_flow": {
+      "correct": 7,
+      "abstained": 45
+    },
+    "changed_humaneval_without_flow": [
+      3,
+      9,
+      72,
+      122,
+      151
+    ]
+  },
+  "5710acb": {
+    "identical_humaneval_replies": 164,
+    "cube_of_total": {
+      "answer": 64,
+      "chosen": {
+        "steps": "reduce sum / apply cube"
+      },
+      "calls": {
+        "solve.Session.submit": 1,
+        "shared_world.request": 1,
+        "shared_world.SharedWorld.stage": 1,
+        "shared_world.SharedWorld.relate": 1,
+        "relations.algebra.shape": 10,
+        "relations.algebra.common": 1,
+        "relations.algebra.__create_fn__.<locals>.__eq__": 17,
+        "relations.algebra.__create_fn__.<locals>.__hash__": 14,
+        "relations.algebra.seq": 4,
+        "relations.algebra.__create_fn__.<locals>.__init__": 5,
+        "shared_world.SharedWorld.relation_grammar": 2,
+        "relations.grammar.Grammar.for_session": 2,
+        "relations.goals.read_goal": 1,
+        "relations.grammar.tokens": 1,
+        "relations.constructions.Constructions.bind": 1,
+        "flow.binder.compile_flow": 1,
+        "flow.binder.bind": 1,
+        "relations.algebra.element": 11,
+        "relations.grammar.Grammar.read": 3,
+        "relations.grammar.__create_fn__.<locals>.__init__": 2,
+        "relations.grammar.Reading.positions": 2,
+        "flow.binder.missing_operand": 1,
+        "flow.binder.as_term": 2,
+        "flow.binder.__create_fn__.<locals>.__init__": 3,
+        "flow.binder.Term.predicate": 5,
+        "flow.binder.argument": 3,
+        "flow.expression.__create_fn__.<locals>.__init__": 18,
+        "flow.expression.Expr.__post_init__": 12,
+        "flow.expression.Expr.infer": 12,
+        "flow.binder.compose": 1,
+        "flow.binder.connector": 1,
+        "rulelab.composition.Projection.order": 2,
+        "rulelab.rewrite.Grammar.reduce": 2,
+        "rulelab.rewrite.Grammar.actions": 4,
+        "rulelab.rewrite.apply": 2,
+        "rulelab.composition.Projection.describe": 1,
+        "rulelab.rewrite.mark": 1,
+        "flow.binder.order": 1,
+        "flow.binder.Term.signature": 2,
+        "flow.binder.Term.apply": 4,
+        "relations.algebra.Operation.infer": 7,
+        "flow.binder.Term.note": 4,
+        "flow.expression.Expr.accepts_item": 5,
+        "relations.algebra.numeric": 4,
+        "relations.algebra.Type.accepts": 6,
+        "flow.expression.Expr.walk": 36,
+        "flow.expression.Flow.__post_init__": 1,
+        "flow.expression.Flow.obligations": 1,
+        "flow.expression.Expr.describe": 5,
+        "relations.algebra.Type.__str__": 5,
+        "flow.expression.Flow.run": 1,
+        "relations.algebra.bounded": 7,
+        "flow.expression.History.__init__": 1,
+        "flow.expression.Expr.evaluate": 3,
+        "flow.expression.History.start": 1,
+        "flow.expression.Flow.labels": 1,
+        "flow.expression.Flow.clauses": 1
+      }
+    },
+    "tables": {
+      "correct": 75,
+      "abstained": 5
+    },
+    "no_flow": {
+      "correct": 7,
+      "abstained": 45
+    },
+    "changed_humaneval_without_flow": [
+      3,
+      9,
+      72,
+      122,
+      151
+    ]
+  }
+}

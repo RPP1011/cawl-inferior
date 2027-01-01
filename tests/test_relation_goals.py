@@ -4,8 +4,8 @@ import sys
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from relation_algebra import FLAG, NUMBER, TEXT, seq
-from relation_search import candidates
+from relations.algebra import FLAG, NUMBER, TEXT, seq
+from relations.search import candidates
 from solve import Session
 
 

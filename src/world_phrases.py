@@ -3,9 +3,9 @@ from collections import defaultdict
 from functools import lru_cache
 
 from operator_policy import trained
-from relation_constructions import learned
-from relation_flow import BOUNDS,FILTERS,NUMBER_WORDS,measured,vocabulary
-from relation_grammar import HEADS
+from relations.constructions import learned
+from flow.binder import BOUNDS,FILTERS,NUMBER_WORDS,measured,vocabulary
+from relations.grammar import HEADS
 from world_vocabulary import WORD,CONTEXT,SYNTAX
 
 # Function words can occur inside learned expressions. They delimit only gaps.
@@ -39,6 +39,13 @@ def candidates(world,words):
     entries,width,_,_ = catalog()
     local = world.tables.get('operator_history')
     extra = defaultdict(set)
+    grammar = world.relation_grammar()
+    if world.notebook.g:
+        for phrase in grammar.lexicon.keys()-vocabulary().lexicon.keys():
+            extra[phrase].update(('rulelab',name) for name in grammar.lexicon[phrase])
+        for phrase in grammar.connectors.keys()-vocabulary().connectors.keys():
+            extra[phrase].add(('rulelab',grammar.connectors[phrase].describe()))
+            width = max(width,len(phrase))
     if local:
         for row in local.rows:
             form = tuple(WORD.findall(row['phrase'].casefold()))
@@ -55,7 +62,7 @@ def candidates(world,words):
     for b in (world.constructions or learned()).bind(words):
         label = 'ignore' if b.invariant else 'respect'
         hits[b.start,b.stop].add(('comparison',f'{label} {b.axis}'))
-    for r in vocabulary().read(words):
+    for r in grammar.read(words):
         if r.name=='digits' and (clause:=measured(words,r)):
             hits[clause.span].add(('measurement',clause.label))
         if r.name in FILTERS and r.start and words[r.start-1]=='not':
@@ -72,7 +79,7 @@ def report(world,text,params=(),*,unknown_words,flow=None,matched=False,attempte
     # Never join unrelated words across punctuation. A hyphen may join a compound.
     cuts = {i for i in range(1,n) if text[tokens[i-1].end():tokens[i].start()].strip()
             not in ('','-','_')}
-    bound = {c.span:c for c in flow.clauses if c.span} if flow else {}
+    bound = {c.span:c for c in flow.readings if c.span} if flow else {}
     args = {w for name in params for w in WORD.findall(name.casefold())}
     hits = candidates(world,words)
     # Exact program spans outrank overlapping dictionary entries, even a longer
@@ -147,7 +154,7 @@ def report(world,text,params=(),*,unknown_words,flow=None,matched=False,attempte
         if clause:
             status = 'matched' if matched else 'contradicted'
             operation = clause.label
-            source = 'flow'
+            source = 'rulelab' if clause.op=='rewrite' or clause.evidence.startswith('rulelab:') else 'flow'
         elif evidence:
             status = 'unbound' if attempted else 'recognized'
             source = ', '.join(sorted({src for src,_ in evidence}))

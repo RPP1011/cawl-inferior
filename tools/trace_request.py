@@ -9,6 +9,8 @@ from solve import Session
 
 
 WATCH = {
+    "rulelab.interpreter": {"interpret"}, "rulelab.execution": {"query", "mutate"},
+    "rulelab.planner": {"bind", "relation", "synthesize"},
     "tool_calls": {"plan", "_select"}, "tool_intent": {"infer"},
     "chat": {"select", "gist"}, "workbench": {"solve"}, "rulelab.unified": {"solve"},
     "rulelab.notebook": {"predict"}, "language": {"query"}, "scene": {"resolve"},
@@ -39,7 +41,7 @@ def trace(session, request):
         response = session.submit(request)
     finally:
         sys.setprofile(previous)
-    return {"response": response, "returns": events}
+    return {"plan": session.last_plan, "response": response, "returns": events}
 
 
 if __name__ == "__main__":

@@ -118,7 +118,7 @@ class PlanningTests(unittest.TestCase):
 
 class ViewTests(unittest.TestCase):
     def test_nested_filter_on_fresh_inputs(self):
-        from synthesis_views import views
+        from synthesis.views import views
         from compositional_code import Search
         prompt = '''def review(ids):
             """Sort numbers with no odd digits.
@@ -143,7 +143,7 @@ class ViewTests(unittest.TestCase):
 
     def test_default_is_learned_only_on_an_empty_projection(self):
         from compositional_code import Search
-        from world_synthesis import proposals
+        from synthesis.planner import proposals
         prompt = '''def collapse(n):
             """Find the product of even digits. Use -1 for no matches.
             collapse(248) -> 64
@@ -160,7 +160,7 @@ class ViewTests(unittest.TestCase):
 class BindingTests(unittest.TestCase):
     def plan(self,prompt):
         from compositional_code import Search
-        from world_synthesis import proposals
+        from synthesis.planner import proposals
         search = Search(parse_prompt(prompt))
         fits = [p for p in proposals(search)
                 if all(p.evaluate(*args)==y for args,y in search.cases)]

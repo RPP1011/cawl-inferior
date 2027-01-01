@@ -4,9 +4,9 @@ import keyword
 import re
 
 from operator_policy import trained
-from relation_constructions import learned
-from relation_flow import BOUNDS,NUMBER_WORDS,vocabulary
-from relation_grammar import TYPES
+from relations.constructions import learned
+from flow.binder import BOUNDS,NUMBER_WORDS,vocabulary
+from relations.grammar import TYPES
 
 WORD = re.compile(r'[^\W_]+')
 # These tokens are excluded from the shortlist, but retained in the table.
@@ -42,6 +42,7 @@ def inspect(world,text,params=(),*,readings=(),flow=None,matched=False,path=()):
     frames = world.constructions or learned()
     local = policy_words(world.operator_policy) if world.operator_policy else ()
     aliases = world.notebook.g.lex if world.notebook.g else ()
+    connectors = {w for form in world.relation_grammar().connectors for w in form} if aliases else set()
     arguments = {w for name in params for w in WORD.findall(name.casefold())}
     # Only report cues from the actual selected expression. A cue is evidence
     # of a heuristic match, not a learned meaning or an executable obligation.
@@ -53,7 +54,7 @@ def inspect(world,text,params=(),*,readings=(),flow=None,matched=False,path=()):
                 ops.setdefault(word,set()).add(r['operation'])
     bound = {}
     if flow:
-        for c in flow.clauses:
+        for c in flow.readings:
             for word in WORD.findall(c.phrase):
                 bound[word] = c.op
     rows = {}
@@ -68,6 +69,8 @@ def inspect(world,text,params=(),*,readings=(),flow=None,matched=False,path=()):
             source = 'session operator'
         elif word in aliases:
             source = 'session token'
+        elif word in connectors:
+            source = 'rulelab'
         if word in arguments:
             status,source = 'parameter','signature'
         elif word.isdecimal():

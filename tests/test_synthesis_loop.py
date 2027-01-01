@@ -5,7 +5,7 @@ import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
 from solve import Session
-from synthesis_loop import consequences
+from synthesis.loop import consequences
 
 
 class RecurrentTests(unittest.TestCase):

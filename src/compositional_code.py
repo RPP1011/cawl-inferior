@@ -1054,33 +1054,19 @@ return sign + (s or '0')""", convert, 7, True)
             self.offer('join|separat|delimiter', 'b.join(a)', lambda a,b:b.join(a))
 
 
-def synth(text: str, *, planner=None, parsed=None) -> str | None:
+def synth(text: str, *, planner=None, parsed=None, policy=None) -> str | None:
     """Return a complete Python function, or None when the grammar has no answer."""
     try:
         if parsed is None:
             parsed = parse_prompt(text)
         if parsed:
             search = Search(parsed)
-            if search.cases and hasattr(planner,'start_review'):
-                planner.start_review(search)
-            # A grounded domain is a constraint on every hypothesis, including
-            # shortcuts the expression grammar could fit to a single example.
-            if search.cases and hasattr(planner,"requirements"):
-                requirements = planner.requirements(search)
-                if requirements:
-                    result = planner.relate(search,requirements)
-                    return search.review.finish(planner,search,result) if search.review else result
-            result = search.generate()
-            if planner is not None and search.cases:
-                if result is None:
-                    result = planner(search)
-                if hasattr(planner,"rank") and not (planner.trace and planner.trace["exact"]):
-                    result = planner.rank(search,result)
-                if result is None and hasattr(planner, "compose"):
-                    result = planner.compose(search)
-                if result is None and hasattr(planner, "relate"):
-                    result = planner.relate(search)
-            return search.review.finish(planner,search,result) if search.review else result
+            if planner is None:
+                return search.generate()
+            if policy is None:
+                from rulelab.planner import Planner
+                policy = Planner()
+            return policy.synthesize(search,planner)
     except (ArithmeticError, ValueError, KeyError, TypeError, SyntaxError, IndexError, RecursionError):
         return None
 

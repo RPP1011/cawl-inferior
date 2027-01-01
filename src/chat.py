@@ -59,31 +59,45 @@ class Chat:
     def __init__(self):
         self.learner=teach.Learner();self.history=[];self.travel=Travel();self.memo=Notebook();self.py={};self.trace=[]
     def answer(self,text,*,planner=None):
+        from rulelab.interpreter import python_request
+        t=text.strip()
+        if len(t)<=10000 and (request:=python_request(t)):
+            self.trace=[]
+            text,parsed = request
+            answer = python_synth.synth(text,planner=planner,parsed=parsed)
+            return self.record(t,*self.code_answer(text,answer,planner))
+        return self.dialogue(t)
+
+    def dialogue(self,text):
         t=text.strip()
         if not t:return '请发一句话。','empty'
         if len(t)>10000:return '请把要处理的内容分成每段一万字以内发送。','size'
         self.trace=[]
-        raw,src=self.select(t,planner=planner)
+        return self.record(t,*self.select(t))
+
+    def record(self,t,raw,src):
         if src not in ('code','logic','choice','numbers','arithmetic','data','recall','induction','understanding'):
             raw=render(t,raw)
         self.history.append((t,raw))
         if not src.startswith('PyBot'):
             self.py.setdefault('turns',[]).append({'user':t,'bot':raw,'module':'external'})
         return raw,src
-    def select(self,t,*,planner=None):
-        parsed=[]
-        if ("assert" in t or ">>>" in t) and not re.search(r'(?m)^\s*def\s+\w+\s*\(',t):
-            t=python_synth.infer_header(t,parsed_out=parsed)
-        if ('->' in t or '→' in t or '=>' in t) and not re.search(r'(?m)^\s*def\s+\w+\s*\(',t):
+    def code_answer(self,text,answer,planner):
+        if answer:
+            return answer,'code'
+        if planner is not None and planner.trace:
+            if planner.trace.get('rulelab',{}).get('taught'):
+                return 'I could not verify the taught operation. Which example or rule should change?', 'clarify-code'
+            return 'I could not identify a unique plan that fits the examples. Can you give another input and expected output?', 'clarify-code'
+        if ans:=workbench.solve(text,self.history):
+            return ans,'data'
+        return 'I could not verify an implementation against the examples. Could you give one more input and its expected output?','clarify-code'
+
+    def select(self,t):
+        if '->' in t or '→' in t or '=>' in t:
             if (response:=self.learner.turn(t)) is not None:
                 self.trace.append(('program',self.learner.programs[:1]))
                 return response,'induction'
-        if re.search(r'(?m)^\s*def\s+\w+\s*\(',t):
-            if ans:=python_synth.synth(t,planner=planner,parsed=parsed[0] if parsed else None):return ans,'code'
-            if planner is not None and planner.trace:
-                return 'I could not identify a unique plan that fits the examples. Can you give another input and expected output?', 'clarify-code'
-            if ans:=workbench.solve(t,self.history):return ans,'data'
-            return 'I could not verify an implementation against the examples. Could you give one more input and its expected output?','clarify-code'
         force=t.startswith('/读 ') or t.startswith('/understand ')
         if force or (not options(t) and len(t)<=1800 and re.search(r'(?i)(?:[。？！.!?]\s*[^。？！.!?]+[?？]$|^(before|之前)\s*[:：]|[\n。]\s*(?:who|what|which|where|how many|how much)\b|[。].*(?:在哪|哪儿|哪里|谁|几[个本元次]|多少|怎样))',t)):
             q=t.split(' ',1)[1] if force else t

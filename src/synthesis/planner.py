@@ -1,4 +1,4 @@
-"""Plan transformations on example values when the short Python grammar abstains.
+"""Python candidate generation and verification for the RuleLab planner.
 
 Every operation has a fixed evaluator over inert data. A world query selects a
 unique best plan that matched *all* observations before Python is rendered.
@@ -7,9 +7,9 @@ from itertools import islice
 
 from compositional_code import equal
 from operator_policy import trained
-from synthesis_terms import Proposal, decompose
-from synthesis_pairs import candidates as pair_plans
-from synthesis_views import terminals, views
+from synthesis.terms import Proposal, decompose
+from synthesis.pairs import candidates as pair_plans
+from synthesis.views import terminals, views
 from world_data import Table
 
 STRIDES = ("two|second", "three|third", "four|fourth", "five|fifth",
@@ -96,7 +96,7 @@ class Planner:
         self.beam = beam
 
     def start_review(self,search):
-        from synthesis_review import Review
+        from synthesis.review import Review
         if sum(len(repr(case)) for case in search.cases)<=10000:
             search.review = Review(search,passes=self.passes,law=self.law,beam=self.beam)
 
@@ -108,7 +108,7 @@ class Planner:
 
     @staticmethod
     def signature(search):
-        from relation_algebra import common, shape
+        from relations.algebra import common, shape
         inputs = tuple(common(map(shape,col)) for col in zip(*search.values))
         goal = common(map(shape,search.target))
         # Treat identifiers as opaque. A name may accidentally express a
@@ -116,32 +116,15 @@ class Planner:
         intent = search.text.removeprefix(search.name_words+' ')
         return intent,inputs,goal
 
-    def requirements(self, search):
-        from relation_goals import read_goal
-        from world_construction import encode
-        signature = self.signature(search)
-        goal = read_goal(*signature,constructions=self.world.constructions)
-        if search.review:
-            intent,inputs,result = signature
-            search.review.encoding = encode(intent,search.params,inputs,result,goal)
-        if not goal and search.review:
-            from relation_flow import compile_flow
-            flow = compile_flow(*signature,search.params,audit=search.review.encoding)
-            if flow:
-                search.review.verify(search,flow)
-                search.review.encoding['route'] = ('contradicted flow' if '0' in search.review.checks
-                                                   else 'matched flow')
-        return goal
-
-    def relate(self, search, requirements=None):
+    def relate(self, search, interpretation):
         """Use output types for planning. Keep target values for verification."""
+        requirements = interpretation.requirements
         if sum(len(repr(item)) for item in search.cases)>10000:
             if requirements:
                 return self.check(search,[],relations=[],requirements=requirements)
             return None
-        options = self.world.relation_plans(*self.signature(search),
-                                            requirements=requirements,audit=True)
-        if not options and not requirements:
+        options = interpretation.alternatives()
+        if not options and not requirements and not interpretation.taught:
             return None
         plans = [Proposal(c.program.labels,'return '+c.program.python('abcd'[:search.n]),
                           c.program.run,c.support) for c in options]

@@ -5,7 +5,7 @@ import math
 import operator
 import statistics
 
-from relation_domains import Grouping
+from relations.domains import Grouping
 
 
 @dataclass(frozen=True)

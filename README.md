@@ -2,11 +2,45 @@
 
 [![Open the Cawl Inferior source folder with Guilliman](docs/assets/cover.png)](src/)
 
-# introducing Cawl Inferior.
+# Cawl Inferior
 
-our first purely heuristic language system with a [374 KB core](docs/usage.md). it learns grammars, tracks events, solves word problems and writes Python.
+Cawl is a heuristic language system that learns grammars, tracks events, solves word problems and writes Python. The original **374 KB** figure covers the [frozen release files](benchmarks/core.sha256) only. The current system also includes the shared world, typed expressions, program search and other extensions.
 
-on our [BBH, bAbI, SCAN, SICK, PAWS and HumanEval tests](docs/evaluation.md), it beat SmolLM-360M, SmolLM2-360M and Qwen2.5-0.5B.
+## How Cawl works
+
+[![Input and the current world enter RuleLab. It produces ordered queries and mutations that lead to an answer and an updated world.](docs/assets/architecture.svg)](docs/assets/architecture.svg)
+
+The [RuleLab interpreter](src/rulelab/interpreter.py) reads **the input and the current world**. It produces one or more ordered operations. A query asks for a result. A mutation changes what later steps can see. [Execution](src/rulelab/execution.py) runs the operations against a staged world and publishes the result when the last step succeeds.
+
+| Request | Operations in order |
+|---|---|
+| Inspect a saved table | Query the table |
+| Supply values and ask for a calculation | Stage observations → query a relation |
+| Provide a function description and examples | Query and verify candidate programs → record synthesis evidence |
+| Teach a rewrite and try it | Stage the lesson → apply it if accepted |
+
+[Planning](src/rulelab/planner.py) happens within the operation. A table calculation and a Python request use the [same typed interpretation](src/rulelab/binding.py). The [grammar](src/relations/grammar.py) supplies meanings, [RuleLab](src/rulelab/composition.py) supplies learned operand order and [Flow](src/flow/binder.py) builds an expression. The [world](src/shared_world.py) evaluates it on observations. The [Python search](src/synthesis/planner.py) tests candidate programs on examples.
+
+Use `python3 -BS tools/trace_request.py` to see the plan alongside the answer. [Inspect a conflict, a recovery and the paired benchmark results](docs/rulelab-plan.md).
+
+### Teach one rule and use it twice
+
+Run `python3 -BS src/solve.py` and paste these four lines into the same session.
+
+```jsonl
+{"teach":[["dax","square"],["zup","sum"],["dax kel zup","sum square"],["zup kel dax","square sum"]],"run":"dax kel zup"}
+{"world":{"observe":{"signals":[{"v":2},{"v":4},{"v":6}]},"relation":{"from":"signals","fields":["v"],"intent":"Dax kel average","goal":"number","render":"python"}}}
+{"text":"def score(entries):\n    \"\"\"Dax kel average.\n    score([2,2]) == 4\n    score([3,3]) == 9\n    \"\"\""}
+{"text":"Select rewrite from synthesis_obligations"}
+```
+
+The lesson teaches `dax` as square and `kel` as “do the right side first.” It never mentions `average`. The table answer is **16**. The generated function returns `(statistics.mean(a))**2`. The last query shows the rule that determined the order, `kel → $2 $1`.
+
+In a fresh session, swap `sum square` and `square sum` in the lesson. Both Python examples still fit, but the table and the function now return **56/3** on `[2, 4, 6]`. The [integration test](tests/test_rulelab_flow.py) runs both versions and compares their records. [See the measured effects and remaining limits](docs/typed-flow.md).
+
+## Evaluation
+
+The chart shows the [original BBH, bAbI, SCAN, SICK, PAWS and HumanEval samples](docs/evaluation.md).
 
 [![Cawl Inferior and small instruction-tuned language models](docs/assets/benchmarks.png)](docs/assets/benchmarks.png)
 
@@ -37,6 +71,8 @@ on our [BBH, bAbI, SCAN, SICK, PAWS and HumanEval tests](docs/evaluation.md), it
 [Follow a library definition into the shared grammar and compare frozen results on new wording and EvalPlus](docs/retrieved-grammar.md).
 
 [Walk through HumanEval/72 from a misleading example match to a verified repair](docs/operand-binding.md).
+
+[Inspect how Flow composes typed expressions, including the new table probes and paired EvalPlus results](docs/typed-flow.md).
 
 [Compare JavaScript and Python source facts](docs/javascript-source.md) or [combine HTML with rendered layout](docs/html-world.md).
 

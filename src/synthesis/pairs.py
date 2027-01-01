@@ -3,7 +3,7 @@ from collections import Counter
 import operator
 import statistics
 
-from synthesis_terms import Proposal
+from synthesis.terms import Proposal
 
 
 def pairs(s):

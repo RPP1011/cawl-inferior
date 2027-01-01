@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="726" viewBox="0 0 1100 726" role="img" aria-labelledby="title desc">
+  <title id="title">How Cawl interprets and executes a request</title>
+  <desc id="desc">Input and current world enter RuleLab. The interpreter produces one or more ordered queries and mutations. The planner binds typed operations inside a step. The executor runs steps against a staged world. The answer and updated world are published together.</desc>
+  <defs>
+    <style>
+      text {font-size:18px;font-family:"DejaVu Sans", Arial, sans-serif; fill:#223e54}
+      .heading {font-size:24px;font-weight:bold;fill:#142e44}
+      .mono {font-size:17px;font-family:"DejaVu Sans Mono", monospace}
+      .tag {font-size:15px;font-weight:bold;letter-spacing:1.5px}
+      .paper {fill:white;stroke:#bfd0df;stroke-width:1.5}
+      .white {fill:white}
+      .teal {fill:#05645b}
+      .blue {fill:#235b90}
+      .arrow {stroke:#456882;stroke-width:2.4;fill:none;marker-end:url(#end)}
+      .muted {fill:#476179}
+    </style>
+    <marker id="end" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#456882"/>
+    </marker>
+  </defs>
+  <rect width="1100" height="726" rx="18" fill="#f3f7fa"/>
+  <rect class="paper" x="25" y="24" width="475" height="108" rx="13"/>
+  <rect class="paper" x="520" y="24" width="480" height="108" rx="13"/>
+  <text class="heading" x="49" y="63">Input</text>
+  <text x="49" y="100">“Dax kel average” on [2, 4, 6]</text>
+  <text class="heading" x="544" y="63">Current world</text>
+  <text class="mono teal" x="544" y="100">dax → square</text><text class="mono teal" x="772" y="100">kel → $2 $1</text>
+  <path class="arrow" d="M262 132V171"/>
+  <path class="arrow" d="M760 132V171"/>
+  <rect x="25" y="176" width="975" height="94" rx="13" fill="#142e44"/>
+  <text class="heading white" x="49" y="216">RuleLab interpreter</text>
+  <text class="white" x="49" y="247">Reads the request with the current rules and facts. Produces an ordered list of operations.</text>
+  <path class="arrow" d="M510 270V309"/>
+  <rect x="25" y="314" width="975" height="240" rx="14" class="paper"/>
+  <text class="tag muted" x="49" y="349">EXECUTE EACH STEP IN ORDER</text>
+  <text class="muted" x="450" y="349">Later steps can read earlier changes.</text>
+  <rect x="47" y="371" width="449" height="112" rx="10" fill="#e4effc"/>
+  <rect x="528" y="371" width="450" height="112" rx="10" fill="#ddf3ed"/>
+  <text class="heading blue" x="70" y="407">Mutation</text>
+  <text x="70" y="438">Stage a change to the world.</text>
+  <text class="mono blue" x="70" y="466">observe signals.v = [2, 4, 6]</text>
+  <text class="heading teal" x="550" y="407">Query</text>
+  <text x="550" y="438">Find and evaluate a typed plan.</text>
+  <text class="mono teal" x="550" y="466">square(mean(signals.v)) → 16</text>
+  <text class="heading muted" x="512" y="435" text-anchor="middle">/</text>
+  <text class="tag muted" x="49" y="527">PYTHON</text>
+  <text x="169" y="528">Query and verify candidate programs</text>
+  <path class="arrow" d="M550 521H612"/>
+  <text x="640" y="528">Record evidence in the world</text>
+  <path class="arrow" d="M510 554V575H262V596"/>
+  <path class="arrow" d="M510 575H760V596"/>
+  <rect x="25" y="601" width="475" height="100" rx="13" fill="#142e44"/>
+  <rect x="520" y="601" width="480" height="100" rx="13" class="paper"/>
+  <text class="heading white" x="49" y="641">Answer</text>
+  <text class="white" x="49" y="674">16, with the rule and expression used</text>
+  <text class="heading" x="544" y="641">Updated world</text>
+  <text x="544" y="674">Publish the changes after the final step.</text>
+  <path class="arrow" d="M1000 650H1052V78H1006"/>
+  <rect x="1030" y="280" width="43" height="166" fill="#f3f7fa"/>
+  <text class="tag muted" transform="translate(1058 363) rotate(-90)" text-anchor="middle">NEXT REQUEST</text>
+</svg>

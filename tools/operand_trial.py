@@ -14,9 +14,9 @@ REVISIONS = {
 }
 
 
-def human(root):
+def human(root,revisions=REVISIONS):
     runs,samples = {},{}
-    for arm,revision in REVISIONS.items():
+    for arm,revision in revisions.items():
         meta,trace,lines = frozen(root/'he'/arm)
         if (meta['commit']!=revision or meta['count']!=164 or meta.get('protocol')
                 or meta['deadline_seconds']!=3):
@@ -31,8 +31,8 @@ def human(root):
     return runs,samples
 
 
-def grade_he(root,official):
-    runs,samples = human(root)
+def grade_he(root,official,revisions=REVISIONS):
+    runs,samples = human(root,revisions)
     data = official.read_text()
     if digest(data)!=DATA_SHA:
         raise ValueError('Wrong HumanEval+ release')
@@ -59,7 +59,7 @@ def suite(runs,samples,grades):
     _,reference,reference_keys = runs['before']
     passed = {}
     for arm,(meta,trace,keys) in runs.items():
-        if not meta['model_imports'].get('relation_flow'):
+        if not any(meta['model_imports'].get(k) for k in ('relation_flow','flow.binder')):
             raise ValueError('Missing engine provenance')
         changed,traces = [],[]
         for t,u in zip(reference,trace,strict=True):
@@ -83,16 +83,16 @@ def suite(runs,samples,grades):
     return result
 
 
-def report(root):
+def report(root,revisions=REVISIONS):
     h = json.loads((root/'he/grades.json').read_text())
     m = json.loads((root/'mbpp/grades.json').read_text())
     if (h['dataset_sha256']!=DATA_SHA or m['dataset_sha256']!=OFFICIAL
             or m['public_sha256']!=PUBLIC or h['image']!=m['image']):
         raise ValueError('Wrong dataset or grader')
-    hr,hs = human(root)
-    mr,ms = pool(root/'mbpp',modes=('raw',),revisions=REVISIONS)
-    return dict(revisions=REVISIONS,image=h['image'],human=suite(hr,hs,h['grades']),
-                mbpp=suite({a:mr['raw',a] for a in REVISIONS},ms,m['grades']))
+    hr,hs = human(root,revisions)
+    mr,ms = pool(root/'mbpp',modes=('raw',),revisions=revisions)
+    return dict(revisions=revisions,image=h['image'],human=suite(hr,hs,h['grades']),
+                mbpp=suite({a:mr['raw',a] for a in revisions},ms,m['grades']))
 
 
 def walkthrough(root,prompt):

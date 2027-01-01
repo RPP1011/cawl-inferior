@@ -6,16 +6,13 @@ Offer functions beside "text" with "tools". See docs/tools.md for the result pro
 """
 import sys,json
 from chat import Chat
-from policy import Portfolio
-from fill import describe
-import ranker,reason,discover
-from rulelab import unified
+from rulelab.interpreter import interpret
+from rulelab.execution import Execution
 from tool_calls import ToolCalls
 import spatial
 import shared_world
 import file_workflow
 import world_data
-from world_synthesis import Planner
 
 
 class Session:
@@ -30,6 +27,7 @@ class Session:
         self._reset()
 
     def _reset(self):
+        self.last_plan = []
         self.chat = Chat()
         self.tools = ToolCalls()
         self.pending_table = None
@@ -46,7 +44,17 @@ class Session:
     def notebook(self):
         return self.world.notebook
 
+    def _world_request(self,data):
+        result = Execution(self).run(interpret(self.world,{'world':data}))
+        self._prune_stale()
+        return result
+
+    def _prune_stale(self):
+        self.stale_observations = {k:v for k,v in self.stale_observations.items()
+                                   if self.world.tables.get(k) is v}
+
     def submit(self,d):
+        self.last_plan = []
         if not isinstance(d,dict):raise ValueError("Expected an object")
         if "context" in d:
             from in_context import request
@@ -60,7 +68,7 @@ class Session:
                 content=d["content"]
                 if isinstance(content,str) and content.strip():
                     try:
-                        shared_world.request(self,{"raw":{"terminal":content,"extend":True}})
+                        self._world_request({"raw":{"terminal":content,"extend":True}})
                         result["discovery"]=dict(status="observed",revision=self.world.revision,
                             relations=len(self.world.tables["raw_relations"].rows))
                     except (ValueError,RecursionError) as exc:
@@ -97,7 +105,7 @@ class Session:
             if not isinstance(scene, dict):
                 raise ValueError("Expected scene geometry.")
             if "world" in command:
-                reply = shared_world.request(self, dict(command["world"], scene=scene))
+                reply = self._world_request(dict(command["world"], scene=scene))
             else:
                 reply = spatial.answer(scene, self.notebook, **command)
             return dict(reply, tool_call_id=result["tool_call_id"])
@@ -107,67 +115,10 @@ class Session:
             raise ValueError("Return the pending tool result or reset the session.")
         if "remember" in d and "tools" not in d:
             raise ValueError("Use remember with a tool request.")
-        if "wiki" in d:
-            if d.keys() - {"wiki", "reset"}:
-                raise ValueError("Use wiki independently of other requests.")
-            import wiki
-            return wiki.request(self, d["wiki"])
-        if "plan" in d:
-            if d.keys() - {"plan","reset"}:
-                raise ValueError("Use plan independently of other requests.")
-            from plan_progress import request
-            from world_actions import Clarify
-            try:
-                return request(self,d["plan"])
-            except Clarify as exc:
-                return exc.reply
-        if "procedure" in d:
-            if d.keys() - {"procedure", "reset"}:
-                raise ValueError("Use procedure independently of other requests.")
-            from world_procedure import procedure
-            from world_actions import Clarify
-            try:
-                return procedure(self, d["procedure"])
-            except Clarify as exc:
-                return exc.reply
-        if "reproduce" in d:
-            if d.keys() - {"reproduce", "reset"}:
-                raise ValueError("Use reproduce independently of other requests.")
-            from procedure_python import reproduce
-            return reproduce(self, d["reproduce"])
-        if "teach_operator" in d:
-            if d.keys() - {"teach_operator","reset"}:
-                raise ValueError("Teach an operator independently of other requests.")
-            from operator_policy import teach
-            return teach(self,d["teach_operator"])
-        if "experiment" in d:
-            if d.keys() - {"experiment", "reset"}:
-                raise ValueError("Use experiment independently of other requests.")
-            from world_search import experiment
-            return experiment(self, d["experiment"])
-        if "repair" in d:
-            from source_repair import propose
-            task = d["repair"]
-            if (d.keys() - {"repair", "reset"} or not isinstance(task, dict)
-                    or set(task)-{"issue","files","discover","causal"} or not {"issue","files"}<=task.keys()
-                    or any(type(task.get(k,False)) is not bool for k in ("discover","causal"))):
-                raise ValueError("Supply repair with issue and files.")
-            patch, trace = propose(self, task["issue"], task["files"],discover=task.get("discover",False),
-                                   causal=task.get("causal",False))
-            return dict(source="repair", answer=patch or None, trace=trace)
         if 'terminal' in d:
             if d.keys() - {'terminal', 'reset','discover'} or type(d.get("discover",False)) is not bool:
                 raise ValueError("Use terminal independently of other requests.")
             return file_workflow.start(self, d["terminal"],discover=d.get("discover",False))
-        if 'world' in d:
-            if d.keys() - {"world", "reset"}:
-                raise ValueError("Put scene, facts and question inside world.")
-            result=shared_world.request(self, d["world"])
-            self.stale_observations={k:v for k,v in self.stale_observations.items()
-                                     if k in self.world.tables and self.world.tables[k] is v}
-            return result
-        if 'scene' in d:
-            return spatial.request(self, d)
         if 'tools' in d:
             if (d.keys() - {'text', 'tools', 'reset', 'remember','discover'}
                     or type(d.get("discover",False)) is not bool or ("remember" in d and d.get("discover"))):
@@ -182,55 +133,12 @@ class Session:
                         from passive import capture
                         self.pending_experience=capture(self,name,response["tool_calls"][0])
                 return response
-        if any(k in d for k in ('pool','reply','teach','run','stories','assignment','select','explain')):
-            before = self.notebook.examples
-            response = self.notebook.submit(d)
-            if before != self.notebook.examples:
-                self.world = self.world.stage()
-            return response
-        if 'understand' in d:
-            return unified.solve(d['understand']) or dict(answer=None)
-        if 'story' in d:
-            return unified.compare(d['story'],d['question'],d.get('remove',[]))
-        if 'teach_action' in d:
-            return discover.demo(d.get('observed'),d['teach_action'])
-        if 'text' in d:
-            passes = d.get('passes',0)
-            law = d.get('invariant')
-            beam = d.get('beam')
-            if beam is not None and (type(beam) is not int or not 1<=beam<=16 or not passes):
-                raise ValueError("Use a beam of 1 to 16 programs with a positive pass count.")
-            if (type(passes) is not int or not 0<=passes<=8 or
-                    law not in (None,'permutation','prefix','additive') or (law and not passes)):
-                raise ValueError("Use 1 to 8 synthesis passes with an optional sequence invariant.")
-            if response := self.world.dialogue(d["text"]):
-                return response
-            planner = Planner(self.world, ranking=self.ranking, passes=passes, law=law, beam=beam)
-            answer,source=self.chat.answer(d['text'],planner=planner)
-            if planner.diagnostic:
-                planner.world,planner.trace = planner.diagnostic
-            if planner.trace:
-                self.world = planner.world
-                return dict(answer=answer, source=source, trace=planner.trace)
-            return dict(answer=answer,source=source)
-        if 'examples' in d:
-            ex=d['examples'];rows=d['rows']
-            if not 1<=len(ex)<=12 or not 1<=len(rows)<=50000:raise ValueError("Expected 1–12 examples and 1–50000 rows.")
-            n=len(ex[0][0])
-            if not 1<=n<=12 or any(not isinstance(y,str) or len(y)>128 for x,y in ex):raise ValueError("Invalid example")
-            if any(not isinstance(x,list) or len(x)!=n or any(t is not None and (not isinstance(t,str) or len(t)>256) for t in x) for x in rows+[x for x,y in ex]):raise ValueError("Check the column count and string lengths.")
-            model=Portfolio(ex)
-            predictions=[model.predict(x) for x in rows]
-            out=dict(answers=[p[0] for p in predictions],sources=[p[-1] for p in predictions])
-            if model.invented and model.invented[0][1][0]=='number' and not model.primary:
-                out['formula']=describe(model.invented[0][1][1],[f'x{i+1}' for i in range(n)])
-            return out
-        if 'options' in d:
-            q,v=d['question'],d['options']
-            if not isinstance(q,str) or not isinstance(v,list) or len(q)>10000 or not 2<=len(v)<=36 or any(not isinstance(t,str) or len(t)>2000 for t in v):raise ValueError('Check question and options')
-            scores,src,_=ranker.rank(q,v)
-            i=reason.predict(q,v,scores)
-            return dict(answer=v[i],index=i,source=src)
+        steps = interpret(self.world,d)
+        if steps:
+            result = Execution(self).run(steps)
+            if 'world' in d:
+                self._prune_stale()
+            return result
         if d.get('reset'):return dict(reset=True)
         raise ValueError("Use text, examples + rows, or question + options.")
 if __name__=='__main__':

@@ -4,8 +4,8 @@ import sys
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from relation_algebra import NUMBER, FLAG, seq
-from relation_flow import compile_flow
+from relations.algebra import NUMBER, FLAG, seq
+from flow.binder import compile_flow
 from solve import Session
 
 
@@ -58,7 +58,8 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(len(flow.obligations()),5)
         self.assertIsNone(compile_flow('Sum odd or negative readings.',(seq(NUMBER),),NUMBER))
         self.assertIsNone(compile_flow('Sum squares at even indices.',(seq(NUMBER),),NUMBER))
-        self.assertIsNone(compile_flow('Square of sum.',(seq(NUMBER),),NUMBER))
+        self.assertEqual(compile_flow('Square of sum.',(seq(NUMBER),),NUMBER).run([2,3]),25)
+        self.assertEqual(compile_flow('Sum of squares.',(seq(NUMBER),),NUMBER).run([2,3]),13)
 
     def test_conflicting_observation_rejects_known_omission(self):
         prompt = '''def test(xs):
