@@ -1,0 +1,686 @@
+{
+  "revisions": {
+    "before": "82f6945b10ab70fdea6bd6eed1d49bf9117ca413",
+    "atom": "9fccf6b3a7fecb10b378a02ed154f96d1815b3fe",
+    "layout": "61a04b7a8dc7892cc835912110aff28d50005133",
+    "refined": "6e23ccc8ce7095fa5d9db6e662297620f31580e2"
+  },
+  "summary": {
+    "order": {
+      "total": 8,
+      "before": {
+        "solved": 0,
+        "submitted": 0
+      },
+      "atom": {
+        "solved": 0,
+        "submitted": 0
+      },
+      "layout": {
+        "solved": 0,
+        "submitted": 0
+      },
+      "refined": {
+        "solved": 8,
+        "submitted": 8
+      }
+    },
+    "layout": {
+      "total": 18,
+      "before": {
+        "solved": 0,
+        "submitted": 8
+      },
+      "atom": {
+        "solved": 0,
+        "submitted": 8
+      },
+      "layout": {
+        "solved": 18,
+        "submitted": 18
+      },
+      "refined": {
+        "solved": 18,
+        "submitted": 18
+      }
+    }
+  },
+  "checks": {
+    "labels-sets": {
+      "prompt": "def metric(xs):\n    \"\"\"How many pairs contain identical values?\n    metric(['m', 't', 'm', 'k', 'm', 'k']) == 4\n    \"\"\"",
+      "checks": {
+        "before": "------------------------",
+        "atom": "------------------------",
+        "layout": "111111111111111111111111",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "labels-orders": {
+      "prompt": "def metric(xs):\n    \"\"\"How many pairs contain identical values?\n    metric(['m', 't', 'm', 'k', 'm', 'k']) == 8\n    \"\"\"",
+      "checks": {
+        "before": "------------------------",
+        "atom": "------------------------",
+        "layout": "111111111111111111111111",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "labels-neighbors": {
+      "prompt": "def metric(xs):\n    \"\"\"How many pairs contain identical values?\n    metric(['m', 't', 'm', 'k', 'm', 'k']) == 0\n    \"\"\"",
+      "checks": {
+        "before": "110010001111100011110001",
+        "atom": "110010001111100011110001",
+        "layout": "111111111111111111111111",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "diversity-sets": {
+      "prompt": "def metric(xs):\n    \"\"\"Count triples with all different entries.\n    metric(['m', 't', 'm', 'k', 'm', 'k']) == 6\n    \"\"\"",
+      "checks": {
+        "before": "100000101000101010000000",
+        "atom": "100000101000101010000000",
+        "layout": "111111111111111111111111",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "diversity-orders": {
+      "prompt": "def metric(xs):\n    \"\"\"Count triples with all different entries.\n    metric(['m', 't', 'm', 'k', 'm', 'k']) == 36\n    \"\"\"",
+      "checks": {
+        "before": "------------------------",
+        "atom": "------------------------",
+        "layout": "111111111111111111111111",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "diversity-neighbors": {
+      "prompt": "def metric(xs):\n    \"\"\"Count triples with all different entries.\n    metric(['m', 't', 'm', 'k', 'm', 'k']) == 1\n    \"\"\"",
+      "checks": {
+        "before": "101001101000001110000110",
+        "atom": "101001101000001110000110",
+        "layout": "111111111111111111111111",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "sign-sets": {
+      "prompt": "def metric(xs):\n    \"\"\"How many pairs have a positive product?\n    metric([-2, 5, 3, -4, 2, -1]) == 6\n    \"\"\"",
+      "checks": {
+        "before": "100000011000001010100000",
+        "atom": "100000011000001010100000",
+        "layout": "111111111111111111111111",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "sign-orders": {
+      "prompt": "def metric(xs):\n    \"\"\"How many pairs have a positive product?\n    metric([-2, 5, 3, -4, 2, -1]) == 12\n    \"\"\"",
+      "checks": {
+        "before": "------------------------",
+        "atom": "------------------------",
+        "layout": "111111111111111111111111",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "sign-neighbors": {
+      "prompt": "def metric(xs):\n    \"\"\"How many pairs have a positive product?\n    metric([-2, 5, 3, -4, 2, -1]) == 1\n    \"\"\"",
+      "checks": {
+        "before": "001100000010100000110100",
+        "atom": "001100000010100000110100",
+        "layout": "111111111111111111111111",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "average-sets": {
+      "prompt": "def metric(xs):\n    \"\"\"Count triples whose average is negative.\n    metric([-2, 5, 3, -4, 2, -1]) == 7\n    \"\"\"",
+      "checks": {
+        "before": "111001001100000011100100",
+        "atom": "111001001100000011100100",
+        "layout": "111111111111111111111111",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "average-orders": {
+      "prompt": "def metric(xs):\n    \"\"\"Count triples whose average is negative.\n    metric([-2, 5, 3, -4, 2, -1]) == 42\n    \"\"\"",
+      "checks": {
+        "before": "------------------------",
+        "atom": "------------------------",
+        "layout": "111111111111111111111111",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "average-neighbors": {
+      "prompt": "def metric(xs):\n    \"\"\"Count triples whose average is negative.\n    metric([-2, 5, 3, -4, 2, -1]) == 1\n    \"\"\"",
+      "checks": {
+        "before": "------------------------",
+        "atom": "------------------------",
+        "layout": "111111111111111111111111",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "total-sets": {
+      "prompt": "def metric(xs):\n    \"\"\"How many quadruples have an odd total?\n    metric([-2, 5, 3, -4, 2, -1]) == 6\n    \"\"\"",
+      "checks": {
+        "before": "100000001000010010100000",
+        "atom": "100000001000010010100000",
+        "layout": "111111111111111111111111",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "total-orders": {
+      "prompt": "def metric(xs):\n    \"\"\"How many quadruples have an odd total?\n    metric([-2, 5, 3, -4, 2, -1]) == 144\n    \"\"\"",
+      "checks": {
+        "before": "------------------------",
+        "atom": "------------------------",
+        "layout": "111111111111111111111111",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "total-neighbors": {
+      "prompt": "def metric(xs):\n    \"\"\"How many quadruples have an odd total?\n    metric([-2, 5, 3, -4, 2, -1]) == 0\n    \"\"\"",
+      "checks": {
+        "before": "111010111101000011010100",
+        "atom": "111010111101000011010100",
+        "layout": "111111111111111111111111",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "bits-sets": {
+      "prompt": "def metric(xs):\n    \"\"\"Count triples whose exclusive or is even.\n    metric([-2, 5, 3, -4, 2, -1]) == 10\n    \"\"\"",
+      "checks": {
+        "before": "------------------------",
+        "atom": "------------------------",
+        "layout": "111111111111111111111111",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "bits-orders": {
+      "prompt": "def metric(xs):\n    \"\"\"Count triples whose exclusive or is even.\n    metric([-2, 5, 3, -4, 2, -1]) == 60\n    \"\"\"",
+      "checks": {
+        "before": "------------------------",
+        "atom": "------------------------",
+        "layout": "111111111111111111111111",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "bits-neighbors": {
+      "prompt": "def metric(xs):\n    \"\"\"Count triples whose exclusive or is even.\n    metric([-2, 5, 3, -4, 2, -1]) == 2\n    \"\"\"",
+      "checks": {
+        "before": "------------------------",
+        "atom": "------------------------",
+        "layout": "111111111111111111111111",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "floor-forward": {
+      "prompt": "def metric(xs):\n    \"\"\"Running minimum cumulative sum.\n    metric([-2, 5, 3, -4, 2, -1]) == [-2, -4, -6, -10, -14, -18]\n    \"\"\"",
+      "checks": {
+        "before": "------------------------",
+        "atom": "------------------------",
+        "layout": "------------------------",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "floor-reverse": {
+      "prompt": "def metric(xs):\n    \"\"\"Running minimum cumulative sum.\n    metric([-2, 5, 3, -4, 2, -1]) == [-2, -2, -2, -2, -2, -2]\n    \"\"\"",
+      "checks": {
+        "before": "------------------------",
+        "atom": "------------------------",
+        "layout": "------------------------",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "accumulate-forward": {
+      "prompt": "def metric(xs):\n    \"\"\"Running product running total.\n    metric([-2, 5, 3, -4, 2, -1]) == [-2, -12, -42, 78, 318, 78]\n    \"\"\"",
+      "checks": {
+        "before": "------------------------",
+        "atom": "------------------------",
+        "layout": "------------------------",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "accumulate-reverse": {
+      "prompt": "def metric(xs):\n    \"\"\"Running product running total.\n    metric([-2, 5, 3, -4, 2, -1]) == [-2, -6, -36, -72, -288, -864]\n    \"\"\"",
+      "checks": {
+        "before": "------------------------",
+        "atom": "------------------------",
+        "layout": "------------------------",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "bottom-forward": {
+      "prompt": "def metric(xs):\n    \"\"\"Running minimum cumulative product.\n    metric([-2, 5, 3, -4, 2, -1]) == [-2, 4, -8, 32, -128, 512]\n    \"\"\"",
+      "checks": {
+        "before": "------------------------",
+        "atom": "------------------------",
+        "layout": "------------------------",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "bottom-reverse": {
+      "prompt": "def metric(xs):\n    \"\"\"Running minimum cumulative product.\n    metric([-2, 5, 3, -4, 2, -1]) == [-2, -10, -30, -30, -30, -240]\n    \"\"\"",
+      "checks": {
+        "before": "------------------------",
+        "atom": "------------------------",
+        "layout": "------------------------",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "peak-forward": {
+      "prompt": "def metric(xs):\n    \"\"\"Running maximum running product.\n    metric([-2, 5, 3, -4, 2, -1]) == [-2, -10, -50, -250, -1250, -6250]\n    \"\"\"",
+      "checks": {
+        "before": "------------------------",
+        "atom": "------------------------",
+        "layout": "------------------------",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    },
+    "peak-reverse": {
+      "prompt": "def metric(xs):\n    \"\"\"Running maximum running product.\n    metric([-2, 5, 3, -4, 2, -1]) == [-2, -2, -2, 120, 240, 240]\n    \"\"\"",
+      "checks": {
+        "before": "------------------------",
+        "atom": "------------------------",
+        "layout": "------------------------",
+        "refined": "111111111111111111111111"
+      },
+      "errors": {}
+    }
+  },
+  "programs": {
+    "before": {
+      "labels-sets": null,
+      "labels-orders": null,
+      "labels-neighbors": "def metric(xs):\n    a = xs\n    return sum(1 for x in a if x.isdigit())",
+      "diversity-sets": "def metric(xs):\n    a = xs\n    return sum(1 for x in a if x.strip())",
+      "diversity-orders": null,
+      "diversity-neighbors": "def metric(xs):\n    a = xs\n    return sum(1 for x in a if a.count(x) == 1)",
+      "sign-sets": "def metric(xs):\n    a = xs\n    return sum(1 for x in a if x != 0)",
+      "sign-orders": null,
+      "sign-neighbors": "def metric(xs):\n    a = xs\n    import math\n    return math.prod(x for x in a if x == 0)",
+      "average-sets": "def metric(xs):\n    a = xs\n    return sum(-x for x in a if x < 0)",
+      "average-orders": null,
+      "average-neighbors": null,
+      "total-sets": "def metric(xs):\n    a = xs\n    return sum(1 for x in a if x != 0)",
+      "total-orders": null,
+      "total-neighbors": "def metric(xs):\n    a = xs\n    return sum(1 for x in a if x == 0)",
+      "bits-sets": null,
+      "bits-orders": null,
+      "bits-neighbors": null,
+      "floor-forward": null,
+      "floor-reverse": null,
+      "accumulate-forward": null,
+      "accumulate-reverse": null,
+      "bottom-forward": null,
+      "bottom-reverse": null,
+      "peak-forward": null,
+      "peak-reverse": null
+    },
+    "atom": {
+      "labels-sets": null,
+      "labels-orders": null,
+      "labels-neighbors": "def metric(xs):\n    a = xs\n    return sum(1 for x in a if x.isdigit())",
+      "diversity-sets": "def metric(xs):\n    a = xs\n    return sum(1 for x in a if x.strip())",
+      "diversity-orders": null,
+      "diversity-neighbors": "def metric(xs):\n    a = xs\n    return sum(1 for x in a if a.count(x) == 1)",
+      "sign-sets": "def metric(xs):\n    a = xs\n    return sum(1 for x in a if x != 0)",
+      "sign-orders": null,
+      "sign-neighbors": "def metric(xs):\n    a = xs\n    import math\n    return math.prod(x for x in a if x == 0)",
+      "average-sets": "def metric(xs):\n    a = xs\n    return sum(-x for x in a if x < 0)",
+      "average-orders": null,
+      "average-neighbors": null,
+      "total-sets": "def metric(xs):\n    a = xs\n    return sum(1 for x in a if x != 0)",
+      "total-orders": null,
+      "total-neighbors": "def metric(xs):\n    a = xs\n    return sum(1 for x in a if x == 0)",
+      "bits-sets": null,
+      "bits-orders": null,
+      "bits-neighbors": null,
+      "floor-forward": null,
+      "floor-reverse": null,
+      "accumulate-forward": null,
+      "accumulate-reverse": null,
+      "bottom-forward": null,
+      "bottom-reverse": null,
+      "peak-forward": null,
+      "peak-reverse": null
+    },
+    "layout": {
+      "labels-sets": "def metric(xs):\n    a = xs\n    import itertools\n    return sum((lambda row: all(v == row[0] for v in row))(item) for item in itertools.combinations(a, 2))",
+      "labels-orders": "def metric(xs):\n    a = xs\n    import itertools\n    return sum((lambda row: all(v == row[0] for v in row))(item) for item in itertools.permutations(a, 2))",
+      "labels-neighbors": "def metric(xs):\n    a = xs\n    return sum((lambda row: all(v == row[0] for v in row))(item) for item in zip(a, a[1:]))",
+      "diversity-sets": "def metric(xs):\n    a = xs\n    import itertools\n    return sum((lambda row: len(set(row)) == len(row))(item) for item in itertools.combinations(a, 3))",
+      "diversity-orders": "def metric(xs):\n    a = xs\n    import itertools\n    return sum((lambda row: len(set(row)) == len(row))(item) for item in itertools.permutations(a, 3))",
+      "diversity-neighbors": "def metric(xs):\n    a = xs\n    return sum((lambda row: len(set(row)) == len(row))(item) for item in zip(a, a[1:], a[2:]))",
+      "sign-sets": "def metric(xs):\n    a = xs\n    import math\n    import itertools\n    return sum((math.prod(item) > 0) for item in itertools.combinations(a, 2))",
+      "sign-orders": "def metric(xs):\n    a = xs\n    import math\n    import itertools\n    return sum((math.prod(item) > 0) for item in itertools.permutations(a, 2))",
+      "sign-neighbors": "def metric(xs):\n    a = xs\n    import math\n    return sum((math.prod(item) > 0) for item in zip(a, a[1:]))",
+      "average-sets": "def metric(xs):\n    a = xs\n    import statistics\n    import itertools\n    return sum((statistics.mean(item) < 0) for item in itertools.combinations(a, 3))",
+      "average-orders": "def metric(xs):\n    a = xs\n    import statistics\n    import itertools\n    return sum((statistics.mean(item) < 0) for item in itertools.permutations(a, 3))",
+      "average-neighbors": "def metric(xs):\n    a = xs\n    import statistics\n    return sum((statistics.mean(item) < 0) for item in zip(a, a[1:], a[2:]))",
+      "total-sets": "def metric(xs):\n    a = xs\n    import itertools\n    return sum((sum(item) % 2 != 0) for item in itertools.combinations(a, 4))",
+      "total-orders": "def metric(xs):\n    a = xs\n    import itertools\n    return sum((sum(item) % 2 != 0) for item in itertools.permutations(a, 4))",
+      "total-neighbors": "def metric(xs):\n    a = xs\n    return sum((sum(item) % 2 != 0) for item in zip(a, a[1:], a[2:], a[3:]))",
+      "bits-sets": "def metric(xs):\n    a = xs\n    import itertools\n    import operator\n    import functools\n    return sum((functools.reduce(operator.xor, item, 0) % 2 == 0) for item in itertools.combinations(a, 3))",
+      "bits-orders": "def metric(xs):\n    a = xs\n    import itertools\n    import operator\n    import functools\n    return sum((functools.reduce(operator.xor, item, 0) % 2 == 0) for item in itertools.permutations(a, 3))",
+      "bits-neighbors": "def metric(xs):\n    a = xs\n    import operator\n    import functools\n    return sum((functools.reduce(operator.xor, item, 0) % 2 == 0) for item in zip(a, a[1:], a[2:]))",
+      "floor-forward": null,
+      "floor-reverse": null,
+      "accumulate-forward": null,
+      "accumulate-reverse": null,
+      "bottom-forward": null,
+      "bottom-reverse": null,
+      "peak-forward": null,
+      "peak-reverse": null
+    },
+    "refined": {
+      "labels-sets": "def metric(xs):\n    a = xs\n    import itertools\n    return sum((lambda row: all(v == row[0] for v in row))(item) for item in itertools.combinations(a, 2))",
+      "labels-orders": "def metric(xs):\n    a = xs\n    import itertools\n    return sum((lambda row: all(v == row[0] for v in row))(item) for item in itertools.permutations(a, 2))",
+      "labels-neighbors": "def metric(xs):\n    a = xs\n    return sum((lambda row: all(v == row[0] for v in row))(item) for item in zip(a, a[1:]))",
+      "diversity-sets": "def metric(xs):\n    a = xs\n    import itertools\n    return sum((lambda row: len(set(row)) == len(row))(item) for item in itertools.combinations(a, 3))",
+      "diversity-orders": "def metric(xs):\n    a = xs\n    import itertools\n    return sum((lambda row: len(set(row)) == len(row))(item) for item in itertools.permutations(a, 3))",
+      "diversity-neighbors": "def metric(xs):\n    a = xs\n    return sum((lambda row: len(set(row)) == len(row))(item) for item in zip(a, a[1:], a[2:]))",
+      "sign-sets": "def metric(xs):\n    a = xs\n    import math\n    import itertools\n    return sum((math.prod(item) > 0) for item in itertools.combinations(a, 2))",
+      "sign-orders": "def metric(xs):\n    a = xs\n    import math\n    import itertools\n    return sum((math.prod(item) > 0) for item in itertools.permutations(a, 2))",
+      "sign-neighbors": "def metric(xs):\n    a = xs\n    import math\n    return sum((math.prod(item) > 0) for item in zip(a, a[1:]))",
+      "average-sets": "def metric(xs):\n    a = xs\n    import statistics\n    import itertools\n    return sum((statistics.mean(item) < 0) for item in itertools.combinations(a, 3))",
+      "average-orders": "def metric(xs):\n    a = xs\n    import statistics\n    import itertools\n    return sum((statistics.mean(item) < 0) for item in itertools.permutations(a, 3))",
+      "average-neighbors": "def metric(xs):\n    a = xs\n    import statistics\n    return sum((statistics.mean(item) < 0) for item in zip(a, a[1:], a[2:]))",
+      "total-sets": "def metric(xs):\n    a = xs\n    import itertools\n    return sum((sum(item) % 2 != 0) for item in itertools.combinations(a, 4))",
+      "total-orders": "def metric(xs):\n    a = xs\n    import itertools\n    return sum((sum(item) % 2 != 0) for item in itertools.permutations(a, 4))",
+      "total-neighbors": "def metric(xs):\n    a = xs\n    return sum((sum(item) % 2 != 0) for item in zip(a, a[1:], a[2:], a[3:]))",
+      "bits-sets": "def metric(xs):\n    a = xs\n    import itertools\n    import operator\n    import functools\n    return sum((functools.reduce(operator.xor, item, 0) % 2 == 0) for item in itertools.combinations(a, 3))",
+      "bits-orders": "def metric(xs):\n    a = xs\n    import itertools\n    import operator\n    import functools\n    return sum((functools.reduce(operator.xor, item, 0) % 2 == 0) for item in itertools.permutations(a, 3))",
+      "bits-neighbors": "def metric(xs):\n    a = xs\n    import operator\n    import functools\n    return sum((functools.reduce(operator.xor, item, 0) % 2 == 0) for item in zip(a, a[1:], a[2:]))",
+      "floor-forward": "def metric(xs):\n    a = xs\n    import itertools\n    return [x for x in itertools.accumulate(list(itertools.accumulate(a, min)))]",
+      "floor-reverse": "def metric(xs):\n    a = xs\n    import itertools\n    return [x for x in itertools.accumulate(list(itertools.accumulate(a)), min)]",
+      "accumulate-forward": "def metric(xs):\n    a = xs\n    import itertools\n    import operator\n    return [x for x in itertools.accumulate(list(itertools.accumulate(a, operator.mul)))]",
+      "accumulate-reverse": "def metric(xs):\n    a = xs\n    import itertools\n    import operator\n    return [x for x in itertools.accumulate(list(itertools.accumulate(a)), operator.mul)]",
+      "bottom-forward": "def metric(xs):\n    a = xs\n    import itertools\n    import operator\n    return [x for x in itertools.accumulate(list(itertools.accumulate(a, min)), operator.mul)]",
+      "bottom-reverse": "def metric(xs):\n    a = xs\n    import itertools\n    import operator\n    return [x for x in itertools.accumulate(list(itertools.accumulate(a, operator.mul)), min)]",
+      "peak-forward": "def metric(xs):\n    a = xs\n    import itertools\n    import operator\n    return [x for x in itertools.accumulate(list(itertools.accumulate(a, max)), operator.mul)]",
+      "peak-reverse": "def metric(xs):\n    a = xs\n    import itertools\n    import operator\n    return [x for x in itertools.accumulate(list(itertools.accumulate(a, operator.mul)), max)]"
+    }
+  },
+  "numbers": [
+    [],
+    [
+      4
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      0,
+      1,
+      -2
+    ],
+    [
+      1,
+      -2,
+      4,
+      -1
+    ],
+    [
+      0,
+      2,
+      3,
+      3,
+      2
+    ],
+    [
+      0,
+      0,
+      -3,
+      4,
+      3,
+      3
+    ],
+    [
+      1,
+      1,
+      0,
+      -4,
+      4,
+      -2,
+      -4
+    ],
+    [],
+    [
+      2
+    ],
+    [
+      -3,
+      0
+    ],
+    [
+      -4,
+      3,
+      -3
+    ],
+    [
+      -4,
+      0,
+      2,
+      0
+    ],
+    [
+      -4,
+      -4,
+      0,
+      -3,
+      4
+    ],
+    [
+      -4,
+      -1,
+      3,
+      3,
+      3,
+      -4
+    ],
+    [
+      -2,
+      -2,
+      -1,
+      4,
+      0,
+      -2,
+      1
+    ],
+    [],
+    [
+      4
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      -2,
+      4,
+      1
+    ],
+    [
+      4,
+      -1,
+      -1,
+      0
+    ],
+    [
+      2,
+      0,
+      2,
+      -3,
+      1
+    ],
+    [
+      -2,
+      -2,
+      -1,
+      2,
+      -2,
+      4
+    ],
+    [
+      3,
+      -3,
+      0,
+      -4,
+      -1,
+      -3,
+      2
+    ]
+  ],
+  "labels": [
+    [],
+    [
+      "z"
+    ],
+    [
+      "z",
+      "z"
+    ],
+    [
+      "y",
+      "y",
+      "x"
+    ],
+    [
+      "y",
+      "x",
+      "z",
+      "x"
+    ],
+    [
+      "y",
+      "y",
+      "z",
+      "z",
+      "y"
+    ],
+    [
+      "y",
+      "y",
+      "s",
+      "z",
+      "z",
+      "z"
+    ],
+    [
+      "y",
+      "y",
+      "x",
+      "s",
+      "z",
+      "x",
+      "s"
+    ],
+    [],
+    [
+      "y"
+    ],
+    [
+      "s",
+      "x"
+    ],
+    [
+      "s",
+      "z",
+      "s"
+    ],
+    [
+      "s",
+      "y",
+      "z",
+      "x"
+    ],
+    [
+      "s",
+      "s",
+      "x",
+      "s",
+      "z"
+    ],
+    [
+      "s",
+      "x",
+      "z",
+      "z",
+      "z",
+      "s"
+    ],
+    [
+      "s",
+      "x",
+      "x",
+      "z",
+      "x",
+      "s",
+      "y"
+    ],
+    [],
+    [
+      "z"
+    ],
+    [
+      "x",
+      "y"
+    ],
+    [
+      "x",
+      "z",
+      "y"
+    ],
+    [
+      "z",
+      "x",
+      "x",
+      "x"
+    ],
+    [
+      "y",
+      "y",
+      "z",
+      "s",
+      "y"
+    ],
+    [
+      "x",
+      "x",
+      "x",
+      "z",
+      "x",
+      "z"
+    ],
+    [
+      "z",
+      "s",
+      "y",
+      "s",
+      "x",
+      "s",
+      "z"
+    ]
+  ]
+}

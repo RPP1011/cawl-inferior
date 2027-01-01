@@ -112,6 +112,15 @@ class InterpretationTests(unittest.TestCase):
         self.assertEqual(code['trace']['chosen']['steps'],table['trace'][1]['steps'])
         self.assertNotIn('synthesis_plans',Session().world.tables)
 
+    def test_session_grammar_supplies_both_operations(self):
+        q = request('Count pairs whose voto is zill.',[([3,-1,2,6],6)])
+        session = Session()
+        self.assertTrue(session.submit({'teach':[['voto','product'],['zill','negative']]})['accepted'])
+        trace = session.submit(q)['trace']
+        self.assertEqual(trace['rulelab']['taught'],['voto','zill'])
+        self.assertEqual(trace['chosen']['binding'],'permutations')
+        self.assertEqual(Session().submit(q)['source'],'clarify-code')
+
     def test_order_uses_the_same_observation_and_selection_path(self):
         instruction = 'Running maximum running sum.'
         xs = [3,-1,2]

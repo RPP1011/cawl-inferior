@@ -1,0 +1,257 @@
+{
+  "revisions": {
+    "before": "82f6945b10ab70fdea6bd6eed1d49bf9117ca413",
+    "atom": "9fccf6b3a7fecb10b378a02ed154f96d1815b3fe",
+    "layout": "61a04b7a8dc7892cc835912110aff28d50005133",
+    "refined": "6e23ccc8ce7095fa5d9db6e662297620f31580e2"
+  },
+  "image": "sha256:1c2d48de407bf4a3e092b22db0e407d29e43d27f5565a8e71c529ec344a4a539",
+  "human": {
+    "unique_pairs": 165,
+    "before": {
+      "count": 164,
+      "submitted": 124,
+      "base": 94,
+      "plus": 88,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "7317e4584f06b5f684c7a6f466f7aca6969cf1b07ec7ed7ed51576aa39b4b645",
+      "changed_predictions": [],
+      "changed_traces": [],
+      "plus_gains": [],
+      "plus_losses": []
+    },
+    "atom": {
+      "count": 164,
+      "submitted": 124,
+      "base": 94,
+      "plus": 88,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "7317e4584f06b5f684c7a6f466f7aca6969cf1b07ec7ed7ed51576aa39b4b645",
+      "changed_predictions": [],
+      "changed_traces": [
+        "HumanEval/11"
+      ],
+      "plus_gains": [],
+      "plus_losses": []
+    },
+    "layout": {
+      "count": 164,
+      "submitted": 123,
+      "base": 94,
+      "plus": 88,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "676d50eeda3a49123346cdcd02e980a4b3f5753a507d028f0fad6f4287a1c30b",
+      "changed_predictions": [
+        "HumanEval/147"
+      ],
+      "changed_traces": [
+        "HumanEval/11",
+        "HumanEval/147"
+      ],
+      "plus_gains": [],
+      "plus_losses": []
+    },
+    "refined": {
+      "count": 164,
+      "submitted": 123,
+      "base": 94,
+      "plus": 88,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "676d50eeda3a49123346cdcd02e980a4b3f5753a507d028f0fad6f4287a1c30b",
+      "changed_predictions": [
+        "HumanEval/147"
+      ],
+      "changed_traces": [
+        "HumanEval/11",
+        "HumanEval/147"
+      ],
+      "plus_gains": [],
+      "plus_losses": []
+    }
+  },
+  "mbpp": {
+    "unique_pairs": 381,
+    "before": {
+      "count": 378,
+      "submitted": 173,
+      "base": 120,
+      "plus": 94,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "c6d8bb32a15e10d7ddb5a273ec7dd3e1338ab1330ade36e0ce0708bd74b3427d",
+      "changed_predictions": [],
+      "changed_traces": [],
+      "plus_gains": [],
+      "plus_losses": []
+    },
+    "atom": {
+      "count": 378,
+      "submitted": 173,
+      "base": 120,
+      "plus": 94,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "c6d8bb32a15e10d7ddb5a273ec7dd3e1338ab1330ade36e0ce0708bd74b3427d",
+      "changed_predictions": [],
+      "changed_traces": [
+        "Mbpp/166",
+        "Mbpp/556",
+        "Mbpp/633"
+      ],
+      "plus_gains": [],
+      "plus_losses": []
+    },
+    "layout": {
+      "count": 378,
+      "submitted": 173,
+      "base": 122,
+      "plus": 95,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "461e4143b1c756894e9ddc0937d4be311b89ea75496db4b27f6ef396797d5c13",
+      "changed_predictions": [
+        "Mbpp/166",
+        "Mbpp/556",
+        "Mbpp/757"
+      ],
+      "changed_traces": [
+        "Mbpp/166",
+        "Mbpp/556",
+        "Mbpp/633",
+        "Mbpp/757",
+        "Mbpp/767"
+      ],
+      "plus_gains": [
+        "Mbpp/166"
+      ],
+      "plus_losses": []
+    },
+    "refined": {
+      "count": 378,
+      "submitted": 173,
+      "base": 122,
+      "plus": 95,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "461e4143b1c756894e9ddc0937d4be311b89ea75496db4b27f6ef396797d5c13",
+      "changed_predictions": [
+        "Mbpp/166",
+        "Mbpp/556",
+        "Mbpp/757"
+      ],
+      "changed_traces": [
+        "Mbpp/166",
+        "Mbpp/556",
+        "Mbpp/633",
+        "Mbpp/757",
+        "Mbpp/767"
+      ],
+      "plus_gains": [
+        "Mbpp/166"
+      ],
+      "plus_losses": []
+    }
+  },
+  "tables": {
+    "before": {
+      "total": 80,
+      "correct": 75,
+      "abstentions": 5,
+      "complete": 15,
+      "by_prompt": {
+        "Cube of the total": 5,
+        "Total of cubes": 5,
+        "Average of absolute values then square": 5,
+        "Magnitude of the average then cube": 5,
+        "Running product of absolute values": 5,
+        "Absolute values of running products": 5,
+        "Running minimum of cumulative sums": 5,
+        "Cumulative sums of running minima": 0,
+        "Total of the last two running sums": 5,
+        "Running sums of the last two values": 5,
+        "Is the maximum of squares greater than the square of the maximum?": 5,
+        "Is the absolute value of the total less than the total of absolute values?": 5,
+        "Average of the cubes of positive values": 5,
+        "Population variance of squares": 5,
+        "Square of the population standard deviation": 5,
+        "Running average of cubes": 5
+      }
+    },
+    "atom": {
+      "total": 80,
+      "correct": 75,
+      "abstentions": 5,
+      "complete": 15,
+      "by_prompt": {
+        "Cube of the total": 5,
+        "Total of cubes": 5,
+        "Average of absolute values then square": 5,
+        "Magnitude of the average then cube": 5,
+        "Running product of absolute values": 5,
+        "Absolute values of running products": 5,
+        "Running minimum of cumulative sums": 5,
+        "Cumulative sums of running minima": 0,
+        "Total of the last two running sums": 5,
+        "Running sums of the last two values": 5,
+        "Is the maximum of squares greater than the square of the maximum?": 5,
+        "Is the absolute value of the total less than the total of absolute values?": 5,
+        "Average of the cubes of positive values": 5,
+        "Population variance of squares": 5,
+        "Square of the population standard deviation": 5,
+        "Running average of cubes": 5
+      }
+    },
+    "layout": {
+      "total": 80,
+      "correct": 75,
+      "abstentions": 5,
+      "complete": 15,
+      "by_prompt": {
+        "Cube of the total": 5,
+        "Total of cubes": 5,
+        "Average of absolute values then square": 5,
+        "Magnitude of the average then cube": 5,
+        "Running product of absolute values": 5,
+        "Absolute values of running products": 5,
+        "Running minimum of cumulative sums": 5,
+        "Cumulative sums of running minima": 0,
+        "Total of the last two running sums": 5,
+        "Running sums of the last two values": 5,
+        "Is the maximum of squares greater than the square of the maximum?": 5,
+        "Is the absolute value of the total less than the total of absolute values?": 5,
+        "Average of the cubes of positive values": 5,
+        "Population variance of squares": 5,
+        "Square of the population standard deviation": 5,
+        "Running average of cubes": 5
+      }
+    },
+    "refined": {
+      "total": 80,
+      "correct": 75,
+      "abstentions": 5,
+      "complete": 15,
+      "by_prompt": {
+        "Cube of the total": 5,
+        "Total of cubes": 5,
+        "Average of absolute values then square": 5,
+        "Magnitude of the average then cube": 5,
+        "Running product of absolute values": 5,
+        "Absolute values of running products": 5,
+        "Running minimum of cumulative sums": 5,
+        "Cumulative sums of running minima": 0,
+        "Total of the last two running sums": 5,
+        "Running sums of the last two values": 5,
+        "Is the maximum of squares greater than the square of the maximum?": 5,
+        "Is the absolute value of the total less than the total of absolute values?": 5,
+        "Average of the cubes of positive values": 5,
+        "Population variance of squares": 5,
+        "Square of the population standard deviation": 5,
+        "Running average of cubes": 5
+      }
+    }
+  }
+}
