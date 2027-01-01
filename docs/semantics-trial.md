@@ -23,3 +23,14 @@ programs. Check unseen parameter bindings and downstream planning separately.
 
 Commit the learner and driver before running the reserved trial. Retain the
 first scores even if subsequent changes are needed.
+
+## Follow-up protocol
+
+After the operator trial, take task 12 in each of the same six domains for
+an end-to-end check. Learn **every** grounded action independently via the
+same black-box method. Feed only the learned rules, initial facts and goal
+to Cawl. Test the same problem with the supplied operator declarations as a
+control. Use the existing 4,000-state limit for each search. Compare complete
+operator behavior and replay each returned plan in Pyperplan. Keep failures.
+This measures planning after active system identification on these tasks,
+not transfer of an operator learned in one domain to another.
