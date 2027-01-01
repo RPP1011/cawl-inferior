@@ -935,11 +935,16 @@ return sign + (s or '0')""", convert, 7, True)
             self.offer('join|separat|delimiter', 'b.join(a)', lambda a,b:b.join(a))
 
 
-def synth(text: str) -> str | None:
+def synth(text: str, *, planner=None) -> str | None:
     """Return a complete Python function, or None when the grammar has no answer."""
     try:
         parsed = parse_prompt(text)
-        return Search(parsed).generate() if parsed else None
+        if parsed:
+            search = Search(parsed)
+            result = search.generate()
+            if result is None and planner is not None and search.cases:
+                return planner(search)
+            return result
     except (ArithmeticError, ValueError, KeyError, TypeError, SyntaxError, IndexError, RecursionError):
         return None
 

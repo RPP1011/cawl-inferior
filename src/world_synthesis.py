@@ -1,0 +1,108 @@
+"""Plan transformations on example values when the short Python grammar abstains.
+
+Every operation has a fixed evaluator over inert data. A world query selects a
+unique best plan that matched *all* observations before Python is rendered.
+"""
+from dataclasses import dataclass
+from itertools import islice
+
+from compositional_code import equal
+from world_data import Table
+
+STRIDES = ("two|second", "three|third", "four|fourth", "five|fifth",
+           "six|sixth", "seven|seventh", "eight|eighth")
+
+
+@dataclass(frozen=True)
+class Proposal:
+    steps: tuple
+    body: str
+    evaluate: object
+    support: float
+
+
+def reorder(search):
+    """Infer a strided projection, permutation and scatter back to original positions."""
+    if search.n != 1 or not search.supports(0, list) or not search.score('sort|order|revers'):
+        return
+    if not all(type(y) is list and len(x)==len(y) for (x,),y in search.cases):
+        return
+    if all(equal(x,y) for (x,),y in search.cases):
+        return
+    for stride,words in enumerate(STRIDES,2):
+        period = search.score(rf'\b(?:{stride}|{words})\b')
+        for offset in range(stride):
+            parity = search.score('odd' if offset else 'even') if stride==2 else 0
+            position = f'{offset}::{stride}'
+            for method, cue, permute in (
+                    ('sorted', 'sort|ascending|increasing', sorted),
+                    ('descending', 'descending|decreasing', lambda xs: sorted(xs, reverse=True)),
+                    ('reversed', 'revers', lambda xs: xs[::-1])):
+                support = search.score(cue)
+                if not support:
+                    continue
+                def scatter(a, start=offset, step=stride, op=permute):
+                    out = a.copy()
+                    out[start::step] = op(a[start::step])
+                    return out
+                expr = (f'sorted(a[{position}], reverse=True)' if method=='descending'
+                        else f'{method}(a[{position}])')
+                body = f'out = a.copy()\nout[{position}] = {expr}\nreturn out'
+                yield Proposal((f'slice {position}',method,'scatter'),body,scatter,support+period+parity)
+
+
+def proposals(search):
+    yield from reorder(search)
+
+
+class Planner:
+    def __init__(self,world):
+        self.world = world
+        self.trace = None
+
+    def __call__(self,search):
+        if sum(len(repr(item)) for item in search.cases) > 10000:
+            return None
+        candidates = {}
+        for index,plan in enumerate(islice(proposals(search),129)):
+            if index==128:
+                return None
+            candidates[plan.body] = plan
+        if not candidates:
+            return None
+        examples = [dict(case=i, inputs=repr(args)[:256], expected=repr(target)[:256])
+                    for i,(args,target) in enumerate(search.cases)]
+        rows = []
+        for i,plan in enumerate(candidates.values()):
+            checks = []
+            for args,expected in search.cases:
+                try:
+                    match = equal(plan.evaluate(*args), expected)
+                except (ArithmeticError,ValueError,IndexError,TypeError):
+                    match = False
+                checks.append("1" if match else "0")
+            rows.append(dict(candidate=i, steps=" / ".join(plan.steps), matched=checks.count("1"),
+                             checks="".join(checks), support=round(plan.support,4)))
+        tables = {name:Table.observe(name,records,"python/synthesis")
+                  for name,records in (("synthesis_examples",examples), ("synthesis_plans",rows))}
+        world = self.world.stage(tables=tables)
+        count = world.compute({"op":"count","from":"synthesis_examples"})["answer"]
+        eligible = [["matched","=",count]]
+        def query(op,field,where):
+            return world.compute({"from":"synthesis_plans","op":op,"field":field,"where":where})
+        best = query("max","support",eligible)["answer"]
+        if best is not None:
+            eligible.append(["support","=",best])
+        selection = query("select","candidate",eligible)
+        matches = selection["answer"]
+        trace = dict(revision=world.revision, function=search.name, examples=count,
+                     considered=len(rows), exact=sum(r["matched"]==count for r in rows),
+                     finalists=matches, selection=selection["graph"])
+        source = None
+        if len(matches)==1:
+            index = matches[0]
+            plan = list(candidates.values())[index]
+            source = search.render(plan.body)
+            trace["chosen"] = rows[index]
+        self.world, self.trace = world, trace
+        return source

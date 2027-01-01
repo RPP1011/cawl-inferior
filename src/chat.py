@@ -58,25 +58,27 @@ def plain_answer(t):
 class Chat:
     def __init__(self):
         self.learner=teach.Learner();self.history=[];self.travel=Travel();self.memo=Notebook();self.py={};self.trace=[]
-    def answer(self,text):
+    def answer(self,text,*,planner=None):
         t=text.strip()
         if not t:return '请发一句话。','empty'
         if len(t)>10000:return '请把要处理的内容分成每段一万字以内发送。','size'
         self.trace=[]
-        raw,src=self.select(t)
+        raw,src=self.select(t,planner=planner)
         if src not in ('code','logic','choice','numbers','arithmetic','data','recall','induction','understanding'):
             raw=render(t,raw)
         self.history.append((t,raw))
         if not src.startswith('PyBot'):
             self.py.setdefault('turns',[]).append({'user':t,'bot':raw,'module':'external'})
         return raw,src
-    def select(self,t):
+    def select(self,t,*,planner=None):
         if ('->' in t or '→' in t or '=>' in t) and not re.search(r'(?m)^\s*def\s+\w+\s*\(',t):
             if (response:=self.learner.turn(t)) is not None:
                 self.trace.append(('program',self.learner.programs[:1]))
                 return response,'induction'
         if re.search(r'(?m)^\s*def\s+\w+\s*\(',t):
-            if ans:=python_synth.synth(t):return ans,'code'
+            if ans:=python_synth.synth(t,planner=planner):return ans,'code'
+            if planner is not None and planner.trace:
+                return 'I could not identify a unique plan that fits the examples. Can you give another input and expected output?', 'clarify-code'
             if ans:=workbench.solve(t,self.history):return ans,'data'
             return 'I could not verify an implementation against the examples. Could you give one more input and its expected output?','clarify-code'
         force=t.startswith('/读 ') or t.startswith('/understand ')

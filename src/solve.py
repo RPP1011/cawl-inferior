@@ -15,6 +15,7 @@ import spatial
 import shared_world
 import file_workflow
 import world_data
+from world_synthesis import Planner
 
 
 class Session:
@@ -188,7 +189,11 @@ class Session:
         if 'text' in d:
             if response := self.world.dialogue(d["text"]):
                 return response
-            answer,source=self.chat.answer(d['text'])
+            planner = Planner(self.world)
+            answer,source=self.chat.answer(d['text'],planner=planner)
+            if planner.trace:
+                self.world = planner.world
+                return dict(answer=answer, source=source, trace=planner.trace)
             return dict(answer=answer,source=source)
         if 'examples' in d:
             ex=d['examples'];rows=d['rows']
