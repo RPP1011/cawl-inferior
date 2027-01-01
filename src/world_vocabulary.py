@@ -98,12 +98,18 @@ def inspect(world,text,params=(),*,readings=(),flow=None,matched=False,path=()):
                 truncated=len(words)>160 or any(len(w)>96 for w in rows),rows=list(rows.values()))
 
 
-def request(world,text):
+def request(world,text,*,by_phrase=False):
     from world_data import Table
+    from world_phrases import report as phrase_report
     if not isinstance(text,str) or not text.strip() or len(text)>3000:
         raise ValueError('Provide a nonempty instruction of at most 3000 characters.')
     report = inspect(world,text)
-    table = Table.observe('word_coverage',report.pop('rows'),'program vocabulary')
-    state = world.stage(tables={'word_coverage':table})
-    return state,dict(source='program vocabulary',answer=report['unknown'],
-                      revision=state.revision,collection='word_coverage',**report)
+    report.update(phrase_report(world,text))
+    tables = {name:Table.observe(name,records,'program vocabulary')
+              for name,records in (('word_coverage',report.pop('rows')),
+                                   ('phrase_coverage',report['phrases']))}
+    state = world.stage(tables=tables)
+    return state,dict(source='program vocabulary',
+                      answer=report['unresolved_phrases'] if by_phrase else report['unknown'],
+                      revision=state.revision,collection='phrase_coverage' if by_phrase else 'word_coverage',
+                      **report)

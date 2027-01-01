@@ -212,7 +212,7 @@ class Planner:
         tables.update(synthesis_hypotheses=None,synthesis_disagreements=None,
                       synthesis_obligations=None,synthesis_states=None,
                       synthesis_rounds=None,synthesis_votes=None,
-                      synthesis_intent=None,synthesis_readings=None,synthesis_words=None,
+                      synthesis_intent=None,synthesis_readings=None,synthesis_words=None,synthesis_phrases=None,
                       synthesis_derivation=None,synthesis_construction=Table.observe(
                           'synthesis_construction',[search.construction.summary()],'python/synthesis'))
         world = self.world.stage(tables=tables)

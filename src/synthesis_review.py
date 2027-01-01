@@ -164,10 +164,14 @@ class Review:
 
     def coverage(self,planner,search,path=()):
         from world_vocabulary import inspect
+        from world_phrases import report as phrase_report
         readings = self.encoding.get('readings',[])
-        report = inspect(planner.world,search.text.removeprefix(search.name_words+' '),search.params,
-                         readings=readings,flow=self.flow,matched=bool(self.checks and '0' not in self.checks),
-                         path=path)
+        text = search.text.removeprefix(search.name_words+' ')
+        matched = bool(self.checks and '0' not in self.checks)
+        report = inspect(planner.world,text,search.params,readings=readings,flow=self.flow,
+                         matched=matched,path=path)
+        report.update(phrase_report(planner.world,text,search.params,flow=self.flow,
+                                    matched=matched,attempted='readings' in self.encoding))
         coverage = report.pop('rows')
         intent = {k:v for k,v in self.encoding.items() if k!='readings'}
         self.encoding.update(report)
@@ -189,6 +193,7 @@ class Review:
             intent,readings,coverage = self.coverage(planner,search)
             planner.world = planner.world.stage(tables={
                 'synthesis_intent':Table.observe('synthesis_intent',[intent],'python/review'),
+                'synthesis_phrases':Table.observe('synthesis_phrases',self.encoding['phrases'],'python/review'),
                 'synthesis_words':Table.observe('synthesis_words',coverage,'python/review'),
                 'synthesis_readings':Table.observe('synthesis_readings',readings,'python/review')})
             planner.trace.update(encoding=self.encoding,revision=planner.world.revision)
@@ -227,7 +232,7 @@ class Review:
         intent,readings,coverage = self.coverage(planner,search,path)
         records = dict(synthesis_hypotheses=rows,synthesis_disagreements=disagreements,
                        synthesis_intent=[intent],synthesis_readings=readings,
-                       synthesis_words=coverage,
+                       synthesis_words=coverage,synthesis_phrases=self.encoding['phrases'],
                        synthesis_obligations=self.flow.obligations() if self.flow else [],
                        synthesis_construction=[search.construction.summary()],
                        synthesis_derivation=path,
