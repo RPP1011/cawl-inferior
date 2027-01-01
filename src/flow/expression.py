@@ -325,6 +325,8 @@ class Expr:
             return self.primitive.python([c.python(names) for c in self.children])
         if op=='if':
             condition,yes,no = (c.python(names) for c in self.children)
+            if self.children[0].op in COMPARISONS:
+                condition = condition[1:-1]
             return f'({yes} if {condition} else {no})'
         if op=='argument':
             return names[self.value]

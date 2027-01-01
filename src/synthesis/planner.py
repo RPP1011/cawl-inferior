@@ -18,8 +18,11 @@ STRIDES = ("two|second", "three|third", "four|fourth", "five|fifth",
 
 
 def compositions(search):
-    for label, term in decompose(search):
-        yield Proposal((label, term.code), 'return '+term.code, term.run, term.support)
+    from flow.expression import Flow
+    from rulelab.composition import signature
+    inputs = signature(search.values)
+    for label,term in decompose(search):
+        yield Proposal.typed(Flow(term.root,inputs,(label,term.code)),term.support)
     yield from pair_plans(search)
 
 

@@ -181,9 +181,11 @@ def propose(s):
     if s.n>2:
         return
     predicates,transforms,nums,series = features(s)
-    inputs = signature(s.values) or ((seq() if series else TEXT,)+
-                                     (NUMBER if s.supports(1,int,float) else UNKNOWN,)*(s.n-1)
-                                     if s.n>1 else (seq() if series else TEXT,))
+    inputs = signature(s.values)
+    if not inputs:
+        inputs = (seq() if series else TEXT,)
+        if s.n>1:
+            inputs += (NUMBER if s.supports(1,int,float) else UNKNOWN,)
     args = arguments(inputs)
     source = args[0]
     if source.type.kind not in ('text','record','sequence'):

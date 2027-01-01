@@ -7,11 +7,13 @@ assembled program can be selected, by the shared world's full-example check.
 from dataclasses import dataclass
 from itertools import combinations, product
 import math
-import operator
 import re
 
 from compositional_code import equal, prime
 from synthesis.views import filters
+from flow.expression import Expr, Flow
+from relations.algebra import FLAG, NUMBER, TEXT
+from rulelab.composition import apply, arguments, item, pipeline, primitive, signature
 
 
 @dataclass(frozen=True)
@@ -20,7 +22,7 @@ class Proposal:
     body: str
     evaluate: object
     support: float
-    program: object = None
+    program: Flow | None = None
 
     @classmethod
     def typed(cls,flow,support):
@@ -29,13 +31,19 @@ class Proposal:
 
 @dataclass(frozen=True)
 class Term:
-    code: str
-    run: object
+    root: Expr
     support: float = 0
 
-    def map(self, template, fn, credit):
-        return Term(template.replace('@', self.code), lambda *xs: fn(self.run(*xs)),
-                    self.support + credit)
+    @property
+    def code(self):
+        return self.root.python('abcd')
+
+    def run(self,*xs):
+        return self.root.evaluate(xs)
+
+
+def operands(s):
+    return arguments(signature(s.values))
 
 
 def fits(term, cases):
@@ -45,40 +53,32 @@ def fits(term, cases):
         return False
 
 
-def partition(predicate, yes, no):
-    def apply(*xs):
-        return (yes if predicate.run(*xs) else no).run(*xs)
-    return Term(f'({yes.code} if {predicate.code} else {no.code})', apply,
-                predicate.support + (yes.support + no.support) / 2)
-
-
 def guards(s):
+    args = operands(s)
+    a = args[0]
     if s.supports(0, int) and s.score(r'\bprime|primality'):
-        yield Term('a >= 2 and all(a % k for k in range(2, math.isqrt(a)+1))',
-                   lambda a, *_: prime(a), 1)
+        yield Term(primitive('prime',(a,),'@0 >= 2 and all(@0 % k for k in range(2, math.isqrt(@0)+1))',
+                             prime,FLAG),1)
     if s.n >= 2 and s.supports(0, int, float) and s.supports(1, int, float):
         if s.score('greater|exceed|less|larger|smaller|[<>]'):
-            yield Term('a > b', lambda a, b, *_: a > b, s.score('greater|exceed|larger|>'))
-            yield Term('a < b', lambda a, b, *_: a < b, s.score('less|smaller|<'))
+            yield Term(Expr('>',args[:2]), s.score('greater|exceed|larger|>'))
+            yield Term(Expr('<',args[:2]), s.score('less|smaller|<'))
     if s.score('even|odd|parity'):
         values = []
         if s.supports(0, int):
-            values.append(Term('a', lambda a, *_: a))
+            values.append(Term(a))
         if s.n == 1 and s.supports(0, list, tuple):
-            values.append(Term('len(a)', len, s.score('length|size')))
+            values.append(Term(apply(a,'size'), s.score('length|size')))
             if all(type(x) is int for (a,) in s.values for x in a):
-                values.append(Term('sum(a)', sum, s.score('sum|total')))
-                for code, fn, cue in (
-                        ('a[0]', lambda a: a[0], 'first|start'),
-                        ('a[-1]', lambda a: a[-1], 'last|end'),
-                        ('a[0]+a[-1]', lambda a: a[0]+a[-1], 'first.*last|last.*first')):
-                    credit = s.score(cue)
-                    if '+' in code:
-                        credit += s.score('sum|total')
-                    values.append(Term(f'({code} if a else 0)', lambda a, f=fn: f(a) if a else 0,
-                                       credit))
+                values.append(Term(apply(a,'sum'), s.score('sum|total')))
+                for code,fn,cue in (('@0[0]',lambda a:a[0],'first|start'),
+                                    ('@0[-1]',lambda a:a[-1],'last|end'),
+                                    ('@0[0]+@0[-1]',lambda a:a[0]+a[-1],'first.*last|last.*first')):
+                    credit = s.score(cue)+(s.score('sum|total') if '+' in code else 0)
+                    x = primitive('endpoints',(a,),f'({code} if @0 else 0)',lambda a,f=fn:f(a) if a else 0,NUMBER)
+                    values.append(Term(x,credit))
         for v in values:
-            yield v.map('(@) % 2 == 0', lambda n: n % 2 == 0, 1)
+            yield Term(apply(v.root,'even'),v.support+1)
     if s.n == 1 and s.supports(0, str):
         for name, fn, cue in (
                 ('isalpha', str.isalpha, 'letter|alpha'),
@@ -87,21 +87,23 @@ def guards(s):
                 ('islower', str.islower, 'lower')):
             if s.score(cue):
                 credit = s.score(rf'\b(?:any|no|has|contains?)\s+(?:{cue})')
-                yield Term(f'any(x.{name}() for x in a)', lambda a, f=fn: any(map(f, a)), 1 + credit)
+                test = primitive(name,(item(a),),f'@0.{name}()',fn,FLAG)
+                yield Term(pipeline(a,predicate=test,finish='any'),1+credit)
 
 
 def leaves(s):
-    for i, name in enumerate('abcd'[:s.n]):
-        yield Term(name, lambda *xs, j=i: xs[j])
+    args = operands(s)
+    a = args[0]
+    yield from map(Term,args)
     if s.n == 1 and s.supports(0, str, list, tuple):
-        yield Term('a[::-1]', lambda a: a[::-1], s.score('revers|backward'))
+        yield Term(apply(a,'reverse'), s.score('revers|backward'))
         if s.supports(0, str):
             for name in ('upper', 'lower', 'swapcase', 'strip', 'title'):
                 cue = 'swap|invert|toggle|reverse (?:its |the )?case' if name=='swapcase' else name
-                yield Term(f'a.{name}()', getattr(str, name), s.score(cue))
+                yield Term(primitive(name,(a,),f'@0.{name}()',getattr(str,name),TEXT),s.score(cue))
         if s.score('sort|order'):
-            yield Term('sorted(a)', sorted, 1)
-            yield Term('sorted(a, reverse=True)', lambda a: sorted(a, reverse=True), 1)
+            yield Term(apply(a,'ascending'),1)
+            yield Term(apply(a,'descending'),1)
     if all(s.supports(i, int, float) for i in range(s.n)):
         yield from arithmetic(s)
     if s.n == 1 and s.supports(0, list, tuple) and all(
@@ -111,30 +113,26 @@ def leaves(s):
 
 def arithmetic(s):
     """Expressions of up to two binary operations, using each argument at most once."""
-    operands = [Term(name, lambda *xs, j=i: xs[j]) for i, name in enumerate('abcd'[:s.n])]
-    for u, v in combinations(operands, 2):
-        parts = [Term(f'{op.__name__}({u.code}, {v.code})',
-                      lambda *xs, f=op, l=u, r=v: f(l.run(*xs), r.run(*xs)))
-                 for op in (min, max)]
-        yield from parts
-        for x, y in [(u, v), (v, u)]:
-            yield Term(f'({x.code} - {y.code})', lambda *xs, l=x, r=y: l.run(*xs)-r.run(*xs))
-        yield Term(f'({u.code} + {v.code})', lambda *xs, l=u, r=v: l.run(*xs)+r.run(*xs))
-        for t in operands:
-            if t in (u, v):
-                continue
-            for p in parts:
-                for sign, op in [('+', operator.add), ('-', operator.sub)]:
-                    yield Term(f'({t.code} {sign} {p.code})',
-                               lambda *xs, f=op, l=t, r=p: f(l.run(*xs), r.run(*xs)))
-        # Clamp a difference at zero.
-        for x, y in [(u, v), (v, u)]:
-            yield Term(f'max(0, {x.code} - {y.code})',
-                       lambda *xs, l=x, r=y: max(0, l.run(*xs)-r.run(*xs)))
+    args = operands(s)
+    for u,v in combinations(args,2):
+        pair = Expr('record',(u,v))
+        parts = [apply(pair,op) for op in ('low','high')]
+        yield from map(Term,parts)
+        for x,y in ((u,v),(v,u)):
+            yield Term(Expr('-',(x,y)))
+        yield Term(Expr('+',(u,v)))
+        for t in args:
+            if t not in (u,v):
+                for p in parts:
+                    for sign in ('+','-'):
+                        yield Term(Expr(sign,(t,p)))
+        for x,y in ((u,v),(v,u)):
+            pair = Expr('record',(Expr('literal',value=0),Expr('-',(x,y))))
+            yield Term(apply(pair,'high'))
 
 
 def reductions(s):
-    for name, test, pred, credit in filters(s):
+    for name, _, _, credit in filters(s):
         if name not in ('positive', 'negative', 'even', 'odd'):
             continue
         for cue, fn in (('smallest|minimum|least|lowest', min),
@@ -145,10 +143,11 @@ def reductions(s):
             for default in (None, -1, 0):
                 if default is not None and str(default) not in s.text:
                     continue
-                expr = f'{fn.__name__}((x for x in a if {test}), default={default!r})'
-                def select(a, op=fn, f=pred, d=default):
-                    return op((x for x in a if f(x)), default=d)
-                yield Term(expr, select, credit + binding + s.score(cue))
+                src, = operands(s)
+                xs = apply(src,name,'keep')
+                pick = primitive(fn.__name__,(xs,),f'{fn.__name__}(@0, default={default!r})',
+                                 lambda a,f=fn,d=default:f(a,default=d))
+                yield Term(pick,credit+binding+s.score(cue))
 
 
 def products(s, terms):
@@ -170,10 +169,8 @@ def products(s, terms):
     if math.prod(map(len, columns)) > 32:
         return
     for parts in product(*columns):
-        left, right = ('(', ')') if form is tuple else ('[', ']')
-        code = left + ', '.join(t.code for t in parts) + right
-        yield Term(code, lambda *xs, ts=parts: form(t.run(*xs) for t in ts),
-                   sum(t.support for t in parts))
+        root = Expr('record' if form is tuple else 'stack',tuple(t.root for t in parts))
+        yield Term(root,sum(t.support for t in parts))
 
 
 def branches(s, terms):
@@ -195,7 +192,8 @@ def branches(s, terms):
                           and fits(t, cases)])
         for yes, no in product(*sides):
             if yes.code != no.code:
-                yield partition(g, yes, no)
+                yield Term(Expr('if',(g.root,yes.root,no.root)),
+                           g.support+(yes.support+no.support)/2)
 
 
 def decompose(s):
@@ -208,7 +206,7 @@ def decompose(s):
     # A sentinel is a branch result only when explicitly requested.
     for value in (None, -1, 0):
         if s.score(rf'\b(?:return|output|yield)s?\s+{str(value).lower()}\b'):
-            terms.append(Term(repr(value), lambda *xs, v=value: v, 1))
+            terms.append(Term(primitive('sentinel',(),repr(value),lambda v=value:v),1))
     for label, group in [('coordinate', products(s, terms)), ('partition', branches(s, terms))]:
         for t in group:
             if all(re.search(rf'\b{name}\b', t.code) for name in 'abcd'[:s.n]):
@@ -243,12 +241,12 @@ def conversions(s):
         if s.supports(0, str):
             if not s.score('number|integer|round|float|decimal'):
                 return
-            source = Term('float(a)', float)
+            source = Term(primitive('float',operands(s),'float(@0)',float,NUMBER))
         else:
-            source = Term('a', lambda a: a)
+            source = Term(operands(s)[0])
     elif (s.n == 2 and all(s.supports(i, int, float) for i in (0, 1))
           and s.score('mean|average|midpoint|middle')):
-        source = Term('((a + b) / 2)', lambda a, b: (a+b)/2, 1)
+        source = Term(Expr('/',(Expr('+',operands(s)),Expr('literal',value=2))),1)
         yield source
     else:
         return
@@ -260,36 +258,38 @@ def conversions(s):
             ('away from zero|half up', 'int(math.copysign(math.floor(abs(@) + 0.5), @))',
              lambda x: int(math.copysign(math.floor(abs(x) + 0.5), x)))):
         if s.score(cue) and not (s.n == 1 and s.supports(0, int)):
-            value = source.map(code, fn, s.score(cue))
+            value = Term(primitive('rounding',(source.root,),code.replace('@','@0'),fn,NUMBER),source.support+s.score(cue))
             yield value
             numbers.append(value)
     if any(type(y) is str for y in s.target):
         for number in numbers:
             for code, fn, credit in formatters(s):
-                yield number.map(code, fn, credit)
+                yield Term(primitive('format',(number.root,),code.replace('@','@0'),fn,TEXT),number.support+credit)
 
 
 def powers(s):
     if not all(s.supports(i, int) for i in range(s.n)):
         return
+    def power(pattern,fn,score,output=FLAG):
+        return Term(primitive('power',operands(s),pattern,fn,output),score)
     if all(type(y) is bool for y in s.target):
         if s.n == 2 and s.score('power|exponent'):
-            for target, base in [('a','b'), ('b','a')]:
-                def holds(a, b, reverse=target=='b'):
+            for target, base in [('@0','@1'), ('@1','@0')]:
+                def holds(a, b, reverse=target=='@1'):
                     n, m = (b, a) if reverse else (a, b)
                     return any(m**k == n for k in range(abs(n).bit_length()+2))
-                yield Term(f'any({base}**k == {target} for k in range(abs({target}).bit_length()+2))',
+                yield power(f'any({base}**k == {target} for k in range(abs({target}).bit_length()+2))',
                            holds, 1)
         if s.n == 1:
             for degree, cue in enumerate(('squar', 'cub', 'fourth', 'fifth', 'sixth'), 2):
                 if s.score(cue):
                     def perfect(x, k=degree):
                         return (k % 2 or x >= 0) and round(abs(x)**(1/k))**k == abs(x)
-                    prefix = '' if degree % 2 else 'a >= 0 and '
-                    yield Term(prefix+f'round(abs(a)**(1/{degree}))**{degree} == abs(a)',
+                    prefix = '' if degree % 2 else '@0 >= 0 and '
+                    yield power(prefix+f'round(abs(@0)**(1/{degree}))**{degree} == abs(@0)',
                                perfect, s.score(cue))
     if s.n == 2 and s.score(r'\bmod(?:ulo|ulus)?\b|remainder|%'):
         bases = re.findall(r'\b([0-9]{1,3})\s*(?:\^|\*\*|to the power)', s.text)
         for base in sorted(set(map(int, bases)))[:4]:
-            yield Term(f'pow({base}, a, b)', lambda a,b,x=base: pow(x,a,b), 1)
-            yield Term(f'pow({base}, b, a)', lambda a,b,x=base: pow(x,b,a), 1)
+            yield power(f'pow({base}, @0, @1)', lambda a,b,x=base: pow(x,a,b),1,NUMBER)
+            yield power(f'pow({base}, @1, @0)', lambda a,b,x=base: pow(x,b,a),1,NUMBER)
