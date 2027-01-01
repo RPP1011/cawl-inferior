@@ -1,0 +1,60 @@
+{
+  "transform": [
+    {
+      "items": [[4,1,8,2,1], [9,4,3,6], [5,2,5,8,4,6]],
+      "lessons": [
+        [[5,4,6], ["length", "size", "how many entries", "count items", "number of elements"]],
+        [[16,22,30], ["sum", "combined sum", "sum of the row", "row total", "add the values"]],
+        [[1,3,2], ["minimum", "smallest", "least", "low value"]],
+        [[8,9,8], ["maximum", "largest", "greatest", "high value"]],
+        [[4,4,5], ["count unique items", "distinct entries", "number of different values", "unique count"]],
+        [[4,9,5], ["first", "leading field", "first column", "initial component", "index zero"]],
+        [[1,4,2], ["second", "second column", "second component", "index one"]],
+        [[8,3,5], ["third", "third column", "third field", "index two"]],
+        [[2,6,8], ["fourth", "fourth position", "fourth field", "index three"]],
+        [[1,6,6], ["last", "final column", "last component", "trailing field"]]
+      ]
+    },
+    {
+      "items": [[2,5,9,3,1], [6,8,5,0,2], [8,4,3,6,2]],
+      "lessons": [
+        [[1,0,2], ["minimum", "smallest item", "lowest value", "least"]],
+        [[5,8,4], ["second", "second item", "second coordinate", "second field"]]
+      ]
+    },
+    {
+      "items": ["Baobab","OAK","PeAr"],
+      "lessons": [
+        [[6,3,4], ["length", "lengths", "longest", "shortest", "character count", "size"]],
+        [["baobab","oak","pear"], ["lower case", "lowercase", "case insensitive", "ignoring case"]],
+        [["BAOBAB","OAK","PEAR"], ["upper case", "uppercase", "in capitals"]],
+        [["baboaB","KAO","rAeP"], ["reverse", "backwards", "reversed"]],
+        [["B","O","P"], ["first character", "first letter", "initial"]],
+        [["b","K","r"], ["last letter", "last character", "ending"]]
+      ]
+    },
+    {
+      "items": [-3,7,0,-8],
+      "lessons": [
+        [[3,7,0,8], ["absolute", "absolute value", "magnitude", "distance from zero", "unsigned"]],
+        [[9,49,0,64], ["squared", "square", "squares", "second power"]]
+      ]
+    }
+  ],
+  "finish": [
+    {
+      "items": ["lime","peach","berry","pear"],
+      "keys": [14,3,8,4],
+      "lessons": [
+        [["peach","pear","berry","lime"], ["sort", "sort by", "sorted", "ascending", "increasing", "order by", "order", "ordered", "lowest first", "rank by"]],
+        [["lime","berry","pear","peach"], ["descending", "decreasing", "largest first", "highest first", "reverse order", "sort descending"]],
+        ["lime", ["pick largest", "greatest", "select the maximum", "record with maximum", "highest", "longest", "biggest", "max", "most"]],
+        ["peach", ["pick smallest", "least", "select the minimum", "record with minimum", "lowest", "shortest", "min", "fewest"]],
+        [[14,3,8,4], ["map", "extract", "each", "list of", "for every", "collect", "convert", "all corresponding"]],
+        [29, ["total", "sum", "sum of", "add together", "combined", "add up"]],
+        [14, ["highest value", "maximum", "largest value", "max", "greatest value"]],
+        [3, ["lowest value", "minimum", "smallest value", "min", "least value"]]
+      ]
+    }
+  ]
+}
