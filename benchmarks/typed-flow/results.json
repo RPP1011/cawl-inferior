@@ -1,0 +1,204 @@
+{
+  "revisions": {
+    "before": "8a687fde048a884e32677cd7253d051086259d82",
+    "typed": "0ceefd217a443fb7fadf74d70b63ab1d8742177f",
+    "checked": "5f60d93ac2892e5b120e8f62043b392f0f3e519c"
+  },
+  "image": "sha256:1c2d48de407bf4a3e092b22db0e407d29e43d27f5565a8e71c529ec344a4a539",
+  "human": {
+    "unique_pairs": 164,
+    "before": {
+      "count": 164,
+      "submitted": 124,
+      "base": 94,
+      "plus": 88,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "7317e4584f06b5f684c7a6f466f7aca6969cf1b07ec7ed7ed51576aa39b4b645",
+      "changed_predictions": [],
+      "changed_traces": [],
+      "plus_gains": [],
+      "plus_losses": []
+    },
+    "typed": {
+      "count": 164,
+      "submitted": 124,
+      "base": 94,
+      "plus": 88,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "7317e4584f06b5f684c7a6f466f7aca6969cf1b07ec7ed7ed51576aa39b4b645",
+      "changed_predictions": [],
+      "changed_traces": [
+        "HumanEval/3",
+        "HumanEval/4",
+        "HumanEval/9",
+        "HumanEval/30",
+        "HumanEval/72",
+        "HumanEval/122",
+        "HumanEval/151"
+      ],
+      "plus_gains": [],
+      "plus_losses": []
+    },
+    "checked": {
+      "count": 164,
+      "submitted": 124,
+      "base": 94,
+      "plus": 88,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "7317e4584f06b5f684c7a6f466f7aca6969cf1b07ec7ed7ed51576aa39b4b645",
+      "changed_predictions": [],
+      "changed_traces": [
+        "HumanEval/3",
+        "HumanEval/4",
+        "HumanEval/9",
+        "HumanEval/30",
+        "HumanEval/72",
+        "HumanEval/122",
+        "HumanEval/151"
+      ],
+      "plus_gains": [],
+      "plus_losses": []
+    }
+  },
+  "mbpp": {
+    "unique_pairs": 378,
+    "before": {
+      "count": 378,
+      "submitted": 173,
+      "base": 120,
+      "plus": 94,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "c6d8bb32a15e10d7ddb5a273ec7dd3e1338ab1330ade36e0ce0708bd74b3427d",
+      "changed_predictions": [],
+      "changed_traces": [],
+      "plus_gains": [],
+      "plus_losses": []
+    },
+    "typed": {
+      "count": 378,
+      "submitted": 173,
+      "base": 120,
+      "plus": 94,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "c6d8bb32a15e10d7ddb5a273ec7dd3e1338ab1330ade36e0ce0708bd74b3427d",
+      "changed_predictions": [],
+      "changed_traces": [
+        "Mbpp/8",
+        "Mbpp/66",
+        "Mbpp/133",
+        "Mbpp/166",
+        "Mbpp/412",
+        "Mbpp/426",
+        "Mbpp/436",
+        "Mbpp/447",
+        "Mbpp/554",
+        "Mbpp/629"
+      ],
+      "plus_gains": [],
+      "plus_losses": []
+    },
+    "checked": {
+      "count": 378,
+      "submitted": 173,
+      "base": 120,
+      "plus": 94,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "c6d8bb32a15e10d7ddb5a273ec7dd3e1338ab1330ade36e0ce0708bd74b3427d",
+      "changed_predictions": [],
+      "changed_traces": [
+        "Mbpp/8",
+        "Mbpp/66",
+        "Mbpp/133",
+        "Mbpp/166",
+        "Mbpp/412",
+        "Mbpp/426",
+        "Mbpp/436",
+        "Mbpp/447",
+        "Mbpp/554",
+        "Mbpp/629"
+      ],
+      "plus_gains": [],
+      "plus_losses": []
+    }
+  },
+  "tables": {
+    "before": {
+      "total": 80,
+      "correct": 37,
+      "abstentions": 20,
+      "complete": 7,
+      "by_prompt": {
+        "Cube of the total": 1,
+        "Total of cubes": 5,
+        "Average of absolute values then square": 5,
+        "Magnitude of the average then cube": 1,
+        "Running product of absolute values": 5,
+        "Absolute values of running products": 5,
+        "Running minimum of cumulative sums": 0,
+        "Cumulative sums of running minima": 0,
+        "Total of the last two running sums": 0,
+        "Running sums of the last two values": 5,
+        "Is the maximum of squares greater than the square of the maximum?": 0,
+        "Is the absolute value of the total less than the total of absolute values?": 0,
+        "Average of the cubes of positive values": 5,
+        "Population variance of squares": 5,
+        "Square of the population standard deviation": 0,
+        "Running average of cubes": 0
+      }
+    },
+    "typed": {
+      "total": 80,
+      "correct": 75,
+      "abstentions": 0,
+      "complete": 15,
+      "by_prompt": {
+        "Cube of the total": 5,
+        "Total of cubes": 5,
+        "Average of absolute values then square": 5,
+        "Magnitude of the average then cube": 5,
+        "Running product of absolute values": 5,
+        "Absolute values of running products": 5,
+        "Running minimum of cumulative sums": 5,
+        "Cumulative sums of running minima": 0,
+        "Total of the last two running sums": 5,
+        "Running sums of the last two values": 5,
+        "Is the maximum of squares greater than the square of the maximum?": 5,
+        "Is the absolute value of the total less than the total of absolute values?": 5,
+        "Average of the cubes of positive values": 5,
+        "Population variance of squares": 5,
+        "Square of the population standard deviation": 5,
+        "Running average of cubes": 5
+      }
+    },
+    "checked": {
+      "total": 80,
+      "correct": 75,
+      "abstentions": 5,
+      "complete": 15,
+      "by_prompt": {
+        "Cube of the total": 5,
+        "Total of cubes": 5,
+        "Average of absolute values then square": 5,
+        "Magnitude of the average then cube": 5,
+        "Running product of absolute values": 5,
+        "Absolute values of running products": 5,
+        "Running minimum of cumulative sums": 5,
+        "Cumulative sums of running minima": 0,
+        "Total of the last two running sums": 5,
+        "Running sums of the last two values": 5,
+        "Is the maximum of squares greater than the square of the maximum?": 5,
+        "Is the absolute value of the total less than the total of absolute values?": 5,
+        "Average of the cubes of positive values": 5,
+        "Population variance of squares": 5,
+        "Square of the population standard deviation": 5,
+        "Running average of cubes": 5
+      }
+    }
+  }
+}

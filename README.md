@@ -38,6 +38,8 @@ on our [BBH, bAbI, SCAN, SICK, PAWS and HumanEval tests](docs/evaluation.md), it
 
 [Walk through HumanEval/72 from a misleading example match to a verified repair](docs/operand-binding.md).
 
+[Inspect how Flow composes typed expressions, including the new table probes and paired EvalPlus results](docs/typed-flow.md).
+
 [Compare JavaScript and Python source facts](docs/javascript-source.md) or [combine HTML with rendered layout](docs/html-world.md).
 
 [Compute over a shared world and learn from feedback](docs/world-programs.md) or [review SWE-bench Verified and cross-modal results](docs/coherent-evaluation.md).
