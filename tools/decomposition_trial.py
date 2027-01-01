@@ -12,7 +12,7 @@ from typed_flow_trial import tables
 
 REVISIONS = {
     'before':'1c935c7d9dc0fe2e8585449ccaec30d115545e84',
-    'refined':'383431805f1a2eefe328659c8d431ce32ad25e14',
+    'refined':'25f23230b2ea3c93a596a316d21182650a86f053',
 }
 # Packing arguments or introducing a scope alone does not constitute a
 # decomposition. A scalar min over a stack of arguments is still one operation.
@@ -87,6 +87,24 @@ def audit(root,suite,score,programs,prior):
     return result
 
 
+def timings(root,scores):
+    """Optional repetitions run consecutively in alternating order after grading."""
+    times = {}
+    for name in ('time-one','time-two'):
+        if not (root/name).exists():
+            continue
+        times[name] = {}
+        for arm,revision in REVISIONS.items():
+            row = times[name][arm] = {}
+            for suite,key in [('he','human'),('mbpp','mbpp')]:
+                meta,_,_ = frozen(root/name/FOLDERS[suite]/arm)
+                if (meta['commit']!=revision or meta['deadline_seconds']!=3 or
+                        meta['hashes']['predictions.jsonl']!=scores[key][arm]['predictions_sha256']):
+                    raise ValueError('Timing repetition differs from the graded run')
+                row[key] = meta['elapsed']
+    return times
+
+
 def results(root):
     scores = report(root,REVISIONS)
     out = dict(revisions=REVISIONS,image=scores['image'])
@@ -109,6 +127,8 @@ def results(root):
     out['contrasts'] = checks['summary']
     for arm in REVISIONS:
         out['contrasts'][arm] = dict(Counter(''.join(v['checks'][arm] for v in checks['checks'].values())))
+    if runs:=timings(root,scores):
+        out['inference_repeats_seconds'] = runs
     return out
 
 
