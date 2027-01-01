@@ -1,12 +1,33 @@
 """Apply RuleLab's learned projections to pairs of operands in other domains."""
 from dataclasses import dataclass, replace
 from .rewrite import Grammar, mark
-from flow.expression import Binding, Expr
-from relations.algebra import SERIES, element, seq
+from flow.expression import Binding, Expr, Primitive
+from relations.algebra import SERIES, UNKNOWN, common, element, seq, shape
 
 
 def arguments(types):
     return tuple(Expr('argument',declared=t,value=i) for i,t in enumerate(types))
+
+
+def signature(values):
+    return tuple(common(map(shape,col)) for col in zip(*values))
+
+
+def primitive(label,operands,pattern,fn,output=UNKNOWN):
+    """Specialized operations supply only their leaf semantics and a fixed spelling."""
+    spec = Primitive(tuple(t.type for t in operands),output,fn,pattern)
+    return Expr('primitive '+label,tuple(operands),primitive=spec)
+
+
+def pipeline(source,*,predicate=None,transform=None,finish=''):
+    """Lower a requested selection, projection and consumer in lexical scope."""
+    if predicate is not None:
+        source = apply(source,predicate,'keep')
+    if finish.startswith('by '):
+        return apply(source,transform,finish)
+    if transform is not None:
+        source = apply(source,transform,'map')
+    return apply(source,finish) if finish else source
 
 
 def item(source):

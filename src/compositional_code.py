@@ -311,9 +311,7 @@ class Op:
     fn: object
     cue: str
     weight: float = 3.0
-
-    def apply(self, value):
-        return self.fn(value)
+    operator: str = ''
 
 
 class Search:
@@ -408,7 +406,8 @@ class Search:
         if self.n >= 2:
             self.multi()
         if self.supports(0, list, tuple, str):
-            self.sequence()
+            from synthesis.sequence import propose
+            propose(self)
         if self.n == 1 and self.supports(0, int, float):
             self.numeric()
         if self.n == 1 and self.supports(0, str):
@@ -496,175 +495,6 @@ class Search:
             if not self.supports(0, list, tuple, str, dict):
                 continue
             offer(op.cue, op.code, op.fn)
-
-    def sequence(self):
-        if self.n > 2:
-            return
-        samples = [v for xs in self.values for v in xs[0]]
-        nums = not samples or all(type(v) in (int, float) for v in samples)
-        strs = not samples or all(type(v) == str for v in samples)
-        int_data = not samples or all(type(v) == int for v in samples)
-        seq = self.supports(0, list, tuple)
-        if not samples:
-            if not seq or 'str' in self.types[0] or self.score(r'\blist of (?:strings|words)|\bwords\b'):
-                nums = int_data = False
-            elif 'int' in self.types[0] or 'float' in self.types[0] or self.score(r'\b(?:numbers|integers|positive|negative|odd|even|zero|greater|smaller|squares?)\b'):
-                strs = False
-        # Predicates are chosen independently of mappers, then fed to a collector.
-        predicates = [Op('', lambda x, *_: True, '', 0)]
-        transforms = [Op('x', lambda x, *_: x, '', 0)]
-        if self.n == 1:
-            predicates += [
-                Op('a.count(x) == 1', lambda x, a: a.count(x)==1, r'appear.*once|occur.*once|non.repeated|not repeated|all (?:copies|occurrences)'),
-                Op('a.count(x) > 1', lambda x, a: a.count(x)>1, r'only repeated|more than once|appear.*multiple'),
-                Op('isinstance(x, int)', lambda x, a: isinstance(x,int), r'only (?:the )?integers?|filter.*integers?|int values'),
-                Op('isinstance(x, str)', lambda x, a: isinstance(x,str), r'only (?:the )?strings?|filter.*strings?'),
-                Op('x is not None', lambda x, a: x is not None, r'(?:remove|exclude|drop).*none'),
-            ]
-            if nums:
-                predicates.extend([
-                    Op('x > 0', lambda x,a: x>0, r'\bpositive|greater than (?:zero|0)'),
-                    Op('x >= 0', lambda x,a: x>=0, r'non.?negative|remove negative'),
-                    Op('x < 0', lambda x,a: x<0, r'negative|below (?:zero|0)'),
-                    Op('x <= 0', lambda x,a: x<=0, r'non.?positive|not positive'),
-                    Op('x != 0', lambda x,a: x!=0, r'non.?zero|remove zero'),
-                    Op('x == 0', lambda x,a: x==0, r'zero(?:s)?\b'),
-                    Op('x > sum(a) / len(a)', lambda x,a: x>sum(a)/len(a), r'above (?:the )?(?:mean|average)'),
-                    Op('x < sum(a) / len(a)', lambda x,a: x<sum(a)/len(a), r'below (?:the )?(?:mean|average)'),
-                ])
-                transforms.extend([
-                    Op('x + 1', lambda x,a: x+1, r'\bincre(?:ment|ase)|\badd (?:one|1)\b'),
-                    Op('x - 1', lambda x,a: x-1, r'decrement|decrease|subtract (?:one|1)'),
-                    Op('-x', lambda x,a: -x, r'negate|opposite|invert (?:the )?sign'),
-                    Op('x * 2', lambda x,a: x*2, r'double|twice|multiply.*(?:2|two)'),
-                    Op('x ** 2', lambda x,a: x*x, r'square'),
-                    Op('x ** 3', lambda x,a: x**3, r'cub(?:e|ic)'),
-                    Op('abs(x)', lambda x,a: abs(x), r'absolute|magnitude|\babs\b'),
-                    Op('math.ceil(x)', lambda x,a: math.ceil(x), r'ceil|round(?:ed)? up'),
-                    Op('math.floor(x)', lambda x,a: math.floor(x), r'floor|round(?:ed)? down'),
-                    Op('round(x)', lambda x,a: round(x), r'round'),
-                    Op('str(x)', lambda x,a: str(x), r'to strings?|convert.*str'),
-                ])
-            if int_data:
-                predicates.extend([
-                    Op('x % 2 == 0', lambda x,a: x % 2 == 0, r'even|divisible by (?:2|two)'),
-                    Op('x % 2 != 0', lambda x,a: x % 2 != 0, r'odd'),
-                    Op('x >= 2 and all(x % d for d in range(2, math.isqrt(x)+1))', lambda x,a: prime(x), r'\bprimes?\b'),
-                    Op('x >= 0 and math.isqrt(x) ** 2 == x', lambda x,a: x >= 0 and math.isqrt(x)**2==x, r'perfect square'),
-                ])
-                transforms.extend([
-                    Op('sum(map(int, str(abs(x))))', lambda x,a: sum(digits(x)), r'sum of (?:the )?digits|digit sum'),
-                    Op('bin(x).count("1")', lambda x,a: bin(x).count('1'), r'one bits|number of ones|set bits|binary'),
-                ])
-                for k in {int(v) for v in re.findall(r'(?:divisible by|multiple[s]? of)\s+([1-9]\d?)\b', self.text)}:
-                    predicates.append(Op(f'x % {k} == 0', lambda x,a,k=k: x%k==0, 'divisible|multiple', 4))
-            if strs:
-                predicates.extend([
-                    Op('x == x[::-1]', lambda x,a: x == x[::-1], r'palindrom'),
-                    Op('x.isdigit()', lambda x,a: x.isdigit(), r'digit|numeric|numbers'),
-                    Op('x.isalpha()', lambda x,a: x.isalpha(), r'alphabetic|only letters?|all letters?'),
-                    Op('x.isupper()', lambda x,a: x.isupper(), r'upper.?case|capital', 4),
-                    Op('x.islower()', lambda x,a: x.islower(), r'lower.?case', 4),
-                    Op('x.lower() in "aeiou"', lambda x,a: x.lower() in 'aeiou', r'vowels?'),
-                    Op('x.lower() not in "aeiou"', lambda x,a: x.lower() not in 'aeiou', r'remove.*vowel|without.*vowel|consonant'),
-                    Op('x.strip()', lambda x,a: x.strip(), r'non.?empty|blank|white.?space'),
-                    Op('len(x) % 2 == 0', lambda x,a: len(x)%2 == 0, r'even length|length is even'),
-                    Op('len(x) % 2 == 1', lambda x,a: len(x)%2 == 1, r'odd length|length is odd'),
-                ])
-                transforms.extend([
-                    Op('len(x)', lambda x,a: len(x), r'length|number of characters'),
-                    Op('x.lower()', lambda x,a: x.lower(), r'lower.?case'),
-                    Op('x.upper()', lambda x,a: x.upper(), r'upper.?case'),
-                    Op('x[::-1]', lambda x,a: x[::-1], r'reverse'),
-                    Op('x.strip()', lambda x,a: x.strip(), r'strip|trim|whitespace'),
-                    Op('x[0]', lambda x,a: x[0], r'initial|first (?:letter|character)'),
-                    Op('x[-1]', lambda x,a: x[-1], r'last (?:letter|character)'),
-                    Op('int(x)', lambda x,a: int(x), r'to (?:numbers?|integers?)|convert.*int'),
-                    Op('ord(x)', lambda x,a: ord(x), r'character code|ascii|ordinal'),
-                ])
-        elif self.n == 2:
-            predicates += [
-                Op('x == b', lambda x,a,b: x == b, r'occur|equal|count'),
-                Op('x != b', lambda x,a,b: x != b, r'except|remove|exclude'),
-                Op('x in b', lambda x,a,b: x in b, r'common|intersection|both|contained'),
-                Op('x not in b', lambda x,a,b: x not in b, r'without|difference|missing|absent|not in'),
-            ]
-            if strs:
-                predicates.extend([
-                    Op('b in x', lambda x,a,b: b in x, r'substring|contains?|includes?'),
-                    Op('x.startswith(b)', lambda x,a,b: x.startswith(b), r'prefix|starts?|begin'),
-                    Op('x.endswith(b)', lambda x,a,b: x.endswith(b), r'suffix|ends?'),
-                    Op('len(x) == b', lambda x,a,b: len(x) == b, r'length|exactly'),
-                    Op('len(x) > b', lambda x,a,b: len(x)>b, r'longer|length is greater'),
-                    Op('len(x) >= b', lambda x,a,b: len(x)>=b, r'length at least|at least'),
-                ])
-            if nums:
-                predicates.extend([
-                    Op('x < b', lambda x,a,b: x < b, r'less|smaller|below|lower'),
-                    Op('x <= b', lambda x,a,b: x <= b, r'at most|no greater|less than or equal'),
-                    Op('x > b', lambda x,a,b: x > b, r'larger|greater|above|higher|exceed'),
-                    Op('x >= b', lambda x,a,b: x >= b, r'at least|no less|greater than or equal'),
-                    Op('x % b == 0', lambda x,a,b: x % b == 0, r'divisible|multiple'),
-                ])
-                if self.supports(1, int, float):
-                    transforms += [
-                        Op('x + b', lambda x,a,b: x+b, r'add|increment|increase'),
-                        Op('x - b', lambda x,a,b: x-b, r'subtract|decrease'),
-                        Op('x * b', lambda x,a,b: x*b, r'multiply|scale|times'),
-                        Op('x % b', lambda x,a,b: x%b, r'remainder|modulo'),
-                    ]
-        result_types = {type(y) for y in self.target}
-        if not result_types and fallback_type(self.out_type):
-            result_types = {fallback_type(self.out_type)}
-        for pred in predicates:
-            if pred.code and not self.score(pred.cue) and not self.target:
-                continue
-            for transform in transforms:
-                if not pred.code and transform.code == 'x':
-                    continue
-                if self.n == 2 and not pred.code and 'b' not in transform.code:
-                    continue
-                if pred.code and transform.code != 'x' and not (self.score(transform.cue) or self.score(pred.cue)):
-                    continue
-                if not self.target and transform.code != 'x' and not self.score(transform.cue):
-                    continue
-                cues = [(k.cue, k.weight) for k in (pred, transform)]
-                expr = transform.code + ' for x in a' + (' if ' + pred.code if pred.code else '')
-                def pipeline(a, *args):
-                    return [transform.fn(x, a, *args) for x in a if pred.fn(x, a, *args)]
-                if not result_types or list in result_types:
-                    self.add('[' + expr + ']', pipeline, cues + [(r'list|array|filter|only|elements?|every', 1)])
-                    if self.score(r'sort') and (self.target or self.score(r'filter|map|keep|only|remove|each')):
-                        self.add('sorted(' + expr + ')', lambda *args: sorted(pipeline(*args)), cues + [(r'sort', 2)])
-                if not result_types or str in result_types:
-                    self.add("''.join(" + expr + ')', lambda *args: ''.join(pipeline(*args)), cues + [(r'string|join|letters?|remove|characters?', 1.2)])
-                if not result_types or int in result_types or float in result_types:
-                    self.add('sum(' + expr + ')', lambda *args: sum(pipeline(*args)), cues + [(r'sum|total|add up', 3)])
-                    if self.score(r'max|largest|highest'):
-                        self.add('max(' + expr + ')', lambda *args: max(pipeline(*args)), cues + [(r'max|largest|highest', 3)])
-                    if self.score(r'product|multiply') and nums:
-                        self.add('math.prod(' + expr + ')', lambda *args: checked_product(pipeline(*args)), cues + [(r'product|multiply', 3)])
-                if pred.code and transform.code == 'x':
-                    expression = pred.code + ' for x in a'
-                    if not result_types or int in result_types:
-                        self.add('sum(1 for x in a if ' + pred.code + ')', lambda *args: len(pipeline(*args)), cues + [(r'count|number of|how many', 4)])
-                    if not result_types or bool in result_types:
-                        self.add('all(' + expression + ')', lambda a,*args: all(pred.fn(x,a,*args) for x in a), cues + [(r'\ball\b|every|each', 3)])
-                        self.add('any(' + expression + ')', lambda a,*args: any(pred.fn(x,a,*args) for x in a), cues + [(r'\bany\b|at least|there is|exists?', 3)])
-                if seq and not pred.code and transform.code != 'x' and self.n == 1 and self.score('sort|order'):
-                    for descending, cue in ((False, r'ascending|increasing'), (True, r'descending|decreasing')):
-                        desc = ', reverse=True' if descending else ''
-                        self.add(f'sorted(a, key=lambda x: {transform.code}{desc})', lambda a: sorted(a, key=lambda v: transform.fn(v,a), reverse=descending), cues + [(r'sort', 5), (cue, 2)])
-        if self.n == 1 and nums:
-            self.offer(r'(?:normaliz|rescal|scale).*0.*1|unit interval', '[(x - min(a)) / (max(a) - min(a)) for x in a]', lambda a: [(x-min(a))/(max(a)-min(a)) for x in a])
-            self.offer(r'even (?:positions|indices|indexes)', 'sum(a[::2])', lambda a: sum(a[::2]))
-            self.offer(r'odd (?:positions|indices|indexes)', 'sum(a[1::2])', lambda a: sum(a[1::2]))
-            self.offer(r'prefix|cumulative|running|rolling min', 'list(itertools.accumulate(a, min))', lambda a: list(itertools.accumulate(a, min)))
-        if self.n == 2 and nums and self.supports(1, int, float):
-            for comparator, op, cue in [('<', operator.lt, r'closer|less than|below'), ('<=', operator.le, r'within|at most|no more than'), ('==', operator.eq, r'equal|exactly')]:
-                expr = f'any(abs(x - y) {comparator} b for x, y in itertools.combinations(a, 2))'
-                self.add(expr, lambda a,b: any(op(abs(x-y), b) for x,y in itertools.combinations(a, 2)), [(cue, 4), (r'pair|two|distance|difference', 2)])
-            self.offer(r'(?:two|pair).*sum|target sum', 'any(x + y == b for x, y in itertools.combinations(a, 2))', lambda a,b: any(x+y == b for x,y in itertools.combinations(a, 2)))
 
     def numeric(self):
         offer = self.offer

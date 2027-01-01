@@ -5,7 +5,7 @@ from relations.algebra import (OPS, ROWS, FLAG, NUMBER, UNKNOWN, Program, Step,
                               Type, element, seq, source_type)
 from relations.grammar import tokens
 from flow.binder import vocabulary
-from rulelab.composition import apply, arguments, chains
+from rulelab.composition import arguments, chains, pipeline
 from flow.expression import Binding, Expr, Flow
 from relations.goals import read_goal, violations
 
@@ -55,11 +55,10 @@ def group_candidates(requirements,inputs,target):
         source = group.bind(args)
         note = Binding(str(group),group.layout,' '.join(requirements.evidence))
         x = replace(source,binding=note)
-        if test:
-            x = apply(x,test,'keep')
-        if action and action!='select':
-            op = 'size' if action=='count' else action
-            x = apply(x,op,binding=Binding('reduce '+op,op,action))
+        op = {'count':'size','select':''}.get(action,action)
+        x = pipeline(x,predicate=test,finish=op)
+        if op:
+            x = replace(x,binding=Binding('reduce '+op,op,action))
         if target.accepts(x.type):
             flow = Flow(x,tuple(inputs))
             yield Candidate(flow,1.,requirements.evidence,tuple(n.type for n in x.walk() if n.binding),

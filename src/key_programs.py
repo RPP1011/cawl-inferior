@@ -8,7 +8,7 @@ from itertools import product
 import math
 from flow.expression import Expr, Flow
 from relations.algebra import seq, shape
-from rulelab.composition import apply, arguments, compose, item
+from rulelab.composition import apply, arguments, compose, item, pipeline
 
 
 # Names in the learned ranking vocabulary map to operations in the shared algebra.
@@ -71,11 +71,7 @@ FINISH = dict(ascending='by ascending',descending='by descending',argmax='by hig
 
 
 def finish(source,key,name):
-    op = FINISH[name]
-    if op.startswith('by '):
-        return apply(source,key,op)
-    values = apply(source,key,'map')
-    return apply(values,op) if op else values
+    return pipeline(source,transform=key,finish=FINISH[name])
 
 
 def observe_finish(name,items,keys):

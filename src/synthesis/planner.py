@@ -110,7 +110,8 @@ class Planner:
     @staticmethod
     def signature(search):
         from relations.algebra import common, shape
-        inputs = tuple(common(map(shape,col)) for col in zip(*search.values))
+        from rulelab.composition import signature
+        inputs = signature(search.values)
         goal = common(map(shape,search.target))
         # Treat identifiers as opaque. A name may accidentally express a
         # different operation from the description supplied by the caller.

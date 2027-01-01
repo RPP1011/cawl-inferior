@@ -2,6 +2,7 @@
 from dataclasses import dataclass, field, replace
 import itertools
 import operator
+import re
 
 from relations.algebra import (OPS, FLAG, NUMBER, UNKNOWN, SCALARS, SERIES, Operation,
                               Program, Type, bounded, common, element, numeric, position, seq, shape)
@@ -71,6 +72,7 @@ BOUNDS = {('at','most'):('<=',operator.le),('at','least'):('>=',operator.ge),
 
 
 COMPARISONS = dict(BOUNDS.values())
+ARITHMETIC = {'+':operator.add,'-':operator.sub,'*':operator.mul,'/':operator.truediv}
 KEYS = {'by low':min,'by high':max,'by ascending':sorted,'by descending':sorted}
 
 
@@ -87,6 +89,19 @@ class Binding:
 
 
 @dataclass(frozen=True)
+class Primitive:
+    """A fixed local operand function. Only internal rules supply its spelling."""
+    inputs: tuple
+    output: Type
+    fn: object
+    spelling: str
+
+    def python(self,args):
+        # Substitute once. Neither values nor emitted strings are parsed as rules.
+        return re.sub(r'@(\d+)',lambda m:args[int(m[1])],self.spelling)
+
+
+@dataclass(frozen=True)
 class Expr:
     op: str
     children: tuple = ()
@@ -95,6 +110,7 @@ class Expr:
     value: int | None = None
     program: Scan | None = None
     binding: Binding | None = None
+    primitive: Primitive | None = None
     type: Type = field(init=False)
 
     def __post_init__(self):
@@ -107,6 +123,12 @@ class Expr:
     def infer(self):
         op = self.op
         ts = tuple(c.type for c in self.children)
+        if self.primitive:
+            spec = self.primitive
+            if (self.declared is None and self.value is None and self.program is None
+                    and len(ts)==len(spec.inputs) and all(t.accepts(a) for t,a in zip(spec.inputs,ts))):
+                return spec.output
+            return None
         if not ts:
             if op=='literal' and type(self.value) is int and 0<=self.value<=9999:
                 return NUMBER
@@ -123,6 +145,10 @@ class Expr:
             if width.op=='literal' and 2<=width.value<=8:
                 return seq(Type('record',(element(t),)*width.value))
             return None
+        if op=='if':
+            return common(ts[1:]) if len(ts)==3 and ts[0]==FLAG else None
+        if op in ARITHMETIC:
+            return NUMBER if ts==(NUMBER,NUMBER) else None
         if op=='record':
             return Type('record',ts)
         if op=='stack':
@@ -184,6 +210,15 @@ class Expr:
 
     def evaluate(self,args,history=None,item=None):
         op = self.op
+        if self.primitive:
+            values = [c.evaluate(args,history,item) for c in self.children]
+            result = self.primitive.fn(*values)
+            if not bounded(result):
+                raise ValueError('Primitive exceeds budget')
+            return result
+        if op=='if':
+            condition,yes,no = self.children
+            return (yes if condition.evaluate(args,history,item) else no).evaluate(args,history,item)
         if op=='argument':
             x = args[self.value]
             if history is not None and self.type.kind=='sequence':
@@ -249,7 +284,9 @@ class Expr:
                 if history is not None:
                     history.update(i,before=repr(previous)[:64],after=repr(state)[:64],value=repr(y)[:64])
             return values
-        if op in COMPARISONS:
+        if op in ARITHMETIC:
+            result = ARITHMETIC[op](*operands)
+        elif op in COMPARISONS:
             result = COMPARISONS[op](*operands)
         elif op=='not':
             result = not x
@@ -284,6 +321,11 @@ class Expr:
 
     def python(self,names,*,stream=False):
         op = self.op
+        if self.primitive:
+            return self.primitive.python([c.python(names) for c in self.children])
+        if op=='if':
+            condition,yes,no = (c.python(names) for c in self.children)
+            return f'({yes} if {condition} else {no})'
         if op=='argument':
             return names[self.value]
         if op=='literal':
@@ -313,7 +355,7 @@ class Expr:
                 return f'max(0, {n} - {width.value-1})'
             fn = 'comb' if child.op=='combinations' else 'perm'
             return f'math.{fn}({n}, {width.value})'
-        if op in ('map','filter','collect') or (op in REDUCE and child.op in ('map','filter')):
+        if op in ('map','filter','collect') or (op in REDUCE|{'ascending','join'} and child.op in ('map','filter')):
             node = self if op in ('map','filter') else child
             expr,source,tests = node.iteration(names)
             condition = ' if '+' and '.join(tests) if tests else ''
@@ -328,7 +370,7 @@ class Expr:
         if op in ('all','any') and child.op=='flags' and len(child.children)==1:
             return child.children[0].python(names)
         x = child.python(names)
-        if op in COMPARISONS:
+        if op in COMPARISONS or op in ARITHMETIC:
             return f'({x} {op} {self.children[1].python(names)})'
         if op in ('take','tail'):
             n = self.children[1].python(names)
