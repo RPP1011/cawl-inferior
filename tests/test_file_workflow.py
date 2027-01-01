@@ -37,8 +37,8 @@ class WorkflowTests(unittest.TestCase):
         self.addCleanup(os.close, self.fd)
         self.session = Session()
 
-    def perform(self, text, change=None):
-        reply = self.session.submit({"terminal": text})
+    def perform(self, text, change=None,discover=False):
+        reply = self.session.submit({"terminal": text,"discover":discover})
         self.calls = []
         while "tool_calls" in reply:
             call, = reply["tool_calls"]
@@ -52,6 +52,21 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(reply["trace"]["calls"], len(self.calls))
         self.assertIsNone(self.session.tools.pending)
         return reply
+
+    def test_ground_an_unnamed_input_through_an_observed_field(self):
+        files={"inventory.csv":"city,stock\nLima,3\nParis,8\n",
+               "other.csv":"city,owner\nLima,Nia\nParis,Ed\n"}
+        for name,content in files.items():
+            (self.root/name).write_text(content)
+        data={"/app/"+k:v for k,v in files.items()}
+        self.session.submit({"world":{"raw":{"terminal":"\n".join(data),"files":data}}})
+        job="Convert the CSV with stock to JSON and save to out.json"
+        self.assertEqual(self.perform(job)["status"],"stopped")
+        self.assertEqual(self.perform("Convert the CSV to JSON and save to out.json",discover=True)["status"],"stopped")
+        result=self.perform(job,discover=True)
+        self.assertEqual(result["status"],"verified",result)
+        self.assertIn("stock",result["trace"]["inferred_input"]["evidence"])
+        self.assertEqual(json.loads((self.root/"out.json").read_text())[1]["stock"],8)
 
     def test_batches_dates_and_distractors(self):
         folder = self.root/"inbox"

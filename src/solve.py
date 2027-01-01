@@ -133,9 +133,9 @@ class Session:
             patch, trace = propose(self, task["issue"], task["files"],discover=task.get("discover",False))
             return dict(source="repair", answer=patch or None, trace=trace)
         if 'terminal' in d:
-            if d.keys() - {'terminal', 'reset'}:
+            if d.keys() - {'terminal', 'reset','discover'} or type(d.get("discover",False)) is not bool:
                 raise ValueError("Use terminal independently of other requests.")
-            return file_workflow.start(self, d["terminal"])
+            return file_workflow.start(self, d["terminal"],discover=d.get("discover",False))
         if 'world' in d:
             if d.keys() - {"world", "reset"}:
                 raise ValueError("Put scene, facts and question inside world.")

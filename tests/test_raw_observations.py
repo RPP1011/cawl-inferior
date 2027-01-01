@@ -49,6 +49,11 @@ class RawTests(unittest.TestCase):
         self.s.submit({"reset":True})
         self.assertIsNone(self.s.world.raw_batch)
 
+    def test_repeated_record_fields(self):
+        r=self.observe(terminal="serial=123\nzone=hall\nserial=234\nzone=west")
+        self.assertEqual([(x["subject"],x["relation"],x["object"]) for x in r["rows"]
+                          if x["kind"]=="record"],[("123","zone","hall"),("234","zone","west")])
+
     def test_ranking_uses_terminal_lines_and_learned_relations(self):
         files={"a.py":"def handle():\n    return 3\n",
                "z.py":'def handle():\n    route("alpha", work)\n    route("beta", more)\n'}

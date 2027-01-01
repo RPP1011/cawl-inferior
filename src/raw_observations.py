@@ -97,6 +97,39 @@ class Graph:
 
     def text(self,text,origin):
         lines=text.splitlines()[:4096]
+        # A repeated sequence of named fields can describe records without
+        # a table header. Require the same complete schema on every record.
+        blocks=defaultdict(list)
+        for n,line in enumerate(lines,1):
+            if len(line)>1024:
+                continue
+            for sep in (":","="):
+                key,mark,value=line.partition(sep)
+                if mark and key.strip().replace("-","_").isidentifier() and value.strip():
+                    blocks[sep].append((key.strip(),value.strip(),n))
+                    break
+        for block in blocks.values():
+            locations=defaultdict(list)
+            for i,(key,_,_) in enumerate(block):
+                locations[key].append(i)
+            for indices in locations.values():
+                if len(indices)<2:
+                    continue
+                width=indices[1]-indices[0]
+                if not 2<=width<=24 or any(b-a!=width for a,b in zip(indices,indices[1:])):
+                    continue
+                entries=[block[i:i+width] for i in indices]
+                schema=[k for k,_,_ in entries[0]]
+                if (len(set(schema))!=width or any([k for k,_,_ in row]!=schema for row in entries)):
+                    continue
+                index=next((j for j in range(width) if len({r[j][1] for r in entries})==len(entries)),None)
+                if index is None:
+                    continue
+                for row in entries:
+                    for j,(key,value,line) in enumerate(row):
+                        if j!=index:
+                            self.add(row[index][1],key,value,origin,line,"record",len(entries))
+                break
         for n,line in enumerate(lines,1):
             if not line.strip() or len(line)>1024:
                 continue

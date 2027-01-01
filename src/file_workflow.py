@@ -94,9 +94,41 @@ def transform(task, inputs, fmt):
     raise ValueError("No supported transformation for these inputs.")
 
 
-def run(text, trace, prepared=None):
+def observed_input(text,output,relations):
+    """Resolve an omitted input only from unique, visible workspace evidence."""
+    words=set(re.findall(r"\w+",text.replace(output,"").replace(Path(output).name,"").casefold()))
+    by_path={}
+    for row in relations:
+        if row["kind"]=="path" and row["relation"]=="extension":
+            name=row["subject"]
+            if (name!=output and Path(name).is_relative_to("/app") and
+                    not any(p.startswith(".") for p in Path(name).parts)):
+                by_path[name]=set()
+                if row["object"][1:].casefold() in words:
+                    by_path[name].add(row["object"])
+    for row in relations:
+        if (row["origin"] in by_path and row["kind"] in ("record","column","induced")
+                and row["relation"].casefold() in words):
+            by_path[row["origin"]].add(row["relation"])
+    votes={p:sorted(v) for p,v in by_path.items() if v}
+    if not votes:
+        return None
+    best=max(map(len,votes.values()))
+    winners=[p for p,v in votes.items() if len(v)==best]
+    if len(winners)>1:
+        raise ValueError("Several observed inputs fit the requested relation.")
+    name,=winners
+    return dict(path=name,evidence=votes[name])
+
+
+def run(text, trace, prepared=None, relations=()):
     inputs, output = paths(text) if prepared is None else ([], prepared[0])
     fmt = Path(output).suffix[1:]
+    if not inputs and relations and prepared is None and fmt in ("csv","tsv","json","jsonl"):
+        hit=observed_input(text,output,relations)
+        if hit:
+            inputs=[hit["path"]]
+            trace["inferred_input"]=hit
     trace.update(output=output, inputs=inputs)
     if fmt not in ("csv", "tsv", "json", "jsonl", "py", "txt"):
         raise ValueError("Unsupported output format.")
@@ -227,7 +259,7 @@ def advance(session, reply=None):
     return result
 
 
-def start(session, text):
+def start(session, text, *, discover=False):
     prepared = None
     if isinstance(text, dict):
         prepared = world_terminal.prepare(session.world, text)
@@ -235,5 +267,9 @@ def start(session, text):
     if not isinstance(text, str) or not text.strip() or len(text) > 10000:
         raise ValueError("Expected a short terminal instruction.")
     trace = {"calls": 0}
-    session.file_job = run(text, trace, prepared), trace, [], prepared[1] if prepared else None
+    links=session.world.tables.get("raw_relations") if discover and session.world.raw_batch else None
+    relations=links.rows if links else ()
+    if discover:
+        trace["observed_relations"]=len(relations)
+    session.file_job = run(text, trace, prepared, relations), trace, [], prepared[1] if prepared else None
     return advance(session)

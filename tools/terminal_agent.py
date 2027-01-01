@@ -113,3 +113,82 @@ class WorkflowAgent(BaseAgent):
             response = session.submit({"role": "tool", "tool_call_id": call["id"], **reply})
         report = dict(response, steps=steps, commands=len(steps))
         (self.logs_dir / "cawl.json").write_text(json.dumps(report, indent=2))
+
+
+# A fixed observation budget shared by both arms. No user or file text is
+# interpolated as a shell command. The agent can only create files in /app.
+SURVEY = """for d in /app /data; do
+if test -d "$d" && ! test -L "$d"; then
+find "$d" -maxdepth 4 -type f ! -path '*/.*' -print
+fi
+done | LC_ALL=C sort | head -n 32"""
+PREVIEWS = HOST.split('if __name__==')[0].split('if __name__ ==')[0]+'''
+previews={}
+for name in json.loads(sys.argv[1]):
+    base=PurePosixPath(name)
+    if len(base.parts)<3 or base.parts[:2] not in (("/","app"),("/","data")):
+        continue
+    root=os.open("/"+base.parts[1],os.O_DIRECTORY|os.O_NOFOLLOW)
+    try:
+        raw=read(root,str(PurePosixPath(*base.parts[2:])),32768)
+        if b"\\x00" not in raw:
+            previews[name]=raw.decode("utf8")
+    except (ValueError,OSError):
+        pass
+    finally:
+        os.close(root)
+print(json.dumps(previews))
+'''
+
+
+async def survey(environment):
+    listed=await environment.exec(command=SURVEY,timeout_sec=20)
+    if listed.return_code:
+        raise RuntimeError("Could not inspect workspace.")
+    terminal=listed.stdout or ""
+    paths=[p for p in terminal.splitlines() if p.startswith(("/app/","/data/")) and len(p)<=400]
+    preview=await environment.exec(command=shlex.join(["python3","-I","-S","-c",PREVIEWS,json.dumps(paths)]),
+                                   timeout_sec=30)
+    if preview.return_code:
+        raise RuntimeError("Could not read previews.")
+    return dict(terminal=terminal,files=json.loads(preview.stdout))
+
+
+class SurveyAgent(WorkflowAgent):
+    discover=False
+
+    @staticmethod
+    def name():
+        return "cawl-survey"
+
+    async def run(self,instruction,environment,context):
+        from hashlib import sha256
+        batch=await survey(environment)
+        s=Session()
+        info=dict(enabled=self.discover,files=len(batch["terminal"].splitlines()),previews=len(batch["files"]),
+                  sha256=sha256(json.dumps(batch,sort_keys=True).encode()).hexdigest())
+        if self.discover and (batch["terminal"] or batch["files"]):
+            s.submit({"world":{"raw":batch}})
+            for table in ("raw_entities","raw_relations","raw_patterns"):
+                info[table]=len(s.world.tables[table].rows)
+            info["kinds"]=sorted({r["kind"] for r in s.world.tables["raw_relations"].rows})
+        response=s.submit({"terminal":instruction,"discover":self.discover})
+        steps=[]
+        while response.get("tool_calls"):
+            if len(steps)+2>=LIMIT:
+                raise RuntimeError("Tool limit exceeded.")
+            call,=response["tool_calls"]
+            fn=call["function"]
+            reply=await observe(environment,fn["name"],json.loads(fn["arguments"]))
+            steps.append(dict(tool=fn["name"],ok="content" in reply))
+            response=s.submit({"role":"tool","tool_call_id":call["id"],**reply})
+        report=dict(response,steps=steps,commands=len(steps)+2,survey=info)
+        (self.logs_dir/"cawl.json").write_text(json.dumps(report,indent=2))
+
+
+class DiscoveryAgent(SurveyAgent):
+    discover=True
+
+    @staticmethod
+    def name():
+        return "cawl-discovery"
