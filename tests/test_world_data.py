@@ -55,3 +55,56 @@ class DataTests(unittest.TestCase):
         self.assertEqual(self.rows("objects"), [])
         self.session.submit({"reset": True})
         self.assertEqual(self.world(inspect=True)["collections"], {})
+
+    def test_program_rebinds_and_renders(self):
+        import json
+        import subprocess
+        plan = {"from": "orders", "where": [["item", "left", "hospital"]], "op": "sum", "field": "qty"}
+        out = self.world(program=plan, save="dispatch", expect=4, python=True)
+        self.assertEqual(out["status"], "passed")
+        self.assertEqual([n["op"] for n in out["graph"]], ["read", "filter", "project", "sum", "check"])
+        self.assertEqual(out["graph"][1]["observed"], 1)
+        self.assertTrue({"/facts/3", "/instances/0", "/tables/orders/0"} <= set(out["evidence"]))
+        # Exercise only our fixed fixture and renderer in an isolated interpreter.
+        script = out["python"] + "\nimport json, sys\nprint(compute(*json.load(sys.stdin)))"
+        result = subprocess.run([sys.executable, "-IS", "-c", script], text=True, capture_output=True,
+                                input=json.dumps([ROWS, out["positions"]]), check=True, timeout=5)
+        self.assertEqual(int(result.stdout), out["answer"])
+        plan["where"][0][1] = "right"
+        out["graph"].clear()
+        self.assertTrue(self.world(inspect=True)["last"]["graph"])
+        self.assertEqual(self.world(program="dispatch", expect=0)["status"], "failed")
+        changed = [dict(r, qty=9) for r in ROWS]
+        self.assertEqual(self.world(program="dispatch", observe={"orders": changed})["answer"], 9)
+        self.assertEqual(self.world(program="dispatch", facts="Mira gave the parcel to Eli.")["answer"], 0)
+        self.world(facts="Eli went to the depot.")
+        self.assertIsNone(self.world(inspect=True)["last"])
+        self.assertEqual(self.world(program="dispatch")["answer"], 18)
+        mirror = {"instances": [dict(o, position=[-o["position"][0], 1]) for o in SCENE["instances"]]}
+        self.assertEqual(self.world(program="dispatch", scene=mirror)["answer"], 0)
+        self.assertEqual(self.world(program="dispatch", scene={})["status"], "unknown")
+        self.world(clear=True)
+        with self.assertRaises(ValueError):
+            self.world(program="dispatch")
+
+    def test_controlled_language_and_taught_command(self):
+        q = "Sum qty in orders where qty >= 3 and item is left of hospital"
+        self.assertEqual(self.world(question=q)["answer"], 4)
+        self.session.submit({"teach": [["dispatch", q]]})
+        self.assertEqual(self.world(run="dispatch")["answer"], 4)
+        for q, expected in [("Count events where op = take", 1), ("Count objects where color = red", 1),
+                            ("Select name in entities where location = depot", ["mira", "parcel"]),
+                            ("Min qty in orders", 4), ("Max x in objects", 4)]:
+            self.assertEqual(self.world(question=q)["answer"], expected, q)
+
+    def test_unknown_and_zero_are_different(self):
+        for q in ("Sum label in orders", "Count orders where item = 3", "Count objects where area > 0"):
+            self.assertEqual(self.world(question=q)["status"], "unknown")
+        self.assertEqual(self.world(question="Count orders where qty < 0")["answer"], 0)
+        self.assertIsNone(self.world(question="Max qty in orders where qty < 0")["answer"])
+        before = self.world(inspect=True)
+        for bad in ({"from":"orders", "op":"execute"}, {"op":"sum", "from":"orders"},
+                    {"from":"orders", "op":"count", "where":[["qty","eval",1]]}):
+            with self.assertRaises(ValueError):
+                self.world(program=bad, observe={"orders":[]})
+            self.assertEqual(self.world(inspect=True), before)

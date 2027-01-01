@@ -5,6 +5,7 @@ import re
 import language
 import map_queries
 import world_data
+from world_program import Execution, Plan, parse_question, render
 from scene import Frame, World, key
 from spatial import Grounding, _name
 
@@ -177,6 +178,28 @@ class SharedWorld(Grounding):
                 return None
         return super().ask(text)
 
+    def compute(self, plan, *, save=None, expect=None, python=False):
+        if isinstance(plan, str):
+            plan = self.programs.get(world_data.identifier(plan))
+            if plan is None:
+                raise ValueError("Unknown saved program.")
+        if not isinstance(plan, Plan):
+            plan = Plan.parse(plan)
+        if save is not None:
+            if world_data.identifier(save) not in self.programs and len(self.programs) >= 32:
+                raise ValueError("Too many saved programs.")
+        if expect is not None and (not world_data.scalar(expect) or type(expect) not in (int, float)
+                                   or plan.op == "select"):
+            raise ValueError("Use a numeric constraint on a numeric result.")
+        response = Execution(self, plan).result(expected=expect)
+        if python:
+            response["python"] = render(plan)
+        if save is not None:
+            self.programs[save] = plan.spec()
+            response["saved"] = save
+        self.last = deepcopy(response)
+        return response
+
     def respond(self, notebook, *, question=None, run=None, start=None, options=()):
         self.steps = []
         grammar = notebook.predict(run) if run is not None else None
@@ -184,6 +207,13 @@ class SharedWorld(Grounding):
             if not grammar["known"]:
                 return grammar
             question = grammar["answer"]
+        if start is None and not options:
+            plan = parse_question(question)
+            if plan and (plan.source in self.tables or plan.source in world_data.RESERVED):
+                response = self.compute(plan)
+                if grammar:
+                    response["grammar"] = grammar
+                return response
         value = (self.ask(question, options) if start is None
                  else self.landmark(self.walk(start, question.split())))
         used = {path for step in self.steps for path in step["proof"]}
@@ -212,11 +242,11 @@ def request(session, data):
 
     if not isinstance(data, dict) or not data or data.keys() - {
             "clear", "scene", "facts", "question", "run", "start", "inspect", "options",
-            "observe", "collection"}:
+            "observe", "collection", "program", "save", "expect", "python"}:
         raise ValueError("Unsupported world request.")
     if ("run" in data and "question" in data) or ("start" in data and "run" not in data):
         raise ValueError("Use a question or a learned command with an optional start.")
-    for field in ("clear", "inspect"):
+    for field in ("clear", "inspect", "python"):
         if field in data and data[field] is not True:
             raise ValueError(f"Use true for {field}.")
     command = {k: data[k] for k in ("question", "run", "start") if k in data}
@@ -227,8 +257,11 @@ def request(session, data):
         if "question" not in command or not isinstance(options, list) or not 2 <= len(options) <= 36:
             raise ValueError("Supply 2 to 36 choices with a question.")
         command["options"] = tuple(_name(o) for o in options)
-    if sum((bool(command), "inspect" in data, "collection" in data)) > 1:
+    if sum((bool(command), "inspect" in data, "collection" in data, "program" in data)) > 1:
         raise ValueError("Use one world query at a time.")
+    controls = {k: data[k] for k in ("save", "expect", "python") if k in data}
+    if controls and ("program" not in data or any(v is None for v in controls.values())):
+        raise ValueError("Supply program controls with a program.")
     old = SharedWorld() if data.get("clear") else session.world
     facts = old.facts + (clauses(data["facts"]) if "facts" in data else ())
     scene = data.get("scene", old.scene)
@@ -247,6 +280,8 @@ def request(session, data):
                       tables=tables) if "scene" in data or "facts" in data or tables else old
     if command:
         response = state.respond(session.notebook, **command)
+    elif "program" in data:
+        response = state.compute(data["program"], **controls)
     elif "collection" in data:
         response = world_data.inspect_table(state, data["collection"])
     elif data.get("inspect"):
