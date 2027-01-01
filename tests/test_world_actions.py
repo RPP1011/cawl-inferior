@@ -73,3 +73,21 @@ class LearnedActions(unittest.TestCase):
         self.assertEqual(self.s.submit({"procedure":"send lamp zorf review lamp"})["status"],"unreachable")
         self.s.submit({"world":{"actions":{}}})
         self.assertEqual(self.s.submit({"procedure":"Wait. Then inspect."})["answer"],["Wait","Inspect"])
+
+    def test_missing_inputs_become_evidence_questions_only_for_learned_plans(self):
+        actions=schemas()
+        actions["inspect"]["requires"]=["available $item"]
+        actions["dispatch"]["requires"]=["checked $item"]
+        self.s.submit({"world":{"actions":actions}})
+        self.s.submit({"teach":examples(True)})
+        r=self.s.submit({"plan":{"name":"job","create":"send lamp zorf review lamp"}})
+        self.assertEqual(r["status"],"blocked")
+        self.assertNotIn("proposed_tool",r)
+        self.assertEqual(r["needs"],["available lamp"])
+        self.assertTrue(r["next_question"]["inferred"])
+        with self.assertRaises(ValueError):
+            self.s.submit({"plan":{"name":"job","answer":{"checked lamp":True},"evidence":"guess"}})
+        r=self.s.submit({"plan":{"name":"job","answer":{"available lamp":True},"evidence":"receipt"}})
+        self.assertEqual(r["proposed_tool"],dict(name="scan",arguments={"item":"lamp"}))
+        self.assertEqual(r["remaining"],["inspect lamp","dispatch lamp"])
+        self.assertIsNone(self.s.tools.pending)

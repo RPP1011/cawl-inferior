@@ -84,7 +84,7 @@ def predict(world, text, vocab):
     operators = {s for pattern in book.g.programs for s in pattern if isinstance(s, str)}
     entities = {}
     for token in text.split():
-        if token in book.g.lex or token in book.g.silent or token in operators:
+        if token in book.g.lex or token in book.g.silent or token in operators or token in world.actions:
             continue
         if any(token in values for values in vocab.values()):
             entities[token] = (token,)

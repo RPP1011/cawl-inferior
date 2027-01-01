@@ -42,6 +42,18 @@ def new(world, spec, verify):
     if (external.intersection(initial) or external.intersection(spec.get("checks",{}))
             or any(external.intersection(a.adds|a.removes) for a in actions)):
         raise ValueError("Question facts can only come from evidence.")
+    if reading and reading.get("grammar"):
+        # A learned command describes selected actions, not the whole world. An
+        # external input with no producer can be clarified. Never let an answer
+        # establish an internal effect, measured fact or ordering link.
+        supplied = set(initial) | set(spec.get("checks",{})) | external
+        for action in actions:
+            supplied.update(action.adds | action.removes)
+        gaps = {fact for action in actions for fact in action.requires if fact not in supplied}
+        if len(gaps)+len(questions)>32:
+            raise ValueError("Too many unresolved prerequisites. Provide more initial evidence.")
+        for fact in sorted(gaps):
+            questions[fact]=dict(ask=f"Can you confirm “{fact}”?", inferred=True)
     if set(verify)-{a.name for a in actions}:
         raise ValueError("Verification names an unknown action.")
     return dict(spec=spec, reading=reading, verify=verify, questions=questions, answers={},
@@ -142,6 +154,9 @@ def describe(world,name,run,history=False):
         result["verification"]=verification(world,name,run)
     if run.get("reading"):
         result["reading"]=run["reading"]
+        node=next((n for n in run["reading"]["nodes"] if n["name"]==result["current"]),None)
+        if node and node.get("tool") and result["status"] in ("ready","running"):
+            result["proposed_tool"]=dict(name=node["tool"],arguments=node["arguments"])
     if run.get("questions"):
         rows=plan_questions.read(world,run)
         needs=run.get("needs",[])
@@ -174,7 +189,8 @@ def progress_question(world,text):
     question=m["question"].lower()
     answer=f"{name} has {result['done']} of {result['total']} steps complete."
     if result["total"] is None or status in ("unreachable","budget") or status=="blocked" and not action:
-        answer=f"{name} has completed {result['done']} steps."
+        unit="step" if result["done"]==1 else "steps"
+        answer=f"{name} has completed {result['done']} {unit}."
     if question.startswith("what have we") and result["completed"]:
         answer+=" We completed “"+"” → “".join(result["completed"])+"”."
     listing=question=="what remains" or question.endswith(" left")

@@ -43,6 +43,7 @@ def read(world, run):
     rows = []
     for fact, q in sorted(run.get("questions",{}).items()):
         row = dict(fact=fact, ask=q["ask"], otherwise=q.get("otherwise"), tool=q.get("tool"),
+                   inferred=q.get("inferred",False),
                    status="unknown", collection=None, origin=None)
         rows.append(row)
         program = q.get("program")
