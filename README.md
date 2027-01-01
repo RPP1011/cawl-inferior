@@ -24,6 +24,8 @@ on our [BBH, bAbI, SCAN, SICK, PAWS and HumanEval tests](docs/evaluation.md), it
 
 [Try learned, typed relations on tables and Python tasks and compare the new MBPP+ and HumanEval+ results](docs/typed-relations.md).
 
+[Trace how Cawl rejects a coincidental example match and see where paraphrases still fail](docs/semantic-goals.md).
+
 [Compute over a shared world and learn from feedback](docs/world-programs.md) or [review SWE-bench Verified and cross-modal results](docs/coherent-evaluation.md).
 
 [Trace how Cawl reads Python and proposes patches on SWE-bench Verified](docs/source-traces.md).
