@@ -62,6 +62,11 @@ class Session:
             raise ValueError("Return the pending tool result or reset the session.")
         if "remember" in d and "tools" not in d:
             raise ValueError("Use remember with a tool request.")
+        if "wiki" in d:
+            if d.keys() - {"wiki", "reset"}:
+                raise ValueError("Use wiki independently of other requests.")
+            import wiki
+            return wiki.request(self, d["wiki"])
         if "repair" in d:
             from source_repair import propose
             task = d["repair"]
