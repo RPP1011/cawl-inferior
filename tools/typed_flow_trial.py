@@ -17,6 +17,8 @@ REVISIONS = {'before':'8a687fde048a884e32677cd7253d051086259d82',
              'checked':'5f60d93ac2892e5b120e8f62043b392f0f3e519c',
              'integrated':'ad3818f8d0959760aae018ea725fcaae885d359f',
              'bound':'5710acb2d284814236fe880c7f3bfe0113c2b211'}
+RULELAB = {'before':'aa0eafc1b59840ad71d7d77ec822007750020c31',
+           'interpreted':'b72021911c15e00bba9334286802a1178d12ad27'}
 # Authored after freezing before and typed. The subsequent revisions
 # followed failure analysis. No labels go to the model.
 CASES = ([5,-6,3,2],[-2,4,-1,-3],[2,3,4,1],[-4,0,2,1],[3,-1,2,-1])
@@ -42,11 +44,11 @@ PROBES = [
 ]
 
 
-def probe(root,arm):
+def probe(root,arm,revisions=REVISIONS):
     engine = (root/(arm+'-engine')).resolve()
     def git(*args):
         return subprocess.check_output(['git','-C',engine,*args],text=True).strip()
-    if git('rev-parse','HEAD')!=REVISIONS[arm] or git('status','--porcelain','--','src'):
+    if git('rev-parse','HEAD')!=revisions[arm] or git('status','--porcelain','--','src'):
         raise ValueError('Changed engine')
     sys.path.insert(0,str(engine/'src'))
     from solve import Session
@@ -65,10 +67,10 @@ def probe(root,arm):
     if not {'relation_flow','flow.binder'}.intersection(check_engine(engine)):
         raise ValueError('Missing Flow')
     with (root/(arm+'-tables.json')).open('x') as f:
-        json.dump(dict(revision=REVISIONS[arm],records=records),f,indent=2)
+        json.dump(dict(revision=revisions[arm],records=records),f,indent=2)
 
 
-def tables(root):
+def tables(root,revisions=REVISIONS):
     from math import isclose
     def same(a,b):
         if type(a) is list and type(b) is list:
@@ -77,7 +79,7 @@ def tables(root):
             return isclose(a,b,rel_tol=1e-8,abs_tol=1e-8)
         return type(a) is type(b) and a==b
     result = {}
-    for arm,revision in REVISIONS.items():
+    for arm,revision in revisions.items():
         data = json.loads((root/(arm+'-tables.json')).read_text())
         if data['revision']!=revision:
             raise ValueError('Wrong revision')
@@ -98,24 +100,28 @@ def tables(root):
 if __name__=='__main__':
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('root',type=Path)
+    cli.add_argument('--rulelab',action='store_true',help='Compare the two RuleLab execution revisions')
     action = cli.add_mutually_exclusive_group()
-    action.add_argument('--probe',choices=REVISIONS)
+    action.add_argument('--probe',choices=sorted(REVISIONS.keys() | RULELAB.keys()))
     action.add_argument('--infer',nargs=2,metavar=('SUITE','ARM'))
     action.add_argument('--grade-he',type=Path)
     action.add_argument('--grade-mbpp',action='store_true')
     args = cli.parse_args()
     root = args.root
+    revisions = RULELAB if args.rulelab else REVISIONS
     if args.probe:
-        probe(root,args.probe)
+        if args.probe not in revisions:
+            cli.error('Choose a revision from the selected trial')
+        probe(root,args.probe,revisions)
     elif args.infer:
         from relation_trial import generate
         suite,arm = args.infer
-        if suite not in ('he','mbpp') or arm not in REVISIONS:
+        if suite not in ('he','mbpp') or arm not in revisions:
             cli.error('Use he or mbpp and a listed arm')
-        generate(root,suite,arm,revisions=REVISIONS)
+        generate(root,suite,arm,revisions=revisions)
     elif args.grade_he:
-        grade_he(root,args.grade_he,REVISIONS)
+        grade_he(root,args.grade_he,revisions)
     elif args.grade_mbpp:
-        grade(root/'mbpp',root/'mbpp/grades.json',modes=('raw',),revisions=REVISIONS)
+        grade(root/'mbpp',root/'mbpp/grades.json',modes=('raw',),revisions=revisions)
     else:
-        print(json.dumps(dict(**report(root,REVISIONS),tables=tables(root)),indent=2))
+        print(json.dumps(dict(**report(root,revisions),tables=tables(root,revisions)),indent=2))
