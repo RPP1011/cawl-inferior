@@ -32,6 +32,10 @@ def expression(fn):
     """The local counterfactual must cover the entire undecorated function."""
     if not isinstance(fn,ast.FunctionDef) or fn.decorator_list or fn.args.vararg or fn.args.kwarg or fn.args.kwonlyargs:
         return
+    args=fn.args.posonlyargs+fn.args.args
+    if args and args[0].arg in ("self","cls") and any(
+            isinstance(n,ast.Name) and n.id==args[0].arg for n in body_nodes(fn)):
+        return
     body=fn.body[1:] if ast.get_docstring(fn) is not None else fn.body
     if len(body)==1 and isinstance(body[0],ast.Return) and body[0].value:
         return body[0].value
@@ -75,7 +79,7 @@ def check(fn,node,replacement,slots,rule,cases):
 
 
 def collect(state,sources,issue):
-    """Read the world's learned edits, project their conditions and only emit a unique checked diff."""
+    """Return verified transfers for comparison with other hypotheses."""
     from source_repair import Site
     if "causal_rules" not in state.tables:
         state=state.stage(tables=defaults())
@@ -125,6 +129,10 @@ def collect(state,sources,issue):
                         incomplete=True
                         continue
                     values=cases.get(scope,[])
+                    if "." in scope:
+                        params=fn.args.posonlyargs+fn.args.args
+                        if not params or params[0].arg!="self":
+                            values=[]
                     result=dict(site=len(evidence)+1,path=path,scope=scope[:120],line=n.lineno,
                                 rule=rule["id"],frame=n.lineno in lines,condition=rule["condition"],
                                 status="no_assertion",bindings=encode(slots)[:160])

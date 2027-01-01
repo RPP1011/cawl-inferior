@@ -92,15 +92,38 @@ def literal(node,values):
 def assertions(text):
     """Resolve literal setup variables and explicit expected values within a snippet."""
     values={}
+    calls={}
+    instances={}
+    def bind(call):
+        if not isinstance(call,ast.Call) or call.keywords:
+            raise ValueError("Need explicit positional arguments.")
+        args=[literal(a,values) for a in call.args]
+        if isinstance(call.func,ast.Name):
+            return call.func.id,args
+        if isinstance(call.func,ast.Attribute) and isinstance(call.func.value,ast.Name):
+            owner=instances.get(call.func.value.id)
+            if owner:
+                return owner+"."+call.func.attr,[None]+args
+        raise ValueError("No bound callable.")
+
     for line,stmt,_ in statements(text):
         if stmt is None:
             values.clear()
+            calls.clear()
+            instances.clear()
             continue
         try:
             if isinstance(stmt,ast.Assign) and len(stmt.targets)==1 and isinstance(stmt.targets[0],ast.Name):
                 key=stmt.targets[0].id
                 values.pop(key,None)
-                values[key]=literal(stmt.value,values)
+                calls.pop(key,None)
+                instances.pop(key,None)
+                if isinstance(stmt.value,ast.Call):
+                    calls[key]=bind(stmt.value)
+                    if isinstance(stmt.value.func,ast.Name) and not stmt.value.args:
+                        instances[key]=stmt.value.func.id
+                else:
+                    values[key]=literal(stmt.value,values)
                 continue
             if not isinstance(stmt,ast.Assert):
                 continue
@@ -111,11 +134,9 @@ def assertions(text):
                 call,expect=test.operand,False
             else:
                 call,expect=test,True
-            if not isinstance(call,ast.Call) or not isinstance(call.func,ast.Name) or call.keywords:
-                continue
-            args=[literal(a,values) for a in call.args]
-            if len(encode(args))<=160:
-                yield dict(kind="assertion",line=line,callee=call.func.id[:120],
+            name,args=calls.get(call.id,(None,[])) if isinstance(call,ast.Name) else bind(call)
+            if name and len(name)<=120 and len(encode(args))<=160:
+                yield dict(kind="assertion",line=line,callee=name,
                            inputs=encode(args),expected=encode(expect))
         except READ_ERRORS:
             continue
@@ -135,7 +156,9 @@ def dims(node,env):
         if arg is not None:
             d=ast.literal_eval(arg)
             return shape([d] if type(d) is int else d)
-    if name in ("array","asarray","DataArray","tensor","matrix") and node.args:
+    # A nested array is input evidence only. Require its exact extent in the
+    # runtime exception before projecting the same link onto a control.
+    if (name in ("array","asarray","tensor","matrix") or name.endswith("Array")) and node.args:
         return dims(node.args[0],env)
 
 
@@ -161,7 +184,11 @@ def reproductions(text):
         try:
             if isinstance(stmt,ast.Assign) and len(stmt.targets)==1 and isinstance(stmt.targets[0],ast.Name):
                 name=stmt.targets[0].id
-                known=dims(stmt.value,env)
+                try:
+                    known=dims(stmt.value,env)
+                except READ_ERRORS:
+                    env.pop(name,None)
+                    raise
                 env.pop(name,None)
                 if known is not None:
                     env[name]=known

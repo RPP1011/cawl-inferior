@@ -15,7 +15,7 @@ def legacy_checks(src,proposal,cases):
     """A discharged syntax constraint is not a behavior check. Replay the actual diff."""
     _,_,details=proposal
     scope=details["scope"]
-    if not cases or len(cases)>12 or "." in scope:
+    if not cases or len(cases)>12:
         return []
     fn=src.one(scope)
     before=expression(fn)
@@ -33,7 +33,7 @@ def legacy_checks(src,proposal,cases):
     if after is None or ast.dump(changed.args)!=ast.dump(fn.args):
         return []
     names=[p.arg for p in fn.args.posonlyargs+fn.args.args]
-    if "len" in names:
+    if "len" in names or ("." in scope and names[:1]!=["self"]):
         return []
     rows=[]
     for line,values,wanted in cases:
