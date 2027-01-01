@@ -4,6 +4,7 @@ import re
 import secrets
 
 from procedure_plan import Action, plan
+from procedure_language import compile_instructions
 from world_data import PROGRESS, VIEWS, PROCEDURE, Table, Unknown, identifier
 from world_procedure import observe, prepare
 from world_program import Plan
@@ -27,6 +28,7 @@ def freeze_checks(world, checks, *, verification=False):
 
 
 def new(world, spec, verify):
+    spec,reading=compile_instructions(spec)
     if not isinstance(spec,dict) or "replay" in spec:
         raise ValueError("Create a plan from a procedure without replay.")
     spec,verify=deepcopy(spec),deepcopy(verify)
@@ -35,7 +37,7 @@ def new(world, spec, verify):
     initial,_,actions,_,_=prepare(world,spec)
     if set(verify)-{a.name for a in actions}:
         raise ValueError("Verification names an unknown action.")
-    return dict(spec=spec, verify=verify, facts=sorted(initial), pending=[], completed=[],
+    return dict(spec=spec, reading=reading, verify=verify, facts=sorted(initial), pending=[], completed=[],
                 events=[], version=0, active=None, paused=False, failed=False, cancelled=False)
 
 
@@ -102,6 +104,8 @@ def describe(world,name,run,history=False):
                   last_event=run["events"][-1] if run["events"] else None)
     if run["active"] and result["current"] in run["verify"]:
         result["verification"]=verification(world,name,run)
+    if run.get("reading"):
+        result["reading"]=run["reading"]
     if history:
         result["events"]=run["events"]
     return deepcopy(result)
@@ -144,9 +148,13 @@ def projection(world,collection):
             records=[dict(info,missing=", ".join(info["missing"])[:512])]
         elif collection=="plan_steps":
             path=run["completed"]+run["pending"]
+            phrases={r["name"]:r["phrase"] for r in (run.get("reading") or {}).get("nodes",[])}
             records=[dict(name=name,step=i+1,action=a,
+                          phrase=phrases.get(a,""),
                           status="done" if i<info["done"] else
                           info["status"] if i==info["done"] else "pending") for i,a in enumerate(path)]
+        elif collection=="plan_dependencies":
+            records=[dict(name=name,**link) for link in (run.get("reading") or {}).get("links",[])]
         else:
             records=[dict(name=name,**{k:v for k,v in event.items() if k!="verification"})
                      for event in run["events"]]

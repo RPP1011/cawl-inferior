@@ -3,6 +3,7 @@ from copy import copy
 import json
 
 from procedure_plan import Action, facts, label, plan
+from procedure_language import compile_instructions
 from world_constraints import equal
 from world_data import PROCEDURE, Table, scalar
 from world_program import Plan
@@ -80,6 +81,7 @@ def prepare(world, data):
 
 
 def procedure(session, data):
+    data,reading=compile_instructions(data)
     initial,goal,actions,inputs,budget = prepare(session.world,data)
     lookup = {a.name:a for a in actions}
     start = initial | {r["fact"] for r in inputs.rows if r["status"]=="pass"}
@@ -105,6 +107,7 @@ def procedure(session, data):
                   procedure_links=Table.observe("procedure_links",links,"procedure/simulation"))
     session.world = session.world.stage(tables=tables)
     return dict(source="procedure",status=status,answer=sequence if not missing else None,
+                **({"reading":reading} if reading else {}),
                 trace=dict(states=expanded, initial=sorted(start), goal=sorted(goal),
                            missing=missing, inputs=[dict(r) for r in inputs.rows], steps=steps,
                            links=links, revision=session.world.revision))
