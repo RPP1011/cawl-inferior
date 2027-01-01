@@ -106,6 +106,8 @@ def project(db, data, source):
 
 
 def observe(data,source=None):
+    if source and source["path"].endswith(".js"):
+        raise ValueError("Library import resolution requires Python source.")
     try:
         with closing(sqlite3.connect(INDEX.as_uri()+"?mode=ro",uri=True)) as db:
             db.row_factory=sqlite3.Row

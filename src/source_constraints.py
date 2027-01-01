@@ -46,8 +46,11 @@ def candidates(source, scope, fn, flow):
     for relation,n,attrs in flow:
         if relation=="flows" and attrs["kind"]=="mutate" and attrs["identity"] in inputs:
             name = inputs[attrs["identity"]]
-            if name not in {"self","cls"} and name in args:
+            if name in args and (source.language != "python" or name not in {"self","cls"}):
                 yield check(n,"input",name,attrs["source"],"isolated",identity=attrs["identity"])
+    # The rules below assume Python protocols, truthiness and keyword arguments.
+    if source.language != "python":
+        return
     nodes = list(body_nodes(fn))
     if fn.name in {"__str__", "__repr__"}:
         returns = [n for n in nodes if isinstance(n,ast.Return) and n.value is not None]

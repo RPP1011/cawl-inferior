@@ -15,12 +15,12 @@ REPLACE = re.compile(r"\b(?:replace|change|rename)\s+`([a-z_]\w{0,63})`\s+"
                      r"(?:with|to)\s+`([a-z_]\w{0,63})`", re.I)
 
 
-def admissible(path):
+def admissible(path, *, suffix=".py"):
     p = PurePosixPath(path)
-    return (not p.is_absolute() and p.suffix == ".py" and len(path) <= 400
+    return (not p.is_absolute() and p.suffix == suffix and len(path) <= 400
             and re.fullmatch(r"[\w./-]+", path) and str(p) == path
             and not any(x.startswith(".") or x in {"tests", "test", "testing"} for x in p.parts)
-            and not p.name.startswith("test_") and not p.name.endswith("_test.py"))
+            and not p.name.startswith("test_") and not p.name.endswith("_test"+suffix))
 
 
 def rank(problem, files):

@@ -1,4 +1,4 @@
-"""Inspect Python syntax without importing a project or evaluating its source."""
+"""Inspect source syntax without importing a project or evaluating its source."""
 import ast
 from collections import defaultdict
 
@@ -41,20 +41,24 @@ def brief(node):
 
 class Source:
     """Stable coordinates refer to the original UTF-8 bytes, including non-ASCII lines."""
+    language = "python"
+    suffix = ".py"
+    parse = staticmethod(ast.parse)
+
     def __init__(self, path, text):
-        if not isinstance(path, str) or not admissible(path):
-            raise ValueError("Expected a relative Python source path.")
+        if not isinstance(path, str) or not admissible(path, suffix=self.suffix):
+            raise ValueError(f"Expected a relative {self.language} source path.")
         if not isinstance(text, str) or len(text.encode()) > 2_000_000:
-            raise ValueError("Expected at most 2 MB of Python source.")
+            raise ValueError("Expected at most 2 MB of source.")
         self.path, self.text = path, text
         self.raw = text.encode()
         self.starts = [0]
         for line in self.raw.splitlines(keepends=True):
             self.starts.append(self.starts[-1]+len(line))
         try:
-            self.tree = ast.parse(text, filename=path)
+            self.tree = self.parse(text, filename=path)
         except (SyntaxError, RecursionError) as exc:
-            raise ValueError("Cannot parse Python module.") from exc
+            raise ValueError(f"Cannot parse {self.language} module.") from exc
         self.scopes = defaultdict(list)
         self._index(self.tree, "")
 
@@ -109,7 +113,7 @@ class Source:
 
     def tables(self, focus=""):
         if not isinstance(focus, str) or (focus and not self.one(focus)):
-            raise ValueError("Unknown or ambiguous Python scope.")
+            raise ValueError(f"Unknown or ambiguous {self.language} scope.")
         roots = [(name, node) for name, nodes in self.scopes.items() for node in nodes
                  if not focus or name == focus or name.startswith(focus+".")]
         if not focus:
@@ -122,7 +126,7 @@ class Source:
                     raise ValueError("Too many source facts. Focus on one class or function.")
         tables = {}
         for name, items in rows.items():
-            validated = Table.observe(name, items, "python/"+self.path)
+            validated = Table.observe(name, items, self.language+"/"+self.path)
             proof = tuple((f"/source/{self.path}#L{r['line']}:{r['column']}",) for r in items)
             tables[name] = Table(validated.origin, validated.rows, proof)
         return tables
@@ -131,5 +135,10 @@ class Source:
 def observe(data):
     if not isinstance(data, dict) or data.keys() - {"path","text","focus"}:
         raise ValueError("Supply source path, text and optional focus.")
-    source = Source(data.get("path"), data.get("text"))
+    path = data.get("path")
+    reader = Source
+    if isinstance(path, str) and path.endswith(".js"):
+        from javascript_source import JavaScriptSource
+        reader = JavaScriptSource
+    source = reader(path, data.get("text"))
     return dict(source.tables(data.get("focus", "")), repairs=None, sources=None)
