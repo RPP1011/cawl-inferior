@@ -11,7 +11,8 @@ VIEWS = ("objects", "events", "entities", "places", "rules", "feedback", *PROGRE
 TRIAL = {"cases", "contracts", "executions", "checks", "branches"}
 PROCEDURE = {"procedure_steps", "procedure_links", "procedure_inputs"}
 LIBRARY = {"libraries", "imports", "apis", "api_calls", "dependencies"}
-RESERVED = {*VIEWS, *TRIAL, *PROCEDURE, *LIBRARY, "action_rules","action_models","action_evidence",
+REPAIR = {"repair_frames","repair_cases","repair_links","repair_hypotheses","repair_checks","array_operations"}
+RESERVED = {*VIEWS, *TRIAL, *PROCEDURE, *LIBRARY, *REPAIR, "broadcasts", "action_rules","action_models","action_evidence",
             "raw_entities","raw_relations","raw_patterns","raw_summary",
             "causal_rules","causal_trials","causal_sites","causal_checks","causal_hypotheses",
             "patterns", "operations", "artifacts", "output", "goals", "buckets", "sources",

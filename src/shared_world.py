@@ -76,7 +76,7 @@ class SharedWorld(Grounding):
         for stale in world_data.PROCEDURE:
             state.tables.pop(stale, None)
         if tables and "symbols" in tables:
-            for stale in world_data.TRIAL | world_data.LIBRARY | {"causal_sites","causal_checks"}:
+            for stale in world_data.TRIAL | world_data.LIBRARY | world_data.REPAIR | {"causal_sites","causal_checks"}:
                 state.tables.pop(stale, None)
         for name, table in (tables or {}).items():
             if table is None:
@@ -301,7 +301,7 @@ def request(session, data):
             "clear", "scene", "facts", "question", "run", "start", "inspect", "options",
             "observe", "collection", "program", "save", "expect", "python", "learn", "source", "knowledge", "library",
             "actions","transitions","action_model","action_scope","hypotheses","predict_action","watch","raw",
-            "interventions"}:
+            "interventions","broadcasts"}:
         raise ValueError("Unsupported world request.")
     if ("run" in data and "question" in data) or ("start" in data and "run" not in data):
         raise ValueError("Use a question or a learned command with an optional start.")
@@ -334,6 +334,9 @@ def request(session, data):
     if not isinstance(scene, dict):
         raise ValueError("Expected scene geometry or an asset ID.")
     tables = {}
+    if "broadcasts" in data:
+        from array_world import observe as observe_shapes
+        tables["broadcasts"]=observe_shapes(data["broadcasts"])
     if "interventions" in data:
         from causal_edits import fit
         tables.update(fit(data["interventions"]))
