@@ -66,3 +66,33 @@ class SemanticsTests(unittest.TestCase):
         self.assertEqual(self.rows("inheritance"), [])
         self.put(MODULE.replace("Top:", "Top(Leaf):"))
         self.assertEqual(self.rows("inheritance"), [])
+
+    def test_contracts_and_stale_source_removal(self):
+        self.put(focus="Leaf.send")
+        needs = {r["kind"]:r for r in self.rows("constraints")}
+        self.assertEqual(needs["input"]["subject"],"data")
+        self.assertEqual(needs["forward"]["callee"],"Top.send")
+        self.assertEqual(needs["forward"]["subject"],"timeout")
+        self.put("def transform(count=None):\n    return count or 9\n")
+        result = self.s.submit({"text":"Select subject in constraints where kind = presence"})
+        self.assertEqual(result["answer"],["count"])
+        self.assertEqual(self.rows("inheritance"),[])
+        self.assertEqual(result["evidence"],["/source/parts.py#L2:11"])
+
+    def test_protocol_and_exception_facts(self):
+        self.put("""class Base:
+    def __hash__(self):
+        return hash(self.id)
+class Child(Base):
+    def __eq__(self, other):
+        return self.id == other.id
+    def f(self, val):
+        try:
+            return int(val)
+        except ValueError:
+            return 0
+""")
+        issues = {r["kind"]:r for r in self.rows("constraints")}
+        self.assertEqual(issues["hash"]["expected"], "Base.__hash__")
+        self.assertEqual(issues["comparison"]["expected"],"NotImplemented")
+        self.assertEqual(issues["fallback"]["first"],9)

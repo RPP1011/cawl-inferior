@@ -8,7 +8,7 @@ from world_data import Table
 FUNCTION = (ast.FunctionDef, ast.AsyncFunctionDef)
 SCOPE = FUNCTION + (ast.ClassDef,)
 RELATIONS = ("symbols", "parameters", "calls", "assignments", "references", "bases", "conditions",
-             "identities", "flows", "inheritance")
+             "identities", "flows", "inheritance", "constraints")
 
 
 def body_nodes(root):

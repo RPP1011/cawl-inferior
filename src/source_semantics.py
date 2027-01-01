@@ -173,7 +173,9 @@ class Flow:
 
 
 def semantics(source, scope, root):
+    from source_constraints import candidates
     for name, node, attrs in inheritance(source, scope, root):
         yield name, node, attrs
-    if isinstance(root, FUNCTION):
-        yield from Flow(source, scope, root).run()
+    flow = Flow(source, scope, root).run() if isinstance(root, FUNCTION) else []
+    yield from flow
+    yield from candidates(source, scope, root, flow)
