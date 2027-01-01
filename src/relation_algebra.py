@@ -98,6 +98,11 @@ def numeric(t, *, flags=False):
     return NUMBER if all(x in allowed for x in fields) else None
 
 
+def flags(t):
+    fields = t.fields if t.kind=='record' else (element(t),)
+    return FLAG if all(FLAG.accepts(f) for f in fields) else None
+
+
 def position(index):
     def infer(t):
         if t.kind=='record':
@@ -135,8 +140,8 @@ OPS = {
                       '(lambda row: all(v == row[0] for v in row))(@)'),
     'distinct':Operation(SERIES,grouped(lambda _:FLAG),lambda a:len(set(a))==len(a),
                          '(lambda row: len(set(row)) == len(row))(@)'),
-    'all':Operation(ROWS,lambda t:FLAG if FLAG.accepts(element(t)) else None,all,'all(@)'),
-    'any':Operation(ROWS,lambda t:FLAG if FLAG.accepts(element(t)) else None,any,'any(@)'),
+    'all':Operation(ROWS,flags,all,'all(@)'),
+    'any':Operation(ROWS,flags,any,'any(@)'),
     'first':position(0), 'second':position(1), 'third':position(2), 'last':position(-1),
     'reverse':Operation(SERIES,lambda t:Type('record',t.fields[::-1]) if t.kind=='record' else t,
                         lambda a:a[::-1],'(@)[::-1]'),
