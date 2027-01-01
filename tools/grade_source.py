@@ -16,7 +16,12 @@ def load(directory):
     predictions, traces = [[json.loads(line) for line in (directory/name).read_text().splitlines()]
                            for name in ("predictions.jsonl","trace.jsonl")]
     groups = {t["cohort"] for t in traces}
-    if groups in ({"fresh"}, {"lite"}):
+    if groups=={"dev"}:
+        from raw_data import dev, DEV_REVISION
+        if any(t["revision"]!=DEV_REVISION for t in traces):
+            raise ValueError("Incorrect development snapshot.")
+        original={r["instance_id"]:("dev",r["base_commit"]) for r in dev()}
+    elif groups in ({"fresh"}, {"lite"}):
         from fresh_swe import fresh, lite, LITE_REVISION
         from benchmark_swe import REVISION
         rows, revision = (lite(),LITE_REVISION) if groups=={"lite"} else (fresh(),REVISION)
@@ -46,7 +51,8 @@ def grade(directory, prediction, namespace, cohort="development"):
     saved.write_text(json.dumps(prediction)+"\n")
     with TemporaryDirectory() as tmp:
         grading = Path(tmp)/"verified.json"
-        rows = pq.read_table(LITE if cohort=="lite" else DATA, filters=[("instance_id", "=", key)]).to_pylist()
+        from raw_data import DEV
+        rows = pq.read_table({"lite":LITE,"dev":DEV}.get(cohort,DATA), filters=[("instance_id", "=", key)]).to_pylist()
         if len(rows) != 1:
             raise ValueError("Missing grader.")
         grading.write_text(json.dumps(rows))

@@ -18,7 +18,8 @@ def recheck(directory):
             continue
         key = pred["instance_id"]
         logs = directory/"cases"/key/"logs/run_evaluation/verified/cawl-source"/key
-        data = LITE if trace["cohort"]=="lite" else DATA
+        from raw_data import DEV
+        data = {"lite":LITE,"dev":DEV}.get(trace["cohort"],DATA)
         row, = pq.read_table(data, filters=[("instance_id","=",key)]).to_pylist()
         test = make_test_spec(row,namespace="swebench")
         if ((logs/"patch.diff").read_bytes()!=pred["model_patch"].encode() or
