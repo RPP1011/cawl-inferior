@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 from solve import Session
 from tools.benchmark_vision import metrics, vqa_score
+from tools.trace_request import trace
 
 
 def panels(*rows):
@@ -111,6 +112,16 @@ class SpatialTests(unittest.TestCase):
                 self.ask("Which panel is smallest?", scene)
         with self.assertRaises(ValueError):
             self.session.submit(dict(scene=PAIR, question="Is panel_1 larger?", run="dax"))
+
+    def test_tracing_preserves_session_and_profiler(self):
+        previous = sys.getprofile()
+        req = dict(scene=PAIR, question="Is panel_1 left of panel_2?")
+        result = trace(self.session, req)
+        self.assertEqual(result["response"], self.session.submit(req))
+        self.assertIn("language.query", {row["function"] for row in result["returns"]})
+        with self.assertRaises(ValueError):
+            trace(self.session, {"scene": None})
+        self.assertIs(sys.getprofile(), previous)
 
     def test_jsonl_with_no_site_packages(self):
         data = [dict(scene=PAIR, question="Is the larger panel left of the smaller one?"),
