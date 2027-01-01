@@ -8,7 +8,8 @@ import signal
 import sys
 from time import perf_counter
 
-from base_data import rows
+from base_data import rows, ROOT
+sys.path.insert(0,str(ROOT/"src"))
 from solve import Session
 
 NAMES = ["hellaswag","mmlupro","global_fr","global_es","global_it","global_de","global_pt",

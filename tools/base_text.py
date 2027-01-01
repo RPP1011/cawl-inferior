@@ -7,7 +7,8 @@ import sys
 import tarfile
 from time import perf_counter
 
-from base_data import rows,verified
+from base_data import rows,verified,ROOT
+sys.path.insert(0,str(ROOT/"src"))
 from solve import Session
 
 LANG = {"eng":"English","fra":"French","spa":"Spanish","deu":"German","ita":"Italian","por":"Portuguese"}

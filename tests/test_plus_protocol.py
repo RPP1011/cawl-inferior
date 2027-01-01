@@ -10,6 +10,27 @@ from plus_grade import digest, frozen, summarize
 
 
 class ProtocolTests(unittest.TestCase):
+    def test_loader_cannot_replace_engine_for_lazy_imports(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        from plus_run import check_engine
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src = root/'src'
+            src.mkdir()
+            path = src/'demo_engine.py'
+            path.write_text('x = 1')
+            module = SimpleNamespace(__file__=str(path))
+            with patch.dict(sys.modules,demo_engine=module), patch.object(sys,'path',[str(src),*sys.path]):
+                import base_data
+                self.assertEqual(check_engine(root),{'demo_engine':digest('x = 1')})
+                module.__file__ = str(root/'demo_engine.py')
+                with self.assertRaisesRegex(ValueError,'Mixed model'):
+                    check_engine(root)
+                sys.path.insert(0,str(root))
+                with self.assertRaisesRegex(ValueError,'import path'):
+                    check_engine(root)
+
     def test_both_suites_required_and_no_dropped_rows(self):
         trace = [dict(task_id=i, submitted=i!=4) for i in range(6)]
         grades = {0:["pass","pass"], 1:["fail","pass"], 2:["pass","fail"],

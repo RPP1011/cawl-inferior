@@ -26,6 +26,22 @@ def function_names(text):
         return []
 
 
+def check_engine(engine):
+    """Catch late imports from another checkout, including new model modules."""
+    source = engine.resolve()/"src"
+    if Path(sys.path[0]).resolve()!=source:
+        raise ValueError("Changed model import path")
+    origins = {}
+    for path in sorted(source.glob("*.py")):
+        module = sys.modules.get(path.stem)
+        if module is None:
+            continue
+        if Path(module.__file__).resolve()!=path:
+            raise ValueError("Mixed model checkout for "+path.stem)
+        origins[path.stem] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return origins
+
+
 def run(engine,out,prompts=None,protocol=None,*,ranking=None):
     engine=engine.resolve()
     def git(*args):
@@ -35,13 +51,12 @@ def run(engine,out,prompts=None,protocol=None,*,ranking=None):
     commit=git("rev-parse","HEAD")
     sys.path.insert(0,str(engine/"src"))
     from solve import Session
-    if Path(sys.modules["solve"].__file__).resolve()!=engine/"src/solve.py":
-        raise ValueError("Engine import mismatch")
     if prompts is None:
         from base_data import rows
         prompts=list(rows("humanevalplus",["task_id","prompt"]))
     if not prompts or (not protocol and len(prompts)!=164) or len({r["task_id"] for r in prompts})!=len(prompts):
         raise ValueError("Incomplete prompt set")
+    check_engine(engine)
     out.mkdir(parents=True)
     signal.signal(signal.SIGALRM,timeout)
     counts=Counter()
@@ -77,6 +92,7 @@ def run(engine,out,prompts=None,protocol=None,*,ranking=None):
     record=dict(commit=commit,count=len(prompts),deadline_seconds=3,counts=dict(counts),
                 elapsed=round(time.perf_counter()-start,4),
                 hashes={p.name:digest(p.read_text()) for p in sorted(out.glob("*.jsonl"))})
+    record["model_imports"] = check_engine(engine)
     if protocol:
         record["protocol"]=protocol
     (out/"inference.json").write_text(json.dumps(record,indent=2)+"\n")
