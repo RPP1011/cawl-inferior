@@ -1,0 +1,54 @@
+{
+  "largest-eigenval": {
+    "environment/Dockerfile": 307,
+    "environment/src/eigen.py": 642,
+    "environment/src/eval.py": 2246,
+    "instruction.md": 716,
+    "task.toml": 506,
+    "tests/test.sh": 469,
+    "tests/test_outputs.py": 3951
+  },
+  "llm-inference-batching-scheduler": {
+    "environment/Dockerfile": 266,
+    "environment/task_file/input_data/requests_bucket_1.jsonl": 48964,
+    "environment/task_file/input_data/requests_bucket_2.jsonl": 50219,
+    "environment/task_file/scripts/__init__.py": 0,
+    "environment/task_file/scripts/baseline_packer.py": 4380,
+    "environment/task_file/scripts/cost_model.py": 8096,
+    "instruction.md": 4365,
+    "task.toml": 502,
+    "tests/__init__.py": 0,
+    "tests/cost_model_for_tests.py": 17396,
+    "tests/test.sh": 721,
+    "tests/test_outputs.py": 14194
+  },
+  "modernize-scientific-stack": {
+    "environment/Dockerfile": 816,
+    "environment/climate_analyzer/analyze_climate.py": 3537,
+    "environment/climate_analyzer/config.ini": 492,
+    "environment/climate_analyzer/requirements_old.txt": 219,
+    "environment/climate_analyzer/sample_data/climate_data.csv": 770,
+    "environment/pyproject.toml": 329,
+    "instruction.md": 1189,
+    "task.toml": 568,
+    "tests/test.sh": 721,
+    "tests/test_outputs.py": 2330
+  },
+  "raman-fitting": {
+    "environment/Dockerfile": 185,
+    "environment/task-deps/graphene.dat": 88805,
+    "instruction.md": 549,
+    "task.toml": 458,
+    "tests/test.sh": 608,
+    "tests/test_outputs.py": 2029
+  },
+  "sparql-university": {
+    "environment/Dockerfile": 235,
+    "environment/university_graph.ttl": 10481,
+    "instruction.md": 1268,
+    "task.toml": 493,
+    "tests/test.sh": 629,
+    "tests/test_outputs.py": 2399,
+    "tests/university_graph_test.ttl": 10680
+  }
+}
