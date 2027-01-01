@@ -143,6 +143,30 @@ def verify_probes(data):
                 first=scores(data['results'],first=True)['all'],scores=data['scores'])
 
 
+def selected_traces(root):
+    """Small projections of the same sealed traces used in the report."""
+    data = json.loads((root/'fresh.json').read_text())
+    selected = {}
+    for key in ('mixed-count-rephrased','procedure-negative-rephrased'):
+        row = data['results'][key]
+        sample = data['outputs']['candidate'][key]
+        selected[key] = dict(prompt=row['prompt'],python=sample['code'],
+            encoding=sample['trace']['encoding'],obligations=sample['trace'].get('review',{}).get('obligations',[]),
+            first_table_input=data['inputs'][0],table=sample['example'],
+            checks={a:{k:row[a][k] for k in ('python','table')} for a in REVISIONS})
+    for suite,key in [('he','HumanEval/69'),('mbpp/raw','Mbpp/167')]:
+        pair = {}
+        for arm in ('control','candidate'):
+            _,trace,_ = frozen(root/suite/arm)
+            row = next(t for t in trace if t['task_id']==key)
+            enc = row['trace']['encoding']
+            pair[arm] = dict(reply_sha256=row['reply_sha256'],submitted=row['submitted'],
+                             arguments=enc['arguments'],target=enc['target'],route=enc['route'],
+                             comparison=[p for p in enc['phrases'] if 'than' in p['phrase']])
+        selected[key] = pair
+    return dict(revisions=REVISIONS,inputs=data['inputs'],traces=selected)
+
+
 def report(root):
     def read(name):
         return json.loads((root/name).read_text())
@@ -210,6 +234,7 @@ if __name__=='__main__':
     action.add_argument('--grade-he',type=Path)
     action.add_argument('--grade-mbpp',action='store_true')
     action.add_argument('--prior',action='store_true')
+    action.add_argument('--traces',action='store_true')
     args = cli.parse_args()
     if args.infer:
         from relation_trial import generate
@@ -225,5 +250,7 @@ if __name__=='__main__':
     elif args.prior:
         from semantic_probes import run
         print(json.dumps(run(args.root,revisions=REVISIONS)))
+    elif args.traces:
+        print(json.dumps(selected_traces(args.root),indent=2))
     else:
         print(json.dumps(report(args.root),indent=2,sort_keys=True))

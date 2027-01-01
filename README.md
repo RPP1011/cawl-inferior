@@ -32,6 +32,8 @@ on our [BBH, bAbI, SCAN, SICK, PAWS and HumanEval tests](docs/evaluation.md), it
 
 [Find unresolved phrases even when every word is familiar, then inspect the operations Cawl used](docs/program-construction.md).
 
+[Follow a library definition into the shared grammar and compare frozen results on new wording and EvalPlus](docs/retrieved-grammar.md).
+
 [Compare JavaScript and Python source facts](docs/javascript-source.md) or [combine HTML with rendered layout](docs/html-world.md).
 
 [Compute over a shared world and learn from feedback](docs/world-programs.md) or [review SWE-bench Verified and cross-modal results](docs/coherent-evaluation.md).
