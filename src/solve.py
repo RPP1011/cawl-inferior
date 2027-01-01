@@ -41,6 +41,9 @@ class Session:
 
     def submit(self,d):
         if not isinstance(d,dict):raise ValueError("Expected an object")
+        if "context" in d:
+            from in_context import request
+            return request(self,d)
         if 'tool_call_id' in d or d.get('role') == 'tool':
             result = self.tools.finish(d)
             name, self.pending_table = self.pending_table, None

@@ -78,3 +78,60 @@ class PredictionTests(unittest.TestCase):
         self.assertIsNotNone(out["distinguishing"])
         self.assertEqual(self.predict(facts)["after"],["ok"])
         self.assertIsNone(self.predict(["f8"])["applicable"])
+
+
+class TemporaryContextTests(unittest.TestCase):
+    def test_scoped_teaching_composes_and_disappears(self):
+        s=Session()
+        s.submit({"teach":[["dax","old"]]})
+        examples=[["dax","inspect"],["mip","seal"],["zor","dispatch"],["dax aba mip","seal inspect"]]
+        query={"context":{"teach":examples},"procedure":"zor aba dax"}
+        self.assertEqual(s.submit(query)["answer"],["inspect","dispatch"])
+        examples[-1]=["dax aba mip","inspect seal"]
+        self.assertEqual(s.submit(query)["answer"],["dispatch","inspect"])
+        self.assertEqual(s.submit({"run":"dax"})["answer"],"old")
+        self.assertFalse(s.submit({"run":"mip"})["known"])
+
+    def test_transition_and_plan_isolation_even_with_sqlite(self):
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as root:
+            path=Path(root)/"plans.db"
+            s=Session(plan_db=path)
+            s.submit({"world":{"actions":{"scan":{}}}})
+            s.submit({"world":{"transitions":[transition("one",["available"],["checked"])]}})
+            context={"transitions":[transition("no",[])]}
+            spec={"name":"demo","create":{"use_actions":["scan"],"initial":["available"],"goal":["checked"]}}
+            before=s.world
+            r=s.submit({"context":context,"plan":spec})
+            self.assertEqual(r["remaining"],["scan"])
+            self.assertFalse(r["context"]["committed"])
+            self.assertIs(s.world,before)
+            self.assertNotIn("demo",Session(plan_db=path).world.plans)
+            self.assertEqual(s.submit({"world":{"action_model":"scan"}})["status"],"needs_data")
+            self.assertEqual(s.submit({"plan":spec})["status"],"clarify")
+
+    def test_temporary_calls_are_proposals_only(self):
+        s=Session()
+        tool={"type":"function","function":{"name":"fetch","parameters":{"type":"object",
+              "properties":{"item":{"type":"string"}},"required":["item"]}}}
+        context={"teach":[["dax","fetch"],["lamp","bulb"],["chair","seat"],["dax lamp","fetch bulb"]]}
+        r=s.submit({"context":context,"text":"dax chair","tools":[tool]})
+        self.assertEqual(r["proposal"],dict(name="fetch",arguments=dict(item="seat")))
+        self.assertNotIn("tool_calls",r)
+        self.assertIsNone(s.tools.pending)
+        self.assertFalse(s.notebook.examples)
+        with self.assertRaises(ValueError):
+            s.submit({"context":context,"terminal":"Save a file."})
+        with self.assertRaises(ValueError):
+            s.submit({"context":context,"world":{"scene":"asset"}})
+        s.submit({"text":'/call fetch {"item":"seat"}',"tools":[tool]})
+        with self.assertRaises(ValueError):
+            s.submit({"context":context,"reset":True})
+        self.assertIsNotNone(s.tools.pending)
+
+    def test_one_off_facts_do_not_modify_or_erase_live_observations(self):
+        s=Session()
+        s.submit({"world":{"observe":{"orders":[{"qty":2}]}}})
+        query={"world":{"program":{"op":"sum","field":"qty","from":"orders"}}}
+        self.assertEqual(s.submit(dict(query,context={"observe":{"orders":[{"qty":9}]}}))["answer"],9)
+        self.assertEqual(s.submit(query)["answer"],2)
