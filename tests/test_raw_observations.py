@@ -79,6 +79,14 @@ class RawTests(unittest.TestCase):
         self.assertEqual(r["discovery"]["status"],"skipped")
         self.assertIs(self.s.world,old)
 
+    def test_capped_evidence_is_reported(self):
+        self.observe(terminal="\n".join("/app/asset"+str(i)+".dat" for i in range(600)))
+        rows=self.s.submit({"world":{"collection":"raw_summary"}})["rows"]
+        summary=next(r for r in rows if r["collection"]=="raw_relations")
+        self.assertTrue(summary["truncated"])
+        self.assertEqual(summary["observed"],1200)
+        self.assertEqual(self.s.submit({"text":"Count raw_relations"})["answer"],summary["shown"])
+
     def test_ranking_uses_terminal_lines_and_learned_relations(self):
         files={"a.py":"def handle():\n    return 3\n",
                "z.py":'def handle():\n    route("alpha", work)\n    route("beta", more)\n'}

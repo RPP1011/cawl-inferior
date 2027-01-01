@@ -9,7 +9,6 @@ from world_data import Table
 
 # Lexical boundaries only. Relation names are supplied by the observations.
 TOKEN=re.compile(r"(?:[\w./-]+|[^\s])")
-TABLES=("raw_entities","raw_relations","raw_patterns")
 
 
 def constructions(records):
@@ -80,6 +79,7 @@ class Graph:
         self.templates=[]
         self.records=[]
         self.paths=set()
+        self.skipped_lines=0
 
     def add(self,subject,relation,obj,origin,line,kind,support=1):
         if not all(isinstance(t,str) and 0<len(t)<=512 for t in (subject,relation,obj,origin)):
@@ -96,7 +96,9 @@ class Graph:
                 self.add(path,"extension",p.suffix,origin,line,"path")
 
     def text(self,text,origin):
-        lines=text.splitlines()[:4096]
+        lines=text.splitlines()
+        self.skipped_lines+=max(0,len(lines)-4096)+sum(len(s)>1024 for s in lines[:4096])
+        lines=lines[:4096]
         # A repeated sequence of named fields can describe records without
         # a table header. Require the same complete schema on every record.
         blocks=defaultdict(list)
@@ -187,6 +189,13 @@ class Graph:
             "raw_entities":table("raw_entities",[dict(name=e) for e in entities],[(p,) for p in entities.values()]),
             "raw_relations":table("raw_relations",links,[(cite(r),) for r in links]),
             "raw_patterns":table("raw_patterns",templates,[(f"/raw/pattern/{i}",) for i in range(len(templates))])}
+        summaries=[]
+        for name,observed in (("raw_entities",len(entities)),("raw_relations",len(links)),
+                              ("raw_patterns",len(templates))):
+            shown=len(result[name].rows)
+            summaries.append(dict(collection=name,observed=observed,shown=shown,
+                                  truncated=shown<observed,skipped_lines=self.skipped_lines))
+        result["raw_summary"]=Table.observe("raw_summary",summaries,"raw")
         return result
 
 
