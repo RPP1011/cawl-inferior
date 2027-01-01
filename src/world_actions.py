@@ -6,6 +6,7 @@ from procedure_plan import Action, label
 from tool_calls import NAME
 from world_data import PROGRESS, PROCEDURE, Table, Unknown, identifier, view
 from world_program import field
+from action_semantics import schema as resolved_schema
 
 
 class Clarify(ValueError):
@@ -112,7 +113,7 @@ def compile_actions(world, data):
         i += 1
         if verb not in world.actions:
             raise Clarify("Unknown action in the learned output.", grammar=prediction, missing=[verb])
-        schema = world.actions[verb]
+        schema = resolved_schema(world,verb)
         args, proof = {}, []
         for p in schema.get("parameters", []):
             value = tokens[i] if i < len(tokens) else None

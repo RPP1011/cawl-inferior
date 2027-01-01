@@ -47,6 +47,8 @@ class SharedWorld(Grounding):
         self.terminal = None
         self.plans = {}
         self.actions = {}
+        self.transitions = {}
+        self.models = {}
         self.plan_fences = {}
         self._interpret()
 
@@ -62,6 +64,8 @@ class SharedWorld(Grounding):
         state.terminal = self.terminal
         state.plans = self.plans.copy()
         state.actions = self.actions
+        state.transitions = self.transitions
+        state.models = self.models
         state.plan_fences = self.plan_fences.copy()
         state.tables = self.tables.copy()
         state.last = None
@@ -291,7 +295,8 @@ def request(session, data):
 
     if not isinstance(data, dict) or not data or data.keys() - {
             "clear", "scene", "facts", "question", "run", "start", "inspect", "options",
-            "observe", "collection", "program", "save", "expect", "python", "learn", "source", "knowledge", "library","actions"}:
+            "observe", "collection", "program", "save", "expect", "python", "learn", "source", "knowledge", "library",
+            "actions","transitions","action_model"}:
         raise ValueError("Unsupported world request.")
     if ("run" in data and "question" in data) or ("start" in data and "run" not in data):
         raise ValueError("Use a question or a learned command with an optional start.")
@@ -306,7 +311,8 @@ def request(session, data):
         if "question" not in command or not isinstance(options, list) or not 2 <= len(options) <= 36:
             raise ValueError("Supply 2 to 36 choices with a question.")
         command["options"] = tuple(_name(o) for o in options)
-    if sum((bool(command), "inspect" in data, "collection" in data, "program" in data, "learn" in data)) > 1:
+    if sum((bool(command), "inspect" in data, "collection" in data, "program" in data,
+            "learn" in data, "action_model" in data)) > 1:
         raise ValueError("Use one world query at a time.")
     controls = {k: data[k] for k in ("save", "expect", "python") if k in data}
     if controls and (not ("program" in data or ("learn" in data and "python" not in data))
@@ -325,6 +331,7 @@ def request(session, data):
     if "actions" in data:
         from world_actions import register
         actions, tables["action_rules"] = register(data["actions"])
+        tables.update(action_models=None,action_evidence=None)
     if "source" in data:
         from source_world import observe
         tables.update(observe(data["source"]))
@@ -341,9 +348,13 @@ def request(session, data):
         for name, rows in observations.items():
             tables[world_data.user_name(name)] = world_data.Table.observe(name, rows, "user")
     state = old.stage(scene=data.get("scene"), facts=facts if "facts" in data else None,
-                      tables=tables) if "scene" in data or "facts" in data or tables else old
+                      tables=tables) if "scene" in data or "facts" in data or tables or "transitions" in data else old
     if "actions" in data:
         state.actions = actions
+        state.models, state.transitions = {}, {}
+    if "transitions" in data:
+        from action_semantics import update
+        update(state,data["transitions"])
     if command:
         response = state.respond(session.notebook, **command)
     elif "learn" in data:
@@ -352,10 +363,17 @@ def request(session, data):
         response = state.compute(data["program"], **controls)
     elif "collection" in data:
         response = world_data.inspect_table(state, data["collection"])
+    elif "action_model" in data:
+        action=world_data.identifier(data["action_model"])
+        if action not in state.models:
+            raise ValueError("No transition evidence for this action.")
+        response=dict(source="action_model",action=action,**deepcopy(state.models[action]))
     elif data.get("inspect"):
         response = state.snapshot()
     else:
         response = dict(source="world", updated=True, facts=len(facts), objects=len(state.objects),
                         revision=state.revision)
+        if "transitions" in data:
+            response["models"]={name:model["status"] for name,model in state.models.items()}
     session.world = state
     return response
