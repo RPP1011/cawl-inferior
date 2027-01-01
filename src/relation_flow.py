@@ -27,6 +27,17 @@ for name,(fn,suffix) in SCANS.items():
         lambda xs,f=fn:list(itertools.accumulate(xs,f)),f'itertools.accumulate(@{suffix})')
 
 
+def invariant(transform):
+    """Lift a type-preserving transformation to a property of its input."""
+    return Operation(('sequence',),lambda t:FLAG if transform.infer(t)==t else None,
+                     lambda xs:xs==transform.apply(xs),'(@ == '+transform.spelling+')')
+
+
+INVARIANTS = {'unchanged by '+name:OPS[name] for name in ('reverse','ascending','descending','unique')}
+for name,transform in INVARIANTS.items():
+    OPS_FLOW[name] = invariant(transform)
+
+
 @dataclass(frozen=True)
 class Scan:
     """Run independent prefix accumulators and project their current states."""
@@ -116,8 +127,10 @@ class Clause:
             value = BOUNDS[self.bound][1](left,right)
         result = bool(value)!=self.negate
         if history is not None:
+            if self.op in INVARIANTS:
+                left,right = x,INVARIANTS[self.op].apply(x)
             history.append(dict(position=len(history),input=repr(x)[:120],operation=self.label,
-                                left=repr(left)[:96],right=repr(right)[:96] if self.bound else '',
+                                left=repr(left)[:96],right=repr(right)[:96] if right is not None else '',
                                 value=repr(result)))
         return result
 
@@ -304,9 +317,10 @@ def whole_check(words,offsets,text,rows,end,series,params,grammar):
         # A superlative modifying that name is not another reduction.
         prefix = words[j:end-len(arg)]
         if (len(prefix)>5 or any(not w.isalpha() or w in NUMBER_WORDS for w in prefix)
+                or (prefix and prefix[0] not in ('a','an','the','its') and len(rows)!=3)
                 or any(text[offsets[i-1].end():offsets[i].start()].strip() not in ('','_')
                        for i in range(j+1,end))
-                or set(prefix)&{'of','from','by','with','plus','minus','times','over','divided','is'}
+                or set(prefix)&{'of','from','by','with','plus','minus','times','twice','over','divided','is'}
                 or (len(rows)==3 and (rows[2].name not in ('low','high')
                     or rows[2].stop>=end-len(arg)))):
             return None
@@ -360,8 +374,8 @@ def whole_flow(words,offsets,text,rows,inputs,params,grammar):
 def compile_flow(intent,inputs,result,params=(),*,audit=None):
     """Bind learned operations to semantic roles, without target values."""
     if (not inputs or len(inputs)>2 or inputs[0].kind!='sequence'
-            or element(inputs[0]) not in (NUMBER,UNKNOWN)
-            or (len(inputs)==2 and inputs[1]!=NUMBER)):
+            or (len(inputs)==2 and inputs[1]!=NUMBER)
+            or (result!=FLAG and element(inputs[0]) not in (NUMBER,UNKNOWN))):
         return None
     normalized = intent.casefold()
     offsets = list(re.finditer(r'[^\W_]+',normalized))[:160]
@@ -381,6 +395,8 @@ def compile_flow(intent,inputs,result,params=(),*,audit=None):
         whole = whole_flow(words,offsets,normalized,readings,inputs,params,grammar)
         if whole:
             return whole
+        if element(inputs[0]) not in (NUMBER,UNKNOWN):
+            return None
     if not names.intersection(FILTERS|MAPS|set(SCANS)|{'digits'}|grammar.definitions.keys()):
         return None
     # A shorter reading must not silently absorb a rejected qualifier.

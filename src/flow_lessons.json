@@ -7,5 +7,9 @@
   [[-9999,0,83,-112], [4,1,2,3], ["digit count","digits","digit"]],
   [[-3,3.5,0,4.75], [true,false,true,false], ["integer","integers","integral"]],
   [[-8,0,4], [true,false,false], ["below zero","less than zero"]],
-  [[-8,0,4], [false,false,true], ["above zero","greater than zero"]]
+  [[-8,0,4], [false,false,true], ["above zero","greater than zero"]],
+  [[["red","gold","gold","red"],["a","b","a","b"],["x","y"],["z","z"]],
+   [true,false,false,true], ["palindromic","palindrome","same forwards and backwards"]],
+  [[[4,4,9],[6,2,1],[5,3,5],[0,0]], [true,false,false,true], ["nondecreasing"]],
+  [[[4,4,9],[6,2,1],[5,3,5],[0,0]], [false,true,false,true], ["nonincreasing"]]
 ]

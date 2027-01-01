@@ -57,3 +57,48 @@ class AggregateTests(unittest.TestCase):
         self.assertIs(record['answer'],True)
         self.assertIn('statistics.mean(a) > min(a)',record['python'])
         self.assertIn('evidence',record['obligations'][0])
+
+
+class InvarianceTests(unittest.TestCase):
+    def test_operation_is_selected_from_observations(self):
+        from relation_flow import OPS_FLOW
+        from relation_grammar import Grammar
+        g = Grammar()
+        self.assertEqual(g.teach([[2,7,2],[3,5],[4,4],[5,2,2]], [True,False,True,False],
+                                 ['vorsa'],operators=OPS_FLOW),'unchanged by reverse')
+        self.assertEqual(g.teach([[3,5],[3,3],[4,1],[1,4,2]],[True,True,False,False],
+                                 ['zula'],operators=OPS_FLOW),'unchanged by ascending')
+
+    def test_text_table_without_labeled_outputs(self):
+        result = Session().submit({'world':{'observe':{'labels':[{'v':x} for x in ['x','z','x']]},
+            'relation':{'from':'labels','fields':['v'],'goal':'flag','render':'python',
+                        'intent':'Is the sequence a palindrome and is its length less than four?'}}})
+        self.assertTrue(result['answer'])
+        self.assertEqual(result['states'][0]['left'],result['states'][0]['right'])
+        self.assertEqual(result['states'][1]['left'],'3')
+        self.assertIn('len(a) < 4',result['python'])
+
+    def test_independent_obligations(self):
+        f = check('Is the average greater than the lower bound limit and the sequence nondecreasing?',
+                  'data','limit')
+        self.assertTrue(f.run([2,4,6],3))
+        self.assertFalse(f.run([4,2,6],3))
+        self.assertFalse(f.run([2,4,6],4))
+        self.assertEqual(len(list(f.alternatives())),2)
+        self.assertFalse(check('Is the list nonincreasing?').run([2,4,6]))
+        self.assertTrue(check('Is it the same forwards and backwards?').run([5,2,5]))
+        self.assertIsNone(check('Is the list palindromic or nonincreasing and nondecreasing?'))
+        self.assertIsNone(check('Is the sequence not palindromic?'))
+        self.assertIsNone(check('Is the length greater than twice k?', 'data','k'))
+
+    def test_parameter_name_and_order_do_not_matter(self):
+        text = '''def accept(readings, floor_limit):
+    """Is the minimum greater than floor_limit and the series a palindrome?
+    accept([7,8,7],6) == True
+    accept([7,8,9],6) == False
+    accept([3,4,3],5) == False
+    """'''
+        r = Session().submit({'text':text})
+        self.assertEqual(r['trace']['review']['checks'],'111')
+        self.assertIn('min(a) > b',r['answer'])
+        self.assertIn('[::-1]',r['answer'])
