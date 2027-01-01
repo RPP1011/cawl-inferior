@@ -29,6 +29,8 @@ OPS_FLOW = dict(OPS, fourth=position(3),
     binary=Operation(SCALARS,TEXT,bin,'bin(@)'),
     hexadecimal=Operation(SCALARS,TEXT,hex,'hex(@)'),
     isqrt=Operation(SCALARS,NUMBER,math.isqrt,'math.isqrt(@)'),
+    first_or_missing=Operation(SERIES,element,lambda xs:next(iter(xs),None),
+                               'next(iter(@), None)'),
     median=Operation(ROWS,numeric,statistics.median,'statistics.median(@)'),
     integer=Operation(SCALARS,FLAG,lambda x:type(x) is int,'(type(@) is int)'))
 for name in ('isupper','islower','isdigit','isalpha','isalnum','casefold','swapcase','strip'):
