@@ -18,6 +18,7 @@ RESERVED = {*VIEWS, *TRIAL, *PROCEDURE, *LIBRARY, *REPAIR, "broadcasts", "action
             "synthesis_hypotheses", "synthesis_disagreements",
             "synthesis_obligations", "synthesis_states",
             "synthesis_rounds", "synthesis_votes",
+            "synthesis_construction", "synthesis_derivation",
             "raw_entities","raw_relations","raw_patterns","raw_summary",
             "causal_rules","causal_trials","causal_sites","causal_checks","causal_hypotheses",
             "patterns", "operations", "artifacts", "output", "goals", "buckets", "sources",

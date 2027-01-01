@@ -204,7 +204,9 @@ class Planner:
                                                   'python/synthesis') if requirements else None)
         tables.update(synthesis_hypotheses=None,synthesis_disagreements=None,
                       synthesis_obligations=None,synthesis_states=None,
-                      synthesis_rounds=None,synthesis_votes=None)
+                      synthesis_rounds=None,synthesis_votes=None,
+                      synthesis_derivation=None,synthesis_construction=Table.observe(
+                          'synthesis_construction',[search.construction.summary()],'python/synthesis'))
         world = self.world.stage(tables=tables)
         count = world.compute({"op":"count","from":"synthesis_examples"})["answer"]
         eligible = [["matched","=",count]]
@@ -218,6 +220,7 @@ class Planner:
         selection = query("select","candidate",eligible)
         matches = selection["answer"]
         trace = dict(revision=world.revision, function=search.name, examples=count,
+                     construction=search.construction.summary(),
                      considered=len(rows), exact=sum(r["matched"]==count for r in rows),
                      finalists=matches, selection=selection["graph"])
         source = None

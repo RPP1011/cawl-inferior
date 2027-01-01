@@ -18,6 +18,7 @@ import statistics
 import textwrap
 from dataclasses import dataclass
 from functools import lru_cache
+from world_construction import Construction, derivation
 
 
 def literal(node):
@@ -319,6 +320,8 @@ class Search:
         self.target = [y for _, y in self.cases]
         self.best = None
         self.review = None
+        self.construction = Construction()
+        self.paths = {}
         self.relevance = {}
         if not self.values:
             for i, p in enumerate(self.params):
@@ -405,7 +408,11 @@ class Search:
         if self.n == 1 and self.supports(0, str):
             self.string()
         # A short verified program with strong linguistic support takes precedence.
-        if self.cases and (self.best is None or self.best[1] < 4.2):
+        if self.review and self.review.flow and self.review.checks and '0' not in self.review.checks:
+            # A fully grounded, verified flow already outranks every unconstrained
+            # composition. Keep short alternatives as disagreement probes.
+            self.construction.complete_flow += 1
+        elif self.cases and (self.best is None or self.best[1] < 4.2):
             try:
                 Compose(self).search()
             except (ArithmeticError, ValueError, KeyError, TypeError, IndexError, RecursionError):
@@ -1085,6 +1092,7 @@ class Witness:
     reward: float
     used: frozenset
     depth: int
+    parent: object = None
 
     @property
     def priority(self):
@@ -1108,6 +1116,9 @@ class Compose:
         self.arity = owner.n
         self.score = owner.score
         self.best_verified = None
+        self.stats = owner.construction
+        self.regions = {}
+        self.pivot = {}
         self.parts = {}
         # Invert a tuple or fixed-length list. Every coordinate becomes a new
         # synthesis goal, all sharing the same search through intermediates.
@@ -1130,6 +1141,9 @@ class Compose:
         self.types.update(type(x) for v in self.parts.values() for x in v)
         if self.types & {float, int}:
             self.types |= {float, int}
+        self.simple = not self.parts and not self.verbal
+        self.operands = tuple(re.compile(r'\b'+x+r'\b') for x in 'abcd'[1:self.arity])
+        self.tails = tuple(args[1:] for args in self.cases)
 
     @staticmethod
     def safe(v):
@@ -1141,39 +1155,80 @@ class Compose:
             return math.isfinite(v)
         return v is None or type(v) is bool
 
-    def make(self, parent, code, fn, cue='', cost=0., label='', weight=2.3):
+    def make(self, parent, code, fn, cue='', cost=0., label='', weight=2.3, *, terminal=False):
         if self.limit <= 0:
             return
         self.limit -= 1
+        stats = self.stats
+        stats.attempted += 1
+        label = label or cue or code
+        if label in parent.used:
+            stats.repeated += 1
+            return
+        expr = code.replace('@',parent.code)
+        if len(expr)>370:
+            return
+        closed = terminal and self.simple
+        if closed and self.operands and any(not op.search(expr) for op in self.operands):
+            stats.missing_operand += 1
+            return
+        # A text span can supply support once per path. Cache its locations
+        # within this request, never across different instructions.
+        hits = self.regions.get(cue)
+        if hits is None:
+            hits = self.regions[cue] = (frozenset(('at',j) for m in rx(cue).finditer(self.s.text)
+                for j in range(m.start(),m.end()) if self.s.text[j].isalnum()) if cue else frozenset())
+        credit = self.score(cue)*min(1.8,weight) if hits and parent.used.isdisjoint(hits) else 0
+        prior = parent.reward + credit - max(0.,cost)
+        if parent.used and credit:
+            prior -= .15 * parent.depth
+        if closed and ((len(self.cases)==1 and prior<1) or
+                       (self.best_verified and prior-.72*(parent.depth+1)-.012*len(expr)
+                        <= self.best_verified.priority)):
+            stats.dominated += 1
+            return
         try:
-            outputs = tuple(fn(o,*args[1:]) for o,args in zip(parent.observed,self.cases))
-            if any(not self.safe(o) for o in outputs):
-                return
+            if closed:
+                # Start each operator at its most recent counterexample. The
+                # remaining evaluations are resumed only after this one fits.
+                i = self.pivot.get(code,0)
+                first = fn(parent.observed[i],*self.tails[i])
+                if type(first) not in self.types:
+                    stats.type_conflict += 1
+                    return
+                if not self.safe(first) or not equal(first,self.goal[i]):
+                    stats.mismatch += 1
+                    return
+                if len(self.cases)>1:
+                    stats.resumed += 1
+                    values = [None]*len(self.cases)
+                    values[i] = first
+                    for j,o in enumerate(parent.observed):
+                        if i==j:
+                            continue
+                        v = fn(o,*self.tails[j])
+                        if not self.safe(v) or not equal(v,self.goal[j]):
+                            self.pivot[code] = j
+                            stats.mismatch += 1
+                            return
+                        values[j] = v
+                    outputs = tuple(values)
+                else:
+                    outputs = (first,)
+            else:
+                outputs = tuple(fn(o,*tail) for o,tail in zip(parent.observed,self.tails))
+                if any(not self.safe(o) for o in outputs):
+                    return
         except (ArithmeticError, KeyError, TypeError, ValueError, IndexError, AttributeError,
                 RecursionError, StopIteration, statistics.StatisticsError):
             return
         # An extra stage that changes none of the displayed values cannot
         # earn credit just because it echoes a word in the statement.
         if parent.depth and outputs==parent.observed and repr(outputs)==repr(parent.observed):
+            stats.equivalent += 1
             return
-        expr = code.replace('@',parent.code)
-        if len(expr)>370:
-            return
-        label = label or cue or code
-        if label in parent.used:
-            return
-        # Credit a region of the instruction once, regardless of how
-        # many superficially related operators happen to mention it.
-        hits = frozenset()
-        if cue:
-            hits = frozenset(('at',j) for m in rx(cue).finditer(self.s.text)
-                             for j in range(m.start(),m.end()) if self.s.text[j].isalnum())
-        credit = self.score(cue)*min(1.8,weight) if hits and not parent.used.intersection(hits) else 0
-        prior = parent.reward + credit - max(0.,cost)
-        if len(parent.used)>0 and credit:
-            prior -= .15 * parent.depth
         w = Witness(expr,lambda a,*xs: fn(parent.fn(a,*xs),*xs),outputs,
-                    prior,parent.used | {label} | hits,parent.depth+1)
+                    prior,parent.used | {label} | hits,parent.depth+1,parent)
         self.consider(w)
         return w
 
@@ -1186,7 +1241,7 @@ class Compose:
                 if equal(obs,self.goal):
                     fun=lambda *args,p=first,q=last:p if w.fn(*args) else q
                     self.record(Witness(f"{first!r} if {w.code} else {last!r}",
-                                        fun,obs,w.reward,w.used,w.depth+1))
+                                        fun,obs,w.reward,w.used,w.depth+1,w))
         if equal(w.observed,self.goal):
             self.record(w)
         for j,subgoal in self.parts.items():
@@ -1206,6 +1261,8 @@ class Compose:
         self.best_verified = w
         # Reuse the same final verification and rendering as the short grammar.
         self.s.add(w.code,w.fn,weight=w.reward-.72*w.depth+.4)
+        if self.s.review:
+            self.s.paths['return '+w.code] = derivation(w)
 
     def seeds(self):
         root = Witness('a',lambda a,*xs:a,tuple(x[0] for x in self.cases),0.,frozenset(),0)
@@ -1379,7 +1436,7 @@ class Compose:
     def finish(self,w,domain):
         """Try operations whose output types unify with a goal."""
         def emit(spelling,func,cue='',weight=2.3):
-            return self.make(w,spelling,lambda v,*_:func(v),cue,weight=weight)
+            return self.make(w,spelling,lambda v,*_:func(v),cue,weight=weight,terminal=True)
         if self.types & {float,int}:
             emit('len(@)',len,r'length|number of|count|how many|size')
             emit('len(set(@))',lambda a:len(set(a)),r'distinct|different|unique')
@@ -1420,7 +1477,7 @@ class Compose:
                 emit(f'{sep!r}.join({expr})',lambda a,d=sep:d.join(map(str,a)),
                      r'join|concatenat|separat|space|words?')
             if self.arity==2 and self.s.supports(1,str):
-                self.make(w,'b.join(map(str, @))',lambda a,b:b.join(map(str,a)),r'separat|join|delimiter')
+                self.make(w,'b.join(map(str, @))',lambda a,b:b.join(map(str,a)),r'separat|join|delimiter',terminal=True)
         if dict in self.types:
             emit('dict(collections.Counter(@))',lambda a:dict(collections.Counter(a)),r'frequen|histogram|occur|count')
             emit('dict(@)',dict,r'key|pair|dictionary')
@@ -1470,7 +1527,7 @@ class Compose:
                 for fn,quantifier in [(any,r'any|exist|some|at least|one'),(all,r'all|every|each')]:
                     self.make(w,fn.__name__+'('+code+' for x in @)',
                               lambda a,*xs,f=test,q=fn:q(f(x,*xs) for x in a),
-                              cue, cost=-self.score(quantifier)*1.5)
+                              cue, cost=-self.score(quantifier)*1.5,terminal=True)
         for code,f,cue in self.atomics(domain):
             if unsupported(cue):
                 continue

@@ -207,6 +207,8 @@ class Review:
         disagreements = self.distinguish(items,loop.get('active') if loop else None)
         records = dict(synthesis_hypotheses=rows,synthesis_disagreements=disagreements,
                        synthesis_obligations=self.flow.obligations() if self.flow else [],
+                       synthesis_construction=[search.construction.summary()],
+                       synthesis_derivation=search.paths.get(preferred.body,[]) if preferred else [],
                        synthesis_states=self.history)
         if not planner.trace:
             records.update(synthesis_goals=[],synthesis_plans=[],synthesis_examples=[
@@ -220,6 +222,9 @@ class Review:
                                       exact=len(rows),policy='expressions')
         trace.update(revision=world.revision,review=dict(hypotheses=rows,
                      disagreement=disagreements,probe_count=len(self.probes)))
+        trace['construction'] = records['synthesis_construction'][0]
+        if records['synthesis_derivation']:
+            trace['derivation'] = records['synthesis_derivation']
         if self.flow:
             trace['review'].update(obligations=records['synthesis_obligations'],
                                    checks=self.checks,changed=original!=answer)
