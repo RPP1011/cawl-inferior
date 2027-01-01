@@ -304,10 +304,12 @@ class Program:
                 return f'math.{op}({n}, {domain.width})'
             # Consume predicate flags lazily, without building a quadratic
             # (or larger) list in the rendered program.
-            if (len(self.steps)==2 and self.steps[0].mode=='map' and
-                    self.steps[1] in (Step('sum'),Step('any'),Step('all')) and not self.by_key):
-                test = Step(self.steps[0].name).emit('item')
-                return f'{self.steps[1].name}({test} for item in {expr})'
+            if (len(self.steps)>=2 and all(s.mode=='map' for s in self.steps[:-1]) and
+                    self.steps[-1] in (Step('sum'),Step('any'),Step('all')) and not self.by_key):
+                test = 'item'
+                for step in self.steps[:-1]:
+                    test = Step(step.name).emit(test)
+                return f'{self.steps[-1].name}({test} for item in {expr})'
             if not self.steps or self.steps[0].mode=='whole' or self.by_key:
                 expr = f'list({expr})'
         elif self.source=='align':

@@ -31,9 +31,11 @@ class Candidate:
     evidence: tuple
     types: tuple
     missing: tuple = ()
+    binding: str = ''
 
     def describe(self):
         return dict(steps=' / '.join(self.program.labels),support=self.support,
+                    **({'binding':self.binding} if self.binding else {}),
                     phrases=list(self.evidence),types=list(map(str,self.types)),
                     missing=list(self.missing))
 
@@ -145,6 +147,29 @@ def chains(t,path,goal):
 _UNREAD = object()
 
 
+def group_candidates(requirements,inputs,target):
+    """Bind an open domain without discarding any consuming operation.
+
+    Repeated operations can have different roles, e.g. sum inside the
+    predicate and sum over flags. A single occurrence chart cannot express
+    that distinction after deduplicating its operation names.
+    """
+    steps = requirements.steps()
+    for source in requirements.choices or (requirements.domain,):
+        program = Program(source,steps)
+        types = [source_type(source,inputs)]
+        for step in steps:
+            output = step.infer(types[-1])
+            if output is None:
+                break
+            types.append(output)
+        else:
+            if target.accepts(types[-1]):
+                yield Candidate(program,1.,requirements.evidence,tuple(types),
+                                requirements.missing(program),
+                                source.layout if requirements.choices else '')
+
+
 def candidates(text,inputs,goal,grammar=None,limit=48,*,audit=False,requirements=_UNREAD,constructions=None):
     """Only type information and request language are available before verification."""
     grammar = grammar or vocabulary()
@@ -158,6 +183,9 @@ def candidates(text,inputs,goal,grammar=None,limit=48,*,audit=False,requirements
             return []
         return [Candidate(requirements.comparison,1.,requirements.evidence,
                           (*inputs,FLAG),requirements.unresolved)]
+    if requirements and (requirements.choices or (requirements.domain and requirements.projection)):
+        plans = [p for p in group_candidates(requirements,inputs,goal) if audit or not p.missing]
+        return plans if len(plans)<=limit else []
     bindings = requirements.bindings if requirements else ()
     consumed = {i for b in bindings for i in range(b.start,b.stop)}
     found = {}
