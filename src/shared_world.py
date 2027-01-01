@@ -3,13 +3,14 @@ from copy import deepcopy
 import re
 
 import language
+import map_queries
 from scene import Frame, World, key
 from spatial import Grounding, _name
 
 LEGEND = re.compile(r"(.+?) (?:represents|marks|stands for|denotes) (.+)")
 TRAVEL = re.compile(r"(?:in )?(?:which|what) direction should (.+?) "
                     r"(?:travel|move|go|head) (?:to reach|to get to|towards?|to) (.+)")
-FROM = re.compile(r"(?:in )?(?:which|what) direction is (.+?) from (.+)")
+FROM = re.compile(r"(?:in )?(?:which|what) direction is (.+?) (?:from|relative to) (.+)")
 
 
 def clauses(text):
@@ -122,8 +123,18 @@ class SharedWorld(Grounding):
             parts.append(positive if result == "yes" else negative)
         return "".join(parts).capitalize()
 
-    def ask(self, question):
+    def ask(self, question, options=()):
         text = key(question)
+        if match := map_queries.REGION.fullmatch(text):
+            return map_queries.region(self, *match.groups(), options)
+        if match := map_queries.TURNS.fullmatch(text):
+            return map_queries.turns(self, *match.groups())
+        if ("directly" in text or " top " in text or " bottom " in text) and (
+                match := map_queries.ALIGNED.fullmatch(text)):
+            value = self.bearing(map_queries.abbreviation(match[1]), map_queries.abbreviation(match[3]))
+            if value:
+                return "yes" if value.lower() == map_queries.COMPASS[match[2]] else "no"
+            return None
         if match := TRAVEL.fullmatch(text):
             return self.bearing(match[2], match[1])
         if match := FROM.fullmatch(text):
@@ -142,14 +153,14 @@ class SharedWorld(Grounding):
                 return None
         return super().ask(text)
 
-    def respond(self, notebook, *, question=None, run=None, start=None):
+    def respond(self, notebook, *, question=None, run=None, start=None, options=()):
         self.steps = []
         grammar = notebook.predict(run) if run is not None else None
         if grammar:
             if not grammar["known"]:
                 return grammar
             question = grammar["answer"]
-        value = (self.ask(question) if start is None
+        value = (self.ask(question, options) if start is None
                  else self.landmark(self.walk(start, question.split())))
         used = {path for step in self.steps for path in step["proof"]}
         evidence = {f"/facts/{i}": fact for i, fact in enumerate(self.facts) if f"/facts/{i}" in used}
@@ -174,7 +185,7 @@ def request(session, data):
     from spatial import inspect_asset
 
     if not isinstance(data, dict) or not data or data.keys() - {
-            "clear", "scene", "facts", "question", "run", "start", "inspect"}:
+            "clear", "scene", "facts", "question", "run", "start", "inspect", "options"}:
         raise ValueError("Use world with scene, facts, question, run, inspect or clear.")
     if ("run" in data and "question" in data) or ("start" in data and "run" not in data):
         raise ValueError("Use a question or a learned command with an optional start.")
@@ -184,13 +195,18 @@ def request(session, data):
     command = {k: data[k] for k in ("question", "run", "start") if k in data}
     if any(not isinstance(v, str) or not v.strip() or len(v) > 1200 for v in command.values()):
         raise ValueError("Use short nonempty world commands.")
+    if "options" in data:
+        options = data["options"]
+        if "question" not in command or not isinstance(options, list) or not 2 <= len(options) <= 36:
+            raise ValueError("Supply 2 to 36 choices with a question.")
+        command["options"] = tuple(_name(o) for o in options)
     if command and data.get("inspect"):
         raise ValueError("Use inspect separately from a question.")
     old = SharedWorld() if data.get("clear") else session.world
     facts = old.facts + (clauses(data["facts"]) if "facts" in data else ())
     scene = data.get("scene", old.scene)
     if isinstance(scene, str):
-        return inspect_asset(session, scene, {"world": dict(data)})
+        return inspect_asset(session, scene, {"world": deepcopy(data)})
     if not isinstance(scene, dict):
         raise ValueError("Expected scene geometry or an asset ID.")
     state = SharedWorld(scene, facts) if "scene" in data or "facts" in data else old

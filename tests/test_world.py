@@ -133,3 +133,24 @@ class WorldSessionTests(unittest.TestCase):
         self.assertEqual(result["grammar"]["answer"], "right right")
         self.assertEqual(result["answer"], "hospital")
         self.assertIn("/facts/1", result["evidence"])
+
+
+class MapTests(unittest.TestCase):
+    def test_count_and_candidate_set(self):
+        w = SharedWorld(MAP, clauses(KEY))
+        self.assertEqual(w.respond(None, question="How many objects are in the Northwest of the hospital?")["answer"], "2")
+        q = "Which landmark is in the Northwest of the hospital?"
+        self.assertIsNone(w.respond(None, question=q)["answer"])
+        self.assertEqual(w.respond(None, question=q, options=("warehouse", "hospital"))["answer"], "warehouse")
+        self.assertEqual(w.respond(None, question="In which direction is the hospital relative to the station?")["answer"], "Southeast")
+        self.assertEqual(w.respond(None, question="Is the hospital directly below the station?")["answer"], "no")
+
+    def test_turns_depend_on_legend_and_pixels(self):
+        data = {"instances": [dict(concept=c+" block", color=c, position=[x,y]) for c,x,y in
+                              [("red",0,0),("blue",1,0),("blue",2,0),("green",2,1)]]}
+        q = "How many right turns are there in the path from S to E?"
+        for a,b,gold in [("red","green","1"),("green","red","0")]:
+            facts = clauses(f"The {a} block marks S. The {b} block marks E. The blue block marks the path.")
+            self.assertEqual(SharedWorld(data, facts).respond(None, question=q)["answer"], gold)
+            self.assertIsNone(SharedWorld({}, facts).respond(None, question=q)["answer"])
+        self.assertIsNone(SharedWorld(data).respond(None, question=q)["answer"])
