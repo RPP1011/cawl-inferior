@@ -26,6 +26,14 @@ def palindrome(a):
     return bind_value(clean,lambda v:Expr('==',(v,apply(v,'reverse'))))
 
 
+def mirrored_extension(a):
+    offsets = Expr('range',(literal(0),Expr('+',(apply(a,'size'),literal(1)))))
+    suffix = Expr('after',(a,item(offsets)))
+    symmetric = bind_value(suffix,lambda v:Expr('==',(v,apply(v,'reverse'))))
+    cut = pipeline(offsets,predicate=symmetric,finish='first')
+    return Expr('concat',(a,apply(Expr('before',(a,cut)),'reverse')))
+
+
 def shift(a,offset):
     x = item(a)
     code = apply(x,'ordinal')
@@ -86,7 +94,7 @@ def string(problem):
         problem.offer(cue, expr, fn)
     if problem.score(r'palindrom'):
         problem.build(r'ignor|case.insensitive|alphanumeric',palindrome,7)
-        problem.offer(r'append|extend|shortest|adding|make', 'for i in range(len(a) + 1):\n    if a[i:] == a[i:][::-1]:\n        return a + a[:i][::-1]', lambda a: next(a+a[:i][::-1] for i in range(len(a)+1) if a[i:]==a[i:][::-1]), 7, True)
+        problem.build(r'append|extend|shortest|adding|make',mirrored_extension,7)
     if problem.score(r'paren|bracket|balanced|nesting|nested|matching'):
         brackets(problem)
     if problem.score(r'cipher|shift|rotat|encode|decode|alphabet'):

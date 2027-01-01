@@ -1,6 +1,5 @@
 """Explore typed prefixes, caching their observations and credit."""
 from __future__ import annotations
-import collections
 import itertools
 import math
 import operator
@@ -10,7 +9,7 @@ from dataclasses import dataclass
 from rulelab.construction import admit, derivation, promising
 from rulelab.flow.expression import Expr, Flow
 from rulelab.relational.algebra import FLAG, TEXT, common, shape
-from rulelab.composition import apply, arguments, item, pipeline, primitive, signature
+from rulelab.composition import apply, arguments, compose, item, literal, pipeline, primitive, signature
 from rulelab.verification import equal
 from rulelab.discovery.support import limited, checked_product, prime, digits, rx
 
@@ -387,30 +386,35 @@ class Beam:
             yield 'x == b',lambda x,b:x==b,r'equal|match|occur'
             yield 'x != b',lambda x,b:x!=b,r'except|different|remove'
 
+    def construct(self,w,build,cue,*,terminal=False):
+        source = Expr('argument',declared=w.root.type,value=0)
+        try:
+            step = build(source)
+        except ValueError:
+            return
+        return self.extend(w,step,cue,terminal=terminal)
+
     def finish(self,w,domain):
         """Try operations whose output types unify with a goal."""
-        source = Expr('argument',declared=w.root.type,value=0)
+        def finish(build,cue):
+            return self.construct(w,build,cue,terminal=True)
         def reduce(op,cue):
-            try:
-                step = apply(source,op)
-            except ValueError:
-                return
-            return self.extend(w,step,cue,terminal=True)
+            return finish(lambda source:apply(source,op),cue)
         def emit(spelling,func,cue='',weight=2.3):
             return self.make(w,spelling,lambda v,*_:func(v),cue,weight=weight,terminal=True)
         if self.types & {float,int}:
             reduce('size',r'length|number of|count|how many|size')
-            emit('len(set(@))',lambda a:len(set(a)),r'distinct|different|unique')
+            finish(lambda a:compose(a,('unique','size')),r'distinct|different|unique')
             if domain <= {int,float,bool}:
                 reduce('sum',r'sum|add|total')
                 reduce('product',r'product|multiply')
                 reduce('mean',r'average|mean')
-                emit('statistics.median(@)',statistics.median,r'median|middle')
-                emit('max(@)-min(@)',lambda x:max(x)-min(x),r'range|difference|distance')
+                reduce('median',r'median|middle')
+                finish(lambda a:Expr('-',(apply(a,'high'),apply(a,'low'))),r'range|difference|distance')
         if bool in self.types:
-            emit('@ == @[::-1]',lambda a:a==a[::-1],r'palindrom|symmetr')
-            emit('len(set(@)) == 1',lambda a:len(set(a))==1,r'equal|same')
-            emit('len(set(@)) == len(@)',lambda a:len(set(a))==len(a),r'distinct|different|unique')
+            finish(lambda a:Expr('==',(a,apply(a,'reverse'))),r'palindrom|symmetr')
+            finish(lambda a:Expr('==',(compose(a,('unique','size')),literal(1))),r'equal|same')
+            reduce('distinct',r'distinct|different|unique')
         if int in self.types and self.score(r'index|position|indices|indexes'):
             for f,cue in [(max,r'max|greatest|biggest|highest|largest|most'), (min,r'min|smallest|lowest|least')]:
                 if self.score(cue):
@@ -434,23 +438,22 @@ class Beam:
             for sep in ('',' ',',',', ','-','_'):
                 if sep and not any(isinstance(y,str) and sep in y for y in self.goal):
                     continue
-                expr = 'map(str, @)' if convert else '@'
-                emit(f'{sep!r}.join({expr})',lambda a,d=sep:d.join(map(str,a)),
-                     r'join|concatenat|separat|space|words?')
+                finish(lambda a:Expr('join_by',(apply(a,'stringify','map') if convert else a,literal(sep))),
+                       r'join|concatenat|separat|space|words?')
             if self.arity==2 and self.s.supports(1,str):
-                self.make(w,'b.join(map(str, @))',lambda a,b:b.join(map(str,a)),r'separat|join|delimiter',terminal=True)
+                finish(lambda a:Expr('join_by',(apply(a,'stringify','map'),self.args[1])),r'separat|join|delimiter')
         if dict in self.types:
-            emit('dict(collections.Counter(@))',lambda a:dict(collections.Counter(a)),r'frequen|histogram|occur|count')
+            reduce('groups',r'frequen|histogram|occur|count')
             emit('dict(@)',dict,r'key|pair|dictionary')
 
     @staticmethod
     def structural():
         # Order and structural changes can be followed by arbitrary transforms.
         for code,f,cue in [
-            ('sorted(@)',sorted,r'sort|ascending|increasing|order|alphabet'),
-            ('sorted(@, reverse=True)',lambda a:sorted(a,reverse=True),r'decreas|descending|largest first'),
-            ('list(dict.fromkeys(@))',lambda a:list(dict.fromkeys(a)),r'distinct|unique|duplicate|different'),
-            ('@[::-1]',lambda a:a[::-1],r'reverse|backward'),
+            ('ascending',None,r'sort|ascending|increasing|order|alphabet'),
+            ('descending',None,r'decreas|descending|largest first'),
+            ('unique',None,r'distinct|unique|duplicate|different'),
+            ('reverse',None,r'reverse|backward'),
             ('@[::2]',lambda a:a[::2],r'even.*(?:position|indice|index)|every other'),
             ('@[1::2]',lambda a:a[1::2],r'odd.*(?:position|indice|index)'),
             ('[x for x in @ if @.count(x)==1]',lambda a:[x for x in a if a.count(x)==1],r'once|unique|non.repeating'),
@@ -479,10 +482,12 @@ class Beam:
         def emit(code,f,cue='',cost=0.):
             return self.make(w,code,lambda a,*_:f(a),cue,cost)
         for code,f,cue in structural:
-            if ('.count' not in code or max(map(len,w.observed))<=128):
+            if f is None:
+                yield self.construct(w,lambda a:apply(a,code),cue)
+            elif ('.count' not in code or max(map(len,w.observed))<=128):
                 yield emit(code,f,cue)
         if domain <= {list,tuple}:
-            yield emit('[y for x in @ for y in x]',lambda a:[y for x in a for y in x],r'flatten|nested|matrix')
+            yield self.construct(w,lambda a:apply(a,'flatten'),r'flatten|nested|matrix')
             yield emit('[list(x) for x in zip(*@)]',lambda a:[list(x) for x in zip(*a)],r'column|transpose|matrix')
         if self.counts is None:
             self.counts = tuple(self.extents())
