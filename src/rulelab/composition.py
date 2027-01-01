@@ -1,4 +1,4 @@
-"""Apply RuleLab's learned projections to pairs of operands in other domains."""
+"""Bind typed operands, order learned operations, and check alternative paths."""
 from dataclasses import dataclass, replace
 from .rewrite import Grammar, mark
 from flow.expression import Binding, Expr, Primitive

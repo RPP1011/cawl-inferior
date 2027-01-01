@@ -247,9 +247,9 @@ class SharedWorld(Grounding):
         self.last = deepcopy(response)
         return response
 
-    def relation_grammar(self,*,grouping=False):
+    def relation_grammar(self):
         from rulelab.binding import grammar_for
-        return grammar_for(self.notebook,grouping=grouping)
+        return grammar_for(self.notebook)
 
     def relation_inputs(self,spec):
         """Read a validated projection without interpreting the instruction."""

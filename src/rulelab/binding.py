@@ -4,15 +4,13 @@ from flow import binder
 from flow.expression import Flow
 from relations.algebra import Type
 from relations.goals import Goal, read_goal
-from relations.grammar import Grammar, tokens, trained
+from relations.grammar import Grammar, tokens
 from relations.search import Candidate, candidates
 from world_construction import encode
 
 
-def grammar_for(notebook, *, grouping=False):
-    # Stream predicates such as "integer" may be type nouns in grouping questions.
-    base = trained() if grouping else binder.vocabulary()
-    return base.for_session(notebook)
+def grammar_for(notebook):
+    return binder.vocabulary().for_session(notebook)
 
 
 @dataclass(frozen=True)

@@ -19,7 +19,7 @@ import textwrap
 from dataclasses import dataclass
 from functools import lru_cache
 from world_construction import Construction, admit, derivation, promising
-from flow.expression import Expr
+from flow.expression import Expr, Flow
 from relations.algebra import FLAG, TEXT, common, shape
 from rulelab.composition import apply, arguments, item, pipeline, primitive, signature
 
@@ -325,7 +325,7 @@ class Search:
         self.n = len(self.params)
         self.values = [xs for xs, _ in self.cases]
         self.target = [y for _, y in self.cases]
-        self.best = None
+        self.best = self.best_program = None
         self.review = None
         self.construction = Construction()
         self.paths = {}
@@ -364,7 +364,10 @@ class Search:
         inferred = fallback_type(self.types[i])
         return inferred in types or inferred is None
 
-    def add(self, expr, fn, cues=(), weight=0, body=False):
+    def propose(self,flow,cues=(),weight=0):
+        self.add(flow.python('abcd'),flow.run,cues,weight,program=flow)
+
+    def add(self, expr, fn, cues=(), weight=0, body=False, *, program=None):
         relevance = weight + sum(v * self.score(k) for k, v in cues)
         if not self.target and relevance < 3:
             return
@@ -399,6 +402,7 @@ class Search:
             self.review.record(expr if body else 'return '+expr,fn,priority,'expression')
         if self.best is None or score > self.best[:2]:
             self.best = exact, priority, expr if body else 'return ' + expr
+            self.best_program = program
 
     def offer(self, pattern, expr, fn, weight=5, body=False):
         self.add(expr, fn, [(pattern, weight)], body=body)
@@ -1102,7 +1106,7 @@ class Compose:
             return
         self.best_verified = w
         # Reuse the same final verification and rendering as the short grammar.
-        self.s.add(w.code,w.fn,weight=w.reward-.72*w.depth+.4)
+        self.s.propose(Flow(w.root,self.inputs),weight=w.reward-.72*w.depth+.4)
         if self.s.review:
             self.s.paths['return '+w.code] = derivation(w,self.s.text)
 

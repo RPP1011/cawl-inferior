@@ -43,14 +43,17 @@ class Planner:
         else:
             result = self.search(search,backend,reading)
         if review:
-            if result and backend.selected:
+            if result and backend.selected and backend.trace.get('policy')=='relations':
                 review.verify(search,backend.selected,omissions=False)
             result = review.finish(backend,search,result)
         trace = backend.diagnostic[1] if backend.diagnostic else backend.trace
         if trace is not None:
             trace['rulelab'] = reading.describe()
-            if backend.selected:
-                trace['rulelab']['expression'] = backend.selected.root.describe()[:512]
+            if result:
+                for program in (backend.selected,search.best_program):
+                    if program and result==search.render('return '+program.python('abcd')):
+                        trace['rulelab']['expression'] = program.root.describe()[:512]
+                        break
             if reading.flow and '0' in review.checks:
                 trace['conflict'] = dict(failed_examples=[i for i,v in enumerate(review.checks) if v=='0'],
                                          fallback=bool(result))

@@ -251,8 +251,7 @@ class Planner:
             plan = candidates[index]
             source = search.render(plan.body)
             trace["chosen"] = rows[index]
-            if relations:
-                self.selected = relations[index].program
+            self.selected = plan.program
             if ranked:
                 trace["signals"] = ranked[index].explain()
         elif incumbent:

@@ -177,6 +177,11 @@ def options(s,types,pred,transform):
         yield 'by descending', [('sort',5),('descending|decreasing',2)]
 
 
+def normalize(xs):
+    lo,hi = min(xs),max(xs)
+    return [(x-lo)/(hi-lo) for x in xs]
+
+
 def propose(s):
     if s.n>2:
         return
@@ -196,8 +201,7 @@ def propose(s):
         types = {fallback_type(s.out_type)}
     types = types or {list,str,int,float,bool}
     def offer(expr,cues):
-        flow = Flow(expr,inputs)
-        s.add(flow.python('ab'),flow.run,cues)
+        s.propose(Flow(expr,inputs),cues)
     for pred in predicates:
         if pred and not s.target and not s.score(pred.cue):
             continue
@@ -218,13 +222,17 @@ def propose(s):
                 except ValueError:
                     continue
                 offer(root,cues+extra)
-    if s.n==1 and nums:
-        s.offer(r'(?:normaliz|rescal|scale).*0.*1|unit interval', '[(x - min(a)) / (max(a) - min(a)) for x in a]', lambda a: [(x-min(a))/(max(a)-min(a)) for x in a])
-        s.offer(r'even (?:positions|indices|indexes)', 'sum(a[::2])', lambda a: sum(a[::2]))
-        s.offer(r'odd (?:positions|indices|indexes)', 'sum(a[1::2])', lambda a: sum(a[1::2]))
-        if source.type.kind=='sequence':
-            offer(apply(source,'running_low'), [('prefix|cumulative|running|rolling min',5)])
-    if s.n==2 and nums and s.supports(1,int,float):
+    if s.n==1 and nums and source.type.kind=='sequence' and NUMBER.accepts(x.type):
+        for offset,pattern in enumerate((r'even (?:positions|indices|indexes)',r'odd (?:positions|indices|indexes)')):
+            sliced = primitive('stride',(source,),f'@0[{offset}::2]',lambda a,k=offset:a[k::2],source.type)
+            offer(apply(sliced,'sum'),[(pattern,5)])
+        offer(apply(source,'running_low'), [('prefix|cumulative|running|rolling min',5)])
+        # Keep extrema outside the loop over items.
+        scaled = primitive('normalize',(source,),
+            '(lambda low,high: [(x-low)/(high-low) for x in @0])(min(@0),max(@0))',
+            normalize,seq(NUMBER))
+        offer(scaled,[(r'(?:normaliz|rescal|scale).*0.*1|unit interval',5)])
+    if s.n==2 and nums and inputs[1]==NUMBER and NUMBER.accepts(x.type):
         rows = Grouping('combinations',2).bind(args)
         row = item(rows)
         gap = apply(Expr('-',(apply(row,'first'),apply(row,'second'))),'abs')
