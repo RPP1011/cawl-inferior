@@ -1,6 +1,46 @@
-# Which words does Cawl understand?
+# Which phrases does Cawl understand?
 
-The [vocabulary check](../src/world_vocabulary.py) reports words missing from Cawl's program grammar. Run `python3 -BS src/solve.py` and send these lines in one session.
+Run `python3 -BS src/solve.py`. Send these requests in one session.
+
+```jsonl
+{"world":{"phrases":"Is the running average less than or equal to the rolling maximum?"}}
+{"text":"Select phrase from phrase_coverage where unknown_combination = true"}
+{"world":{"collection":"phrase_coverage"}}
+```
+
+All the words pass the word check. The phrase check returns `["running average", "less than or equal to"]`. Cawl has learned `rolling maximum` as `running_high`. It only recognizes `average` inside the first phrase and `less than` and `equal` inside the second one.
+
+## Inspect the actual program interpretation
+
+```jsonl
+{"text":"def analyze(xs):\n    \"\"\"Return the running average of positive numbers.\n    analyze([1]) == 1\n    \"\"\""}
+{"text":"Select phrase from synthesis_phrases where status = unknown"}
+{"text":"Select phrase from synthesis_phrases where status = matched"}
+{"world":{"collection":"synthesis_phrases"}}
+```
+
+The single example accepts a plain mean. The report keeps both the unsupported phrase `running average` at tokens [2, 4) and the narrower matched operation `average` at [3, 4). The inner match can therefore coexist with a warning about the outer meaning. Each occurrence has its own zero-based start and exclusive stop.
+
+The [phrase check](../src/world_phrases.py) uses whole forms from the relation grammar, operator demonstrations and learned comparison patterns. Full session lessons retain word order and connecting words. It also reads measurements and negation from the numeric grammar. A dictionary match alone is `recognized`. For a numeric flow, `unbound` means a known form was left out, `matched` means the flow passed its displayed examples, and `contradicted` means that flow failed at least one. Other solver routes may reach a different result.
+
+An `unknown` span lacks a complete reading. `fragments` lists smaller readings. `unknown_combinations` singles out multiword gaps where none of the individual tokens appeared on the word warning list. The full rows are in `trace.encoding.phrases`. A standalone inspection updates `phrase_coverage` and `word_coverage` together. The old `world.vocabulary` command still returns the word list.
+
+Segmentation uses explicit punctuation, grammatical boundaries, learned modifiers and a six-token limit on ordinary unmatched runs. It is approximate. It can overgroup or split phrases, and a phrase may have support in other parts of Cawl. The diagnostic does not change ranking, teach a new meaning or reject a program. It scans up to 160 tokens and reports clipping in `phrases_truncated`.
+
+### Replay
+
+The [phrase audit](../benchmarks/phrases/results.json) found a multiword gap on 350 of 507 recorded prompts. **51** prompts contained a gap that escaped individual word warnings, including 14 HumanEval and 37 raw MBPP prompts. Two scans were truncated. Another 35 prompts had no program review. These are diagnostic counts, not judgments of correctness. All 542 replies and submission decisions matched the previous run. We did not regrade identical programs.
+
+Use the prior output directory described under [Reproduce](#reproduce) as `$OUT`. For a new run, set `$NEW` to an empty directory. For offline verification, omit `--generate` and its path and use the saved phrase outputs as `$NEW`.
+
+```bash
+git worktree add --detach "$NEW/engine" 8844efe
+"$PY" -B tools/phrase_trial.py "$NEW" "$OUT" --generate "$NEW/engine"
+```
+
+## Inspect individual words
+
+The [word check](../src/world_vocabulary.py) reports individual forms missing from Cawl's program grammar.
 
 ```jsonl
 {"world":{"vocabulary":"Sum the QUORP values with quorp."}}
@@ -42,7 +82,7 @@ The vocabulary combines learned operator evidence, relations, grouping, comparis
 
 Use `synthesis_intent` for input and output types, `synthesis_states` for evaluated flow states and `synthesis_derivation` for recorded expression steps. In this run 507 of 542 requests exposed word records. Of these 470 contained an unknown, 127 contained an unbound word, and 84 had a recorded expression path. Two word scans were truncated. A missing review provides no word-level evidence. The check is diagnostic. It does not veto an answer or add a task-specific rule.
 
-## CPU and accuracy
+## CPU and accuracy before the phrase diagnostic
 
 The [paired timing](../benchmarks/construction/paired-cost.json) alternated the two engines on each prompt for two sweeps. Mean process CPU time per complete request with up to eight review passes and a beam of four was as follows.
 

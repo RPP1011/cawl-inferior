@@ -30,7 +30,7 @@ on our [BBH, bAbI, SCAN, SICK, PAWS and HumanEval tests](docs/evaluation.md), it
 
 [Inspect repeated verification, reversible pruning and the 87 HumanEval+ passes](docs/semantic-obligations.md).
 
-[Find unknown words, inspect which phrases became operations and compare CPU timings](docs/program-construction.md).
+[Find unresolved phrases even when every word is familiar, then inspect the operations Cawl used](docs/program-construction.md).
 
 [Compare JavaScript and Python source facts](docs/javascript-source.md) or [combine HTML with rendered layout](docs/html-world.md).
 
