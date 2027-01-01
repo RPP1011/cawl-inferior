@@ -1,0 +1,586 @@
+{
+  "revisions": {
+    "baseline": "02b0e5bfa21ac32f0eca34d42d89e9d77e098e4e",
+    "candidate": "598930ed3260372cc20299e3a6afa5fd6a9767a3"
+  },
+  "human": {
+    "seconds": 86.398,
+    "image": "sha256:1c2d48de407bf4a3e092b22db0e407d29e43d27f5565a8e71c529ec344a4a539",
+    "unique": 219,
+    "full": {
+      "baseline": {
+        "submitted": 127,
+        "errors": 0,
+        "passed": {
+          "base": 89,
+          "plus": 84
+        },
+        "timeouts": []
+      },
+      "candidate": {
+        "submitted": 127,
+        "errors": 0,
+        "passed": {
+          "base": 89,
+          "plus": 84
+        },
+        "timeouts": []
+      },
+      "base": {
+        "gains": [],
+        "losses": [],
+        "net": 0
+      },
+      "plus": {
+        "gains": [],
+        "losses": [],
+        "net": 0
+      }
+    },
+    "first": {
+      "baseline": {
+        "submitted": 130,
+        "errors": 0,
+        "passed": {
+          "base": 60,
+          "plus": 56
+        },
+        "timeouts": []
+      },
+      "candidate": {
+        "submitted": 130,
+        "errors": 0,
+        "passed": {
+          "base": 60,
+          "plus": 56
+        },
+        "timeouts": []
+      },
+      "base": {
+        "gains": [],
+        "losses": [],
+        "net": 0,
+        "original_gains_still_passing": []
+      },
+      "plus": {
+        "gains": [],
+        "losses": [],
+        "net": 0,
+        "original_gains_still_passing": []
+      }
+    }
+  },
+  "mbpp": {
+    "public_sha256": "783499a4615ce9089324abce73966075361d9bda9f8bc41b3db240f617a2eaa7",
+    "dataset_sha256": "b54e762755248ca411b523c917fa9f93c07b5ff2966bf60b3917b853926a3dad",
+    "image": "sha256:1c2d48de407bf4a3e092b22db0e407d29e43d27f5565a8e71c529ec344a4a539",
+    "seconds": 232.567,
+    "unique_pairs": 385,
+    "baseline": {
+      "commit": "02b0e5bfa21ac32f0eca34d42d89e9d77e098e4e",
+      "count": 378,
+      "submitted": 168,
+      "abstained": 210,
+      "passed": {
+        "base": 115,
+        "plus": 88
+      },
+      "pass_at_1": {
+        "base": 0.30423280423280424,
+        "plus": 0.2328042328042328
+      },
+      "predictions_sha256": "cca5a5d762b5f5043c2f610127c6bc65f6b794dacf2d6f99522f3167407c567c",
+      "errors": 0,
+      "timeouts": [],
+      "incomplete": []
+    },
+    "candidate": {
+      "commit": "598930ed3260372cc20299e3a6afa5fd6a9767a3",
+      "count": 378,
+      "submitted": 175,
+      "abstained": 203,
+      "passed": {
+        "base": 119,
+        "plus": 92
+      },
+      "pass_at_1": {
+        "base": 0.3148148148148148,
+        "plus": 0.24338624338624337
+      },
+      "predictions_sha256": "cc1f975a248855fff86665a59fff401a62d10c543ba50f7ca07885ad21a9d700",
+      "errors": 0,
+      "timeouts": [],
+      "incomplete": []
+    },
+    "changes": {
+      "base": {
+        "gains": [
+          "Mbpp/142",
+          "Mbpp/257",
+          "Mbpp/272",
+          "Mbpp/90"
+        ],
+        "regressions": []
+      },
+      "plus": {
+        "gains": [
+          "Mbpp/142",
+          "Mbpp/257",
+          "Mbpp/272",
+          "Mbpp/90"
+        ],
+        "regressions": []
+      }
+    },
+    "changed_predictions": 7
+  },
+  "evidence": {
+    "he": {
+      "arms": {
+        "baseline": {
+          "elapsed": 4.9166,
+          "hashes": {
+            "predictions.jsonl": "81409690484b538a7e1fb53fda498895bed27af7775f2437dad08513600abc3b",
+            "trace.jsonl": "5208c3094dfc565377ce57bd373ba65e730dcd0b105033638a7742f2fef5a768"
+          },
+          "counts": {
+            "code": 129,
+            "submitted": 127,
+            "abstained": 37,
+            "clarify-code": 21,
+            "data": 14
+          }
+        },
+        "candidate": {
+          "elapsed": 4.6166,
+          "hashes": {
+            "predictions.jsonl": "81409690484b538a7e1fb53fda498895bed27af7775f2437dad08513600abc3b",
+            "trace.jsonl": "8712dd78c9bc5b99f76b830ee0bf9f66b1b057ffea28bcfa825a89e437e06b52"
+          },
+          "counts": {
+            "code": 129,
+            "submitted": 127,
+            "abstained": 37,
+            "clarify-code": 26,
+            "data": 9
+          }
+        }
+      },
+      "relation_search": {
+        "checked_requests": 11,
+        "checked_plans": 55,
+        "no_match": 11,
+        "tie": 0
+      },
+      "new_submissions": {}
+    },
+    "first": {
+      "arms": {
+        "baseline": {
+          "elapsed": 1.9363,
+          "hashes": {
+            "predictions.jsonl": "f604a8df6ed73523c113060955bb4d9f6164646431de8baf0bee12dfbf400549",
+            "trace.jsonl": "a7fab954f4c8deff1773fc7036d67cfe9b0c09c90b8bbc43c82583bb57df8a95"
+          },
+          "counts": {
+            "code": 132,
+            "submitted": 130,
+            "clarify-code": 20,
+            "abstained": 34,
+            "data": 12
+          }
+        },
+        "candidate": {
+          "elapsed": 1.8514,
+          "hashes": {
+            "predictions.jsonl": "f604a8df6ed73523c113060955bb4d9f6164646431de8baf0bee12dfbf400549",
+            "trace.jsonl": "b198dc39bdc1c32ec02eef706c47712a352e12c8193e9c76fb405e883967b38f"
+          },
+          "counts": {
+            "code": 132,
+            "submitted": 130,
+            "clarify-code": 23,
+            "abstained": 34,
+            "data": 9
+          }
+        }
+      },
+      "relation_search": {
+        "checked_requests": 10,
+        "checked_plans": 50,
+        "no_match": 10,
+        "tie": 0
+      },
+      "new_submissions": {}
+    },
+    "mbpp": {
+      "arms": {
+        "baseline": {
+          "elapsed": 1.6511,
+          "hashes": {
+            "predictions.jsonl": "cca5a5d762b5f5043c2f610127c6bc65f6b794dacf2d6f99522f3167407c567c",
+            "trace.jsonl": "9324a880fc314f403857be877a3eee4fd26d47dbc8543916155ff0d877118bb4"
+          },
+          "counts": {
+            "clarify-long": 13,
+            "abstained": 210,
+            "code": 168,
+            "submitted": 168,
+            "clarify-code": 170,
+            "data": 17,
+            "clarify": 10
+          }
+        },
+        "candidate": {
+          "elapsed": 1.5739,
+          "hashes": {
+            "predictions.jsonl": "cc1f975a248855fff86665a59fff401a62d10c543ba50f7ca07885ad21a9d700",
+            "trace.jsonl": "93f479ff4e0ce591a9d603b708b1853a1f7c4a95c167c7d4bc3533d31732f0fb"
+          },
+          "counts": {
+            "clarify-long": 13,
+            "abstained": 203,
+            "code": 175,
+            "submitted": 175,
+            "clarify-code": 168,
+            "clarify": 10,
+            "data": 12
+          }
+        }
+      },
+      "relation_search": {
+        "checked_requests": 67,
+        "checked_plans": 240,
+        "no_match": 60,
+        "tie": 0
+      },
+      "new_submissions": {
+        "Mbpp/90": {
+          "candidate": 0,
+          "checks": "1",
+          "matched": 1,
+          "phrases": "length / longest",
+          "steps": "input / map size / high",
+          "support": 2.1,
+          "types": "sequence[text] -> sequence[number] -> number"
+        },
+        "Mbpp/103": {
+          "candidate": 0,
+          "checks": "1",
+          "matched": 1,
+          "phrases": "number",
+          "steps": "stack / sum",
+          "support": 1.0,
+          "types": "sequence[number] -> number"
+        },
+        "Mbpp/142": {
+          "candidate": 2,
+          "checks": "1",
+          "matched": 1,
+          "phrases": "identical / number",
+          "steps": "align / map agree / sum",
+          "support": 2.25,
+          "types": "sequence[record[number,number,number]] -> sequence[flag] -> number"
+        },
+        "Mbpp/257": {
+          "candidate": 0,
+          "checks": "1",
+          "matched": 1,
+          "phrases": "second / first",
+          "steps": "project fields / second / first",
+          "support": 2,
+          "types": "record[number,number] -> record[number,number]"
+        },
+        "Mbpp/272": {
+          "candidate": 0,
+          "checks": "1",
+          "matched": 1,
+          "phrases": "rear",
+          "steps": "input / map last",
+          "support": 0.95,
+          "types": "sequence[record[number,text,number]] -> sequence[number]"
+        },
+        "Mbpp/564": {
+          "candidate": 0,
+          "checks": "1",
+          "matched": 1,
+          "phrases": "number of",
+          "steps": "stack / size",
+          "support": 1.4,
+          "types": "sequence[unknown] -> number"
+        },
+        "Mbpp/801": {
+          "candidate": 0,
+          "checks": "1",
+          "matched": 1,
+          "phrases": "count",
+          "steps": "stack / size",
+          "support": 1.15,
+          "types": "sequence[number] -> number"
+        }
+      }
+    }
+  },
+  "initial_unpaired": {
+    "baseline": {
+      "commit": "02b0e5bfa21ac32f0eca34d42d89e9d77e098e4e",
+      "results": {
+        "consensus": {
+          "submitted": false,
+          "correct": 0,
+          "total": 24
+        },
+        "collisions": {
+          "submitted": false,
+          "correct": 0,
+          "total": 24
+        },
+        "pairwise": {
+          "submitted": false,
+          "correct": 0,
+          "total": 24
+        },
+        "spread": {
+          "submitted": false,
+          "correct": 0,
+          "total": 24
+        },
+        "layout": {
+          "submitted": false,
+          "correct": 0,
+          "total": 24
+        },
+        "voltages": {
+          "submitted": false,
+          "correct": 0,
+          "total": 24
+        },
+        "traces": {
+          "submitted": false,
+          "correct": 0,
+          "total": 24
+        },
+        "masses": {
+          "submitted": true,
+          "correct": 24,
+          "total": 24
+        },
+        "profile": {
+          "submitted": true,
+          "correct": 23,
+          "total": 24
+        },
+        "weight": {
+          "submitted": true,
+          "correct": 24,
+          "total": 24
+        },
+        "bias": {
+          "submitted": true,
+          "correct": 24,
+          "total": 24
+        },
+        "distance": {
+          "submitted": true,
+          "correct": 24,
+          "total": 24
+        },
+        "pressure": {
+          "submitted": true,
+          "correct": 24,
+          "total": 24
+        },
+        "inventory": {
+          "submitted": true,
+          "correct": 24,
+          "total": 24
+        },
+        "buckets": {
+          "submitted": true,
+          "correct": 24,
+          "total": 24
+        },
+        "tokens": {
+          "submitted": true,
+          "correct": 24,
+          "total": 24
+        }
+      },
+      "solved": 8,
+      "total": 16
+    },
+    "candidate": {
+      "commit": "598930ed3260372cc20299e3a6afa5fd6a9767a3",
+      "results": {
+        "consensus": {
+          "submitted": true,
+          "correct": 24,
+          "total": 24
+        },
+        "collisions": {
+          "submitted": true,
+          "correct": 24,
+          "total": 24
+        },
+        "pairwise": {
+          "submitted": true,
+          "correct": 24,
+          "total": 24
+        },
+        "spread": {
+          "submitted": true,
+          "correct": 24,
+          "total": 24
+        },
+        "layout": {
+          "submitted": true,
+          "correct": 24,
+          "total": 24
+        },
+        "voltages": {
+          "submitted": false,
+          "correct": 0,
+          "total": 24
+        },
+        "traces": {
+          "submitted": true,
+          "correct": 24,
+          "total": 24
+        },
+        "masses": {
+          "submitted": true,
+          "correct": 24,
+          "total": 24
+        },
+        "profile": {
+          "submitted": true,
+          "correct": 24,
+          "total": 24
+        },
+        "weight": {
+          "submitted": true,
+          "correct": 24,
+          "total": 24
+        },
+        "bias": {
+          "submitted": true,
+          "correct": 24,
+          "total": 24
+        },
+        "distance": {
+          "submitted": true,
+          "correct": 24,
+          "total": 24
+        },
+        "pressure": {
+          "submitted": true,
+          "correct": 24,
+          "total": 24
+        },
+        "inventory": {
+          "submitted": true,
+          "correct": 24,
+          "total": 24
+        },
+        "buckets": {
+          "submitted": true,
+          "correct": 24,
+          "total": 24
+        },
+        "tokens": {
+          "submitted": true,
+          "correct": 24,
+          "total": 24
+        }
+      },
+      "solved": 15,
+      "total": 16
+    }
+  },
+  "paired_probes": {
+    "baseline": {
+      "commit": "02b0e5bfa21ac32f0eca34d42d89e9d77e098e4e",
+      "programs": {
+        "consensus": null,
+        "collisions": null,
+        "pairwise": null,
+        "spread": null,
+        "layout": null,
+        "voltages": null,
+        "traces": null,
+        "masses": "def masses(a):\n    return min([sum(x) for x in a], default=None)",
+        "profile": "def profile(a):\n    return min(a, key=lambda x: sum(x), default=None)",
+        "weight": "def weight(a):\n    return max(abs(x) for x in a)",
+        "bias": "def bias(a):\n    return max(abs(x) for x in a if x > 0)",
+        "distance": "def distance(a):\n    return sum(abs(x) for x in a)",
+        "pressure": "def pressure(a):\n    return sum(1 for x in a if x < 0)",
+        "inventory": "def inventory(a):\n    return list(dict.fromkeys([len(x) for x in a]))",
+        "buckets": "def buckets(a):\n    import collections\n    return dict(collections.Counter([len(x) for x in a]))",
+        "tokens": "def tokens(a):\n    return [len(x) for x in a.split()]"
+      },
+      "checks": {
+        "consensus": "------------------------------",
+        "collisions": "------------------------------",
+        "pairwise": "------------------------------",
+        "spread": "------------------------------",
+        "layout": "------------------------------",
+        "voltages": "------------------------------",
+        "traces": "------------------------------",
+        "masses": "111111111111111111111111111111",
+        "profile": "111111111111111111111111111111",
+        "weight": "111111111111111111111111111111",
+        "bias": "111111111111111111111111EEE1E1",
+        "distance": "111111111111111111111111111111",
+        "pressure": "111111111111111111111111111111",
+        "inventory": "111111111111111111111111111111",
+        "buckets": "111111111111111111111111111111",
+        "tokens": "111111111111111111111111111111"
+      },
+      "original_solved": 9,
+      "solved": 8,
+      "total": 16
+    },
+    "candidate": {
+      "commit": "598930ed3260372cc20299e3a6afa5fd6a9767a3",
+      "programs": {
+        "consensus": "def consensus(a, b, c, d):\n    return sum([(lambda row: all(v == row[0] for v in row))(item) for item in list(zip(a, b, c, d))])",
+        "collisions": "def collisions(a, b, c, d):\n    return sum([(lambda row: len(set(row)) == len(row))(item) for item in list(zip(a, b, c, d))])",
+        "pairwise": "def pairwise(a, b):\n    return [(lambda row: all(v == row[0] for v in row))(item) for item in list(zip(a, b))]",
+        "spread": "def spread(a, b, c):\n    return max([sum(item) for item in list(zip(a, b, c))])",
+        "layout": "def layout(a, b):\n    return (lambda row: all(v == row[0] for v in row))([(lambda ids: [ids.setdefault(v,len(ids)) for v in item])({}) for item in [a, b]])",
+        "voltages": null,
+        "traces": "def traces(a, b, c, d):\n    return (c, d)",
+        "masses": "def masses(a):\n    return min([sum(x) for x in a], default=None)",
+        "profile": "def profile(a):\n    return min(a, key=lambda x: sum(x), default=None)",
+        "weight": "def weight(a):\n    return max(abs(x) for x in a)",
+        "bias": "def bias(a):\n    return max(abs(x) for x in a if x > 0)",
+        "distance": "def distance(a):\n    return sum(abs(x) for x in a)",
+        "pressure": "def pressure(a):\n    return sum(1 for x in a if x < 0)",
+        "inventory": "def inventory(a):\n    return list(dict.fromkeys([len(x) for x in a]))",
+        "buckets": "def buckets(a):\n    import collections\n    return dict(collections.Counter([len(x) for x in a]))",
+        "tokens": "def tokens(a):\n    return [len(x) for x in a.split()]"
+      },
+      "checks": {
+        "consensus": "111111111111111111111111111111",
+        "collisions": "111111111111111111111111111111",
+        "pairwise": "111111111111111111111111111111",
+        "spread": "111111111111111111111111111111",
+        "layout": "111111111111111111111111111111",
+        "voltages": "------------------------------",
+        "traces": "111111111111111111111111111111",
+        "masses": "111111111111111111111111111111",
+        "profile": "111111111111111111111111111111",
+        "weight": "111111111111111111111111111111",
+        "bias": "111111111111111111111111EEE1E1",
+        "distance": "111111111111111111111111111111",
+        "pressure": "111111111111111111111111111111",
+        "inventory": "111111111111111111111111111111",
+        "buckets": "111111111111111111111111111111",
+        "tokens": "111111111111111111111111111111"
+      },
+      "original_solved": 15,
+      "solved": 14,
+      "total": 16
+    }
+  }
+}
