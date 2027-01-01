@@ -7,7 +7,7 @@ import re
 
 NAME = re.compile(r"[a-z][a-z0-9_]{0,47}")
 VIEWS = ("objects", "events", "entities", "places", "rules", "feedback")
-RESERVED = {*VIEWS, "operations", "artifacts", "output", "goals", "buckets"}
+RESERVED = {*VIEWS, "operations", "artifacts", "output", "goals", "buckets", "sources"}
 MAX_TABLES = 16
 MAX_ROWS = 512
 
