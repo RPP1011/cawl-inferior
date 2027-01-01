@@ -29,6 +29,36 @@ def changes(folder):
     return dict(changed=out,hashes={arm:r[0]['hashes'] for arm,r in zip(REVISIONS,runs)})
 
 
+def probe_summary(root):
+    """Count complete solves and flag differences between paired executions."""
+    records = [json.loads((root/name).read_text()) for name in ('probes.json','probes-confirm.json')]
+    first,second = records
+    if (any(r['revisions']!=REVISIONS for r in records) or
+            first['inputs']!=second['inputs'] or len(first['inputs'])!=20 or
+            first['programs']!=second['programs'] or first['results'].keys()!=second['results'].keys()):
+        raise ValueError('Different probe programs, inputs or tasks')
+    groups = {}
+    for name,reworded,n in [('compositions',False,63),('reworded',True,18)]:
+        keys = [k for k in first['results'] if k.startswith('reworded-')==reworded]
+        if len(keys)!=n:
+            raise ValueError('Missing probes')
+        group = groups[name] = dict(total=n)
+        for arm in REVISIONS:
+            solved = []
+            checks = []
+            for r in records:
+                rows = {k:r['results'][k]['checks'][arm] for k in keys}
+                for k,v in rows.items():
+                    if (len(v)!=20 or set(v)-set('01-E') or
+                            (v=='-'*20)!=(r['programs'][arm][k] is None)):
+                        raise ValueError('Malformed check')
+                checks.append(rows)
+                solved.append({k for k,v in rows.items() if v=='1'*20})
+            group[arm] = dict(solved=list(map(len,solved)),both=len(set.intersection(*solved)),
+                              unstable=sorted(k for k in keys if checks[0][k]!=checks[1][k]))
+    return groups
+
+
 def report(root):
     he = scores(root/'he',root/'first',revisions=REVISIONS,compare_prior=False)
     mbpp = transfer(root/'mbpp',revisions=REVISIONS)
@@ -37,7 +67,10 @@ def report(root):
     evidence = {k:changes(root/path) for k,path in FOLDERS.items()}
     if len(evidence['mbpp']['changed'])!=mbpp['changed_predictions']:
         raise ValueError('Submission changes do not match the grade manifest')
-    return dict(revisions=REVISIONS,human=he,mbpp=mbpp,evidence=evidence)
+    result = dict(revisions=REVISIONS,human=he,mbpp=mbpp,evidence=evidence)
+    if (root/'probes.json').exists():
+        result['probes'] = probe_summary(root)
+    return result
 
 
 if __name__=='__main__':
