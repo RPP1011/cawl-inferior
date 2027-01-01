@@ -12,7 +12,7 @@ CUTS=(0,16,64,256)
 SIZE=128
 
 
-def log(key,task):
+def log(key,task,*,symbols=False):
     rng=random.Random("context-v1/"+key)
     atoms=sorted(task.facts)
     rng.shuffle(atoms)
@@ -37,10 +37,12 @@ def log(key,task):
         else:
             row["applicable"]=False
         records.append(row)
+    if symbols:
+        return records,{v:k for k,v in names.items()},{f"a{i}":op.name for i,op in enumerate(operators)}
     return records
 
 
-def forecast(history,queries):
+def forecast(history,queries,schemas=None):
     # Partition only by action ID. The grouping allows more than 64 distinct
     # operators without leaking demonstrations between unrelated signatures.
     examples=defaultdict(list)
@@ -52,7 +54,7 @@ def forecast(history,queries):
     for query in queries:
         name=query["action"]
         if name not in sessions:
-            training=dict(actions={name:{}})
+            training=dict(actions={name:schemas[name] if schemas is not None else {}})
             if name in examples:
                 training["transitions"]=examples[name]
             s=Session()
