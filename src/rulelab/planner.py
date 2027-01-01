@@ -33,6 +33,10 @@ class Planner:
         if reading.requirements or reading.variable:
             # A grounded domain constrains every hypothesis, including shortcuts.
             result = backend.relate(search,reading)
+            if result and reading.variable=='order':
+                # Publish the selected expression's normal obligations and history.
+                selected = backend.trace['chosen']['candidate']
+                review.verify(search,reading.branches[selected].program)
         elif reading.taught:
             # A session instruction takes precedence over a coincidental example fit.
             # A taught Flow is already verified. Review will publish or reject it.

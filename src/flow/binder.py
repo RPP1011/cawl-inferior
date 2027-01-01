@@ -202,13 +202,16 @@ def missing_operand(words,readings,grammar,covered):
     return False
 
 
-def order(terms,edges,grammar):
-    """Learned links impose dependencies. Keep the defaults for unmarked modifiers."""
+def orders(terms,edges,grammar):
+    """Enumerate only orders compatible with learned links and precedence."""
     # A sequencing link joins completed expressions, so it also constrains
     # nonadjacent words in the two subexpressions.
     if 0 in edges:
         i = edges.index(0)+1
-        return order(terms[:i],edges[:i-1],grammar)+order(terms[i:],edges[i:],grammar)
+        for left in orders(terms[:i],edges[:i-1],grammar):
+            for right in orders(terms[i:],edges[i:],grammar):
+                yield left+right
+        return
     # Repetition in descriptions is common. Keep distinct applications
     # when linked, and the final mention of an otherwise repeated reading.
     unique = {}
@@ -219,19 +222,29 @@ def order(terms,edges,grammar):
         unique[key] = (i,t)
     nodes = dict(unique.values())
     signatures = {i:t.signature() for i,t in nodes.items()}
-    result = []
-    while nodes:
-        waiting = {i-1 for i in nodes if i and edges[i-1]==1}
-        ready = [i for i in nodes if i not in waiting]
+
+    def extend(remaining):
+        if not remaining:
+            yield ()
+            return
+        waiting = {i-1 for i in remaining if i and edges[i-1]==1}
+        ready = [i for i in remaining if i not in waiting]
         choices = [i for i in ready if not any(
             (signatures[j],signatures[i]) in grammar.precedence for j in ready)]
-        if not choices or (len(choices)>1 and not all(nodes[i].predicate for i in choices)):
-            raise ValueError('Unordered operations')
-        result.append(nodes.pop(choices[0]))
-    return result
+        # Keep the existing canonical order of commuting filters.
+        if all(nodes[i].predicate for i in choices):
+            choices = choices[:1]
+        for i in choices:
+            for tail in extend(tuple(j for j in remaining if j!=i)):
+                yield (nodes[i],*tail)
+    yield from extend(tuple(nodes))
 
 
-def compose(terms,words,grammar,source):
+class OrderLimit(ValueError):
+    """A prefix of the possible orders cannot establish a unique answer."""
+
+
+def compositions(terms,words,grammar,source):
     """Compose in dependency order. Each application checks the actual input type."""
     terms = list(terms)
     edges = []
@@ -252,10 +265,16 @@ def compose(terms,words,grammar,source):
                 link = Binding(rule.describe(),'rewrite',' '.join(marker),(j,j+len(marker)))
                 terms[i+second] = replace(target,links=(*target.links,link))
                 break
-    x = source
-    for t in order(terms,edges,grammar):
-        x = t.apply(x)
-    return x
+    for index,path in enumerate(orders(terms,edges,grammar)):
+        if index>=8:
+            raise OrderLimit('Too many possible operation orders')
+        x = source
+        try:
+            for term in path:
+                x = term.apply(x)
+        except ValueError:
+            continue
+        yield x
 
 
 def as_term(row,grammar):
@@ -297,7 +316,7 @@ def whole_check(words,offsets,text,rows,end,series,params,grammar):
                 covered.update(range(a.span[1],b.span[0]))
         if any(words[k] not in plain for k in range(begin,stop) if k not in covered):
             return None
-        expr = compose(terms,words,grammar,source)
+        expr, = compositions(terms,words,grammar,source)
         return expr if expr.type==NUMBER else None
     # Distinguish a modifier of the selected items from a test of the total.
     if any(r.name in FILTERS for r in left) and 'is' not in words[left[-1].stop:cmp.start]:
@@ -367,16 +386,24 @@ def whole_flow(words,offsets,text,rows,inputs,params,grammar):
 
 
 def compile_flow(intent,inputs,result,params=(),*,audit=None,grammar=None):
-    """Only expose closed, result-compatible plans to the verifier."""
+    """Callers requesting a single expression cannot break a tie."""
     try:
-        root = bind(intent,inputs,result,params,audit,grammar or vocabulary())
-        if root is None or not result.accepts(root.type):
-            return None
-        if {n.value for n in root.walk() if n.op=='argument'}!=set(range(len(inputs))):
-            return None
-        return Flow(root,tuple(inputs))
+        flow, = compile_flows(intent,inputs,result,params,audit=audit,grammar=grammar)
+        return flow
     except ValueError:
         return None
+
+
+def compile_flows(intent,inputs,result,params=(),*,audit=None,grammar=None):
+    """Only expose closed, result-compatible plans to the verifier."""
+    try:
+        roots = bind(intent,inputs,result,params,audit,grammar or vocabulary()) or ()
+        return tuple(Flow(root,tuple(inputs)) for root in roots if result.accepts(root.type)
+                     and {n.value for n in root.walk() if n.op=='argument'}==set(range(len(inputs))))
+    except OrderLimit:
+        raise
+    except ValueError:
+        return ()
 
 
 def bind(intent,inputs,result,params,audit,grammar):
@@ -402,7 +429,7 @@ def bind(intent,inputs,result,params,audit,grammar):
     if result==FLAG:
         whole = whole_flow(words,offsets,normalized,readings,inputs,params,grammar)
         if whole:
-            return whole
+            return (whole,)
         if element(inputs[0]) not in (NUMBER,UNKNOWN):
             return None
     if not names.intersection(FILTERS|MAPS|set(SCANS)|{'digits','first','last'}|grammar.definitions.keys()):
@@ -468,7 +495,9 @@ def bind(intent,inputs,result,params,audit,grammar):
         terms.append(term)
     if not terms or len(terms)>16 or not any(t.predicate or t.op in MAPS|set(SCANS)|{'first','last'} or t.program for t in terms):
         return None
-    x = compose(terms,words,grammar,argument(0,inputs[0]))
-    if x.type.kind=='sequence' and result.kind=='sequence':
-        return Expr('collect',(x,),binding=Binding('reduce collect','collect','sequence result'))
-    return x
+    roots = []
+    for x in compositions(terms,words,grammar,argument(0,inputs[0])):
+        if x.type.kind=='sequence' and result.kind=='sequence':
+            x = Expr('collect',(x,),binding=Binding('reduce collect','collect','sequence result'))
+        roots.append(x)
+    return roots

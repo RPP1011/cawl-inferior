@@ -125,7 +125,7 @@ class Planner:
                 return self.check(search,[],relations=[],requirements=requirements)
             return None
         options = interpretation.alternatives()
-        if not options and not requirements and not interpretation.taught:
+        if not options and not requirements and not interpretation.taught and not interpretation.variable:
             return None
         plans = [Proposal(c.program.labels,'return '+c.program.python('abcd'[:search.n]),
                           c.program.run,c.support) for c in options]

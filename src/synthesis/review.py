@@ -275,7 +275,7 @@ class Review:
                 trace['chosen'] = dict(candidate=loop['live'][0],steps=preferred.body)
             else:
                 trace['reason'] = 'Conflicting or insufficient contract evidence.'
-        elif certified:
+        elif certified and not trace.get('variable'):
             if 'chosen' in trace:
                 trace['earlier_choice'] = trace.pop('chosen')
             trace.update(policy='obligations',exact=len(rows),finalists=[0],

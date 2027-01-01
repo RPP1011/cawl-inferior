@@ -97,3 +97,35 @@ class InterpretationTests(unittest.TestCase):
         code = s.submit(request(intent,[([3,-1,2,6],6)]))
         self.assertEqual(code['trace']['chosen']['steps'],table['trace'][1]['steps'])
         self.assertNotIn('synthesis_plans',Session().world.tables)
+
+    def test_order_uses_the_same_observation_and_selection_path(self):
+        instruction = 'Running maximum running sum.'
+        xs = [3,-1,2]
+        session = Session()
+        table = session.submit({'world':{'observe':{'data':[{'v':x} for x in xs]},
+                    'relation':{'from':'data','fields':['v'],'intent':instruction,'goal':'sequence'}}})
+        self.assertIsNone(table['answer'])
+        self.assertEqual(table['rulelab']['variable'],'order')
+        for index,expected in enumerate(([3,6,9],[3,3,4])):
+            result = session.submit(request(instruction,[(xs,expected)]))
+            trace = result['trace']
+            self.assertEqual(result['source'],'code')
+            self.assertEqual(trace['rulelab']['choices'],table['rulelab']['choices'])
+            self.assertEqual(trace['chosen']['binding'],table['trace'][index]['binding'])
+            self.assertEqual(trace['review']['obligations'][-1]['expression'],trace['chosen']['binding'])
+            self.assertEqual(session.submit({'text':'Select order from synthesis_goals'})['answer'],
+                             [trace['chosen']['binding']])
+        tied = session.submit(request(instruction,[([1,1,1],[1,2,3])]))
+        self.assertEqual(tied['source'],'clarify-code')
+        self.assertEqual(len(tied['trace']['review']['disagreement']),2)
+        self.assertIn('order',session.world.tables['synthesis_goals'].rows[0]['unresolved'])
+
+    def test_explicit_order_and_budget_are_respected(self):
+        session = Session()
+        fixed = session.submit(request('Running sum then running maximum.',[([3,-1,2],[3,3,4])]))
+        self.assertNotIn('variable',fixed['trace']['rulelab'])
+        prompt = 'Running sum running maximum running product running minimum.'
+        limited = session.submit(request(prompt,[([1],[1])]))
+        self.assertEqual(limited['source'],'clarify-code')
+        self.assertEqual(limited['trace']['encoding']['route'],'order limit')
+        self.assertFalse(limited['trace']['interpretations'])

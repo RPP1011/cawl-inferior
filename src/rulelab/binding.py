@@ -5,7 +5,7 @@ from flow.expression import Flow
 from relations.algebra import Type
 from relations.goals import Goal, read_goal
 from relations.grammar import Grammar, tokens, trained
-from relations.search import candidates
+from relations.search import Candidate, candidates
 from world_construction import encode
 
 
@@ -59,7 +59,20 @@ def bind(notebook,intent,inputs,target,*,params=(),constructions=None,allow_flow
         variable = 'layout'
         branches = tuple(candidates(intent,inputs,target,grammar,requirements=goal,audit=True))
     elif not goal and allow_flow:
-        flow = binder.compile_flow(intent,inputs,target,params,grammar=grammar,audit=encoding)
+        try:
+            flows = binder.compile_flows(intent,inputs,target,params,grammar=grammar,audit=encoding)
+        except binder.OrderLimit:
+            variable = 'order'
+            encoding['route'] = 'order limit'
+        else:
+            if len(flows)==1:
+                flow, = flows
+            elif flows:
+                variable = 'order'
+                encoding['route'] = 'competing flows'
+                branches = tuple(Candidate(f,1.,tuple(c.phrase for c in f.readings if c.phrase),
+                                           (*inputs,f.root.type),binding=f.root.describe()[:512])
+                                 for f in flows)
     taught = ()
     if grammar.taught:
         readings = flow.readings if flow else grammar.read(tokens(intent)[:160])
