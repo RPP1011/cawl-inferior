@@ -6,6 +6,7 @@ Nothing is projected out before inference.
 """
 from copy import deepcopy
 
+from action_semantics import missing_inputs
 from world_data import identifier
 
 
@@ -17,6 +18,23 @@ def pattern(fact):
             return token
         return names.setdefault(token,f"?{len(names)}")
     return " ".join([head,*map(role,args)])
+
+
+def minimum(rows, complete, required):
+    """When the individually proved reads explain all failures, they are
+    the unique smallest consistent conjunction. Supersets may still be true.
+    """
+    if not required or len({r.before.present for r in complete})<2:
+        return None
+    reasons={}
+    for row in rows:
+        if row.after is not None:
+            continue
+        missing=missing_inputs(required,row)
+        reasons[row.id]=sorted(f for f,seen in missing.items() if row.before.excludes(seen))
+        if not reasons[row.id]:
+            return None
+    return dict(requires=sorted(required),rejections=reasons)
 
 
 def infer(rows, model):
@@ -58,8 +76,10 @@ def infer(rows, model):
         off=next((r.id for r in complete if excludes(r)),None)
         if on is not None and off is not None:
             stable[key]=dict(fact=fact,present=on,absent=off)
+    smallest=None if model["conflicts"] else minimum(rows,complete,witnesses["requires"])
     return dict(complete_successes=len(complete),
-                reads=dict(possible=reads,required=witnesses["requires"],excluded=excluded),
+                reads=dict(possible=reads,required=witnesses["requires"],excluded=excluded,
+                           minimum=smallest),
                 writes=writes,persistence=stable,changed_patterns=blocked)
 
 

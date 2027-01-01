@@ -159,3 +159,35 @@ class LearnedScopeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.s.submit({"world":{"actions":{"scan":{}},"action_scope":"scan"}})
         self.assertEqual(self.scope()["status"],"learned")
+
+    def test_minimum_is_a_forecast_only_and_new_evidence_can_refute_it(self):
+        s=Session()
+        trials=[transition("a",["key","guard","lit"],["ok","lit"]),
+                transition("b",["key","guard"],["ok"]),
+                transition("c",["guard"])]
+        scope=s.submit({"world":{"actions":{"scan":{"scope":"learned"}},"transitions":trials,
+                                   "action_scope":"scan"}})
+        self.assertEqual(scope["reads"]["minimum"],dict(requires=["key"],rejections={"c":["key"]}))
+        def ask(before):
+            return s.submit({"world":{"predict_action":{"action":"scan","before":before}}})
+        r=ask(["key"])
+        self.assertIsNone(r["applicable"])
+        self.assertIsNone(r["after"])
+        self.assertEqual(r["minimal_forecast"]["unverified"],["guard"])
+        self.assertEqual(r["minimal_forecast"]["after"],["ok"])
+        self.assertNotIn("minimal_forecast",ask({"present":["key"],"absent":["guard"]}))
+        spec=dict(use_actions=["scan"],initial=["key"],goal=["ok"])
+        self.assertEqual(s.submit({"procedure":spec})["status"],"clarify")
+        s.submit({"world":{"transitions":[transition("d",["key"])]}})
+        self.assertEqual(ask(["key"])["status"],"rejected")
+        self.assertNotIn("minimal_forecast",ask(["key"]))
+
+    def test_minimum_requires_varied_successes_and_explains_all_rejections(self):
+        rows=[transition("a",["key","guard","online"],["ok"]),
+              transition("b",["key","guard","online"],["ok"]),
+              transition("c",["guard","online"])]
+        base={"actions":{"scan":{"scope":"learned"}},"transitions":rows,"action_scope":"scan"}
+        self.assertIsNone(self.s.submit({"world":base})["reads"]["minimum"])
+        rows.append(transition("d",["key","guard","online","lit"],["ok","lit"]))
+        rows.append(transition("e",["key"]))
+        self.assertIsNone(self.s.submit({"world":base})["reads"]["minimum"])

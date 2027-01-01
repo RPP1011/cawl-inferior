@@ -158,10 +158,22 @@ def predict(world, data):
         # second witness accepts if it can satisfy each rejection constraint.
         compatible=req.candidates-{f for f in possible if state.excludes(f)}
         unknown={f for f in possible if not state.excludes(f)}
-        return dict(result,reason="The evidence does not decide applicability.",
-                    check=bind(unknown),unresolved=bind(possible),
-                    alternatives=dict(accept_if_present=bind(compatible),
-                                      reject_if_any_absent=bind(req.candidates)))
+        result.update(reason="The evidence does not decide applicability.",
+                      check=bind(unknown),unresolved=bind(possible),
+                      alternatives=dict(accept_if_present=bind(compatible),
+                                        reject_if_any_absent=bind(req.candidates)))
+        # An extra conditional forecast never changes the strict decision.
+        relevance=model.get("relevance")
+        if state.complete and relevance and (minimum:=relevance["reads"]["minimum"]):
+            if set(bind(minimum["requires"]))<=set(bind(state.present)):
+                from action_scope import estimate
+                pos,_,uncertain=effects(rows,state,slots.values())
+                extrapolation=estimate(relevance,state,pos,uncertain,bind)
+                result["minimal_forecast"]=dict(
+                    applicable=True,requires=bind(minimum["requires"]),unverified=bind(possible),
+                    after=extrapolation.get("estimated_after") if uncertain else bind(pos),
+                    assumptions=extrapolation.get("assumptions",[]),uncertain=bind(uncertain))
+        return result
     pos,neg,uncertain=effects(rows,state,slots.values())
     if "relevance" in model:
         from action_scope import estimate
