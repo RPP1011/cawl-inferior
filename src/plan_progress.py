@@ -104,6 +104,12 @@ def current(world, name, run):
     if first:
         action=next(a for a in map(Action.parse,run["spec"]["steps"]) if a.name==first)
         missing=sorted(action.requires-effective)
+        # A frozen plan cannot claim effects from a withdrawn or refuted model.
+        for verb,expected in (run.get("reading") or {}).get("contracts",{}).items():
+            model=world.models.get(verb)
+            if (not model or model["status"]!="learned" or
+                    dict(world.actions[verb],**model["rules"])!=expected):
+                missing.append("valid model for "+verb)
         if run.get("questions") and (run["active"] or run["failed"]):
             live=plan_questions.signature(rows,checks)
             changed={k for k,v in run["routing"].items() if v in ("yes","no","pass") and live[k]!=v}

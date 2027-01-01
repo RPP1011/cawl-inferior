@@ -98,6 +98,71 @@ def predict(world, text, vocab):
     return prediction
 
 
+def ground(world, verb, values, vocab, phrase="", prediction=None):
+    """One binding path for a taught utterance and a goal-directed search."""
+    schema = resolved_schema(world,verb)
+    args,proof = {},[]
+    for p,value in zip(schema.get("parameters",[]), values, strict=True):
+        matches = vocab[p["from"],p["field"]].get(value, [])
+        if len(matches)!=1:
+            raise Clarify("An argument needs exactly one matching record.", grammar=prediction,
+                          parameter=deepcopy(p), value=value, matches=len(matches))
+        args[p["name"]]=value
+        proof.extend(matches[0])
+    if verb in world.models and len(set(values))!=len(values):
+        raise Clarify("Learned argument roles need distinct values.",action=verb)
+    slots={"$"+k:v for k,v in args.items()}
+    name=label(" ".join([verb,*args.values()]))
+    step={"name":name}
+    for relation in ("requires","adds","removes"):
+        step[relation]=[label(" ".join(slots.get(t,t) for t in fact.split()))
+                        for fact in schema.get(relation,[])]
+        if any(f.startswith("finished ") for f in step[relation]):
+            raise ValueError("Completion facts are reserved.")
+    Action.parse(step)
+    node=dict(name=name,phrase=phrase[:320],rule="grammar" if prediction else "grounded",
+              action=verb,arguments=args,tool=schema.get("tool"),proof=proof)
+    return node,step
+
+
+def contracts(world,nodes):
+    return {name:deepcopy(resolved_schema(world,name))
+            for name in sorted({n["action"] for n in nodes} & world.models.keys())}
+
+
+def compile_goal(world,data):
+    """Instantiate the requested operators over current unambiguous entity domains."""
+    from itertools import product
+    from math import prod
+    if data.keys()-{"goal","initial","checks","use_actions","budget","replay"}:
+        raise ValueError("Do not mix use_actions with explicit steps or instructions.")
+    names=data["use_actions"]
+    if (not isinstance(names,list) or not 1<=len(names)<=64 or
+            len(set(map(identifier,names)))!=len(names)):
+        raise ValueError("Select distinct registered action names.")
+    vocab=vocabularies(world)
+    nodes,steps=[],[]
+    for name in names:
+        schema=resolved_schema(world,name)
+        domains=[]
+        for p in schema.get("parameters",[]):
+            items=vocab[p["from"],p["field"]]
+            if not items or any(len(proof)!=1 for proof in items.values()):
+                raise Clarify("Need an unambiguous argument domain.",action=name,parameter=deepcopy(p))
+            domains.append(sorted(items))
+        if prod(map(len,domains))+len(steps)>4096:
+            raise ValueError("Too many ground actions. Narrow the argument domains.")
+        for values in product(*domains):
+            if name in world.models and len(set(values))!=len(values):
+                continue
+            node,step=ground(world,name,values,vocab)
+            nodes.append(node)
+            steps.append(step)
+    spec={k:v for k,v in data.items() if k!="use_actions"}
+    return dict(spec,steps=steps),dict(nodes=nodes,links=[],unmatched=[],contracts=contracts(world,nodes))
+
+
+
 def compile_actions(world, data):
     """The learner supplies action order and arguments. No English phrase parser is used."""
     if data.keys() - {"instructions","checks","initial","replay","budget"}:
@@ -113,40 +178,22 @@ def compile_actions(world, data):
         i += 1
         if verb not in world.actions:
             raise Clarify("Unknown action in the learned output.", grammar=prediction, missing=[verb])
-        schema = resolved_schema(world,verb)
-        args, proof = {}, []
-        for p in schema.get("parameters", []):
-            value = tokens[i] if i < len(tokens) else None
-            matches = vocab[p["from"], p["field"]].get(value, [])
-            if len(matches) != 1:
-                raise Clarify("An argument needs exactly one matching record.", grammar=prediction,
-                              parameter=p, value=value, matches=len(matches))
-            i += 1
-            args[p["name"]] = value
-            proof.extend(matches[0])
-        name = label(" ".join([verb, *args.values()]))
-        if name in seen or len(seen) >= 32:
+        arity=len(world.actions[verb].get("parameters",[]))
+        values=tokens[i:i+arity]
+        i+=arity
+        values.extend([None]*(arity-len(values)))
+        node,step=ground(world,verb,values,vocab,data["instructions"],prediction)
+        name=node["name"]
+        if name in seen or len(seen)>=32:
             raise Clarify("Use at most 32 distinct grounded actions.", grammar=prediction)
         seen.add(name)
-        slots = {"$"+k:v for k,v in args.items()}
-
-        def expand(relation):
-            return [label(" ".join(slots.get(t, t) for t in fact.split()))
-                    for fact in schema.get(relation, [])]
-
-        needs, adds, removes = map(expand, ("requires","adds","removes"))
-        marker = "finished " + str(len(nodes)+1)
-        if any(f.startswith("finished ") for f in needs + adds + removes):
-            raise ValueError("Completion facts are reserved.")
         if nodes:
-            edges.append(dict(source=nodes[-1]["name"], target=name, rule="grammar"))
-            needs.append(marks[-1])
-        marks.append(marker)
-        step = dict(name=name, requires=needs, adds=adds+[marker], removes=removes)
-        Action.parse(step)
+            edges.append(dict(source=nodes[-1]["name"],target=name,rule="grammar"))
+            step["requires"].append(marks[-1])
+        marks.append("finished "+str(len(nodes)+1))
+        step["adds"].append(marks[-1])
         steps.append(step)
-        nodes.append(dict(name=name, phrase=data["instructions"][:320], rule="grammar",
-                          action=verb, arguments=args, tool=schema.get("tool"), proof=proof))
+        nodes.append(node)
     if not steps:
         raise Clarify("No learned actions.", grammar=prediction)
     if set(marks).intersection(data.get("initial", [])) or set(marks).intersection(data.get("checks", {})):
@@ -154,4 +201,6 @@ def compile_actions(world, data):
     spec = {k:v for k,v in data.items() if k != "instructions"}
     reading = dict(grammar=prediction, nodes=nodes, links=edges, unmatched=[],
                    guards={s["name"]:s["requires"] for s in steps})
+    if bound:=contracts(world,nodes):
+        reading["contracts"]=bound
     return dict(spec, steps=steps, goal=marks), reading

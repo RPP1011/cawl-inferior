@@ -83,6 +83,9 @@ def compile_instructions(data, world=None, *, external=()):
     """No external effects. A node denotes a planned action that must be confirmed."""
     if isinstance(data,str):
         data={"instructions":data}
+    if isinstance(data,dict) and "use_actions" in data:
+        from world_actions import compile_goal
+        return compile_goal(world,data)
     if not isinstance(data,dict) or "instructions" not in data:
         return data,None
     if world is not None and world.actions:
