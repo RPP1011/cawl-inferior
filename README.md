@@ -26,6 +26,8 @@ on our [BBH, bAbI, SCAN, SICK, PAWS and HumanEval tests](docs/evaluation.md), it
 
 [Trace how Cawl rejects a coincidental example match and see where paraphrases still fail](docs/semantic-goals.md).
 
+[Test comparison grammar across domains and inspect the 80 HumanEval+ misses](docs/grounded-comparisons.md).
+
 [Compute over a shared world and learn from feedback](docs/world-programs.md) or [review SWE-bench Verified and cross-modal results](docs/coherent-evaluation.md).
 
 [Trace how Cawl reads Python and proposes patches on SWE-bench Verified](docs/source-traces.md).
