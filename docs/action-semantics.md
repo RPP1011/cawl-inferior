@@ -5,6 +5,9 @@ teaches Cawl what changes when the action succeeds. A rejected action can
 show that a particular condition was necessary. The three kinds of evidence
 can come from different sources.
 
+For temporary examples, competing rules and automatic observations from
+selected tools, follow the [in-context learning guide](in-context.md).
+
 ## Run the complete example
 
 ```sh
