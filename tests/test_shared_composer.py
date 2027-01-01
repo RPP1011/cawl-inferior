@@ -62,6 +62,12 @@ class SharedComposerTests(unittest.TestCase):
                 self.assertEqual(flow.run(n,xs),reference(xs,n))
             self.assertIn('item), arg1)',flow.root.describe())
 
+    def test_assertion_marker_is_outside_the_instruction(self):
+        text = '"""Count unordered pairs whose sum is less than four.\nassert demo([1,2,5]) == 1\n"""'
+        result = Session().submit({'text':text})
+        self.assertEqual(result['source'],'code')
+        self.assertNotIn('assert',result['trace']['encoding']['instruction'])
+
     def test_no_implicit_threshold_or_partial_clause(self):
         for tail in ('missing','-3','1.5','n plus 1'):
             reading = bind(Session().world.notebook,'Count unordered pairs whose sum is less than '+tail,

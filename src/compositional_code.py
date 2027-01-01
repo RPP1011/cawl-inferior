@@ -250,7 +250,7 @@ def parse_prompt(text):
                 row += "(" + m[1] + ") == " + m[2]
                 cases.extend(parse_examples(row, node.name, params, defaults_by_name))
     cases = [case for i,case in enumerate(cases) if case not in cases[:i]][:12]
-    desc = re.split(r'>>>|\b(?:for example|examples?|e\.g\.)\s*:?\s*\n|(?<!\w)' + re.escape(node.name) + r'\s*\(', doc, maxsplit=1, flags=re.I)[0]
+    desc = re.split(r'>>>|\b(?:for example|examples?|e\.g\.)\s*:?\s*\n|(?<!\w)(?:assert\s+)?' + re.escape(node.name) + r'\s*\(', doc, maxsplit=1, flags=re.I)[0]
     name = name_words(node.name)
     cues = (name + ' ' + desc).lower().replace('_', ' ')
     types = [ast.unparse(a.annotation).lower() if a.annotation else '' for a in args]
