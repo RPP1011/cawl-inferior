@@ -72,6 +72,11 @@ class Session:
                 raise ValueError("Use procedure independently of other requests.")
             from world_procedure import procedure
             return procedure(self, d["procedure"])
+        if "reproduce" in d:
+            if d.keys() - {"reproduce", "reset"}:
+                raise ValueError("Use reproduce independently of other requests.")
+            from procedure_python import reproduce
+            return reproduce(self, d["reproduce"])
         if "experiment" in d:
             if d.keys() - {"experiment", "reset"}:
                 raise ValueError("Use experiment independently of other requests.")
