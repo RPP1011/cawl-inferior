@@ -91,6 +91,8 @@ class Source:
                           required=default is None and mode not in ("varargs","kwargs"),
                           default=brief(default) if default is not None else None)
         for relation, node, fields in semantics(self, scope, root):
+            if relation == "constraints":
+                fields["start"], fields["stop"] = self.span(node)
             yield row(relation, node, **fields)
         for n in body_nodes(root):
             if isinstance(n, ast.Call):

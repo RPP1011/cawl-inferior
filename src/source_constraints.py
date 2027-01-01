@@ -49,6 +49,10 @@ def candidates(source, scope, fn, flow):
             if name not in {"self","cls"} and name in args:
                 yield check(n,"input",name,attrs["source"],"isolated",identity=attrs["identity"])
     nodes = list(body_nodes(fn))
+    if fn.name in {"__str__", "__repr__"}:
+        returns = [n for n in nodes if isinstance(n,ast.Return) and n.value is not None]
+        if len(returns)==1 and simple(expr := returns[0].value):
+            yield check(expr,"string",fn.name,brief(expr),"str("+brief(expr)+")")
     used = {n.id for n in nodes if isinstance(n,ast.Name) and isinstance(n.ctx,ast.Load)}
     unused = set(args) - used - {"cls","self"}
     if fn.name in COMPARISONS and len(args)==2 and "self" in args and owner:
@@ -64,6 +68,12 @@ def candidates(source, scope, fn, flow):
                     and isinstance(n.body[0].value,ast.Constant) and type(n.body[0].value.value) is bool):
                 yield check(n.body[0].value,"comparison",other,brief(n.body[0].value),
                             "NotImplemented",owner=owner)
+        if (len(fn.body)>=2 and isinstance(fn.body[-2],ast.If) and fn.body[-2].test in checks
+                and not fn.body[-2].orelse and isinstance(fn.body[-2].body[-1],ast.Return)
+                and isinstance(fn.body[-1],ast.Return) and isinstance(fn.body[-1].value,ast.Constant)
+                and type(fn.body[-1].value.value) is bool):
+            value = fn.body[-1].value
+            yield check(value,"comparison",other,brief(value),"NotImplemented",owner=owner)
     for n in nodes:
         if isinstance(n,ast.Try) and len(n.handlers)==1:
             handler = n.handlers[0]

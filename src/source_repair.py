@@ -53,7 +53,7 @@ class Site:
         self.state.tables["repairs"] = Table.observe("repairs", rows, "proposal/"+self.source.path)
         return self.state, patch, dict(route=rule, path=self.source.path, scope=self.scope,
                                        evidence=sorted(self.proof), edits=len(rows), changes=rows,
-                                       queries=self.queries, bindings=bindings)
+                                       queries=list(self.queries), bindings=bindings)
 
 
 def mentions(problem, name):
@@ -361,4 +361,9 @@ def suggested(world, source, problem):
     yield site.proposal("issue_suggestion", [(start,end,new)], provided_by_issue=True)
 
 
-RULES = [guard, forward, mirror, preserve_alias, update_default, suggested]
+def behavior(world, source, problem):
+    from source_behavior import infer
+    yield from infer(world, source, problem, Site)
+
+
+RULES = [guard, forward, mirror, preserve_alias, update_default, suggested, behavior]
