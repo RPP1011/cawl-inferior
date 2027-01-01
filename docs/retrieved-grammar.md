@@ -86,7 +86,7 @@ We tested acquisition with Python 3.12.14, NumPy 2.3.5 and pandas 2.2.3. The inf
 ```sh
 OUT=$(mktemp -d)
 python3 -B tools/acquire_grammar.py "$OUT/refs" "$OUT/learned.json" --observations "$OUT/examples.json"
-cmp "$OUT/learned.json" src/flow/retrieved_lessons.json
+cmp "$OUT/learned.json" src/rulelab/flow/retrieved_lessons.json
 sha256sum "$OUT/learned.json"
 ```
 

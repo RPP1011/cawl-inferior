@@ -2,6 +2,8 @@
 
 [Paired results](../benchmarks/composition/results.json) · [Passes by winning path](../benchmarks/composition/dependencies.json) · [Composer](../src/rulelab/composition.py) · [Contract tests](../tests/test_shared_composer.py)
 
+This is the historical ablation at `6b4b168`. The [subsequent RuleLab migration](rulelab-discovery.md) removed the standalone Python planner and measured the same tasks again.
+
 The experiment separates two questions. Can Cawl express an answer in the shared tree? Can the interpreter find that answer without Python-specific search? The first is necessary for the second. Search can still supply a specialized operation or discover an expression by testing examples.
 
 ## Removing one source of programs at a time
@@ -72,7 +74,7 @@ The example selects unordered pairs. It supplies no evidence about which layout 
 
 Between `5269eea` and `6b4b168`, the old binder, relation modules, key-program module and `compositional_code.py` shrank by 435 lines together. Across all of `src/`, Git reports 968 deleted and 1,160 inserted lines, a **net increase of 192**. This includes moved logic, new expression operations and trace support. It is not a count of independent rules removed.
 
-## What still needs consolidation
+## Priorities identified at the time
 
 1. **Operand binding.** Infer the roles of several inputs before scoring a program. Examples from the lost HumanEval+ set include a collection and a requested size (120), two strings with different roles (18), and three side lengths (157). A rule matching a function name would hide this gap.
 2. **Candidate discovery.** The same expression can be discovered by ranking, decomposition or a beam over intermediate observations. Let RuleLab propose those operations from typed operands and carry their example evidence in one search. The verifier must still distinguish contradictions, undefined operations and ties.

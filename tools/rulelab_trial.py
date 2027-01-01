@@ -81,6 +81,8 @@ def results(root):
     if data['revision']!=REVISIONS['refined']:
         raise ValueError('Changed replay revision')
     out = dict(revisions=REVISIONS,image=scores['image'])
+    previous = Path(__file__).resolve().parents[1]/'benchmarks/composition/dependencies.json'
+    dependencies = json.loads(previous.read_text())
     for suite,key in zip(SUITES,('human','mbpp')):
         result = out[key] = {}
         for arm in REVISIONS:
@@ -96,12 +98,35 @@ def results(root):
             without_examples=sum(not p['examples'] for p in plans),
             unknown_outputs=sum(p['unknown_output'] for p in plans),
             public_examples=sum(p['examples'] for p in plans))
+        # These cohorts are used only in reporting, after grading is complete.
+        prior = dependencies[suite]
+        needed_search = set(prior['refined_typed']['lost'])
+        needed_tree = needed_search.intersection(prior['refined_trees']['lost'])
+        for group,tasks in [('prior_search',needed_search),('prior_untyped',needed_tree)]:
+            forms = Counter(p['form'] for p in plans if p['task'] in tasks)
+            result[group] = dict(count=len(tasks),forms=dict(forms),
+                lost=sorted(tasks.intersection(result['refined']['plus_losses'])))
     out['tables'] = {a:{k:v for k,v in row.items() if k!='by_prompt'}
                      for a,row in tables(root,REVISIONS).items()}
     checks = json.loads((root/'contrasts.json').read_text())
     if checks['revisions']!=REVISIONS:
         raise ValueError('Changed contrast revision')
     out['contrasts'] = checks['summary']
+    repeat = root/'recheck.json'
+    if repeat.exists():
+        other = json.loads(repeat.read_text())
+        for field in ('programs','revisions','numbers','labels'):
+            if other[field]!=checks[field]:
+                raise ValueError('Changed '+field+' in contrast repeat')
+        out['contrast_executions'] = {}
+        for label,run in [('first',checks),('repeat',other)]:
+            counts = {}
+            for arm in REVISIONS:
+                states = Counter(''.join(v['checks'][arm] for v in run['checks'].values()))
+                counts[arm] = dict(total=sum(states.values()),correct=states['1'],
+                                   errors={k:r['errors'][arm] for k,r in run['checks'].items()
+                                           if arm in r['errors']})
+            out['contrast_executions'][label] = counts
     return out
 
 

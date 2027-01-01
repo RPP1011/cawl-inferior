@@ -1,0 +1,210 @@
+{
+  "revisions": {
+    "before": "47e1e01d393db3e71a70b6d39afd7a8b8583efac",
+    "refined": "06a0c4d36765e2edafdb5fe54920797cf561a53c"
+  },
+  "image": "sha256:1c2d48de407bf4a3e092b22db0e407d29e43d27f5565a8e71c529ec344a4a539",
+  "human": {
+    "before": {
+      "count": 164,
+      "submitted": 121,
+      "base": 94,
+      "plus": 88,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "3dc53ec705b0dc603373d3111fcf934744b6326d758e4ebbb8c7e85c357609be",
+      "changed_predictions": [],
+      "plus_gains": [],
+      "plus_losses": [],
+      "inference_seconds": 9.6244,
+      "traced": 68
+    },
+    "refined": {
+      "count": 164,
+      "submitted": 120,
+      "base": 94,
+      "plus": 88,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "77ac5110d81ae16e36dc7de317e8e358711275c8bea9ea382e36d539d81dfc21",
+      "changed_predictions": [
+        "HumanEval/21",
+        "HumanEval/53",
+        "HumanEval/69",
+        "HumanEval/80",
+        "HumanEval/83",
+        "HumanEval/111"
+      ],
+      "plus_gains": [],
+      "plus_losses": [],
+      "inference_seconds": 8.1833,
+      "traced": 120
+    },
+    "replay": {
+      "forms": {
+        "algebra": 16,
+        "single primitive": 44,
+        "mixed": 60
+      },
+      "without_examples": 6,
+      "unknown_outputs": 45,
+      "public_examples": 326
+    },
+    "prior_search": {
+      "count": 79,
+      "forms": {
+        "algebra": 4,
+        "single primitive": 39,
+        "mixed": 36
+      },
+      "lost": []
+    },
+    "prior_untyped": {
+      "count": 32,
+      "forms": {
+        "single primitive": 26,
+        "mixed": 6
+      },
+      "lost": []
+    }
+  },
+  "mbpp": {
+    "before": {
+      "count": 378,
+      "submitted": 173,
+      "base": 122,
+      "plus": 94,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "530daf118c9594bb216cd403ac5d8a5b0b8d9f4352b2df89cffc0038ae1d8e8f",
+      "changed_predictions": [],
+      "plus_gains": [],
+      "plus_losses": [],
+      "inference_seconds": 4.2449,
+      "traced": 119
+    },
+    "refined": {
+      "count": 378,
+      "submitted": 173,
+      "base": 122,
+      "plus": 94,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "8ca38a0c0bc973e0b14cd59ddbe73078f50192a40d0a4efce8e7264421850297",
+      "changed_predictions": [
+        "Mbpp/118",
+        "Mbpp/127",
+        "Mbpp/130",
+        "Mbpp/234",
+        "Mbpp/406",
+        "Mbpp/458",
+        "Mbpp/477",
+        "Mbpp/600",
+        "Mbpp/624"
+      ],
+      "plus_gains": [],
+      "plus_losses": [],
+      "inference_seconds": 3.5099,
+      "traced": 173
+    },
+    "replay": {
+      "forms": {
+        "mixed": 82,
+        "single primitive": 37,
+        "algebra": 54
+      },
+      "without_examples": 0,
+      "unknown_outputs": 39,
+      "public_examples": 173
+    },
+    "prior_search": {
+      "count": 52,
+      "forms": {
+        "single primitive": 24,
+        "mixed": 22,
+        "algebra": 6
+      },
+      "lost": []
+    },
+    "prior_untyped": {
+      "count": 15,
+      "forms": {
+        "single primitive": 13,
+        "algebra": 2
+      },
+      "lost": []
+    }
+  },
+  "tables": {
+    "before": {
+      "total": 80,
+      "correct": 75,
+      "abstentions": 5,
+      "complete": 15
+    },
+    "refined": {
+      "total": 80,
+      "correct": 75,
+      "abstentions": 5,
+      "complete": 15
+    }
+  },
+  "contrasts": {
+    "order": {
+      "total": 8,
+      "before": {
+        "solved": 8,
+        "submitted": 8
+      },
+      "refined": {
+        "solved": 8,
+        "submitted": 8
+      }
+    },
+    "layout": {
+      "total": 18,
+      "before": {
+        "solved": 17,
+        "submitted": 18
+      },
+      "refined": {
+        "solved": 17,
+        "submitted": 18
+      }
+    }
+  },
+  "contrast_executions": {
+    "first": {
+      "before": {
+        "total": 624,
+        "correct": 623,
+        "errors": {
+          "average-neighbors": {
+            "19": "Timeout"
+          }
+        }
+      },
+      "refined": {
+        "total": 624,
+        "correct": 623,
+        "errors": {
+          "average-neighbors": {
+            "19": "Timeout"
+          }
+        }
+      }
+    },
+    "repeat": {
+      "before": {
+        "total": 624,
+        "correct": 624,
+        "errors": {}
+      },
+      "refined": {
+        "total": 624,
+        "correct": 624,
+        "errors": {}
+      }
+    }
+  }
+}

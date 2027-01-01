@@ -21,7 +21,7 @@ The [RuleLab interpreter](src/rulelab/interpreter.py) reads **the input and the 
 
 [Planning](src/rulelab/planner.py) happens within the operation. The [interpreter](src/rulelab/binding.py) binds a table calculation or function request to typed inputs and a goal. The [RuleLab composer](src/rulelab/composition.py) orders learned operations and applies them to whole inputs, groups or individual values. The [same tree](src/rulelab/flow/expression.py) can evaluate a query or render Python.
 
-RuleLab first checks the expression supplied by the grammar. When it needs more candidates, the same planner calls [discovery rules](src/rulelab/discovery/proposals.py), including a [bounded beam search](src/rulelab/discovery/beam.py). [The earlier ablation](docs/composition.md) measured how many solutions needed those rules before consolidation.
+RuleLab first checks the expression supplied by the grammar. When it needs more candidates, the same planner calls [discovery rules](src/rulelab/discovery/proposals.py), including a [bounded beam search](src/rulelab/discovery/beam.py). [The migration guide](docs/rulelab-discovery.md) shows how to inspect a selected program, update old imports and reproduce the paired measurements.
 
 Use `python3 -BS tools/trace_request.py` to see the plan alongside the answer. [Inspect a conflict, a recovery and the paired benchmark results](docs/rulelab-plan.md).
 
