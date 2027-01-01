@@ -1,0 +1,42 @@
+# Learning which facts matter
+
+## Protocol fixed before measuring task 15
+
+Use Pyperplan task 15 in Blocks, Gripper, Logistics, Miconic, Movie and
+Satellite. Reuse the [chronological sampler](context-trial.md). For each
+domain, evaluate the final 128 attempts of a 384-attempt walk after seeing
+the first 0, 16, 64 or 256 attempts. Pass the actual state before each
+attempt. Freeze the prefix throughout evaluation.
+
+Use the same opaque vocabulary and sharing in all conditions. The learner
+gets the action symbol, its ordered argument roles and values, and full
+propositional observations with predicate and object boundaries. No goals,
+operator definitions, probes, relevance labels or evaluation outcomes are
+available during learning. Share by verb and argument equality pattern.
+Keep the original ground action and state for exact lookup and novelty.
+
+Compare these conditions on identical queries.
+
+* **Full** considers every fact using the existing agreement test.
+* **Arguments** is the earlier supplied locality rule. It copies every
+  relation with any object outside the call and ignores it for prerequisites.
+* **Learned** sees the same full input as Full. Infer possible reads from
+  successes, necessary reads from rejection evidence and writes from changes.
+  Generalize persistence only from observed variation within a relation
+  pattern. Report extrapolated facts separately from definite facts.
+* **Inertia** is a control. When Full decides applicability, predict only
+  witnessed changes, always copying everything else. It needs no learned
+  persistence boundary. Count errors as well as coverage.
+
+Report complete outcomes including exact post-states and correct rejections
+over all 768 queries. Keep every abstention in the denominator. Separate
+applicability, successful next states, wrong answers, novel ground inputs
+and action bindings absent from the prefix. Distinguish the contribution
+of estimates beyond agreement. Replay logs and predictions.
+
+These domains favor the supplied argument rule. Separately test a controlled
+case with a necessary fact and a change outside the arguments, a variable
+distractor, a new predicate, an ambiguous correlate and a counterexample
+to learned persistence. This diagnostic is illustrative. It does not
+contribute to the Pyperplan scores. Commit the learner and scoring code
+before running the reserved test.
