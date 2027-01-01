@@ -17,6 +17,18 @@ from tools.terminal_io import dispatch
 
 @unittest.skipUnless(os.name == "posix", "Requires directory descriptors")
 class WorkflowTests(unittest.TestCase):
+    def test_two_verified_jobs_with_plan_checkpoint(self):
+        from tools.plan_demo import demo
+        trace = demo()
+        self.assertEqual(trace["matching_rows"], 2)
+        self.assertIn("1 of 2 steps complete", trace["after_restart"])
+        self.assertIn(trace["steps"][1], trace["after_restart"])
+        for i, key in enumerate(("first", "second"), 1):
+            self.assertEqual(trace[key]["done"], i)
+            self.assertTrue(trace[key]["evidence"]["fresh"])
+            self.assertEqual(trace[key]["evidence"]["status"], "pass")
+            self.assertEqual(trace[key]["calls"].count("create_file"), 1)
+
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
