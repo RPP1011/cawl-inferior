@@ -98,6 +98,28 @@ class Planner:
             return None
         return self.bounded(search, compositions)
 
+    def relate(self, search):
+        """Use output types for planning. Keep target values for verification."""
+        from relation_algebra import common, shape
+        if sum(len(repr(item)) for item in search.cases)>10000:
+            return None
+        inputs = tuple(common(map(shape,col)) for col in zip(*search.values))
+        goal = common(map(shape,search.target))
+        # Treat identifiers as opaque. A name may accidentally express a
+        # different operation from the description supplied by the caller.
+        intent = search.text.removeprefix(search.name_words+' ')
+        options = self.world.relation_plans(intent,inputs,goal)
+        if not options:
+            return None
+        plans = [Proposal(c.program.labels,'return '+c.program.python('abcd'[:search.n]),
+                          c.program.run,c.support) for c in options]
+        # An earlier unresolved choice remains inspectable on a failed refinement.
+        earlier = self.world,self.trace
+        source = self.check(search,plans,relations=options)
+        if not source and earlier[1] and earlier[1]['exact']:
+            self.world,self.trace = earlier
+        return source
+
     def __call__(self,search):
         return self.bounded(search, proposals)
 
@@ -126,7 +148,7 @@ class Planner:
                  for r in ranked]
         return self.check(search,plans,ranked=ranked,incumbent=incumbent) or incumbent
 
-    def check(self,search,candidates,*,ranked=None,incumbent=None):
+    def check(self,search,candidates,*,ranked=None,incumbent=None,relations=None):
         examples = [dict(case=i, inputs=repr(args)[:256], expected=repr(target)[:256])
                     for i,(args,target) in enumerate(search.cases)]
         rows = []
@@ -142,6 +164,9 @@ class Planner:
                              checks="".join(checks), support=round(plan.support,4)))
             if ranked:
                 rows[-1]["probability"] = round(ranked[i].probability,6)
+            if relations:
+                rows[-1]['phrases'] = ' / '.join(relations[i].evidence)[:512]
+                rows[-1]['types'] = ' -> '.join(map(str,relations[i].types))[:512]
         tables = {name:Table.observe(name,records,"python/synthesis")
                   for name,records in (("synthesis_examples",examples), ("synthesis_plans",rows))}
         world = self.world.stage(tables=tables)
@@ -158,6 +183,8 @@ class Planner:
                      considered=len(rows), exact=sum(r["matched"]==count for r in rows),
                      finalists=matches, selection=selection["graph"])
         source = None
+        if relations:
+            trace['policy'] = 'relations'
         if ranked:
             trace.update(policy=self.ranking, incumbent=bool(incumbent),
                          first_choice=rows[0], signals=ranked[0].explain())

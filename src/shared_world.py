@@ -257,6 +257,43 @@ class SharedWorld(Grounding):
         self.last = deepcopy(response)
         return response
 
+    def relation_plans(self, intent, inputs, goal):
+        """The same typed semantic search serves table queries and synthesis."""
+        from relation_search import candidates
+        return candidates(intent,inputs,goal)
+
+    def relate(self, spec):
+        """Evaluate a relation directly over columns in a world collection."""
+        import json
+        from relation_algebra import Type, shape
+        if (not isinstance(spec,dict) or set(spec)!={'from','fields','intent','goal'}
+                or not isinstance(spec['intent'],str) or not 1<=len(spec['intent'])<=1200
+                or spec['goal'] not in ('number','flag','text','sequence','mapping','record','unknown')):
+            raise ValueError('Supply a relation source, fields, intent and goal type.')
+        fields = spec['fields']
+        if (not isinstance(fields,list) or not 1<=len(fields)<=16
+                or any(not isinstance(f,str) or not 1<=len(f)<=80 for f in fields)):
+            raise ValueError('Use one to sixteen field names.')
+        name = world_data.identifier(spec['from'])
+        rows = world_data.view(self,name).rows
+        response = dict(source='world-relation',collection=name,fields=fields,
+                        goal=spec['goal'],revision=self.revision,answer=None)
+        if any(row.get(f) is None for row in rows for f in fields):
+            return dict(response,reason='Missing field value.')
+        columns = [[r[f] for r in rows] for f in fields]
+        options = self.relation_plans(spec['intent'],tuple(map(shape,columns)),Type(spec['goal']))
+        response['trace'] = [c.describe() for c in options]
+        if not options or (len(options)>1 and options[0].support==options[1].support):
+            return dict(response,reason='No unique interpretation.')
+        try:
+            value = options[0].program.run(*columns)
+            if not Type(spec['goal']).accepts(shape(value)):
+                return dict(response,reason='Observed result has incompatible type.')
+            json.dumps(value,allow_nan=False)
+        except (ValueError,TypeError,IndexError,ArithmeticError):
+            return dict(response,reason='Operation undefined on observed data.')
+        return dict(response,answer=value,chosen=options[0].describe())
+
     def respond(self, notebook, *, question=None, run=None, start=None, options=()):
         self.steps = []
         grammar = notebook.predict(run) if run is not None else None
@@ -303,7 +340,7 @@ def request(session, data):
             "clear", "scene", "facts", "question", "run", "start", "inspect", "options",
             "observe", "collection", "program", "save", "expect", "python", "learn", "source", "knowledge", "library",
             "actions","transitions","action_model","action_scope","hypotheses","predict_action","watch","raw",
-            "interventions","broadcasts"}:
+            "interventions","broadcasts","relation"}:
         raise ValueError("Unsupported world request.")
     if ("run" in data and "question" in data) or ("start" in data and "run" not in data):
         raise ValueError("Use a question or a learned command with an optional start.")
@@ -318,7 +355,7 @@ def request(session, data):
         if "question" not in command or not isinstance(options, list) or not 2 <= len(options) <= 36:
             raise ValueError("Supply 2 to 36 choices with a question.")
         command["options"] = tuple(_name(o) for o in options)
-    if sum((bool(command), "inspect" in data, "collection" in data, "program" in data,
+    if sum((bool(command), "inspect" in data, "collection" in data, "program" in data, "relation" in data,
             "learn" in data, "action_model" in data, "action_scope" in data,
             "hypotheses" in data, "predict_action" in data)) > 1:
         raise ValueError("Use one world query at a time.")
@@ -389,6 +426,8 @@ def request(session, data):
         response = world_learning.learn(state, data["learn"], data.get("save"), data.get("expect"))
     elif "program" in data:
         response = state.compute(data["program"], **controls)
+    elif "relation" in data:
+        response = state.relate(data["relation"])
     elif "collection" in data:
         response = world_data.inspect_table(state, data["collection"])
     elif "hypotheses" in data:

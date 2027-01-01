@@ -154,7 +154,10 @@ def candidates(text,inputs,goal,grammar=None,limit=48):
                 for reading,step,before in zip(tail,steps,types):
                     domain = element(before) if step.mode!='whole' else before
                     seen = grammar.domains[reading.name,reading.phrase]
-                    if any(t.accepts(domain) for t in seen):
+                    # A homogeneous row can carry the same evidence as a list
+                    # of observations, regardless of how it was constructed.
+                    if any(t.accepts(domain) or (t.kind=='sequence' and domain.kind=='record'
+                           and all(element(t).accepts(v) for v in domain.fields)) for t in seen):
                         cost -= .15
                 candidate = Candidate(program,round(value-cost,4),evidence,types)
                 if program not in found or found[program].support < candidate.support:

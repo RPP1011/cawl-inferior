@@ -71,3 +71,43 @@ class GroundingTests(unittest.TestCase):
             self.assertEqual(options[0].program.run(*columns),2)
             self.assertGreater(options[0].support,options[1].support)
         self.assertEqual(trained().lessons,34)
+
+
+class SharedRelationTests(unittest.TestCase):
+    def test_one_plan_from_columns_and_code(self):
+        from solve import Session
+        session = Session()
+        spec = {'from':'meters','fields':['north','south','west'],
+                'intent':'count matching values','goal':'number'}
+        readings = [dict(north=1,south=1,west=0),dict(north=4,south=4,west=4)]
+        result = session.submit({'world':{'observe':{'meters':readings},'relation':spec}})
+        self.assertEqual(result['answer'],1)
+        reply = session.submit({'text':'''def tally(p,q,r):
+            """Count matching values.
+            tally([1,4],[1,4],[0,4]) => 1
+            """'''})
+        self.assertEqual(reply['trace']['chosen']['steps'],result['chosen']['steps'])
+        self.assertIn('zip(a, b, c)',reply['answer'])
+        query = session.submit({'text':'Select types from synthesis_plans where matched = 1'})
+        self.assertIn('sequence[flag] -> number',str(query['answer']))
+
+    def test_unknowns_and_atomicity(self):
+        from solve import Session
+        session = Session()
+        spec = {'from':'log','fields':['x'],'intent':'mean','goal':'number'}
+        reply = session.submit({'world':{'observe':{'log':[{'x':1},{'y':2}]},'relation':spec}})
+        self.assertIsNone(reply['answer'])
+        before = session.world
+        with self.assertRaises(ValueError):
+            session.submit({'world':{'observe':{'log':[{'x':9}]},
+                                     'relation':dict(spec,goal='bogus')}})
+        self.assertIs(session.world,before)
+
+    def test_output_values_cannot_override_the_verified_example(self):
+        from solve import Session
+        r = Session().submit({'text':'''def total(a,b,c):
+            """Count matching values.
+            total([2,3],[1,2],[2,3]) -> 103
+            """'''})
+        self.assertNotEqual(r['source'],'code')
+        self.assertEqual(r['trace']['exact'],0)

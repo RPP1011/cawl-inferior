@@ -997,6 +997,8 @@ def synth(text: str, *, planner=None) -> str | None:
                     result = planner.rank(search,result)
                 if result is None and hasattr(planner, "compose"):
                     result = planner.compose(search)
+                if result is None and hasattr(planner, "relate"):
+                    result = planner.relate(search)
             return result
     except (ArithmeticError, ValueError, KeyError, TypeError, SyntaxError, IndexError, RecursionError):
         return None
