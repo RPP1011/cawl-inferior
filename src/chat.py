@@ -71,6 +71,8 @@ class Chat:
             self.py.setdefault('turns',[]).append({'user':t,'bot':raw,'module':'external'})
         return raw,src
     def select(self,t,*,planner=None):
+        if ("assert" in t or ">>>" in t) and not re.search(r'(?m)^\s*def\s+\w+\s*\(',t):
+            t=python_synth.infer_header(t)
         if ('->' in t or '→' in t or '=>' in t) and not re.search(r'(?m)^\s*def\s+\w+\s*\(',t):
             if (response:=self.learner.turn(t)) is not None:
                 self.trace.append(('program',self.learner.programs[:1]))

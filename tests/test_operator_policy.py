@@ -52,6 +52,17 @@ class OperatorTests(unittest.TestCase):
 
 
 class WorldPolicyTests(unittest.TestCase):
+    def test_headerless_example_and_safety(self):
+        from solve import Session
+        from compositional_code import infer_header
+        prompt = "Order by second field.\nassert arrange([('x',7),('y',2)]) == [('y',2),('x',7)]"
+        reply = Session().submit({"text":prompt})
+        self.assertIn("def arrange(arg0):",reply["answer"])
+        self.assertIn("key=lambda x: x[1]",reply["answer"])
+        for raw in ("assert f(g(1)) == 3","assert x.f(5) == 1","assert x(3) != 0",
+                    "assert print('a')", "assert f(4) == g()"):
+            self.assertEqual(infer_header(raw),raw)
+
     def test_compete_for_verified_alternatives(self):
         from solve import Session
         prompt = task("Get the record with maximum length",[[4,7],[0]],[4,7])

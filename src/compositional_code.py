@@ -97,6 +97,40 @@ def parse_examples(doc, name, params, defaults=None):
     return cases[:12]
 
 
+def infer_header(text):
+    """Treat a literal Python assertion or doctest as a function request.
+
+    The name and positional arity come from syntax only. Ignore nested calls,
+    starred arguments and incomplete comparisons. Never execute a snippet.
+    """
+    for line in text.splitlines():
+        example = re.match(r"^\s*(?:>>>|assert)\s+(.+)",line)
+        if not example:
+            continue
+        try:
+            expr = ast.parse(example[1],mode="eval").body
+            if isinstance(expr,ast.Compare):
+                if len(expr.ops)!=1 or not isinstance(expr.ops[0],ast.Eq):
+                    continue
+                expr = expr.left
+            if (not isinstance(expr,ast.Call) or not isinstance(expr.func,ast.Name)
+                    or expr.func.id.startswith("__") or expr.keywords or not 1<=len(expr.args)<=4):
+                continue
+            for arg in expr.args:
+                literal(arg)
+            params = ", ".join(f"arg{i}" for i in range(len(expr.args)))
+            body = text.strip()
+            if not body.startswith(('"""',"'''")):
+                body = '"""\n' + body + '\n"""'
+            stub = f"def {expr.func.id}({params}):\n" + textwrap.indent(body,"    ")
+            parsed = parse_prompt(stub)
+            if parsed and parsed[5]:
+                return stub
+        except (ValueError,TypeError,SyntaxError,RecursionError):
+            continue
+    return text
+
+
 def parse_prompt(text):
     if not text or len(text) > 24000:
         return None
