@@ -3,7 +3,7 @@ import math
 import re
 from rulelab.discovery.support import limited
 from rulelab.composition import apply, bind_value, compose, item, literal, pipeline
-from rulelab.flow.expression import Expr
+from rulelab.flow.expression import Expr, Flow
 
 
 def increment(a):
@@ -149,13 +149,16 @@ def recurrence(problem):
     for seed in dict.fromkeys(seeds):
         k = len(seed)
         pattern = r'fibo' if k==2 else (r'tribo' if k==3 else rf'\b{k}\b')
-        for output, offset in [('vals[a]',1), ('vals[:a]',0), ('vals[:a + 1]',1), ('vals[a - 1]',0)]:
-            def recurrence(a,seed=seed,k=k,offset=offset,output=output):
-                limited(a,1000)
-                vals = list(seed)
-                for _ in range(k, a+offset):
-                    vals.append(sum(vals[-k:]))
-                return vals[:a+offset] if ':' in output else vals[a+offset-1]
-            body = f'vals = {list(seed)!r}\nfor _ in range({k}, a + {offset}):\n    vals.append(sum(vals[-{k}:]))\nreturn {output}'
-            cue = r'first|list' if ':' in output else r'nth|n.th|term|element'
-            problem.leaf(body, recurrence, [(pattern,4), (r'previous|recurr|preceding',2), (cue,2)], weight=(2 if seed==seeds[0] else 0), body=True)
+        if any(abs(v)>9999 for v in seed):
+            continue
+        start = Expr('stack',tuple(map(literal,seed)))
+        window = Expr('item',declared=start.type)
+        step = apply(window,'sum')
+        a, = problem.args
+        for series,stop in [(False,increment(a)), (True,a), (True,increment(a)), (False,a)]:
+            values = Expr('roll',(start,stop,step))
+            tree = values if series else apply(values,'last')
+            cue = r'first|list' if series else r'nth|n.th|term|element'
+            problem.propose(Flow(tree,problem.inputs,(tree.describe(),)),
+                            [(pattern,4),(r'previous|recurr|preceding',2),(cue,2)],
+                            weight=2 if seed==seeds[0] else 0)

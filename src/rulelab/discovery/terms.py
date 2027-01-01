@@ -14,7 +14,7 @@ from rulelab.discovery.numeric import prime_test
 from rulelab.discovery.views import filters
 from rulelab.flow.expression import Expr, Flow
 from rulelab.relational.algebra import FLAG, NUMBER, TEXT
-from rulelab.composition import apply, arguments, item, pipeline, primitive, signature
+from rulelab.composition import apply, arguments, item, literal, pipeline, primitive, signature
 
 
 @dataclass(frozen=True)
@@ -261,20 +261,23 @@ def powers(s):
         return Term(primitive('power',operands(s),pattern,fn,output),score)
     if all(type(y) is bool for y in s.target):
         if s.n == 2 and s.score('power|exponent'):
-            for target, base in [('@0','@1'), ('@1','@0')]:
-                def holds(a, b, reverse=target=='@1'):
-                    n, m = (b, a) if reverse else (a, b)
-                    return any(m**k == n for k in range(abs(n).bit_length()+2))
-                yield power(f'any({base}**k == {target} for k in range(abs({target}).bit_length()+2))',
-                           holds, 1)
+            a,b = operands(s)
+            for target,base in [(a,b),(b,a)]:
+                stop = Expr('+',(apply(target,'bit_length'),literal(2)))
+                powers = Expr('range',(literal(0),stop))
+                equal = Expr('==',(Expr('**',(base,item(powers))),target))
+                yield Term(pipeline(powers,predicate=equal,finish='any'),1)
         if s.n == 1:
+            x, = operands(s)
+            magnitude = apply(x,'abs')
             for degree, cue in enumerate(('squar', 'cub', 'fourth', 'fifth', 'sixth'), 2):
                 if s.score(cue):
-                    def perfect(x, k=degree):
-                        return (k % 2 or x >= 0) and round(abs(x)**(1/k))**k == abs(x)
-                    prefix = '' if degree % 2 else '@0 >= 0 and '
-                    yield power(prefix+f'round(abs(@0)**(1/{degree}))**{degree} == abs(@0)',
-                               perfect, s.score(cue))
+                    k = literal(degree)
+                    root = Expr('**',(magnitude,Expr('/',(literal(1),k))))
+                    test = Expr('==',(Expr('**',(apply(root,'round'),k)),magnitude))
+                    if degree%2==0:
+                        test = Expr('if',(Expr('>=',(x,literal(0))),test,Expr('boolean',value=False)))
+                    yield Term(test,s.score(cue))
     if s.n == 2 and s.score(r'\bmod(?:ulo|ulus)?\b|remainder|%'):
         bases = re.findall(r'\b([0-9]{1,3})\s*(?:\^|\*\*|to the power)', s.text)
         for base in sorted(set(map(int, bases)))[:4]:

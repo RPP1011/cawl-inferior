@@ -91,6 +91,8 @@ BOUNDS = {('at','most'):('<=',operator.le),('at','least'):('>=',operator.ge),
 
 COMPARISONS = dict(BOUNDS.values())
 def bounded_power(x,n):
+    if type(n) is float and 0<n<=1 and x>=0:
+        return x**n
     if type(n) is not int or not 0<=n<=128:
         raise ValueError('Exponent exceeds budget')
     return x**n
@@ -204,6 +206,11 @@ class Expr:
             if t.kind in SERIES and ts[1:]==(NUMBER,):
                 return t if t.kind!='record' else Type('record')
             return None
+        if op=='roll' and len(ts)==3 and t.kind=='sequence' and ts[1]==NUMBER:
+            step = self.children[2]
+            if element(t).accepts(step.type) and step.accepts_item(t):
+                return t
+            return None
         if op=='segments':
             return seq(t) if t.kind in ('text','sequence') and ts[1:]==(seq(FLAG),) else None
         if op=='concat':
@@ -253,6 +260,8 @@ class Expr:
         if self.op=='item':
             return self.type==t
         children = self.children[:1] if self.op in ('map','filter') or self.op in KEYS else self.children
+        if self.op=='roll':
+            children = self.children[:2]
         return all(c.accepts_item(t) for c in children)
 
     def substitute(self,index,operand):
@@ -300,13 +309,31 @@ class Expr:
             return (yes if condition.evaluate(args,history,item) else no).evaluate(args,history,item)
         if op=='argument':
             x = args[self.value]
-            if history is not None and self.type.kind=='sequence':
+            if history is not None and self.type.kind in SERIES:
                 history.start(x)
             return x
         if op in ('literal','string','missing','boolean'):
             return self.value
         if op=='item':
             return item
+        if op=='roll':
+            seed,limit,step = self.children
+            values = list(seed.evaluate(args,history,item))
+            n = limit.evaluate(args,history,item)
+            width = len(values)
+            if not width or type(n) is not int or not 0<=n<=1001:
+                raise ValueError('Invalid rolling extent or empty seed')
+            if history is not None:
+                history.start(values[:n]+[None]*max(0,min(64,n)-width))
+            while len(values)<n:
+                previous = values[-width:]
+                value = step.evaluate(args,None,previous)
+                if not bounded(value):
+                    raise ValueError('Rolling state exceeds budget')
+                values.append(value)
+                if history is not None:
+                    history.update(len(values)-1,before=repr(previous)[:64],value=repr(value)[:64])
+            return values[:n]
         if op in KEYS:
             source,key = self.children
             values = source.evaluate(args,history,item)
@@ -315,6 +342,8 @@ class Expr:
         if op in ('map','filter'):
             source,body = self.children
             xs = source.evaluate(args,history,item)
+            if history is not None and not history.positions:
+                history.start(xs)
             kept,values = [],[]
             for i,x in enumerate(xs):
                 y = body.evaluate(args,None,x)
@@ -504,6 +533,11 @@ class Expr:
             return f'{x}[:{self.children[1].python(names)}]'
         if op=='after':
             return f'{x}[{self.children[1].python(names)}:]'
+        if op=='roll':
+            limit,step = (node.python(names) for node in self.children[1:])
+            return (f'(lambda n, vals = {x}: vals[:n] + [row[-1] for row in itertools.islice('
+                    f'itertools.accumulate(range(n-len(vals)), lambda x,_: x[1:] + [{step}], '
+                    f'initial=vals), 1, None)])({limit})')
         if op=='segments':
             mask = self.children[1].python(names)
             return (f'(lambda data, mask: (lambda ends: [data[i:j] for i,j in zip([0]+ends,ends)])'
@@ -537,7 +571,7 @@ class History:
     """Keep original row identities across nested filters and scans."""
     def __init__(self):
         self.checks = []
-        self.rows = []
+        self.start([])
 
     def start(self,xs):
         self.rows = [dict(position=i,input=repr(x)[:64],before='None',after='None',
