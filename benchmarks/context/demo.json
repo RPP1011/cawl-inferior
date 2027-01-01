@@ -1,0 +1,387 @@
+{
+  "after_observed_rejection": {
+    "action": "scan",
+    "after": null,
+    "applicable": false,
+    "evidence": [
+      "receipt1",
+      "receipt2",
+      "receipt3"
+    ],
+    "revision": 7,
+    "source": "action_prediction",
+    "status": "rejected",
+    "witness": "receipt3"
+  },
+  "after_two_successes": {
+    "action": "scan",
+    "candidates": [
+      "available $item"
+    ],
+    "constraints": [],
+    "count": 2,
+    "distinguishing": {
+      "absent": [
+        "available $item"
+      ],
+      "accepting": 1,
+      "present": [],
+      "question": "Was the action applicable in this situation?",
+      "rejecting": 1,
+      "unknown": "available $item"
+    },
+    "evidence": [
+      "receipt1",
+      "receipt2"
+    ],
+    "examples": [
+      [],
+      [
+        "available $item"
+      ]
+    ],
+    "necessary": [],
+    "source": "hypotheses",
+    "status": "needs_data"
+  },
+  "baseline": {
+    "action": "scan",
+    "after": null,
+    "alternatives": {
+      "accept_if_present": [],
+      "reject_if_any_absent": [
+        "available folder"
+      ]
+    },
+    "applicable": null,
+    "check": [],
+    "evidence": [
+      "receipt1",
+      "receipt2"
+    ],
+    "reason": "The evidence does not decide applicability.",
+    "revision": 5,
+    "source": "action_prediction",
+    "status": "unknown",
+    "unresolved": [
+      "available folder"
+    ]
+  },
+  "grammar": [
+    {
+      "plan": [
+        "inspect",
+        "dispatch"
+      ],
+      "request": {
+        "context": {
+          "teach": [
+            [
+              "dax",
+              "inspect"
+            ],
+            [
+              "mip",
+              "seal"
+            ],
+            [
+              "zor",
+              "dispatch"
+            ],
+            [
+              "dax aba mip",
+              "seal inspect"
+            ]
+          ]
+        },
+        "procedure": "zor aba dax"
+      }
+    },
+    {
+      "plan": [
+        "dispatch",
+        "inspect"
+      ],
+      "request": {
+        "context": {
+          "teach": [
+            [
+              "dax",
+              "inspect"
+            ],
+            [
+              "mip",
+              "seal"
+            ],
+            [
+              "zor",
+              "dispatch"
+            ],
+            [
+              "dax aba mip",
+              "inspect seal"
+            ]
+          ]
+        },
+        "procedure": "zor aba dax"
+      }
+    }
+  ],
+  "hypothetical": {
+    "transitions": [
+      {
+        "action": "scan",
+        "applicable": false,
+        "arguments": {
+          "item": "lamp"
+        },
+        "before": [],
+        "id": "what_if"
+      }
+    ]
+  },
+  "model": {
+    "action": "scan",
+    "candidates": [
+      "available $item"
+    ],
+    "conflicts": [],
+    "probes": [],
+    "rejections": 1,
+    "rules": {
+      "adds": [
+        "scanned $item"
+      ],
+      "removes": [
+        "available $item"
+      ],
+      "requires": [
+        "available $item"
+      ]
+    },
+    "source": "action_model",
+    "status": "learned",
+    "successes": 2,
+    "witnesses": {
+      "adds": {
+        "scanned $item": [
+          "receipt1",
+          "receipt2"
+        ]
+      },
+      "removes": {
+        "available $item": [
+          "receipt1",
+          "receipt2"
+        ]
+      },
+      "requires": {
+        "available $item": [
+          "receipt3"
+        ]
+      }
+    }
+  },
+  "query": {
+    "world": {
+      "predict_action": {
+        "action": "scan",
+        "arguments": {
+          "item": "folder"
+        },
+        "before": []
+      }
+    }
+  },
+  "restored": {
+    "action": "scan",
+    "after": null,
+    "alternatives": {
+      "accept_if_present": [],
+      "reject_if_any_absent": [
+        "available folder"
+      ]
+    },
+    "applicable": null,
+    "check": [],
+    "evidence": [
+      "receipt1",
+      "receipt2"
+    ],
+    "reason": "The evidence does not decide applicability.",
+    "revision": 5,
+    "source": "action_prediction",
+    "status": "unknown",
+    "unresolved": [
+      "available folder"
+    ]
+  },
+  "setup": {
+    "actions": {
+      "scan": {
+        "parameters": [
+          {
+            "field": "id",
+            "from": "items",
+            "name": "item"
+          }
+        ],
+        "tool": "try_scan"
+      }
+    },
+    "watch": {
+      "scan": {
+        "fields": [
+          "available",
+          "scanned"
+        ],
+        "from": "items",
+        "outcome": "accepted"
+      }
+    }
+  },
+  "simulated_calls": [
+    {
+      "before": {
+        "available": true,
+        "id": "lamp",
+        "scanned": false
+      },
+      "call": {
+        "arguments": "{\"item\": \"lamp\"}",
+        "name": "try_scan"
+      },
+      "learning": {
+        "action": "scan",
+        "applicable": true,
+        "id": "receipt1",
+        "model": "needs_data",
+        "status": "recorded"
+      },
+      "reply": {
+        "accepted": true,
+        "available": false,
+        "id": "lamp",
+        "scanned": true
+      }
+    },
+    {
+      "before": {
+        "available": true,
+        "id": "crate",
+        "scanned": false
+      },
+      "call": {
+        "arguments": "{\"item\": \"crate\"}",
+        "name": "try_scan"
+      },
+      "learning": {
+        "action": "scan",
+        "applicable": true,
+        "id": "receipt2",
+        "model": "needs_data",
+        "status": "recorded"
+      },
+      "reply": {
+        "accepted": true,
+        "available": false,
+        "id": "crate",
+        "scanned": true
+      }
+    },
+    {
+      "before": {
+        "available": false,
+        "id": "lamp",
+        "scanned": false
+      },
+      "call": {
+        "arguments": "{\"item\": \"lamp\"}",
+        "name": "try_scan"
+      },
+      "learning": {
+        "action": "scan",
+        "applicable": false,
+        "id": "receipt3",
+        "model": "learned",
+        "status": "recorded"
+      },
+      "reply": {
+        "accepted": false,
+        "available": false,
+        "id": "lamp",
+        "scanned": false
+      }
+    }
+  ],
+  "temporary": {
+    "action": "scan",
+    "after": null,
+    "applicable": false,
+    "context": {
+      "committed": false,
+      "demonstrations": 0,
+      "scope": "request",
+      "transitions": 1
+    },
+    "evidence": [
+      "receipt1",
+      "receipt2",
+      "what_if"
+    ],
+    "revision": 6,
+    "source": "action_prediction",
+    "status": "rejected",
+    "witness": "what_if"
+  },
+  "transfer": {
+    "committed": false,
+    "context": {
+      "observe": {
+        "items": [
+          {
+            "available": true,
+            "id": "folder",
+            "scanned": false
+          }
+        ]
+      },
+      "teach": [
+        [
+          "review",
+          "scan"
+        ],
+        [
+          "red",
+          "lamp"
+        ],
+        [
+          "blue",
+          "crate"
+        ],
+        [
+          "review red",
+          "scan lamp"
+        ]
+      ]
+    },
+    "plan": {
+      "create": {
+        "initial": [
+          "available folder"
+        ],
+        "instructions": "review folder"
+      },
+      "name": "tryout"
+    },
+    "proposed_tool": {
+      "arguments": {
+        "item": "folder"
+      },
+      "name": "try_scan"
+    },
+    "remaining": [
+      "scan folder"
+    ]
+  }
+}
