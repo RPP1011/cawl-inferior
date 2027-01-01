@@ -26,7 +26,7 @@ def function_names(text):
         return []
 
 
-def run(engine,out,prompts=None,protocol=None):
+def run(engine,out,prompts=None,protocol=None,*,ranking=None):
     engine=engine.resolve()
     def git(*args):
         return subprocess.check_output(["git","-C",engine,*args],text=True).strip()
@@ -52,7 +52,8 @@ def run(engine,out,prompts=None,protocol=None):
             begin=time.perf_counter()
             try:
                 signal.setitimer(signal.ITIMER_REAL,3)
-                reply=Session().submit({"text":prompt})
+                session=Session() if ranking is None else Session(ranking=ranking)
+                reply=session.submit({"text":prompt})
                 answer=str(reply["answer"])
                 route=reply["source"]
                 trace=reply.get("trace",{})

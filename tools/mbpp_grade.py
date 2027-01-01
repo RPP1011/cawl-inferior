@@ -10,21 +10,27 @@ from plus_run import function_names
 OFFICIAL = "b54e762755248ca411b523c917fa9f93c07b5ff2966bf60b3917b853926a3dad"
 PUBLIC = "783499a4615ce9089324abce73966075361d9bda9f8bc41b3db240f617a2eaa7"
 
-WORKER = r'''
+def pooled_worker(dataset):
+    if dataset not in ("mbpp","humaneval"):
+        raise ValueError("Unknown EvalPlus dataset")
+    return r'''
 import hashlib, json, os, sys
 from pathlib import Path
 dataset, samples = json.load(sys.stdin)
 Path("data.jsonl").write_text(dataset)
 Path("samples.jsonl").write_text(samples)
-os.environ["MBPP_OVERRIDE_PATH"] = "/tmp/data.jsonl"
+os.environ["DATASET_OVERRIDE_PATH"] = "/tmp/data.jsonl"
 from evalplus.evaluate import evaluate
-evaluate(dataset="mbpp", samples="/tmp/samples.jsonl", parallel=2)
+evaluate(dataset="dataset_name", samples="/tmp/samples.jsonl", parallel=2)
 raw = json.loads(Path("samples_eval_results.json").read_text())
 grades = [[task,hashlib.sha256(row["solution"].encode()).hexdigest(),
            row["base_status"],row["plus_status"]]
           for task,rows in raw["eval"].items() for row in rows]
 print("\nCAWL_EVALPLUS_RESULT=" + json.dumps(grades))
-'''
+'''.replace("DATASET_OVERRIDE_PATH",dataset.upper()+"_OVERRIDE_PATH").replace("dataset_name",dataset)
+
+
+WORKER = pooled_worker("mbpp")
 
 
 def pool(root):
