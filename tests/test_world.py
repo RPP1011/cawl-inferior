@@ -154,3 +154,16 @@ class MapTests(unittest.TestCase):
             self.assertEqual(SharedWorld(data, facts).respond(None, question=q)["answer"], gold)
             self.assertIsNone(SharedWorld({}, facts).respond(None, question=q)["answer"])
         self.assertIsNone(SharedWorld(data).respond(None, question=q)["answer"])
+
+
+class DemoTests(unittest.TestCase):
+    def test_offline_script_and_dialogue(self):
+        import json
+        import subprocess
+        questions = [{"world": {"question": ROUTE}},
+                     {"world": {"facts": "The truck went to the station.", "question": ROUTE}}]
+        output = subprocess.run([sys.executable, "-BS", str(ROOT/"tools/world_demo.py"), "--jsonl"],
+                                input="".join(json.dumps(q)+"\n" for q in questions),
+                                text=True, capture_output=True, check=True)
+        self.assertEqual([json.loads(line)["answer"] for line in output.stdout.splitlines()],
+                         ["Southeast", "Southwest"])
