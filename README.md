@@ -19,7 +19,9 @@ The [RuleLab interpreter](src/rulelab/interpreter.py) reads **the input and the 
 | Provide a function description and examples | Query and verify candidate programs → record synthesis evidence |
 | Teach a rewrite and try it | Stage the lesson → apply it if accepted |
 
-[Planning](src/rulelab/planner.py) happens within the operation. A table calculation and a Python request use the [same typed interpretation](src/rulelab/binding.py). The [grammar](src/relations/grammar.py) supplies meanings, [RuleLab](src/rulelab/composition.py) supplies learned operand order and [Flow](src/flow/binder.py) builds an expression. The [world](src/shared_world.py) evaluates it on observations. The [Python search](src/synthesis/planner.py) tests candidate programs on examples.
+[Planning](src/rulelab/planner.py) happens within the operation. The [interpreter](src/rulelab/binding.py) binds a table calculation or function request to typed inputs and a goal. The [RuleLab composer](src/rulelab/composition.py) orders learned operations and applies them to whole inputs, groups or individual values. The [same tree](src/flow/expression.py) can evaluate a query or render Python.
+
+When the grammar supplies a complete expression that matches every example, Cawl can skip [Python search](src/synthesis/planner.py). Other requests still rely on candidate generators. [See which passes depend on search](docs/composition.md) and how the same comparison works over a list and over pairs.
 
 Use `python3 -BS tools/trace_request.py` to see the plan alongside the answer. [Inspect a conflict, a recovery and the paired benchmark results](docs/rulelab-plan.md).
 
