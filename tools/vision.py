@@ -29,26 +29,31 @@ def panels(rgb):
     return {"origin": "shared_vocab", "structure": {"panels": structure.get("panels", [])}}
 
 
-def _marks(rgb):
-    # Chromatic components on a neutral background. Ignore small noise and gray grid lines.
-    mask = (cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)[:, :, 1] > 30).astype("uint8")
-    _, labels, stats, centers = cv2.connectedComponentsWithStats(mask)
+def _marks(rgb, outline):
+    # Measure the whole silhouette, including its outline. Use chroma only for color.
+    colored = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)[:, :, 1] > 30
+    ink = cv2.bitwise_not(cv2.inRange(rgb, (235, 235, 235), (255, 255, 255)))
+    _, labels, stats, centers = cv2.connectedComponentsWithStats(ink if outline else colored.astype("uint8"))
     for index in sorted(range(1, len(stats)), key=lambda i: centers[i, 1]):
         x, y, w, h, area = stats[index]
         if area < 20:
             continue
         patch = labels[y:y+h, x:x+w] == index
-        color = np.median(rgb[y:y+h, x:x+w][patch], axis=0)
+        fill = patch & colored[y:y+h, x:x+w]
+        if fill.sum() < 20:
+            continue
+        color = np.median(rgb[y:y+h, x:x+w][fill], axis=0)
         shape = cv2.resize(patch.astype("float32"), (24, 24), interpolation=cv2.INTER_AREA)
         yield centers[index].tolist(), color, shape
 
 
 class Marks:
     """Learn inspectable color swatches and silhouette templates from labeled diagrams."""
-    def __init__(self, examples):
+    def __init__(self, examples, outline=True):
+        self.outline = outline
         colors, shapes = defaultdict(list), defaultdict(list)
         for rgb, top_to_bottom in examples:
-            marks = list(_marks(rgb))
+            marks = list(_marks(rgb, self.outline))
             if len(marks) != len(top_to_bottom):
                 continue
             for (_, tint, mask), name in zip(marks, top_to_bottom):
@@ -62,7 +67,7 @@ class Marks:
 
     def __call__(self, rgb):
         objects = []
-        for position, color, shape in _marks(rgb):
+        for position, color, shape in _marks(rgb, self.outline):
             tint = min(self.colors, key=lambda k: np.sum((color-self.colors[k])**2))
             kind = min(self.shapes, key=lambda k: np.sum((shape-self.shapes[k])**2))
             objects.append(dict(position=position, concept=f"{tint} {kind}", color=tint))

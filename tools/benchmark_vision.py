@@ -108,13 +108,13 @@ def vqa(paths, reader):
             yield record(row["question_id"], result, ms, score, row["answer_type"])
 
 
-def train_marks(path):
+def train_marks(path, outline=True):
     from itertools import islice
     from vision import Marks, decode
     rows = records(path, ["image", "vertical_order"])
     samples = ((decode(r["image"]["bytes"]), ast.literal_eval(r["vertical_order"]))
                for r in islice(rows, 100))
-    return Marks(samples)
+    return Marks(samples, outline=outline)
 
 
 def diagrams(path, reader, mirror=False):
@@ -215,6 +215,7 @@ def main():
     parser.add_argument("--download", action="store_true")
     parser.add_argument("--latent-programs", type=Path, help="Also run the external panel reader on VQAv2")
     parser.add_argument("--suite", choices=["all", "vsr", "maps", "vqa", "panels"], default="all")
+    parser.add_argument("--fill-only", action="store_true", help="Use the original diagram reader")
     parser.add_argument("--outcomes", type=Path)
     args = parser.parse_args()
     if args.suite != "vsr":
@@ -244,7 +245,7 @@ def main():
         score("vsr-boxes", grounded(path))
         summary["vsr-boxes"]["split_size"] = len(path.read_text().splitlines())
     if args.suite in ("maps", "all"):
-        reader = train_marks(source("maps-train.parquet"))
+        reader = train_marks(source("maps-train.parquet"), outline=not args.fill_only)
         score("maps", diagrams(source("maps.parquet"), reader))
         score("maps-ood", diagrams(source("maps-ood.parquet"), reader))
         score("maps-learned-walk", learned_walk(source("maps.parquet"), reader))
