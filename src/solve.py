@@ -127,9 +127,10 @@ class Session:
             from source_repair import propose
             task = d["repair"]
             if (d.keys() - {"repair", "reset"} or not isinstance(task, dict)
-                    or set(task) != {"issue", "files"}):
+                    or set(task)-{"issue","files","discover"} or not {"issue","files"}<=task.keys()
+                    or type(task.get("discover",False)) is not bool):
                 raise ValueError("Supply repair with issue and files.")
-            patch, trace = propose(self, task["issue"], task["files"])
+            patch, trace = propose(self, task["issue"], task["files"],discover=task.get("discover",False))
             return dict(source="repair", answer=patch or None, trace=trace)
         if 'terminal' in d:
             if d.keys() - {'terminal', 'reset'}:

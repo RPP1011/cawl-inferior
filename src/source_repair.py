@@ -101,19 +101,27 @@ def guard(world, source, problem):
                             cue=next(m[0] for m in cues if m[1] == param), exception="ValueError")
 
 
-def propose(session, problem, files):
+def propose(session, problem, files, *, discover=False):
     if (not isinstance(problem, str) or not 1 <= len(problem) <= 100000 or
             not isinstance(files, dict) or not all(isinstance(k,str) and isinstance(v,str)
                                                 for k,v in files.items())):
         raise ValueError("Expected an issue and Python source files.")
     rows = rank(problem, files)
     tables = {name:None for name in (*RELATIONS, "repairs")}
+    if discover:
+        from raw_source import rerank
+        rows,observations,discovery=rerank(problem,files,rows)
+        tables.update(observations)
     tables["sources"] = Table.observe("sources", rows, "repository")
     world = session.world.stage(tables=tables)
+    if discover:
+        world.raw_batch=None
     ranked = world.compute({"from":"sources","op":"select","field":"path"})["answer"][:5]
     options = {}
     counts = {rule.__name__:dict(files=0, proposals=0, errors=0) for rule in RULES}
     log = dict(ranked=ranked, ranking=rows[:5], rules=counts, skipped=[])
+    if discover:
+        log["discovery"]=discovery
     for path in ranked:
         try:
             source = Source(path, files[path])

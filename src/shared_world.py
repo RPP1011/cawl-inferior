@@ -50,6 +50,7 @@ class SharedWorld(Grounding):
         self.transitions = {}
         self.models = {}
         self.watches = {}
+        self.raw_batch = None
         self.plan_fences = {}
         self._interpret()
 
@@ -68,6 +69,7 @@ class SharedWorld(Grounding):
         state.transitions = self.transitions
         state.models = self.models
         state.watches = self.watches
+        state.raw_batch = self.raw_batch
         state.plan_fences = self.plan_fences.copy()
         state.tables = self.tables.copy()
         state.last = None
@@ -298,7 +300,7 @@ def request(session, data):
     if not isinstance(data, dict) or not data or data.keys() - {
             "clear", "scene", "facts", "question", "run", "start", "inspect", "options",
             "observe", "collection", "program", "save", "expect", "python", "learn", "source", "knowledge", "library",
-            "actions","transitions","action_model","action_scope","hypotheses","predict_action","watch"}:
+            "actions","transitions","action_model","action_scope","hypotheses","predict_action","watch","raw"}:
         raise ValueError("Unsupported world request.")
     if ("run" in data and "question" in data) or ("start" in data and "run" not in data):
         raise ValueError("Use a question or a learned command with an optional start.")
@@ -331,6 +333,10 @@ def request(session, data):
     if not isinstance(scene, dict):
         raise ValueError("Expected scene geometry or an asset ID.")
     tables = {}
+    if "raw" in data:
+        from raw_observations import observe as observe_raw
+        batch,raw_tables=observe_raw(data["raw"],old.raw_batch)
+        tables.update(raw_tables)
     if "actions" in data:
         from world_actions import register
         actions, tables["action_rules"] = register(data["actions"])
@@ -355,6 +361,8 @@ def request(session, data):
             tables[world_data.user_name(name)] = world_data.Table.observe(name, rows, "user")
     state = old.stage(scene=data.get("scene"), facts=facts if "facts" in data else None,
                       tables=tables) if tables or data.keys() & {"scene","facts","transitions","watch"} else old
+    if "raw" in data:
+        state.raw_batch=batch
     if "actions" in data:
         state.actions = actions
         state.models, state.transitions, state.watches = {}, {}, {}
