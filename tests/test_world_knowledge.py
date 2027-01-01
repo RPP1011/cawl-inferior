@@ -53,3 +53,12 @@ class KnowledgeTests(unittest.TestCase):
         self.assertEqual(ask("Missing",["born_on"]),[])
         self.assertEqual(ask("Three Geese",["written_by","country_in"]),["Bea Lane"])
         self.assertEqual(self.s.submit({"text":"Select value in wiki_facts where hop = 2"})["answer"],[])
+
+    def test_grammar_to_two_hops_and_missing(self):
+        result = self.s.submit({"wiki":{"fact":"what year was the author of three geese born?"}})
+        self.assertEqual(result["answer"],"1911")
+        self.assertEqual(result["trace"]["path"],["written_by","born_on"])
+        self.assertEqual(self.s.submit({"wiki":{"fact":"Who wrote Three Geese?"}})["answer"],"Bea Lane")
+        self.assertIsNone(self.s.submit({"wiki":{"fact":"Who wrote unknown?"}})["answer"])
+        self.assertIsNone(self.s.submit({"wiki":{"fact":"How far?"}})["answer"])
+        self.assertEqual(self.s.submit({"text":"Count wiki_facts"})["answer"],0)

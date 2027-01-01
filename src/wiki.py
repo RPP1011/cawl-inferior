@@ -245,6 +245,9 @@ def search(question):
 
 
 def request(session, data):
+    if isinstance(data,dict) and set(data)=={"fact"}:
+        import wiki_facts
+        return wiki_facts.answer(session,data["fact"])
     if not isinstance(data, dict) or set(data) != {"question"}:
         raise ValueError("Supply a Wikipedia question.")
     question = data["question"]
