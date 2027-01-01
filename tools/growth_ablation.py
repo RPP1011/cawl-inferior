@@ -28,6 +28,10 @@ def engine_path(root, arm):
 
 def generate(root, out, arm):
     engine = engine_path(root, arm)
+    generate_first(engine,out/arm)
+
+
+def generate_first(engine,out):
     sys.path.insert(0,str(engine/'src'))
     import compositional_code as code
     original = code.Search.__init__
@@ -36,14 +40,14 @@ def generate(root, out, arm):
         return original(self, (*parsed[:5], parsed[5][:1], *parsed[6:]))
 
     with patch.object(code.Search,'__init__',first):
-        run(engine,out/arm,protocol=PROTOCOL)
+        run(engine,out,protocol=PROTOCOL)
 
 
-def collect(root, out):
+def collect(root, out, *, revisions=REVISIONS):
     samples, runs = {}, {}
     prompts = None
     for condition, folder in [('full',root),('first',out)]:
-        for arm, revision in REVISIONS.items():
+        for arm, revision in revisions.items():
             meta, trace, lines = frozen(folder/arm)
             expected = PROTOCOL if condition=='first' else None
             if (meta['commit']!=revision or meta.get('protocol')!=expected
@@ -62,8 +66,8 @@ def collect(root, out):
     return prompts, samples, runs
 
 
-def grade(root, out, official):
-    prompts, samples, runs = collect(root,out)
+def grade(root, out, official, *, revisions=REVISIONS):
+    prompts, samples, runs = collect(root,out,revisions=revisions)
     data = official.read_text()
     if digest(data)!=DATA_SHA:
         raise ValueError('Wrong reference dataset')
@@ -85,8 +89,8 @@ def grade(root, out, official):
     print(len(samples),'distinct grades in',seconds,'seconds')
 
 
-def scores(root, out):
-    _, samples, runs = collect(root,out)
+def scores(root, out, *, revisions=REVISIONS, compare_prior=True):
+    _, samples, runs = collect(root,out,revisions=revisions)
     record = json.loads((out/'grades.json').read_text())
     if record['sha256']!=DATA_SHA:
         raise ValueError('Wrong reference release')
@@ -95,7 +99,7 @@ def scores(root, out):
     passed = {}
     for condition in ('full','first'):
         group = {}
-        for arm in REVISIONS:
+        for arm in revisions:
             trace,keys = runs[condition,arm]
             grades = {k:pairs[v] for k,v in keys.items()}
             score = summarize(trace,grades)
@@ -106,13 +110,13 @@ def scores(root, out):
                               errors=sum(r['route'].startswith('error/') for r in trace),
                               passed={k:len(v) for k,v in score['passed'].items()},
                               timeouts=score['timeouts'])
-            if condition=='full':
+            if condition=='full' and compare_prior:
                 prior = json.loads((root/arm/'grades.json').read_text())
                 if prior['image']!=record['image']:
                     raise ValueError('Different grading images')
                 group[arm]['grade_flips'] = [k for k in grades if prior['grades'][k]!=grades[k]]
         for suite in ('base','plus'):
-            before,after = [set(passed[condition,a][suite]) for a in REVISIONS]
+            before,after = [set(passed[condition,a][suite]) for a in revisions]
             group[suite] = dict(gains=sorted(after-before), losses=sorted(before-after),
                                 net=len(after)-len(before))
         result[condition] = group

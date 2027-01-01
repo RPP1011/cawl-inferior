@@ -14,8 +14,8 @@ REVISIONS = {'baseline': '02de544bad7e98ccba1a2f5ab0548a69be7b7f25',
              'candidate': '696342cfa5487f4edf28c99f076c74539687e2db'}
 
 
-def transfer(root):
-    runs, samples = pool(root, modes=('raw',), revisions=REVISIONS)
+def transfer(root, *, revisions=REVISIONS):
+    runs, samples = pool(root, modes=('raw',), revisions=revisions)
     record = json.loads((root/'grades.json').read_text())
     if (record['public_sha256'] != PUBLIC or record['dataset_sha256'] != OFFICIAL
             or record['unique_pairs'] != len(samples)):
@@ -24,7 +24,7 @@ def transfer(root):
     results = {k:record[k] for k in ('public_sha256','dataset_sha256','image','seconds','unique_pairs')}
     original = runs['raw','baseline'][1]
     keys, passed = {}, {}
-    for arm in REVISIONS:
+    for arm in revisions:
         meta, trace, keys[arm] = data = runs['raw',arm]
         if any((a['task_id'],a['prompt_sha256']) != (b['task_id'],b['prompt_sha256'])
                for a,b in zip(original,trace,strict=True)):
