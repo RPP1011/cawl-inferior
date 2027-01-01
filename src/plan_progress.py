@@ -2,6 +2,7 @@
 from copy import deepcopy
 import re
 import secrets
+import plan_questions
 
 from procedure_plan import Action, plan
 from procedure_language import compile_instructions
@@ -28,22 +29,36 @@ def freeze_checks(world, checks, *, verification=False):
 
 
 def new(world, spec, verify):
-    spec,reading=compile_instructions(spec,world)
+    spec=deepcopy(spec)
+    raw=spec.pop("questions",{}) if isinstance(spec,dict) else {}
+    questions,external=plan_questions.parse(raw)
+    spec,reading=compile_instructions(spec,world,external=external)
     if not isinstance(spec,dict) or "replay" in spec:
         raise ValueError("Create a plan from a procedure without replay.")
-    spec,verify=deepcopy(spec),deepcopy(verify)
+    verify=deepcopy(verify)
     freeze_checks(world,spec.get("checks",{}))
     freeze_checks(world,verify,verification=True)
     initial,_,actions,_,_=prepare(world,spec)
+    if (external.intersection(initial) or external.intersection(spec.get("checks",{}))
+            or any(external.intersection(a.adds|a.removes) for a in actions)):
+        raise ValueError("Question facts can only come from evidence.")
     if set(verify)-{a.name for a in actions}:
         raise ValueError("Verification names an unknown action.")
-    return dict(spec=spec, reading=reading, verify=verify, facts=sorted(initial), pending=[], completed=[],
+    return dict(spec=spec, reading=reading, verify=verify, questions=questions, answers={},
+                facts=sorted(initial), pending=[], completed=[],
                 events=[], version=0, active=None, paused=False, failed=False, cancelled=False)
 
 
 def schedule(world, run):
     spec=run["spec"]
     _,goal,actions,inputs,budget=prepare(world,spec)
+    if run.get("questions"):
+        rows=plan_questions.read(world,run)
+        forecast=plan_questions.forecast(run,rows,inputs,goal,actions,budget)
+        if len(forecast["pending"])>128:
+            raise ValueError("Plan exceeds 128 steps.")
+        run.update(deepcopy(forecast),routing=plan_questions.signature(rows,inputs),failed=False)
+        return
     known=frozenset(run["facts"])
     passed={r["fact"] for r in inputs.rows if r["status"]=="pass"}
     path,status,_,missing=plan(known|passed,goal,actions,budget)
@@ -56,14 +71,33 @@ def schedule(world, run):
     run.update(pending=path or [], reason=status, missing=missing, failed=False)
 
 
+def refresh(world,run):
+    """Recompute a stale suffix without writing during a read or replacing an open attempt."""
+    if not run.get("questions") or run["active"] or run["failed"] or run["paused"] or run["cancelled"]:
+        return run
+    checks=observe(world,run["spec"].get("checks",{}))
+    signature=plan_questions.signature(plan_questions.read(world,run),checks)
+    if run.get("routing")!=signature:
+        run=run.copy()
+        schedule(world,run)
+    return run
+
+
 def current(world, name, run):
     checks=observe(world,run["spec"].get("checks",{}))
-    effective=set(run["facts"]) | {r["fact"] for r in checks.rows if r["status"]=="pass"}
+    rows=plan_questions.read(world,run)
+    effective=set(run["facts"]) | plan_questions.supported(rows) | {r["fact"] for r in checks.rows if r["status"]=="pass"}
     pending=run["pending"]
     first=pending[0] if pending else None
     if first:
         action=next(a for a in map(Action.parse,run["spec"]["steps"]) if a.name==first)
         missing=sorted(action.requires-effective)
+        if run.get("questions") and (run["active"] or run["failed"]):
+            live=plan_questions.signature(rows,checks)
+            changed={k for k,v in run["routing"].items() if v in ("yes","no","pass") and live[k]!=v}
+            missing=sorted(set(missing)|changed)
+    elif run["reason"] in ("conditional","deferred"):
+        missing=run["needs"]
     else:
         missing=sorted(set(run["spec"]["goal"])-effective)
     if run["cancelled"]:
@@ -81,7 +115,8 @@ def current(world, name, run):
     else:
         status="ready"
     done=len(run["completed"])
-    result=dict(name=name,status=status,done=done,total=done+len(pending),
+    uncertain=run["reason"] in ("conditional","deferred")
+    result=dict(name=name,status=status,done=done,total=None if uncertain else done+len(pending),
                 current=first,attempt=run["active"],missing=missing,version=run["version"])
     return result,checks
 
@@ -98,6 +133,7 @@ def verification(world,name,run):
 
 
 def describe(world,name,run,history=False):
+    run=refresh(world,run)
     result,checks=current(world,name,run)
     result.update(source="plan",completed=run["completed"],remaining=run["pending"],
                   checks=list(checks.rows),confirmed=run["facts"],goal=run["spec"]["goal"],
@@ -106,6 +142,13 @@ def describe(world,name,run,history=False):
         result["verification"]=verification(world,name,run)
     if run.get("reading"):
         result["reading"]=run["reading"]
+    if run.get("questions"):
+        rows=plan_questions.read(world,run)
+        needs=run.get("needs",[])
+        condition=next((r for r in rows if r["fact"] in needs and r["status"] in ("unknown","conflict")),None)
+        result.update(questions=rows,needs=needs,alternatives=run["alternatives"],
+                      next_question=condition,route_status=run["reason"],
+                      supported=sorted(plan_questions.supported(rows)))
     if history:
         result["events"]=run["events"]
     return deepcopy(result)
@@ -113,7 +156,7 @@ def describe(world,name,run,history=False):
 
 def progress_question(world,text):
     """Read-only dialogue. Ambiguous questions never choose a plan on the user's behalf."""
-    m=re.fullmatch(r"(?P<question>where did we leave off|what(?:'s| is) next|what remains|"
+    m=re.fullmatch(r"(?P<question>where did we leave off|what(?:'s| is) next|what remains|what do we need to know|"
                    r"what(?:'s| is) left|what have we (?:done|completed)|"
                    r"what(?:'s| is) (?:the |our )?progress|show (?:me )?(?:the |our )?progress)"
                    r"(?: (?:for|on|in) (?:plan )?(?P<plan>[a-z]\w{0,47}))?\??",
@@ -130,7 +173,7 @@ def progress_question(world,text):
     status,action=result["status"],result["current"]
     question=m["question"].lower()
     answer=f"{name} has {result['done']} of {result['total']} steps complete."
-    if status in ("unreachable","budget") or status=="blocked" and not action:
+    if result["total"] is None or status in ("unreachable","budget") or status=="blocked" and not action:
         answer=f"{name} has completed {result['done']} steps."
     if question.startswith("what have we") and result["completed"]:
         answer+=" We completed “"+"” → “".join(result["completed"])+"”."
@@ -142,7 +185,7 @@ def progress_question(world,text):
             answer+=f" The next step is “{action}”."
     elif status=="running":
         answer+=f" “{action}” is in progress."
-    elif status=="blocked":
+    elif status=="blocked" and not result.get("next_question"):
         subject=f"“{action}”" if action else "The goal"
         missing=", ".join(f"“{fact}”" for fact in result["missing"])
         answer+=f" {subject} is blocked until we confirm {missing}."
@@ -157,8 +200,14 @@ def progress_question(world,text):
         answer+=" No available sequence reaches the goal."
     elif status=="budget":
         answer+=" The search reached its limit without finding a plan."
+    elif status=="blocked":
+        answer+=" The route depends on an unanswered question."
     elif status!="complete":
         answer+=f" Current status is {status}."
+    if status not in ("cancelled","complete","paused") and (q:=result.get("next_question")):
+        if q["status"]=="conflict":
+            answer+=" The observations disagree."
+        answer+=" "+q["ask"]
     return dict(result,answer=answer)
 
 
@@ -167,6 +216,7 @@ def projection(world,collection):
         raise Unknown("No named plans.")
     rows,proof=[],[]
     for name,run in world.plans.items():
+        run=refresh(world,run)
         info,_=current(world,name,run)
         if collection=="plans":
             records=[dict(info,missing=", ".join(info["missing"])[:512])]
@@ -179,6 +229,16 @@ def projection(world,collection):
                           info["status"] if i==info["done"] else "pending") for i,a in enumerate(path)]
         elif collection=="plan_dependencies":
             records=[dict(name=name,**link) for link in (run.get("reading") or {}).get("links",[])]
+        elif collection=="plan_questions":
+            records=[dict(name=name,needed=q["fact"] in run["needs"],
+                          **{k:v for k,v in q.items() if k!="proof"})
+                     for q in plan_questions.read(world,run)]
+        elif collection=="plan_rules":
+            tools={r["name"]:r.get("tool") for r in (run.get("reading") or {}).get("nodes",[])}
+            records=[dict(name=name,action=step.name,relation=relation,fact=fact,tool=tools.get(step.name))
+                     for step in map(Action.parse,run["spec"]["steps"])
+                     for relation in ("requires","adds","removes")
+                     for fact in sorted(getattr(step,relation))]
         else:
             records=[dict(name=name,**{k:v for k,v in event.items() if k!="verification"})
                      for event in run["events"]]
@@ -192,12 +252,14 @@ def transition(world,name,run,op,value,note):
     action,token=info["current"],run["active"]
     if run["cancelled"]:
         raise ValueError("This plan has been cancelled.")
-    if token and op not in {"complete","fail"}:
+    if token and op not in {"complete","fail","answer"}:
         raise ValueError("Resolve the in-flight attempt before changing this plan.")
     if run["paused"] and op not in {"resume","cancel"}:
         raise ValueError("Resume the plan first.")
     event=dict(op=op,action=action,attempt=token,evidence=note,revision=world.revision)
-    if op=="begin":
+    if op=="answer":
+        event.update(plan_questions.answer(run,value,note))
+    elif op=="begin":
         if not action or value!=action or info["missing"]:
             raise ValueError("Begin the current action only after its prerequisites pass.")
         run["active"]=event["attempt"]=secrets.token_hex(12)
@@ -224,6 +286,8 @@ def transition(world,name,run,op,value,note):
             step=next(a for a in map(Action.parse,run["spec"]["steps"]) if a.name==action)
             run["facts"]=sorted((set(run["facts"])-step.removes)|step.adds)
             run["completed"].append(run["pending"].pop(0))
+            for case in run.get("alternatives",[]):
+                case["steps"].pop(0)
         else:
             if not note:
                 raise ValueError("Record why the action failed.")
@@ -264,6 +328,8 @@ def request(session,data):
         raise ValueError("No plan with this name.")
     if op in ("status","history") and value is True:
         return describe(old,name,old.plans[name],op=="history")
+    if op=="gather":
+        return plan_questions.gather(session,old.plans[name],value)
     world=old.stage()
     if op=="create":
         if name in world.plans or len(world.plans)>=16:
@@ -272,8 +338,9 @@ def request(session,data):
         schedule(world,run)
         event=dict(op="create",action=None,attempt=None,evidence=note.strip(),revision=world.revision)
     else:
-        run=deepcopy(world.plans[name])
+        run=deepcopy(refresh(world,world.plans[name]))
         event=transition(world,name,run,op,value,note.strip())
+        run=refresh(world,run)
     run["version"]+=1
     run["events"].append(dict(event,version=run["version"]))
     world.plans[name]=run

@@ -6,7 +6,7 @@ import math
 import re
 
 NAME = re.compile(r"[a-z][a-z0-9_]{0,47}")
-PROGRESS = ("plans", "plan_steps", "plan_events", "plan_dependencies")
+PROGRESS = ("plans", "plan_steps", "plan_events", "plan_dependencies", "plan_questions", "plan_rules")
 VIEWS = ("objects", "events", "entities", "places", "rules", "feedback", *PROGRESS)
 TRIAL = {"cases", "contracts", "executions", "checks", "branches"}
 PROCEDURE = {"procedure_steps", "procedure_links", "procedure_inputs"}
