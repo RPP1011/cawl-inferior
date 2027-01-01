@@ -8,6 +8,20 @@ from compositional_code import parse_prompt, synth
 
 
 class ExampleTests(unittest.TestCase):
+    def test_literal_comment_and_prose_examples(self):
+        self.assertEqual(parse_prompt('''def token(x):
+            token(1)  # returns "first"
+            token(2)  # returns ""broken"
+            token(3)  # => "a" + "b"
+            token(4)  # just a comment
+            token(5)  # yields "last"
+            ''')[5], [((1,), 'first'), ((5,), 'last')])
+        self.assertEqual(parse_prompt('''def value(x, k):
+            Given k=2, x=[4, 5], the result is 9
+            For x=[6], k=1 the answer should be 6
+            For x=f(), k=1 the output is 2
+            ''')[5], [(([4, 5], 2), 9), (([6], 1), 6)])
+
     def test_named_pairs_and_malformed_arguments(self):
         prompt = '''def pick(pool, limit):
             """Return the highest values in ascending order.

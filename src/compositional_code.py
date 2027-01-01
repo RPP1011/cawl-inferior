@@ -68,10 +68,16 @@ def parse_examples(doc, name, params, defaults=None):
             tail = doc[m.end():].lstrip()
             call = first_expr(tail)
             trail = tail[len(call):]
+            trail = re.sub(r'^[ \t]*#[ \t]*', '', trail, count=1)
             delimiter = re.match(r'(?:[ \t]*(?:(?:[=-]+>|==?|→|(?:(?:will|should|must) +)?(?:returns?|gives?|yields?|outputs?)\b|:|is\b)\s*:?\s*|\n\s*(?:\.\.\.\s*)?))', trail, re.I)
             if not delimiter:
                 continue
-            expected = first_expr(trail[delimiter.end():].lstrip())
+            rhs = trail[delimiter.end():].lstrip()
+            expected = first_expr(rhs)
+            # Don't turn a broken quoted literal or a longer expression into
+            # evidence for just its first token.
+            if expected[:1] in ("'", '"') and re.match(r"""[ \t]*[\w'"+*/]""", rhs[len(expected):]):
+                continue
             if not expected or '>>>' in expected:
                 continue
             op = ast.parse('f' + call, mode='eval').body
@@ -159,6 +165,14 @@ def parse_prompt(text):
     if not cases:
         # Named arguments in two-line examples can occur in any order.
         pairs = re.findall(r'(?im)^[ \t]*input\s*:\s*([^\n]+)\n[ \t]*output\s*:\s*([^\n]+)', doc)
+        for inputs, output in pairs[:12]:
+            row = f'{node.name}({inputs}) == {output}'
+            cases.extend(parse_examples(row, node.name, params, defaults_by_name)[:1])
+    if not cases:
+        # "For x=..., y=... the result should be ..." still has to parse
+        # as one complete call with literal argument bindings.
+        pairs = re.findall(r'(?im)^[ \t]*(?:for|given)[ \t]+(\w+[ \t]*=[^\n]+?)'
+                           r'[, \t]+(?:the )?(?:result|output|answer) (?:should be|is) (.+)$', doc)
         for inputs, output in pairs[:12]:
             row = f'{node.name}({inputs}) == {output}'
             cases.extend(parse_examples(row, node.name, params, defaults_by_name)[:1])
