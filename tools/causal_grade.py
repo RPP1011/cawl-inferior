@@ -66,7 +66,7 @@ def grade(folder,harness,key,arm,control,crane):
                     raise ValueError("Incomplete image export.")
         container.start()
         print("Started",container.short_id,flush=True)
-        runtime=LinuxRuntime(container,command_timeout=min(command_timeout,15))
+        runtime=LinuxRuntime(container,command_timeout=command_timeout)
         original=runtime.apply_patch
         def checked(diff,verbose=False):
             if control and not diff:
