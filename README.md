@@ -10,11 +10,11 @@ Cawl is a heuristic language system that learns grammars, tracks events, solves 
 
 [![How a RuleLab lesson influences a table answer and a Python function through the shared world, relation grammar and Flow](docs/assets/architecture.svg)](docs/assets/architecture.svg)
 
-[Session.submit](src/solve.py) routes each request. [RuleLab](src/rulelab/) can run a taught rewrite directly or track events in a story. The diagram follows two paths that also use its learned rules.
+[Session.submit](src/solve.py) routes each request. [RuleLab](src/rulelab/notebook.py) can run a taught rewrite directly or track events in a story. The diagram follows two paths that also use its learned rules.
 
 1. The [shared world](src/shared_world.py) holds the session notebook and observations. The [relation grammar](src/relations/grammar.py) matches phrases to known operations. [RuleLab](src/rulelab/composition.py) supplies the order of operations linked by a connector.
-2. [Flow](src/flow/) builds a tree of typed expressions. For example, it can square a computed mean or square each item before taking the mean. The [relation algebra](src/relations/algebra.py) defines what each operation does and which types it accepts.
-3. A table query evaluates the plan on observed columns. For a function request, the [Python planner](src/synthesis/) checks candidates against the examples and records the evidence for each step in the world. Other solvers can answer directly.
+2. [Flow](src/flow/binder.py) builds a tree of typed expressions. For example, it can square a computed mean or square each item before taking the mean. The [relation algebra](src/relations/algebra.py) defines what each operation does and which types it accepts.
+3. A table query evaluates the plan on observed columns. For a function request, the [Python planner](src/synthesis/planner.py) checks candidates against the examples and records the evidence for each step in the world. Other solvers can answer directly.
 
 ### Teach one rule and use it twice
 

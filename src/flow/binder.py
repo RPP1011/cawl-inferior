@@ -288,15 +288,16 @@ def whole_check(words,offsets,text,rows,end,series,params,grammar):
         if not group or any(r.name not in REDUCE|MAPS|FILTERS|set(SCANS)
                             and not isinstance(grammar.definitions.get(r.name),(Program,Scan)) for r in group):
             return None
-        expr = compose([as_term(r,grammar) for r in group],words,grammar,source)
-        # Count only connectors that actually bound operands in this expression.
+        # Check the words before attempting a scalar interpretation. The clause
+        # may instead quantify over individual items, which bind() tries next.
+        terms = [as_term(r,grammar) for r in group]
         covered = {k for r in group for k in r.positions}
-        for node in expr.walk():
-            if node.binding:
-                for link in node.binding.links:
-                    covered.update(range(*link.span))
+        for a,b in zip(terms,terms[1:]):
+            if connector(words,a,b,grammar):
+                covered.update(range(a.span[1],b.span[0]))
         if any(words[k] not in plain for k in range(begin,stop) if k not in covered):
             return None
+        expr = compose(terms,words,grammar,source)
         return expr if expr.type==NUMBER else None
     # Distinguish a modifier of the selected items from a test of the total.
     if any(r.name in FILTERS for r in left) and 'is' not in words[left[-1].stop:cmp.start]:
