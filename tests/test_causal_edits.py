@@ -81,6 +81,7 @@ class Causal(unittest.TestCase):
         trace=repair(s,code,issue)
         self.assertFalse(trace["answer"])
         self.assertTrue(trace["trace"]["causality"]["sites"][0]["frame"])
+        self.assertEqual(trace["trace"]["causality"]["sites"][0]["possible_error"],"KeyError")
         req=issue+"\nassert seek({},'q') is None\nassert seek({'p': 9},'p') == 9"
         self.assertIn("table.get(key)",repair(s,code,req)["answer"])
         self.assertFalse(repair(s,code,req+"\nassert seek({},'bad') == 100")["answer"])

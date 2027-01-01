@@ -2,9 +2,10 @@
 import ast
 from collections import defaultdict
 from copy import deepcopy
+import json
 import re
 
-from causal_edits import (Substitute, Unsupported, bound, defaults, evaluate, features, outcome,
+from causal_edits import (Substitute, bound, defaults, features, outcome,
                           parse, shape)
 from source_behavior import frames
 from source_world import Source, body_nodes, FUNCTION
@@ -103,6 +104,13 @@ def resolve(session,files,issue,trace):
     rules=defaultdict(list)
     for row in state.tables["causal_rules"].rows:
         rules[row["before"]].append(row)
+    # A location and a matching experimental failure suggest a diagnostic
+    # probe, but supply no desired behavior. Never treat them as assertions.
+    failures=defaultdict(list)
+    for trial in state.tables["causal_trials"].rows:
+        error=json.loads(trial["before"]).get("error")
+        if error:
+            failures[trial["rule"]].append((error,trial))
     cases=examples(issue)
     words=set(re.findall(r"\w+",issue))
     evidence=[]
@@ -146,6 +154,12 @@ def resolve(session,files,issue,trace):
                                 rule=rule["id"],frame=n.lineno in lines,condition=rule["condition"],
                                 status="no_assertion",bindings=encode(slots)[:160])
                     evidence.append(result)
+                    if result["frame"]:
+                        for error,trial in failures[rule["id"]]:
+                            if error in words:
+                                result.update(possible_error=error,example=trial["case"],
+                                              simulated_change=trial["after"])
+                                break
                     if not values:
                         continue
                     result["status"]="unverified"
