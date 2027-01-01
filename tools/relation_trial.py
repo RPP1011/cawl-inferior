@@ -20,10 +20,10 @@ REVISIONS = {
 FOLDERS = {'he':'he', 'first':'first', 'mbpp':'mbpp/raw'}
 
 
-def generate(root,suite,arm):
+def generate(root,suite,arm,*,revisions=REVISIONS):
     engine = root/(arm+'-engine')
     revision = subprocess.check_output(['git','-C',engine,'rev-parse','HEAD'],text=True).strip()
-    if revision!=REVISIONS[arm]:
+    if revision!=revisions[arm]:
         raise ValueError('Wrong engine')
     dest = root/FOLDERS[suite]/arm
     if suite=='he':
