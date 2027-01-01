@@ -61,7 +61,8 @@ def summarize(directory, records):
             folder = directory/"cases"/key
             report = folder/"logs/run_evaluation/verified/cawl-source"/key/"report.json"
             if report.is_file():
-                if json.loads((folder/"predictions.jsonl").read_text()) != prediction:
+                if (json.loads((folder/"predictions.jsonl").read_text()) != prediction or
+                        (report.parent/"patch.diff").read_bytes() != prediction["model_patch"].encode()):
                     raise ValueError("Patch mismatch.")
                 data = json.loads(report.read_text())[key]
                 if not data.get("patch_successfully_applied") or "tests_status" not in data:
