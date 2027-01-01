@@ -5,6 +5,7 @@ from relations.algebra import (OPS, ROWS, FLAG, NUMBER, UNKNOWN, Program, Step,
                               Type, element, seq, source_type)
 from relations.grammar import tokens
 from flow.binder import vocabulary
+from rulelab.composition import chains
 from flow.expression import Expr, Flow
 from relations.goals import read_goal, violations
 
@@ -25,44 +26,6 @@ class Candidate:
                     missing=list(self.missing))
 
 
-def needs(step,goal):
-    """Solve the output constraint first, then pass requirements to the prefix."""
-    if step.mode=='map':
-        if goal.kind not in ('sequence','unknown'):
-            return None
-        child = needs(Step(step.name),element(goal))
-        return None if child is None else ('rows',child)
-    if step.mode=='keep':
-        return ('rows',('item',element(goal))) if goal.kind in ('sequence','unknown') else None
-    op = OPS[step.name]
-    if isinstance(op.result,Type) and not goal.accepts(op.result):
-        return None
-    if step.name in ('high','low'):
-        return ('elements',goal)
-    if step.name in ('any','all'):
-        if not goal.accepts(FLAG):
-            return None
-        return ('elements',FLAG)
-    if step.name in ('sum','mean','product') and not goal.accepts(NUMBER):
-        return None
-    return ('domain',op.inputs)
-
-
-def fits(requirement, t):
-    if requirement is None:
-        return False
-    if t==UNKNOWN:
-        return True
-    role, value = requirement
-    if role=='item':
-        return value.accepts(t)
-    if role=='domain':
-        return t.kind in value
-    if role=='elements':
-        return value.accepts(element(t))
-    return t.kind in ROWS and fits(value,element(t))
-
-
 def sources(inputs,path,requirements=None):
     if requirements and requirements.domain:
         source = requirements.domain
@@ -80,53 +43,6 @@ def sources(inputs,path,requirements=None):
             if all(t and t.kind=='sequence' for t in columns):
                 yield 'align',source_type('align',columns),path[1:],op
     yield 'stack',source_type('stack',inputs),path,''
-
-
-def chains(t,path,goal):
-    """Generate only type-compatible prefixes for a requested result."""
-    last = path[-1].name
-    for mode in ('whole','map','keep'):
-        end = Step(last,mode)
-        required = needs(end,goal)
-        if required is None:
-            continue
-        frontier = [((),(t,))]
-        for reading in path[:-1]:
-            expanded = []
-            for steps,types in frontier:
-                for way in ('whole','map','keep'):
-                    step = Step(reading.name,way)
-                    output = step.infer(types[-1])
-                    if output is not None:
-                        expanded.append((steps+(step,),types+(output,)))
-            frontier = expanded
-        for steps,types in frontier:
-            # Counting after a map ignores every mapped value. Counting
-            # filtered rows is already represented by summing a flag map.
-            if last=='size' and mode=='whole' and steps and steps[-1].mode in ('map','keep'):
-                continue
-            if last in ('agree','distinct') and steps and steps[-1]==Step('classes',mode):
-                continue
-            if not fits(required,types[-1]):
-                continue
-            output = end.infer(types[-1])
-            if output is not None and goal.accepts(output):
-                yield steps+(end,),types+(output,),False
-    # Selecting an original record by a projected key has a different result
-    # type from reducing the keys themselves.
-    if len(path)<2 or last not in ('low','high','ascending','descending') or t.kind not in ROWS:
-        return
-    result = element(t) if last in ('low','high') else seq(element(t))
-    if not goal.accepts(result):
-        return
-    steps = tuple(Step(r.name,'map') for r in path[:-1])
-    types = [t]
-    for step in steps:
-        intermediate = step.infer(types[-1])
-        if intermediate is None:
-            return
-        types.append(intermediate)
-    yield steps+(Step(last),),(*types,result),True
 
 
 _UNREAD = object()

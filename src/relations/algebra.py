@@ -185,15 +185,8 @@ class Step:
     mode: str = 'whole'
 
     def bind(self,source):
-        from flow.expression import Expr
-        if self.mode=='whole':
-            return Expr(self.name,(source,))
-        if self.mode=='center':
-            return Expr('center '+self.name,(source,))
-        if self.mode not in ('map','keep') or source.type.kind not in ROWS:
-            raise ValueError('Expected rows')
-        item = Expr('item',declared=element(source.type))
-        return Expr('filter' if self.mode=='keep' else 'map',(source,Expr(self.name,(item,))))
+        from rulelab.composition import apply
+        return apply(source,self.name,self.mode)
 
     @lru_cache(maxsize=1024)
     def infer(self,t):
@@ -247,21 +240,15 @@ class Program:
 
     def apply(self,source):
         """Expand a learned path into ordinary typed operations."""
-        from flow.expression import Expr
-        if self.by_key:
-            key = Expr('item',declared=element(source.type))
-            for step in self.steps[:-1]:
-                key = Expr(step.name,(key,))
-            return Expr('by '+self.steps[-1].name,(source,key))
-        for step in self.steps:
-            source = step.bind(source)
-        return source
+        from rulelab.composition import compose
+        return compose(source,self.steps,by_key=self.by_key)
 
     def bind(self,inputs):
         from flow.expression import Expr, Flow
-        args = tuple(Expr('argument',declared=t,value=i) for i,t in enumerate(inputs))
+        from rulelab.composition import arguments, apply
+        args = arguments(inputs)
         if self.prepare:
-            args = tuple(Expr(self.prepare,(a,)) for a in args)
+            args = tuple(apply(a,self.prepare) for a in args)
         if isinstance(self.source,Grouping):
             source = self.source.bind(args)
         else:

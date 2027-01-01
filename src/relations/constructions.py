@@ -25,9 +25,8 @@ class Comparison:
 
     def bind(self,inputs):
         from flow.expression import Expr, Flow
-        args = tuple(Expr('argument',declared=t,value=i) for i,t in enumerate(inputs))
-        for step in self.steps:
-            args = tuple(step.bind(a) for a in args)
+        from rulelab.composition import arguments, compose
+        args = tuple(compose(a,self.steps) for a in arguments(inputs))
         return Flow(Expr('==',args),tuple(inputs),self.labels)
 
     def run(self,left,right):

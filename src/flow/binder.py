@@ -10,6 +10,7 @@ from flow.expression import (BOUNDS, FILTERS, MAPS, OPS_FLOW, REDUCE, SCANS,
                              Binding, Expr, Flow, Scan)
 from relations.algebra import FLAG, NUMBER, UNKNOWN, Program, element, seq
 from relations.grammar import HEADS, trained
+from rulelab.composition import apply, compose, item
 
 NUMBER_WORDS = 'zero one two three four five six seven eight nine ten'.split()
 
@@ -98,31 +99,18 @@ class Term:
             y = Expr(BOUNDS[self.bound][0],(y,self.extent()))
         return Expr('not',(y,)) if self.negate else y
 
-    def apply(self,x):
+    def bind(self,x):
         if self.op in ('first','last'):
             return Expr('take' if self.op=='first' else 'tail',(x,self.extent()),
                         binding=self.note('scope '+self.op))
         if self.predicate:
             if x.type.kind!='sequence':
                 return replace(self.test(x),binding=self.note(self.label))
-            item = Expr('item',declared=element(x.type))
-            return Expr('filter',(x,self.test(item)),binding=self.note(self.label))
-        if self.op in ('any','all'):
-            tests = []
-            while x.op=='filter':
-                source,pred = x.children
-                tests.insert(0,replace(pred,binding=x.binding))
-                x = source
-            if tests:
-                body = tests[0] if len(tests)==1 else Expr('all',(Expr('flags',tuple(tests)),))
-                x = Expr('map',(x,body))
-            elif x.type!=seq(FLAG):
-                raise ValueError('Quantifier without a predicate')
-        if self.op in MAPS and x.type.kind=='sequence':
-            item = Expr('item',declared=element(x.type))
-            return Expr('map',(x,Expr(self.op,(item,))),binding=self.note('map '+self.op))
+            return apply(x,self.test(item(x)),'keep',binding=self.note(self.label))
+        if self.op in MAPS and x.type.kind in ('sequence','record'):
+            return apply(x,self.op,'map',binding=self.note('map '+self.op))
         y = (self.program.apply(x) if isinstance(self.program,Program)
-             else Expr(self.op,(x,),program=self.program))
+             else Expr(self.op,(x,),program=self.program) if self.program else apply(x,self.op))
         label = ('state' if y.type.kind=='sequence' else
                  'reduce' if x.type.kind=='sequence' else 'apply')
         return replace(y,binding=self.note(label+' '+self.op))
@@ -130,7 +118,7 @@ class Term:
     def signature(self):
         """Transfer attachment by domain and codomain, independent of spelling."""
         source = seq(FLAG if self.op in ('any','all') else NUMBER)
-        expr = self.apply(argument(0,source))
+        expr = self.bind(argument(0,source))
         if expr.op in ('map','filter'):
             return NUMBER,expr.children[1].type
         return tuple(c.type for c in expr.children)+(expr.type,)
@@ -155,7 +143,7 @@ def learn_order(grammar,lessons):
         matches = []
         for first,second in ((a,b),(b,a)):
             try:
-                expr = second.apply(first.apply(argument(0,seq(NUMBER))))
+                expr = compose(argument(0,seq(NUMBER)),(first,second))
                 if equal(expr.evaluate((xs,)),target):
                     matches.append((first.signature(),second.signature()))
             except (ValueError,TypeError,ArithmeticError):
@@ -269,10 +257,8 @@ def compositions(terms,words,grammar,source):
     for index,path in enumerate(orders(terms,edges,grammar)):
         if index>=8:
             raise OrderLimit('Too many possible operation orders')
-        x = source
         try:
-            for term in path:
-                x = term.apply(x)
+            x = compose(source,path)
         except ValueError:
             continue
         yield x
