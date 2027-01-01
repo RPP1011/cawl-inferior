@@ -54,3 +54,21 @@ success was seen. Check estimate witnesses in the original encoded states.
 The earlier task 14 served as a development check. That audit caught a
 spurious absence when an object became an argument and was represented by
 a role. Regression tests cover this case before task 15 is run.
+
+## Follow-up protocol for task 16
+
+Task 15 found many cases where all successful examples shared incidental
+facts. In Gripper, 88 of 90 bindings had the correct required inputs, but
+only two had an exact upper bound. Reserve task 16 across all six domains.
+Keep the same sampler, symbols, cutoffs, denominators, four conditions
+and audit. Add a fifth forecast using a minimal conjunction when the
+learned forecast abstains on applicability. Score all errors.
+
+Use this estimate only on complete inputs after at least two different
+complete successful input states. Require a nonempty set of individually
+demonstrated prerequisites that explains every rejection. If the query
+has all these inputs, temporarily suppose no more are necessary. Keep
+the same restrictions for effects, argument variation and conflicts.
+Do not promote these assumptions to planning. Report how often these
+additional estimates were wrong or lacked a complete next state.
+Commit before scoring. The earlier task 15 scores stay frozen.
