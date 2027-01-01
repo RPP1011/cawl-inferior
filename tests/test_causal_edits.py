@@ -18,6 +18,22 @@ def custom():
 
 
 class Causal(unittest.TestCase):
+    def test_learn_replacement_from_outputs_only(self):
+        s=Session()
+        samples=[dict(inputs=dict(a=a,b=b),expect=a+b)
+                 for a,b in [(9,0),(9,3),(9,-4),(1,0)]]
+        demo=dict(before="a - b",examples=samples)
+        code="def total(base, tax):\n    return base - tax\n"
+        req="assert total(40,6) == 46\nassert total(20,0) == 20"
+        self.assertFalse(repair(s,code,req)["answer"])
+        s.submit({"world":{"interventions":[demo]}})
+        proposals=s.submit({"world":{"collection":"causal_hypotheses"}})["rows"]
+        self.assertEqual([r["expression"] for r in proposals if not r["failures"]],["a + b"])
+        self.assertIn("base + tax",repair(s,code,req)["answer"])
+        self.assertEqual(s.submit({"text":"Count causal_rules"})["answer"],1)
+        with self.assertRaises(ValueError):
+            fit([dict(demo,examples=[dict(inputs=dict(a=0,b=b),expect=b) for b in (0,1,2)])])
+
     def test_contrast_invariants(self):
         s=Session()
         s.submit({"world":{"interventions":laboratory()}})

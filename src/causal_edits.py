@@ -126,6 +126,8 @@ def features(env):
             yield name+" is None"
         if not value:
             yield name+" falsy"
+        else:
+            yield name+" truthy"
         if value is not None and not value:
             yield name+" falsy but present"
         if type(value) in (list,str,dict) and not value:
@@ -140,12 +142,47 @@ def features(env):
             yield "out of range"
 
 
+def induce(record, index, hypotheses):
+    """Identify a unique replacement in the existing edit grammar from behavioral examples."""
+    expr=parse(record["before"])
+    _,names=shape(expr)
+    examples=record["examples"]
+    if not isinstance(examples,list) or not 3<=len(examples)<=12:
+        raise ValueError("Use three to twelve examples.")
+    for case in examples:
+        if (not isinstance(case,dict) or set(case)!={"inputs","expect"}
+                or not isinstance(case["inputs"],dict) or case["inputs"].keys()!=names.keys()):
+            raise ValueError("Supply inputs for every variable and one expected value.")
+        for value in [*case["inputs"].values(),case["expect"]]:
+            bound(value)
+    fits=set()
+    for label,_,candidate in variants(expr,[]):
+        try:
+            tree=parse(candidate)
+            if shape(tree)[1].keys()!=names.keys():
+                continue
+            predictions=[outcome(tree,c["inputs"]) for c in examples]
+        except (Unsupported,ValueError,OverflowError):
+            continue
+        failures=[i for i,(result,case) in enumerate(zip(predictions,examples))
+                  if not equal(result,{"value":case["expect"]})]
+        hypotheses.append(dict(rule=index,operation=label,expression=candidate,
+                               failures=len(failures),first_failure=failures[0] if failures else None))
+        if not failures:
+            fits.add(candidate)
+    if len(fits)!=1:
+        raise ValueError("Examples do not distinguish a single grammatical edit.")
+    return dict(before=record["before"],after=fits.pop(),inputs=[c["inputs"] for c in examples])
+
+
 def fit(experiments):
     """Infer an exact discriminator for the changed vs invariant outcomes."""
     if not isinstance(experiments,list) or not 1<=len(experiments)<=24:
         raise ValueError("Supply 1 to 24 interventions.")
-    rules, trials, known=[],[],set()
+    rules, trials, known, hypotheses=[],[],set(),[]
     for record in experiments:
+        if isinstance(record,dict) and set(record)=={"before","examples"}:
+            record=induce(record,len(rules)+1,hypotheses)
         if not isinstance(record,dict) or set(record)!={"before","after","inputs"}:
             raise ValueError("Supply before, after and matched inputs.")
         original,replacement=map(parse,(record["before"],record["after"]))
@@ -190,6 +227,7 @@ def fit(experiments):
             trials.append(dict(rule=idx,case=j,inputs=encode(env),before=encode(a),after=encode(b),
                                changed=delta,control=next((v for u,v in witnesses if u==j),None)))
     return {"causal_rules":Table.observe("causal_rules",rules,"interventions"),
+            "causal_hypotheses":Table.observe("causal_hypotheses",hypotheses,"grammar"),
             "causal_trials":Table.observe("causal_trials",trials,"interventions")}
 
 
