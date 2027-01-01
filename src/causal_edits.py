@@ -255,3 +255,44 @@ def laboratory():
 @lru_cache(maxsize=1)
 def defaults():
     return fit(laboratory())
+
+
+def transfer(site, change, baseline, selected):
+    """Promote one real sandbox edit only when the primitive model reproduces both runs."""
+    fn=site.fn
+    body=fn.body[1:] if ast.get_docstring(fn) is not None else fn.body
+    if len(body)!=1 or not isinstance(body[0],ast.Return) or not body[0].value or fn.decorator_list:
+        raise Unsupported("Expected an isolated return expression.")
+    start,stop=site.source.span(body[0].value)
+    if not (start==change["start"] and stop==change["end"]) or len(change["inserted"])>=240:
+        raise Unsupported("Only an observed whole-expression edit can transfer.")
+    before=ast.unparse(body[0].value)
+    after=change["inserted"]
+    old,new=parse(before),parse(after)
+    _,names=shape(old)
+    inputs=[]
+    for i,original in enumerate(baseline):
+        target=selected[i]
+        env=target.get("before",{})
+        if not set(names)<=env.keys():
+            raise Unsupported("Missing parameter binding.")
+        values={k:env[k] for k in names}
+        for result,node in ((original,old),(target,new)):
+            observed={k:result[k] for k in ("value","error") if k in result}
+            if not equal(observed,outcome(node,values)) or ("after" in result and
+                    (not equal(result["after"],env) or not equal(result.get("before"),env))):
+                raise Unsupported("Local expression does not reproduce sandbox behavior.")
+        inputs.append(values)
+    learned=fit([dict(before=before,after=after,inputs=inputs)])
+    rule,=learned["causal_rules"].rows
+    previous=site.state.tables
+    existing=list(previous["causal_rules"].rows) if "causal_rules" in previous else []
+    if any(r["before"]==rule["before"] and r["after"]==rule["after"] for r in existing):
+        raise Unsupported("This transformation has already been observed.")
+    key=len(existing)+1
+    old_trials=list(previous["causal_trials"].rows) if existing else []
+    trials=[dict(t,rule=key) for t in learned["causal_trials"].rows]
+    row=dict(rule,id=key,source=site.source.path,scope=site.scope)
+    return dict(causal_rules=Table.observe("causal_rules",existing+[row],"interventions"),
+                causal_trials=Table.observe("causal_trials",old_trials+trials,"interventions"),
+                causal_sites=None,causal_checks=None)

@@ -104,9 +104,9 @@ def search(site, cases, rules, baseline, box, budget):
 
 
 def experiment(session, task):
-    if (not isinstance(task,dict) or task.keys()-{"source","issue","cases","learn","budget"}
-            or type(task.get("learn",False)) is not bool):
-        raise ValueError("Supply source, cases and optional issue, learn or budget.")
+    if (not isinstance(task,dict) or task.keys()-{"source","issue","cases","learn","budget","causal"}
+            or any(type(task.get(k,False)) is not bool for k in ("learn","causal"))):
+        raise ValueError("Supply source, cases and optional issue, learn, causal or budget.")
     src = task.get("source")
     if not isinstance(src,dict) or set(src) != {"path","focus","text"}:
         raise ValueError("Specify a source path, text and focus.")
@@ -142,6 +142,16 @@ def experiment(session, task):
     tables.update(sources=None, repairs=site.state.tables.get("repairs") if patch else None)
     if task.get("learn") and len(rows)>1:
         tables["patterns"] = remember(site.state,source,cases,rules,rows)
+    if task.get("causal"):
+        from causal_edits import transfer
+        edits=trace.get("patch",{}).get("changes",[])
+        trace["transfer"]=dict(status="skipped",reason="Need a single selected edit.")
+        if chosen is not None and len(edits)==1:
+            try:
+                tables.update(transfer(site,edits[0],baseline,results[chosen]))
+                trace["transfer"]=dict(status="learned",rule=len(tables["causal_rules"].rows))
+            except (ValueError,TypeError,OverflowError,RecursionError) as exc:
+                trace["transfer"]=dict(status="skipped",reason=str(exc))
     session.world = site.state.stage(tables=tables)
     trace.update(status=status, tested=len(rows)-1, scope=site.scope, path=source.path,
                  checks=checks, branches=rows, contracts=rules, queries=site.queries)

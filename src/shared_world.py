@@ -76,7 +76,7 @@ class SharedWorld(Grounding):
         for stale in world_data.PROCEDURE:
             state.tables.pop(stale, None)
         if tables and "symbols" in tables:
-            for stale in world_data.TRIAL | world_data.LIBRARY:
+            for stale in world_data.TRIAL | world_data.LIBRARY | {"causal_sites","causal_checks"}:
                 state.tables.pop(stale, None)
         for name, table in (tables or {}).items():
             if table is None:

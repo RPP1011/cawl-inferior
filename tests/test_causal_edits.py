@@ -1,3 +1,4 @@
+import os
 import sys
 from pathlib import Path
 import unittest
@@ -18,6 +19,26 @@ def custom():
 
 
 class Causal(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get("CAWL_DOCKER_TESTS"),"opt-in sandbox integration")
+    def test_transfer_from_observed_execution(self):
+        s=Session()
+        cases=[dict(args=[x,y],expect=x+y) for x,y in ((8,0),(8,2),(4,0),(4,-2))]
+        task=dict(source={"path":"account.py","focus":"amount",
+                          "text":"def amount(credit, gift):\n    return credit - gift\n"},
+                  cases=cases,causal=True)
+        result=s.submit({"experiment":task})
+        self.assertEqual(result["trace"]["transfer"]["status"],"learned",result["trace"]["transfer"])
+        row=s.submit({"world":{"collection":"causal_rules"}})["rows"][0]
+        self.assertEqual((row["after"],row["source"]),("v0 + v1","account.py"))
+        self.assertIn("parts + fees",repair(s,"def subtotal(parts, fees):\n    return parts - fees\n",
+                                          "assert subtotal(90,13) == 103\nassert subtotal(16,0) == 16")["answer"])
+        self.assertNotIn("executions",s.world.tables)
+        s.submit({"world":{"source":{"path":"next.py","text":"x=0"}}})
+        self.assertNotIn("causal_sites",s.world.tables)
+        self.assertIn("causal_trials",s.world.tables)
+        s.submit({"reset":True})
+        self.assertNotIn("causal_rules",s.world.tables)
+
     def test_learn_replacement_from_outputs_only(self):
         s=Session()
         samples=[dict(inputs=dict(a=a,b=b),expect=a+b)
