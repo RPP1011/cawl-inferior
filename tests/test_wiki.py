@@ -11,6 +11,29 @@ sys.path[:0] = [str(ROOT/"src"), str(ROOT/"tools")]
 from wiki_index import build, passages
 from solve import Session
 import wiki
+from benchmark_wiki import digest, evaluate
+from verify_wiki import check_prediction
+
+
+class WikiEvaluationTests(unittest.TestCase):
+    def test_extraction_and_passage_hit_are_distinct(self):
+        row = dict(question="Which object?", aliases=["the moon", "satellite"])
+        prediction = dict(index=0, question_hash=digest(row["question"]), answer="a planet",
+                          ms=1.0, evidence=[dict(title="Night", body="The moon and the stars.")])
+        result = evaluate([(row, prediction)], "aliases")
+        self.assertEqual((result["passage_hit_at_5"], result["exact"]), (1, 0))
+        prediction.update(answer="Moon.")
+        result = evaluate([(row, prediction)], "aliases")
+        self.assertEqual(result["exact"], 1)
+        self.assertAlmostEqual(result["single_answer_set_f1_pct"], 66.667)
+        prediction.update(question_hash="wrong")
+        with self.assertRaises(ValueError):
+            evaluate([(row,prediction)], "aliases")
+
+    def test_fabricated_span_rejected(self):
+        evidence = [dict(rank=1, body="A dog.", candidate="cat", start=2)]
+        with self.assertRaises(ValueError):
+            check_prediction(dict(answer="cat", evidence=evidence))
 
 
 class WikiIndexTests(unittest.TestCase):
@@ -88,7 +111,8 @@ class WikiResponseTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.ask("Who wrote Cloud Songs?")
         self.assertIs(before, self.session.world)
-        self.assertIsNone(self.session.submit({"text":"Count wiki_evidence","reset":True}).get("collection"))
+        self.session.submit({"reset":True})
+        self.assertNotIn("wiki_evidence", self.session.world.tables)
 
     def test_user_table_is_preserved(self):
         self.session.submit({"world":{"observe":{"wiki_evidence":[{"n":1}]}}})
