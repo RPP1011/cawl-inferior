@@ -85,11 +85,11 @@ def view(world, name):
     if name in world.tables:
         return world.tables[name]
     if name in ('grammar_evidence','grammar_bindings'):
-        from flow.binder import vocabulary
-        from relations.induction import tables
+        from rulelab.flow.binder import vocabulary
+        from rulelab.relational.induction import tables
         return tables(vocabulary().retrieval)[name]
     if name in ('comparison_rules','comparison_evidence'):
-        from relations.constructions import learned
+        from rulelab.relational.constructions import learned
         return (world.constructions or learned()).tables()[name]
     if name not in VIEWS:
         raise Unknown(f"No observation for {name}.")

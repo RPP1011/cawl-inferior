@@ -1,12 +1,12 @@
 """Shared typed readings for execution and synthesis. No example values enter here."""
 from dataclasses import dataclass
-from flow import binder
-from flow.expression import Flow
-from relations.algebra import Type
-from relations.goals import Goal, read_goal
-from relations.grammar import Grammar, tokens
-from relations.search import Candidate, candidates
-from world_construction import encode
+from rulelab.flow import binder
+from rulelab.flow.expression import Flow
+from rulelab.relational.algebra import Type
+from rulelab.relational.goals import Goal, read_goal
+from rulelab.relational.grammar import Grammar, tokens
+from rulelab.relational.search import Candidate, candidates
+from rulelab.construction import encode
 
 
 def grammar_for(notebook):

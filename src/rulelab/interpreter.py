@@ -5,7 +5,7 @@ import json
 import re
 
 from compositional_code import infer_header, literal, name_words
-from relations.algebra import common, shape
+from rulelab.relational.algebra import common, shape
 from spatial import _name
 from world_data import RESERVED
 from world_program import parse_question

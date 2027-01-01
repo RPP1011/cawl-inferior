@@ -274,7 +274,7 @@ class SharedWorld(Grounding):
     def evaluate_relation(self,spec,columns,response,interpretation):
         """Execute the already bound operation on the observed columns."""
         import json
-        from relations.algebra import shape
+        from rulelab.relational.algebra import shape
         requirements = interpretation.requirements
         target = interpretation.target
         response['rulelab'] = interpretation.describe()
@@ -310,7 +310,7 @@ class SharedWorld(Grounding):
         except (ValueError,TypeError,IndexError,ArithmeticError):
             return dict(response,reason='Operation undefined on observed data.')
         if 'render' in spec:
-            from flow.render import render
+            from rulelab.flow.render import render
             language = spec['render']
             try:
                 if language=='javascript' and any(type(x) is not int for x in columns[0]):
@@ -373,7 +373,7 @@ def observe(world, data):
         from html_world import observe as read_html
         tables["html_nodes"] = read_html(data["html"])
     if "contrasts" in data:
-        from relations.constructions import learned
+        from rulelab.relational.constructions import learned
         constructions = (old.constructions or learned()).extend(data['contrasts'])
         tables.update(constructions.tables())
     if "broadcasts" in data:

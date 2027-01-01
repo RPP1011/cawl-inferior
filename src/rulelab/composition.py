@@ -1,8 +1,8 @@
 """Bind typed operands, order learned operations, and check alternative paths."""
 from dataclasses import dataclass, replace
 from .rewrite import Grammar, mark
-from flow.expression import Binding, Expr, Primitive
-from relations.algebra import SERIES, UNKNOWN, common, element, seq, shape
+from rulelab.flow.expression import Binding, Expr, Primitive
+from rulelab.relational.algebra import SERIES, UNKNOWN, common, element, seq, shape
 
 
 def arguments(types):
@@ -70,8 +70,8 @@ def compose(source,steps,*,by_key=False):
 
 def contrasts(flow):
     """Probe substitutions at one typed slot of a quantified stream."""
-    from flow.expression import Flow, OPS_FLOW, SCANS
-    from relations.algebra import NUMBER
+    from rulelab.flow.expression import Flow, OPS_FLOW, SCANS
+    from rulelab.relational.algebra import NUMBER
     root = flow.root
     if root.op not in ('any','all') or root.children[0].op!='map':
         return
@@ -91,7 +91,7 @@ def contrasts(flow):
 
 def chains(t,path,goal):
     """Enumerate legal lifts. The expression checker is the only type oracle."""
-    from relations.algebra import Step
+    from rulelab.relational.algebra import Step
     frontier = [((),(t,))]
     for i,reading in enumerate(path):
         expanded = []
@@ -166,7 +166,7 @@ def binary_rules(grammar):
 
 def connector(words,a,b,grammar):
     """Use the direction learned from demonstrations, including nominal articles."""
-    from relations.grammar import HEADS
+    from rulelab.relational.grammar import HEADS
     gap = words[a.span[1]:b.span[0]]
     forms = tuple(w for w in gap if w not in HEADS and w not in ('a','an','the','its'))
     # In "last three readings" the noun supplies the sequence being sliced.

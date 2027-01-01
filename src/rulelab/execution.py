@@ -7,7 +7,7 @@ import world_data
 from rulelab import unified
 from rulelab.interpreter import Mutation, Query, describe
 from rulelab.planner import Planner
-from synthesis.planner import Planner as PythonSearch
+from rulelab.discovery.planner import Planner as PythonSearch
 
 
 class Execution:
@@ -172,7 +172,7 @@ class Execution:
             from procedure_python import reproduce
             return reproduce(self,args)
         if op=='teach_operator':
-            from operator_policy import teach
+            from rulelab.discovery.ranking import teach
             return teach(self,args)
         if op=='experiment':
             from world_search import experiment

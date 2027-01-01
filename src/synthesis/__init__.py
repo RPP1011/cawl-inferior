@@ -1,1 +1,1 @@
-"""Plan Python solutions and check them against observed examples."""
+"""Compatibility namespace for rulelab.discovery."""

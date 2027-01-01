@@ -2,10 +2,10 @@
 from collections import defaultdict
 from functools import lru_cache
 
-from operator_policy import trained
-from relations.constructions import learned
-from flow.binder import BOUNDS,FILTERS,NUMBER_WORDS,measured,vocabulary
-from relations.grammar import HEADS
+from rulelab.discovery.ranking import trained
+from rulelab.relational.constructions import learned
+from rulelab.flow.binder import BOUNDS,FILTERS,NUMBER_WORDS,measured,vocabulary
+from rulelab.relational.grammar import HEADS
 from world_vocabulary import WORD,CONTEXT,SYNTAX
 
 # Function words can occur inside learned expressions. They delimit only gaps.

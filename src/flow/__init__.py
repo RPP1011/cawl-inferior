@@ -1,1 +1,1 @@
-"""Bind, check and render composable expressions."""
+"""Compatibility namespace for rulelab.flow."""

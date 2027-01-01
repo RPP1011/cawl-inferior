@@ -1,1 +1,1 @@
-"""Typed relation algebra, phrase induction and semantic search."""
+"""Compatibility namespace for rulelab.relational."""

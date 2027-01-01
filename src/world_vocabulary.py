@@ -3,10 +3,10 @@ from functools import lru_cache
 import keyword
 import re
 
-from operator_policy import trained
-from relations.constructions import learned
-from flow.binder import BOUNDS,NUMBER_WORDS,vocabulary
-from relations.grammar import TYPES
+from rulelab.discovery.ranking import trained
+from rulelab.relational.constructions import learned
+from rulelab.flow.binder import BOUNDS,NUMBER_WORDS,vocabulary
+from rulelab.relational.grammar import TYPES
 
 WORD = re.compile(r'[^\W_]+')
 # These tokens are excluded from the shortlist, but retained in the table.

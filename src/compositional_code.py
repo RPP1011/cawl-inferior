@@ -18,9 +18,9 @@ import statistics
 import textwrap
 from dataclasses import dataclass
 from functools import lru_cache
-from world_construction import Construction, admit, derivation, promising
-from flow.expression import Expr, Flow
-from relations.algebra import FLAG, TEXT, common, shape
+from rulelab.construction import Construction, admit, derivation, promising
+from rulelab.flow.expression import Expr, Flow
+from rulelab.relational.algebra import FLAG, TEXT, common, shape
 from rulelab.composition import apply, arguments, item, pipeline, primitive, signature
 
 
@@ -413,7 +413,7 @@ class Search:
         if self.n >= 2:
             self.multi()
         if self.supports(0, list, tuple, str):
-            from synthesis.sequence import propose
+            from rulelab.discovery.sequence import propose
             propose(self)
         if self.n == 1 and self.supports(0, int, float):
             self.numeric()

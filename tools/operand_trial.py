@@ -59,7 +59,7 @@ def suite(runs,samples,grades):
     _,reference,reference_keys = runs['before']
     passed = {}
     for arm,(meta,trace,keys) in runs.items():
-        if not any(meta['model_imports'].get(k) for k in ('relation_flow','flow.binder')):
+        if not any(meta['model_imports'].get(k) for k in ('relation_flow','flow.binder','rulelab.flow.binder')):
             raise ValueError('Missing engine provenance')
         changed,traces = [],[]
         for t,u in zip(reference,trace,strict=True):

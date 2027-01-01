@@ -1,5 +1,5 @@
 """Plan from typed instructions. Observations and Python are consumers of the same reading."""
-from relations.algebra import Type, shape
+from rulelab.relational.algebra import Type, shape
 from rulelab.binding import bind
 
 
