@@ -6,15 +6,16 @@ argument scope, key selection, rendering, and evaluation.
 import math
 import re
 
-from rulelab.discovery.support import Op, digits, fallback_type, prime
+from rulelab.discovery.support import Op, fallback_type
+from rulelab.discovery.numeric import decimal_digits, prime_test, square_test
 from rulelab.flow.expression import Expr, Flow, OPS_FLOW
 from rulelab.relational.algebra import FLAG, NUMBER, TEXT, UNKNOWN, seq
 from rulelab.relational.domains import Grouping
-from rulelab.composition import apply, arguments, item, pipeline, primitive, signature
+from rulelab.composition import apply, arguments, bind_value, item, pipeline, primitive, signature
 
 
-def feature(name,cue):
-    return Op(OPS_FLOW[name].spelling.replace('@','x'),None,cue,operator=name)
+def feature(name,cue,weight=3):
+    return Op(OPS_FLOW[name].spelling.replace('@','x'),None,cue,weight,operator=name)
 
 
 def binary(symbol,cue):
@@ -71,22 +72,24 @@ def features(s):
             predicates.extend([
                 feature('even', r'even|divisible by (?:2|two)'),
                 feature('odd', r'odd'),
-                Op('x >= 2 and all(x % d for d in range(2, math.isqrt(x)+1))', lambda x,a: prime(x), r'\bprimes?\b'),
-                Op('x >= 0 and math.isqrt(x) ** 2 == x', lambda x,a: x >= 0 and math.isqrt(x)**2==x, r'perfect square'),
+                Op('prime',None,r'\bprimes?\b',builder=prime_test),
+                Op('perfect square',None,r'perfect square',builder=square_test),
             ])
             transforms.extend([
-                Op('sum(map(int, str(abs(x))))', lambda x,a: sum(digits(x)), r'sum of (?:the )?digits|digit sum'),
-                Op('bin(x).count("1")', lambda x,a: bin(x).count('1'), r'one bits|number of ones|set bits|binary'),
+                Op('digit sum',None,r'sum of (?:the )?digits|digit sum',
+                   builder=lambda x:apply(decimal_digits(x),'sum')),
+                Op('bit count',None,r'one bits|number of ones|set bits|binary',
+                   builder=lambda x:Expr('count',(apply(x,'binary'),Expr('string',value='1')))),
             ])
             for k in {int(v) for v in re.findall(r'(?:divisible by|multiple[s]? of)\s+([1-9]\d?)\b', s.text)}:
                 predicates.append(Op(f'x % {k} == 0', lambda x,a,k=k: x%k==0, 'divisible|multiple', 4))
         if strs:
             predicates.extend([
                 Op('x == x[::-1]', lambda x,a: x == x[::-1], r'palindrom'),
-                Op('x.isdigit()', lambda x,a: x.isdigit(), r'digit|numeric|numbers'),
-                Op('x.isalpha()', lambda x,a: x.isalpha(), r'alphabetic|only letters?|all letters?'),
-                Op('x.isupper()', lambda x,a: x.isupper(), r'upper.?case|capital', 4),
-                Op('x.islower()', lambda x,a: x.islower(), r'lower.?case', 4),
+                feature('isdigit', r'digit|numeric|numbers'),
+                feature('isalpha', r'alphabetic|only letters?|all letters?'),
+                feature('isupper', r'upper.?case|capital', 4),
+                feature('islower', r'lower.?case', 4),
                 Op('x.lower() in "aeiou"', lambda x,a: x.lower() in 'aeiou', r'vowels?'),
                 Op('x.lower() not in "aeiou"', lambda x,a: x.lower() not in 'aeiou', r'remove.*vowel|without.*vowel|consonant'),
                 Op('x.strip()', lambda x,a: x.strip(), r'non.?empty|blank|white.?space'),
@@ -142,6 +145,8 @@ def features(s):
 def operand(op,x,args,test):
     if op is None:
         return None
+    if op.builder:
+        return bind_value(x,op.builder)
     if op.operator:
         if op.operator in OPS_FLOW:
             return apply(x,op.operator)

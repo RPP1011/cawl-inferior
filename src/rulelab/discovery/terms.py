@@ -10,7 +10,7 @@ import math
 import re
 
 from rulelab.verification import equal
-from rulelab.discovery.support import prime
+from rulelab.discovery.numeric import prime_test
 from rulelab.discovery.views import filters
 from rulelab.flow.expression import Expr, Flow
 from rulelab.relational.algebra import FLAG, NUMBER, TEXT
@@ -45,8 +45,7 @@ def guards(s):
     args = operands(s)
     a = args[0]
     if s.supports(0, int) and s.score(r'\bprime|primality'):
-        yield Term(primitive('prime',(a,),'@0 >= 2 and all(@0 % k for k in range(2, math.isqrt(@0)+1))',
-                             prime,FLAG),1)
+        yield Term(prime_test(a),1)
     if s.n >= 2 and s.supports(0, int, float) and s.supports(1, int, float):
         if s.score('greater|exceed|less|larger|smaller|[<>]'):
             yield Term(Expr('>',args[:2]), s.score('greater|exceed|larger|>'))
@@ -68,14 +67,14 @@ def guards(s):
         for v in values:
             yield Term(apply(v.root,'even'),v.support+1)
     if s.n == 1 and s.supports(0, str):
-        for name, fn, cue in (
-                ('isalpha', str.isalpha, 'letter|alpha'),
-                ('isdigit', str.isdigit, 'digit|numeric'),
-                ('isupper', str.isupper, 'upper|capital'),
-                ('islower', str.islower, 'lower')):
+        for name, cue in (
+                ('isalpha', 'letter|alpha'),
+                ('isdigit', 'digit|numeric'),
+                ('isupper', 'upper|capital'),
+                ('islower', 'lower')):
             if s.score(cue):
                 credit = s.score(rf'\b(?:any|no|has|contains?)\s+(?:{cue})')
-                test = primitive(name,(item(a),),f'@0.{name}()',fn,FLAG)
+                test = apply(item(a),name)
                 yield Term(pipeline(a,predicate=test,finish='any'),1+credit)
 
 

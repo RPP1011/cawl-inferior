@@ -133,7 +133,7 @@ class Expr:
     children: tuple = ()
     # Only leaves can introduce types. Other types are inferred bottom up.
     declared: Type | None = None
-    value: int | str | None = None
+    value: int | str | bool | None = None
     program: Scan | None = None
     binding: Binding | None = None
     primitive: Primitive | None = None
@@ -158,6 +158,8 @@ class Expr:
                 return spec.output
             return None
         if not ts:
+            if op=='boolean' and type(self.value) is bool:
+                return FLAG
             if op=='string' and type(self.value) is str and len(self.value)<=64:
                 return TEXT
             if op=='missing' and self.value is None:
@@ -177,6 +179,11 @@ class Expr:
             if width.op=='literal' and 2<=width.value<=8:
                 return seq(Type('record',(element(t),)*width.value))
             return None
+        if op=='let' and len(ts)==2:
+            # The body sees only the bound value. It cannot capture an
+            # unrelated argument or the enclosing iteration's item.
+            Flow(self.children[1],(t,))
+            return ts[1]
         if op=='if':
             return common(ts[1:]) if len(ts)==3 and ts[0]==FLAG else None
         if op in ARITHMETIC:
@@ -252,18 +259,22 @@ class Expr:
             return operand
         if not self.children:
             return self
+        if self.op=='let':
+            source,body = self.children
+            return replace(self,children=(source.substitute(index,operand),body))
         children = tuple(c.substitute(index,operand) for c in self.children)
         return replace(self,children=children)
 
-    def walk(self):
-        for child in self.children:
-            yield from child.walk()
+    def walk(self,*,free_only=False):
+        children = self.children[:1] if free_only and self.op=='let' else self.children
+        for child in children:
+            yield from child.walk(free_only=free_only)
         yield self
 
     def describe(self):
         if self.op=='argument':
             return f'arg{self.value+1}'
-        if self.op in ('literal','string','missing'):
+        if self.op in ('literal','string','missing','boolean'):
             return repr(self.value)
         if self.op=='item':
             return 'item'
@@ -277,6 +288,9 @@ class Expr:
             if not bounded(result):
                 raise ValueError('Primitive exceeds budget')
             return result
+        if op=='let':
+            source,body = self.children
+            return body.evaluate((source.evaluate(args,history,item),),history)
         if op=='if':
             condition,yes,no = self.children
             return (yes if condition.evaluate(args,history,item) else no).evaluate(args,history,item)
@@ -285,7 +299,7 @@ class Expr:
             if history is not None and self.type.kind=='sequence':
                 history.start(x)
             return x
-        if op in ('literal','string','missing'):
+        if op in ('literal','string','missing','boolean'):
             return self.value
         if op=='item':
             return item
@@ -408,6 +422,9 @@ class Expr:
         op = self.op
         if self.primitive:
             return self.primitive.python([c.python(names) for c in self.children])
+        if op=='let':
+            source,body = self.children
+            return f'(lambda value: {body.python(["value"])})({source.python(names)})'
         if op=='if':
             condition,yes,no = (c.python(names) for c in self.children)
             if self.children[0].op in COMPARISONS:
@@ -415,7 +432,7 @@ class Expr:
             return f'({yes} if {condition} else {no})'
         if op=='argument':
             return names[self.value]
-        if op in ('literal','string','missing'):
+        if op in ('literal','string','missing','boolean'):
             return repr(self.value)
         if op=='item':
             return 'x'
@@ -531,7 +548,7 @@ class Flow:
     def __post_init__(self):
         if not self.root.accepts_item(None):
             raise ValueError('Free item outside a sequence operation')
-        for node in self.root.walk():
+        for node in self.root.walk(free_only=True):
             if node.op=='argument' and (node.value>=len(self.inputs) or self.inputs[node.value]!=node.type):
                 raise ValueError('Unbound argument')
 

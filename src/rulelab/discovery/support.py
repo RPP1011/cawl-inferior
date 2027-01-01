@@ -51,3 +51,4 @@ class Op:
     cue: str
     weight: float = 3.0
     operator: str = ''
+    builder: object = None

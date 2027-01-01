@@ -13,6 +13,12 @@ def signature(values):
     return tuple(common(map(shape,col)) for col in zip(*values))
 
 
+def bind_value(source,build):
+    """Bind a subtree once, including across nested item scopes."""
+    value, = arguments((source.type,))
+    return Expr('let',(source,build(value)))
+
+
 def literal(value):
     if isinstance(value,str):
         return Expr('string',value=value)

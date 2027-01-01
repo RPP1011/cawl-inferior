@@ -1,7 +1,35 @@
 """Scalar and recurrence productions."""
 import math
 import re
-from rulelab.discovery.support import limited, prime, digits
+from rulelab.discovery.support import limited
+from rulelab.composition import apply, bind_value, compose, item, literal, pipeline
+from rulelab.flow.expression import Expr
+
+
+def increment(a):
+    return Expr('+',(a,literal(1)))
+
+
+def decimal_digits(a):
+    return apply(compose(a,('abs','stringify')),'decimal','map')
+
+
+def divisors(a,stop):
+    candidates = Expr('range',(literal(1),stop))
+    divisible = Expr('==',(Expr('%',(a,item(candidates))),literal(0)))
+    return apply(candidates,divisible,'keep')
+
+
+def prime_test(a):
+    candidates = Expr('range',(literal(2),increment(apply(a,'isqrt'))))
+    divisible = Expr('==',(Expr('%',(a,item(candidates))),literal(0)))
+    no_factors = apply(pipeline(candidates,predicate=divisible,finish='any'),'not')
+    return Expr('if',(Expr('>=',(a,literal(2))),no_factors,Expr('boolean',value=False)))
+
+
+def square_test(a):
+    exact = Expr('==',(compose(a,('isqrt','square')),a))
+    return Expr('if',(Expr('>=',(a,literal(0))),exact,Expr('boolean',value=False)))
 
 
 def numeric(problem):
@@ -19,33 +47,33 @@ def numeric(problem):
             ('digits', r'number of digits|digit count|count digits'),
         ):
         problem.operation(operation,cue)
+    problem.build(r'fractional|decimal (?:part|portion)|after (?:the )?decimal', lambda a:Expr('-',(a,apply(a,'truncate'))))
+    problem.build(r'fractional', lambda a:Expr('%',(a,literal(1))))
+    problem.build(r'integer (?:part|portion)|truncate|before (?:the )?decimal', lambda a:apply(a,'truncate'))
+    problem.build(r'perfect square|square (?:number|of)', square_test)
+    problem.build(r'\bprime\b|primality', prime_test)
+    problem.build(r'sum.*(?:1 to|first|integers)|triangular', lambda a:Expr('//',(Expr('*',(a,increment(a))),literal(2))))
+    problem.build(r'sum.*digits|digit sum', lambda a:apply(decimal_digits(a),'sum'))
+    problem.build(r'product.*digits|multiply.*digits', lambda a:apply(decimal_digits(a),'product'))
+    problem.build(r'reverse.*digits|reverse.*number', lambda a:compose(a,('abs','stringify','reverse','decimal')))
+    problem.build(r'palindrom', lambda a:Expr('==',(apply(a,'stringify'),compose(a,('stringify','reverse')))))
+    problem.build(r'convert.*string|string representation', lambda a:apply(a,'stringify'))
+    problem.build(r'binary|base (?:2|two)', lambda a:Expr('after',(apply(a,'binary'),literal(2))))
+    problem.build(r'hexadecimal|base 16', lambda a:Expr('after',(apply(a,'hexadecimal'),literal(2))))
+    problem.build(r'popcount|hamming weight|number of ones|set bits', lambda a:Expr('count',(apply(a,'binary'),literal('1'))))
+    problem.build(r'from (?:zero|0)|range', lambda a:Expr('range',(literal(0),a)))
+    problem.build(r'from (?:one|1)|first.*integers', lambda a:Expr('range',(literal(1),increment(a))))
+    problem.build(r'from (?:zero|0).*inclus', lambda a:Expr('range',(literal(0),increment(a))))
+    problem.build(r'countdown|descending', lambda a:apply(Expr('range',(literal(1),increment(a))),'reverse'))
+    problem.build(r'perfect squares|squares.*from', lambda a:apply(Expr('range',(literal(1),increment(a))),'square','map'))
+    problem.build(r'\bfactors\b|\bdivisors\b', lambda a:divisors(a,increment(a)))
+    problem.build(r'(?:largest|greatest|biggest).*divisor', lambda a:apply(Expr('concat',(Expr('stack',(literal(1),)),divisors(a,a))),'high'))
     for code, fn, cue in [
         ('math.floor(a)', math.floor, r'floor|round down'),
         ('math.ceil(a)', math.ceil, r'ceil|round up'),
-        ('a - int(a)', lambda a: a - int(a), r'fractional|decimal (?:part|portion)|after (?:the )?decimal'),
-        ('a % 1', lambda a: a % 1, r'fractional'),
-        ('int(a)', int, r'integer (?:part|portion)|truncate|before (?:the )?decimal'),
-        ('a >= 0 and math.isqrt(a) ** 2 == a', lambda a: a>=0 and math.isqrt(a)**2 == a, r'perfect square|square (?:number|of)'),
-        ('a >= 2 and all(a % d for d in range(2, math.isqrt(a) + 1))', prime, r'\bprime\b|primality'),
         ('a > 0 and (a & (a - 1)) == 0', lambda a: a>0 and a & (a-1)==0, r'power of (?:two|2)'),
         ('math.factorial(a)', lambda a: math.factorial(limited(a, 500)), r'factorial'),
-        ('a * (a + 1) // 2', lambda a: a*(a+1)//2, r'sum.*(?:1 to|first|integers)|triangular'),
         ('a * (a + 1) * (2 * a + 1) // 6', lambda a: a*(a+1)*(2*a+1)//6, r'sum.*squares'),
-        ('sum(map(int, str(abs(a))))', lambda a: sum(digits(a)), r'sum.*digits|digit sum'),
-        ('math.prod(map(int, str(abs(a))))', lambda a: math.prod(digits(a)), r'product.*digits|multiply.*digits'),
-        ('int(str(abs(a))[::-1])', lambda a: int(str(abs(a))[::-1]), r'reverse.*digits|reverse.*number'),
-        ('str(a) == str(a)[::-1]', lambda a: str(a) == str(a)[::-1], r'palindrom'),
-        ('str(a)', str, r'convert.*string|string representation'),
-        ('bin(a)[2:]', lambda a: bin(a)[2:], r'binary|base (?:2|two)'),
-        ('hex(a)[2:]', lambda a: hex(a)[2:], r'hexadecimal|base 16'),
-        ('bin(a).count("1")', lambda a: bin(a).count('1'), r'popcount|hamming weight|number of ones|set bits'),
-        ('list(range(a))', lambda a: list(range(limited(a))), r'from (?:zero|0)|range'),
-        ('list(range(1, a + 1))', lambda a: list(range(1, limited(a)+1)), r'from (?:one|1)|first.*integers'),
-        ('list(range(a + 1))', lambda a: list(range(limited(a)+1)), r'from (?:zero|0).*inclus'),
-        ('list(range(a, 0, -1))', lambda a: list(range(limited(a),0,-1)), r'countdown|descending'),
-        ('[x * x for x in range(1, a + 1)]', lambda a: [x*x for x in range(1,limited(a)+1)], r'perfect squares|squares.*from'),
-        ('[d for d in range(1, a + 1) if a % d == 0]', lambda a: [d for d in range(1,limited(a)+1) if a%d==0], r'\bfactors\b|\bdivisors\b'),
-        ('max((d for d in range(1, a) if a % d == 0), default=1)', lambda a: max((d for d in range(1,limited(a,50000)) if a%d==0), default=1), r'(?:largest|greatest|biggest).*divisor'),
     ]:
         offer(cue, code, fn)
     if not problem.supports(0, int):
@@ -73,26 +101,34 @@ if a > 1:
     factors.append(a)
 return factors''', factors, 7, True)
         for plus in (0, 1):
-            end = 'a + 1' if plus else 'a'
-            problem.leaf(f'[x for x in range(2, {end}) if all(x % d for d in range(2, math.isqrt(x) + 1))]',
-                     lambda a,plus=plus: [x for x in range(2,limited(a)+plus) if prime(x)],
-                     [(r'primes?\b', 4), (r'up to|inclusive' if plus else r'less than|below|smaller than', 2)])
+            def primes(a):
+                xs = Expr('range',(literal(2),increment(a) if plus else a))
+                return apply(xs,bind_value(item(xs),prime_test),'keep')
+            bound = r'up to|inclusive' if plus else r'less than|below|smaller than'
+            problem.build(r'primes?\b',primes,4,extra=[(bound,2)])
     if problem.score(r'fibo|tribo|recurr|sequence|series|previous|preceding|sum of (?:last|the last)'):
         recurrence(problem)
     if problem.score(r'join|space|separat|range|string'):
         for start in (0, 1):
             for offset in (0, 1):
                 for sep, cue in [(' ', 'space'), (', ', 'comma'), ('', 'concatenat')]:
-                    end = 'a' if not offset else 'a + 1'
-                    problem.leaf(f'{sep!r}.join(map(str, range({start}, {end})))', lambda a,sep=sep,start=start,offset=offset: sep.join(map(str,range(start,limited(a)+offset))),
-                             [(cue, 2), ('join|separat|string', 3), (r'from 0|from zero' if start==0 else r'from 1|from one', 1), (r'inclusive' if offset else r'exclusive', 1)])
+                    def series(a):
+                        xs = Expr('range',(literal(start),increment(a) if offset else a))
+                        return Expr('join_by',(apply(xs,'stringify','map'),literal(sep)))
+                    problem.build(cue,series,2,extra=[
+                        ('join|separat|string',3),
+                        (r'from 0|from zero' if start==0 else r'from 1|from one',1),
+                        (r'inclusive' if offset else r'exclusive',1)])
     if problem.score(r'(?:even|odd).*digits?|digits?.*(?:even|odd)'):
-        for p in (0, 1):
-            for kind, op in [('count', len), ('sum', sum), ('product', math.prod)]:
-                spelling = {'count':'len', 'sum':'sum', 'product':'math.prod'}[kind]
-                expr = f'{spelling}([int(x) for x in str(abs(a)) if int(x) % 2 == {p}])'
-                problem.leaf(expr, lambda a,op=op,p=p: op([x for x in digits(a) if x%2==p]), [('odd' if p else 'even', 3), (kind, 3), ('digit',1)])
-        offer(r'even and odd|even.*odd digit', 'tuple(sum(1 for x in str(abs(a)) if int(x) % 2 == p) for p in (0, 1))', lambda a: tuple(sum(x%2==p for x in digits(a)) for p in (0,1)), 8)
+        for parity in ('even','odd'):
+            for kind,op in [('count','size'),('sum','sum'),('product','product')]:
+                problem.build(parity,lambda a:pipeline(decimal_digits(a),predicate=parity,finish=op),
+                              3,extra=[(kind,3),('digit',1)])
+        def counts(a):
+            xs = decimal_digits(a)
+            return Expr('record',tuple(pipeline(xs,predicate=p,finish='size') for p in ('even','odd')))
+        problem.build(r'even and odd|even.*odd digit',counts,8)
+
 
 def recurrence(problem):
     seeds = [(0,1), (1,1), (0,0,1), (0,1,1), (1,1,1)]
