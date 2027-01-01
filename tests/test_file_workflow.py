@@ -1,7 +1,9 @@
 """Drive the JSON protocol over a temporary workspace, independent of Harbor."""
+from datetime import date, timedelta
 import json
 import os
 from pathlib import Path
+import random
 import sys
 import tempfile
 import unittest
@@ -118,3 +120,46 @@ class WorkflowTests(unittest.TestCase):
         reply = self.perform("Transcribe sign.png and save b.txt", ocr)
         self.assertEqual(reply["status"], "verified")
         self.assertEqual((self.root/"b.txt").read_text(), "Hello!")
+
+    def test_counterfactual_event_streams(self):
+        # The same prompt on each side of the pair, with one extra event on the second.
+        rng = random.Random(131)
+        for i in range(32):
+            ref = rng.choice([date(2024, 3, 1), date(2027, 1, 1), date(2028, 2, 29), date(2029, 7, 10)])
+            span = rng.randint(2, 19)
+            kinds = [f"k{n}" for n in rng.sample(range(10000), 2)]
+            labels = [f"past_{span}_days", "this_month", "today", "all"]
+            rows = [(k, w) for k in kinds for w in labels]
+            rng.shuffle(rows)
+            fields = ["kind", "interval", "count"]
+            rng.shuffle(fields)
+            fmt, sep = ("csv", ",") if i % 2 else ("tsv", "\t")
+            folder = self.root / f"bucket_{i}"
+            folder.mkdir()
+            output = self.root / f"totals_{i}.{fmt}"
+            events = [(rng.randint(-2, 40), rng.choice([*kinds, "other"])) for _ in range(60)]
+            events.extend([(span, kinds[1]), (span-1, kinds[1])])
+
+            def table(fill):
+                lines = [sep.join(fields)]
+                for kind, window in rows:
+                    days = {"all": None, "today": 1, "this_month": ref.day, labels[0]: span}[window]
+                    value = sum(k == kind and (days is None or 0 <= age < days) for age, k in events)
+                    row = {"kind": kind, "interval": window, "count": str(value) if fill else "?"}
+                    lines.append(sep.join(row[key] for key in fields))
+                return "\n".join(lines)+"\n"
+
+            intent = rng.choice(["Export to", "Write the table to", "Save as", "Produce"])
+            task = (f"As of {ref}, count events in /app/{folder.name}. "
+                    f"{intent} /app/{output.name}.\n" + table(False))
+            for extra in (False, True):
+                if extra:
+                    events.append((0, kinds[0]))
+                lines = [f"{ref-timedelta(days=age)} [{k}]\n" for age, k in events]
+                (folder/"a.txt").write_text("".join(lines[::2]))
+                (folder/"b.txt").write_text("".join(lines[1::2]))
+                with self.subTest(i=i, extra=extra):
+                    result = self.perform(task)
+                    self.assertEqual(result["status"], "verified", result)
+                    self.assertEqual(output.read_text(), table(True))
+                    output.unlink()
