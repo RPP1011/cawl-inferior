@@ -113,46 +113,24 @@ def brackets(problem):
     for left, right in pairs:
         if not any(left in x[0] or right in x[0] for x in problem.values) and problem.values:
             continue
-        def chunks(s,left=left,right=right):
-            depth, chunk, tallest, groups, peaks = 0, '', 0, [], []
-            for ch in s:
-                if ch not in (left,right):
-                    continue
-                chunk += ch
-                depth += 1 if ch==left else -1
-                if depth < 0:
-                    return False, groups, peaks
-                tallest = max(tallest, depth)
-                if depth == 0:
-                    groups.append(chunk)
-                    peaks.append(tallest)
-                    chunk, tallest = '',0
-            return depth==0, groups, peaks
-        base = f"""depth = 0
-for ch in a:
-    if ch == {left!r}:
-        depth += 1
-    elif ch == {right!r}:
-        depth -= 1
-        if depth < 0:
-            return False
-return depth == 0"""
-        problem.offer(r'balanced|valid|correct|matching', base, lambda a,chunks=chunks: chunks(a)[0], 6, True)
-        for mode, expr, cue in [(1,'chunk',r'split|separate|groups'), (2,'tallest',r'depth|nesting|deep')]:
-            code = f"""depth = tallest = 0
-chunk = ''
-result = []
-for ch in a:
-    if ch not in {left+right!r}:
-        continue
-    chunk += ch
-    depth += 1 if ch == {left!r} else -1
-    tallest = max(tallest, depth)
-    if depth == 0:
-        result.append({expr})
-        chunk = ''
-        tallest = 0
-return result"""
-            problem.offer(cue, code, lambda a,chunks=chunks,mode=mode: chunks(a)[mode], 7, True)
-            if mode == 2:
-                problem.offer('maximum depth|max depth', code.replace('return result','return max(result, default=0)'), lambda a,chunks=chunks: max(chunks(a)[2],default=0),7,True)
+        a, = problem.args
+        chars = apply(a,Expr('contains',(literal(left+right),item(a))),'keep')
+        opening = Expr('==',(item(chars),literal(left)))
+        signs = apply(chars,Expr('if',(opening,literal(1),literal(-1))),'map')
+        depths = apply(signs,'running_sum')
+
+        def ends(levels):
+            return apply(levels,Expr('==',(item(levels),literal(0))),'map')
+
+        no_underflow = apply(pipeline(depths,predicate='negative',finish='any'),'not')
+        closed = Expr('==',(apply(signs,'sum'),literal(0)))
+        valid = apply(Expr('flags',(no_underflow,closed)),'all')
+        groups = Expr('segments',(apply(chars,'join'),ends(depths)))
+        peaks = bind_value(depths,lambda d: apply(Expr('segments',(d,ends(d))),'high','map'))
+        maximum = apply(Expr('concat',(Expr('stack',(literal(0),)),peaks)),'high')
+        for cue,tree,score in [
+                ('balanced|valid|correct|matching',valid,6),
+                ('split|separate|groups',groups,7),
+                ('depth|nesting|deep',peaks,7),
+                ('maximum depth|max depth',maximum,7)]:
+            problem.build(cue,lambda _:tree,score)

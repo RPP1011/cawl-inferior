@@ -204,6 +204,8 @@ class Expr:
             if t.kind in SERIES and ts[1:]==(NUMBER,):
                 return t if t.kind!='record' else Type('record')
             return None
+        if op=='segments':
+            return seq(t) if t.kind in ('text','sequence') and ts[1:]==(seq(FLAG),) else None
         if op=='concat':
             if len(ts)==2 and t.kind in SERIES and t.kind==ts[1].kind:
                 return Type('record',t.fields+ts[1].fields) if t.kind=='record' else common(ts)
@@ -385,6 +387,13 @@ class Expr:
             result = x[:operands[1]]
         elif op=='after':
             result = x[operands[1]:]
+        elif op=='segments':
+            # An aligned true flag completes a segment, including that row.
+            start,result = 0,[]
+            for end,done in enumerate(operands[1][:len(x)],1):
+                if done:
+                    result.append(x[start:end])
+                    start = end
         elif op=='concat':
             result = x+operands[1]
         elif op in ARITHMETIC:
@@ -495,6 +504,10 @@ class Expr:
             return f'{x}[:{self.children[1].python(names)}]'
         if op=='after':
             return f'{x}[{self.children[1].python(names)}:]'
+        if op=='segments':
+            mask = self.children[1].python(names)
+            return (f'(lambda data, mask: (lambda ends: [data[i:j] for i,j in zip([0]+ends,ends)])'
+                    f'([i for i,done in enumerate(mask[:len(data)],1) if done]))({x}, {mask})')
         if op=='concat':
             return f'({x} + {self.children[1].python(names)})'
         if op in COMPARISONS or op in ARITHMETIC:
