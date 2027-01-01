@@ -110,7 +110,8 @@ class Planner:
         """
         if self.ranking=="disabled" or sum(len(repr(x)) for x in search.cases)>10000:
             return incumbent
-        ranked = trained().rank(search,uniform=self.ranking=="uniform")
+        model = self.world.operator_policy or trained()
+        ranked = model.rank(search,uniform=self.ranking=="uniform")
         if not ranked or (incumbent and ranked[0].probability<=0.5):
             return incumbent
         plans = [Proposal(r.program.steps,r.program.body(),r.program.execute,r.score)

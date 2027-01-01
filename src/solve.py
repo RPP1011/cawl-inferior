@@ -135,6 +135,11 @@ class Session:
                 raise ValueError("Use reproduce independently of other requests.")
             from procedure_python import reproduce
             return reproduce(self, d["reproduce"])
+        if "teach_operator" in d:
+            if d.keys() - {"teach_operator","reset"}:
+                raise ValueError("Teach an operator independently of other requests.")
+            from operator_policy import teach
+            return teach(self,d["teach_operator"])
         if "experiment" in d:
             if d.keys() - {"experiment", "reset"}:
                 raise ValueError("Use experiment independently of other requests.")

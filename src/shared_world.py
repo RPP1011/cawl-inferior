@@ -51,6 +51,7 @@ class SharedWorld(Grounding):
         self.models = {}
         self.watches = {}
         self.raw_batch = None
+        self.operator_policy = None
         self.plan_fences = {}
         self._interpret()
 
@@ -70,6 +71,7 @@ class SharedWorld(Grounding):
         state.models = self.models
         state.watches = self.watches
         state.raw_batch = self.raw_batch
+        state.operator_policy = self.operator_policy
         state.plan_fences = self.plan_fences.copy()
         state.tables = self.tables.copy()
         state.last = None

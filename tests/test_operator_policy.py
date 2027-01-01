@@ -85,3 +85,34 @@ class WorldPolicyTests(unittest.TestCase):
         self.assertEqual(reply["source"],"clarify-code")
         self.assertEqual(reply["trace"]["exact"],0)
         self.assertNotIn("chosen",reply["trace"])
+
+
+class TeachingTests(unittest.TestCase):
+    def test_local_composition_and_reset(self):
+        from solve import Session
+        prompt = task("Wug by dax.",[(2,9),(3,5),(0,8)],[(3,5),(0,8),(2,9)])
+        user = Session()
+        original = user.submit({"text":prompt})
+        self.assertEqual(original["source"],"clarify-code")
+        user.submit({"teach_operator":dict(phrase="dax",items=[[2,7,1],[9,3,5]],expected=[7,3])})
+        user.submit({"teach_operator":dict(phrase="wug",items=["b","c","a"],keys=[7,2,6],
+                                          expected=["c","a","b"])})
+        self.assertEqual(user.submit({"text":"Select operation from operator_history"})["answer"],
+                         ["field1","ascending"])
+        user.submit({"world":{"facts":"Nora went to the garden."}})
+        result = user.submit({"text":prompt})
+        self.assertEqual(result["source"],"code")
+        self.assertIn("key=lambda x: x[1]",result["answer"])
+        self.assertEqual(Session().submit({"text":prompt}),original)
+        self.assertEqual(user.submit({"reset":True,"text":prompt}),original)
+
+    def test_bad_lessons_are_atomic(self):
+        from solve import Session
+        user = Session()
+        for lesson in (dict(phrase="tag",items=[[1,1],[2,2]],expected=[1,2]),
+                       dict(phrase="tag",items=[5,7],keys=[1],expected=[7,5]),
+                       dict(phrase="tag",items=[3]*25,expected=[9]*25)):
+            before = user.world
+            with self.assertRaises(ValueError):
+                user.submit({"teach_operator":lesson})
+            self.assertIs(before,user.world)

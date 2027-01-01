@@ -96,6 +96,7 @@ class Policy:
                     self.outcomes[role,name,"word",word][won] += 1
         self.trials += len(choices)
         self.lessons += 1
+        return winners[0]
 
     def signal(self,role,name,shape,tokens):
         # Bernoulli likelihood ratio with a half-count prior. Keep positive
@@ -184,3 +185,39 @@ def fit(data):
 @lru_cache(maxsize=1)
 def trained():
     return fit(json.loads(Path(__file__).with_name("operator_lessons.json").read_text()))
+
+
+def teach(session,lesson):
+    """Apply a bounded, unambiguous observation to a private world revision."""
+    from copy import deepcopy
+    from world_data import Table, scalar
+    if (not isinstance(lesson,dict) or not {"phrase","items","expected"}<=lesson.keys()
+            or lesson.keys()-{"phrase","items","expected","keys"}):
+        raise ValueError("Supply phrase, items, expected and optionally keys.")
+    phrase = lesson["phrase"]
+    items,keys = lesson["items"],lesson.get("keys")
+    def small(v,depth=0):
+        if type(v) is list and depth<2:
+            return len(v)<=24 and all(small(x,depth+1) for x in v)
+        return type(v) in (int,float,str) and scalar(v)
+    if (not isinstance(phrase,str) or not 1<=len(phrase)<=96 or not words(phrase)
+            or type(items) is not list or not items or not small(items)
+            or not small(lesson["expected"]) or "keys" in lesson and
+            (type(keys) is not list or not small(keys))):
+        raise ValueError("Use a short phrase and small flat or nested arrays.")
+    world = session.world
+    history = world.tables.get("operator_history")
+    rows = list(history.rows) if history else []
+    if len(rows)>=64:
+        raise ValueError("Reset before teaching more than 64 operations.")
+    model = deepcopy(world.operator_policy or trained())
+    role = "finish" if keys is not None else "transform"
+    previous = model.trials
+    winner = model.observe(role,items,lesson["expected"],[phrase],keys)
+    row = dict(phrase=phrase,role=role,operation=winner,items=len(items),
+               trials=model.trials-previous)
+    table = Table.observe("operator_history",rows+[row],"python/demonstration")
+    state = world.stage(tables={"operator_history":table})
+    state.operator_policy = model
+    session.world = state
+    return dict(source="operator",answer=winner,revision=state.revision,trace=row)
