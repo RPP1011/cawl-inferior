@@ -12,6 +12,12 @@ from relation_algebra import OPS, Program, Step, shape
 from relation_domains import learn_domains
 
 
+TYPES = frozenset("""list tuple dict str int float bool sequence iterable record mapping
+    number text flag string array dictionary boolean""".split())
+NOUNS = TYPES | {'item','element','entry','value'}
+HEADS = NOUNS | {w+'s' for w in NOUNS if not w.endswith('y')} | {'entries','dictionaries'}
+
+
 def tokens(text):
     return tuple(re.findall(r'[^\W\d_]+',text.casefold()))
 

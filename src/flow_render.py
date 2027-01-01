@@ -22,7 +22,7 @@ def constant(n):
 
 
 def render(flow,language):
-    dynamic = any((c.role=='scope' or c.bound) and c.limit is None for c in flow.clauses)
+    dynamic = any(c.parameter for c in flow.clauses)
     if language=='python':
         expr = flow.python('ab')
         imports = ''.join(f'    import {m}\n' for m in ('math','statistics','operator','itertools')
@@ -30,7 +30,7 @@ def render(flow,language):
         return 'def apply('+('a, b' if dynamic else 'a')+'):\n'+imports+'    return '+expr
     if language!='javascript':
         raise ValueError('Unknown output language.')
-    if any(c.program for c in flow.clauses):
+    if any(c.program or c.role=='check' for c in flow.clauses):
         raise ValueError('No JavaScript rendering for a derived numeric program.')
     lines = ['function apply('+('xs, n' if dynamic else 'xs')+') {',
              '  function safe(x) {',

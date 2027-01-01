@@ -10,7 +10,7 @@ import re
 
 from relation_algebra import (OPS, FLAG, NUMBER, UNKNOWN, SCALARS, Operation, Program,
                               bounded, element, seq)
-from relation_grammar import trained
+from relation_grammar import HEADS, trained
 
 SCANS = {'running_sum':(operator.add,''),
          'running_product':(operator.mul,', operator.mul'),
@@ -89,28 +89,45 @@ class Clause:
     span: tuple = field(default=(),compare=False,repr=False)
     program: Program | Scan | None = None
     evidence: str = ''
+    # A comparison may take a second measurement of the same input.
+    right: str = ''
+
+    @property
+    def parameter(self):
+        return self.limit is None and (self.role=='scope' or bool(self.bound and not self.right))
 
     @property
     def label(self):
         op = ('not ' if self.negate else '')+self.op
         if self.bound:
-            op += ' '+BOUNDS[self.bound][0]+' '+(str(self.limit) if self.limit is not None else 'argument 2')
+            op += ' '+BOUNDS[self.bound][0]+' '+(self.right or ('argument 2' if self.parameter else str(self.limit)))
         return self.role+' '+op
 
-    def test(self,x,argument=None):
+    def test(self,x,argument=None,*,history=None):
         if self.op=='digits' and type(x) is not int:
             raise ValueError('Need integer digits')
         value = x if self.op=='identity' else OPS_FLOW[self.op].apply(x)
+        left,right = value,None
         if self.bound:
-            value = BOUNDS[self.bound][1](value,argument if self.limit is None else self.limit)
-        return bool(value)!=self.negate
+            right = (OPS_FLOW[self.right].apply(x) if self.right else
+                     argument if self.parameter else self.limit)
+            if not bounded(left) or not bounded(right):
+                raise ValueError('Measurement exceeds budget')
+            value = BOUNDS[self.bound][1](left,right)
+        result = bool(value)!=self.negate
+        if history is not None:
+            history.append(dict(position=len(history),input=repr(x)[:120],operation=self.label,
+                                left=repr(left)[:96],right=repr(right)[:96] if self.bound else '',
+                                value=repr(result)))
+        return result
 
     def expression(self,x,argument=None):
         if self.program:
             return self.program.python([x])
         code = x if self.op=='identity' else OPS_FLOW[self.op].spelling.replace('@',x)
         if self.bound:
-            limit = argument if self.limit is None else self.limit
+            limit = (OPS_FLOW[self.right].spelling.replace('@',x) if self.right else
+                     argument if self.parameter else self.limit)
             code = f'({code} {BOUNDS[self.bound][0]} {limit})'
         return f'(not {code})' if self.negate else code
 
@@ -132,6 +149,10 @@ class Flow:
         xs = args[0]
         if not isinstance(xs,(list,tuple)) or len(xs)>2048 or not bounded(xs):
             raise ValueError('Expected a bounded sequence')
+        if self.clauses[0].role=='check':
+            results = [c.test(xs,args[1] if len(args)>1 else None,history=history)
+                       for c in self.clauses[:-1]]
+            return OPS_FLOW[self.clauses[-1].op].apply(results)
         if any(type(v) not in (int,float) for v in xs):
             raise ValueError('Expected numeric observations')
         state = None
@@ -177,6 +198,12 @@ class Flow:
 
     def python(self,names):
         source = names[0]
+        if self.clauses[0].role=='check':
+            exprs = [c.expression(source,names[1] if len(names)>1 else None)
+                     for c in self.clauses[:-1]]
+            if len(exprs)==1:
+                return exprs[0]
+            return OPS_FLOW[self.clauses[-1].op].spelling.replace('@','['+', '.join(exprs)+']')
         tests = []
         expr = 'x'
         for c in self.clauses[:-1]:
@@ -207,7 +234,7 @@ class Flow:
     def alternatives(self):
         """One omitted step per rival. No example outputs determine the plan."""
         for i,clause in enumerate(self.clauses[:-1]):
-            if clause.role in ('test','map','scope','state'):
+            if clause.role in ('test','map','scope','state') or (clause.role=='check' and len(self.clauses)>2):
                 yield clause.label,Flow(self.clauses[:i]+self.clauses[i+1:])
 
 
@@ -230,13 +257,115 @@ def measured(words,reading):
                           bound=op,limit=n,span=(start,reading.stop))
 
 
+def comparison_start(words,offsets,text,reading):
+    """Skip an optional connector, preserving the sign and decimal boundary."""
+    j = reading.stop
+    if words[j:j+1]==('to',):
+        j += 1
+    if (j>=len(words) or text[offsets[j-1].end():offsets[j].start()].strip()
+            or re.match(r'[.,]\d',text[offsets[j].end():])):
+        return None
+    return j
+
+
+def whole_check(words,offsets,text,rows,end,series,params,grammar):
+    """Bind a property of the series or two sides of a scalar comparison."""
+    if not rows:
+        return None
+    start = rows[0].start
+    if len(rows)==1 and rows[0].name in OPS_FLOW:
+        op = rows[0].name
+        if op not in ('all','any') and OPS_FLOW[op].infer(series)==FLAG:
+            if set(words[rows[0].stop:end])-HEADS-{'it','is','are'}:
+                return None
+            return Clause('check',op,rows[0].phrase,span=(start,rows[0].stop))
+    if len(rows) not in (2,3):
+        return None
+    left,cmp = rows[:2]
+    bound = grammar.definitions.get(cmp.name)
+    def measure(r):
+        return r.name in REDUCE and OPS_FLOW[r.name].infer(series)==NUMBER
+    if not measure(left) or not isinstance(bound,tuple):
+        return None
+    # Only nominal material may intervene. A modifier could change the
+    # measured population or request arithmetic we have not bound.
+    plain = HEADS | {'of','in','its','the','is','are','a','it'}
+    if params:
+        plain = plain | {params[0].casefold()}
+    if set(words[left.stop:cmp.start])-plain:
+        return None
+    j = comparison_start(words,offsets,text,cmp)
+    if j is None or j>=end:
+        return None
+    limit,right = None,''
+    arg = tuple(re.findall(r'[^\W_]+',params[1].casefold())) if len(params)==2 else ()
+    if arg and end-j>=len(arg) and words[end-len(arg):end]==arg:
+        # An explicitly named scalar can have a brief nominal description.
+        # A superlative modifying that name is not another reduction.
+        prefix = words[j:end-len(arg)]
+        if (len(prefix)>5 or any(not w.isalpha() or w in NUMBER_WORDS for w in prefix)
+                or any(text[offsets[i-1].end():offsets[i].start()].strip() not in ('','_')
+                       for i in range(j+1,end))
+                or set(prefix)&{'of','from','by','with','plus','minus','times','over','divided','is'}
+                or (len(rows)==3 and (rows[2].name not in ('low','high')
+                    or rows[2].stop>=end-len(arg)))):
+            return None
+    elif len(rows)==3 and measure(rows[2]):
+        other = rows[2]
+        if set(words[j:other.start]+words[other.stop:end])-plain:
+            return None
+        right = other.name
+    elif len(rows)==2 and j+1==end:
+        limit = number(words[j])
+        if limit is None:
+            return None
+    else:
+        return None
+    return Clause('check',left.name,' '.join(words[start:end]),bound=bound,limit=limit,
+                  right=right,span=(start,end),evidence=grammar.evidence.get(cmp.phrase,''))
+
+
+def whole_flow(words,offsets,text,rows,inputs,params,grammar):
+    """Coordinate independent whole-input predicates using the existing flag reducers."""
+    if not rows or len(words)==160:
+        return None
+    # Keep conjunctions inside a learned comparison intact. Discard any
+    # complete introductory sentence before the first meaningful reading.
+    start = rows[0].start
+    while start and not re.search(r'[.?!]',text[offsets[start-1].end():offsets[start].start()]):
+        start -= 1
+    if set(words[start:]) & {'not','never','unless','instead','except','ignore','exclude',
+                             'excluding','without','only','neither','nor'}:
+        return None
+    inside = {i for r in rows for i in r.positions}
+    links = [i for i in range(start,len(words)) if words[i] in ('and','or') and i not in inside]
+    if len(links)>3 or len({words[i] for i in links})>1:
+        return None
+    checks = []
+    for end in [*links,len(words)]:
+        group = [r for r in rows if start<=r.start<end]
+        clause = whole_check(words,offsets,text,group,end,inputs[0],params,grammar)
+        if not clause:
+            return None
+        checks.append(clause)
+        start = end+1
+    if any(c.parameter for c in checks)!=(len(inputs)==2):
+        return None
+    link = words[links[0]] if links else ''
+    reducer = Clause('reduce','any' if link=='or' else 'all',link or 'single condition',
+                     span=(links[0],links[0]+1) if links else ())
+    return Flow((*checks,reducer))
+
+
 def compile_flow(intent,inputs,result,params=(),*,audit=None):
     """Bind learned operations to semantic roles, without target values."""
     if (not inputs or len(inputs)>2 or inputs[0].kind!='sequence'
             or element(inputs[0]) not in (NUMBER,UNKNOWN)
             or (len(inputs)==2 and inputs[1]!=NUMBER)):
         return None
-    words = tuple(re.findall(r'[^\W_]+',intent.casefold()))[:160]
+    normalized = intent.casefold()
+    offsets = list(re.finditer(r'[^\W_]+',normalized))[:160]
+    words = tuple(m[0] for m in offsets)
     grammar = vocabulary()
     readings = list(grammar.read(words))
     if audit is not None:
@@ -248,6 +377,10 @@ def compile_flow(intent,inputs,result,params=(),*,audit=None):
             for i in range(r.start-1-len(test.bound),r.start)}
     readings = [r for r in readings if not r.positions & used]
     names = {r.name for r in readings}
+    if result==FLAG:
+        whole = whole_flow(words,offsets,normalized,readings,inputs,params,grammar)
+        if whole:
+            return whole
     if not names.intersection(FILTERS|MAPS|set(SCANS)|{'digits'}|grammar.definitions.keys()):
         return None
     # A shorter reading must not silently absorb a rejected qualifier.
@@ -273,17 +406,8 @@ def compile_flow(intent,inputs,result,params=(),*,audit=None):
         evidence = grammar.evidence.get(r.phrase,'')
         definition = grammar.definitions.get(op)
         if isinstance(definition,tuple):
-            j = r.stop
-            if words[j:j+1]==('to',):
-                j += 1
-            if j>=len(words):
-                return None
-            # The word lexer discards signs and decimal points. Decline a
-            # complex threshold instead of changing its numeric value.
-            normalized = intent.casefold()
-            offsets = list(re.finditer(r'[^\W_]+',normalized))
-            if (normalized[offsets[j-1].end():offsets[j].start()].strip()
-                    or re.match(r'[.,]\d',normalized[offsets[j].end():])):
+            j = comparison_start(words,offsets,normalized,r)
+            if j is None:
                 return None
             limit = number(words[j])
             if limit is None and not (len(params)==2 and params[1].casefold()==words[j]):
@@ -329,8 +453,7 @@ def compile_flow(intent,inputs,result,params=(),*,audit=None):
             reductions[op] = Clause('reduce',op,r.phrase,span=span,evidence=evidence)
         else:
             return None
-    if len(inputs)==2 and not (any(c.limit is None for c in scope.values())
-            or any(c.bound and c.limit is None for c in tests.values())):
+    if len(inputs)==2 and not any(c.parameter for c in (*scope.values(),*tests.values())):
         return None
     if not reductions and result.kind=='sequence':
         reductions['collect'] = Clause('reduce','collect','sequence result')

@@ -5,12 +5,11 @@ from functools import lru_cache
 from operator_policy import trained
 from relation_constructions import learned
 from relation_flow import BOUNDS,FILTERS,NUMBER_WORDS,measured,vocabulary
-from world_vocabulary import WORD,CONTEXT,SYNTAX,TYPES
+from relation_grammar import HEADS
+from world_vocabulary import WORD,CONTEXT,SYNTAX
 
 # Function words can occur inside learned expressions. They delimit only gaps.
 BREAKS = CONTEXT | SYNTAX | {'around','between','through','into','under','over','before','after'}
-NOUNS = TYPES | {'item','element','entry','value'}
-HEADS = NOUNS | {w+'s' for w in NOUNS if not w.endswith('y')} | {'entries','dictionaries'}
 
 
 @lru_cache(maxsize=1)

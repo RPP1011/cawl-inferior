@@ -6,6 +6,7 @@ import re
 from operator_policy import trained
 from relation_constructions import learned
 from relation_flow import BOUNDS,NUMBER_WORDS,vocabulary
+from relation_grammar import TYPES
 
 WORD = re.compile(r'[^\W_]+')
 # These tokens are excluded from the shortlist, but retained in the table.
@@ -14,8 +15,6 @@ CONTEXT = frozenset("""a an the of from in for to with by at on as is its are wa
     return returns should must will would can if then otherwise and or but s re ve ll
     true false none do does there when where whose each""".split())
 SYNTAX = frozenset(w.casefold() for w in keyword.kwlist) | {'python'}
-TYPES = frozenset("""list tuple dict str int float bool sequence iterable record mapping
-    number text flag string array dictionary boolean""".split())
 
 
 def policy_words(policy):
