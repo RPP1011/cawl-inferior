@@ -90,6 +90,18 @@ class PassiveTests(unittest.TestCase):
         self.assertNotIn("learning",self.reply(self.start(),content=item(accepted=True)))
         self.assertFalse(self.s.world.transitions)
 
+    def test_untracked_side_effect_breaks_the_observation_pair(self):
+        for name in (None,"other"):
+            self.observe(item())
+            self.reply(self.start(collection=name),content=item(ready=False,done=True,accepted=True))
+            later=self.reply(self.start(),content=item(ready=False,done=True,accepted=True))
+            self.assertEqual(later["learning"]["status"],"skipped")
+            self.assertIn("fresh baseline",later["learning"]["reason"])
+            self.assertFalse(self.s.world.transitions)
+        self.observe(item())
+        self.assertFalse(self.s.stale_observations)
+        self.assertEqual(self.reply(self.start(),content=item(accepted=True))["learning"]["status"],"recorded")
+
     def test_configuration_atomic_isolated_and_reset(self):
         old=self.s.world
         for change in ({"fields":["accepted"]},{"outcome":"id"},{"from":"other"},{"fields":[]},{"extra":"bad"}):

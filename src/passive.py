@@ -36,14 +36,22 @@ def configure(world, watches):
     world.watches=active
 
 
-def capture(world, collection, call):
-    if not collection:
-        return
+def capture(session, collection, call):
+    world=session.world
     fn=call["function"]
+    match=None
     for action,w in world.watches.items():
-        if collection==w["from"] and fn["name"]==w["tool"]:
+        if fn["name"]!=w["tool"]:
+            continue
+        source=w["from"]
+        if collection==source:
             # Capture only a matched request's validated arguments for this pending call.
-            return action,json.loads(fn["arguments"])
+            match=action,json.loads(fn["arguments"])
+        elif source in world.tables:
+            # Even a call with no readback could change the state. Never pair
+            # the old snapshot with a later reply from a different attempt.
+            session.stale_observations[source]=world.tables[source]
+    return match
 
 
 def snapshot(table,params,args,watch):

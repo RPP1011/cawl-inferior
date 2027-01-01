@@ -64,7 +64,7 @@ class Session:
                 if capture:
                     from passive import record
                     if name in self.stale_observations and self.stale_observations[name] is before.tables.get(name):
-                        result["learning"]=dict(status="skipped",reason="Need a fresh baseline after tool failure.")
+                        result["learning"]=dict(status="skipped",reason="Need a fresh baseline after a missing readback.")
                     else:
                         result["learning"]=record(before,self.world,capture,result["tool_call_id"])
                 self.stale_observations.pop(name,None)
@@ -138,7 +138,10 @@ class Session:
         if 'world' in d:
             if d.keys() - {"world", "reset"}:
                 raise ValueError("Put scene, facts and question inside world.")
-            return shared_world.request(self, d["world"])
+            result=shared_world.request(self, d["world"])
+            self.stale_observations={k:v for k,v in self.stale_observations.items()
+                                     if k in self.world.tables and self.world.tables[k] is v}
+            return result
         if 'scene' in d:
             return spatial.request(self, d)
         if 'tools' in d:
@@ -151,7 +154,7 @@ class Session:
                     self.pending_table = name
                     if self.world.watches:
                         from passive import capture
-                        self.pending_experience=capture(self.world,name,response["tool_calls"][0])
+                        self.pending_experience=capture(self,name,response["tool_calls"][0])
                 return response
         if any(k in d for k in ('pool','reply','teach','run','stories','assignment','select','explain')):
             before = self.notebook.examples
