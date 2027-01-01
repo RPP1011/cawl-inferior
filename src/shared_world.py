@@ -5,6 +5,7 @@ import re
 import language
 import map_queries
 import world_data
+import world_learning
 from rulelab.notebook import Notebook
 from world_program import Execution, Plan, parse_question, render
 from scene import Frame, World, key
@@ -41,6 +42,7 @@ class SharedWorld(Grounding):
         self.revision = 0
         self.tables = {}
         self.programs = {}
+        self.searches = {}
         self.last = None
         self.terminal = None
         self._interpret()
@@ -53,6 +55,7 @@ class SharedWorld(Grounding):
         state.steps = []
         state.revision = self.revision + 1
         state.programs = self.programs.copy()
+        state.searches = self.searches.copy()
         state.terminal = self.terminal
         state.tables = self.tables.copy()
         state.last = None
@@ -213,7 +216,9 @@ class SharedWorld(Grounding):
         if not isinstance(plan, Plan):
             plan = Plan.parse(plan)
         if save is not None:
-            if world_data.identifier(save) not in self.programs and len(self.programs) >= 32:
+            if world_data.identifier(save) in self.searches:
+                raise ValueError("That name belongs to a search.")
+            if save not in self.programs and len(self.programs.keys() | self.searches.keys()) >= 32:
                 raise ValueError("Too many saved programs.")
         if expect is not None and (not world_data.scalar(expect) or type(expect) not in (int, float)
                                    or plan.op == "select"):
@@ -258,6 +263,8 @@ class SharedWorld(Grounding):
         return dict(source="world", origin=self.origin, facts=self.facts,
                     revision=self.revision, collections=world_data.collections(self),
                     programs=deepcopy(self.programs), last=deepcopy(self.last), terminal=deepcopy(self.terminal),
+                    searches={name: dict(remaining=len(s.plans), feedback=deepcopy(s.feedback))
+                              for name, s in self.searches.items()},
                     objects=deepcopy(list(self.objects.values())),
                     bindings={name: self.bindings[name][0] if name in self.bindings else None
                               for name in self.legend}, state=self.story.snapshot())
@@ -269,7 +276,7 @@ def request(session, data):
 
     if not isinstance(data, dict) or not data or data.keys() - {
             "clear", "scene", "facts", "question", "run", "start", "inspect", "options",
-            "observe", "collection", "program", "save", "expect", "python"}:
+            "observe", "collection", "program", "save", "expect", "python", "learn"}:
         raise ValueError("Unsupported world request.")
     if ("run" in data and "question" in data) or ("start" in data and "run" not in data):
         raise ValueError("Use a question or a learned command with an optional start.")
@@ -284,10 +291,11 @@ def request(session, data):
         if "question" not in command or not isinstance(options, list) or not 2 <= len(options) <= 36:
             raise ValueError("Supply 2 to 36 choices with a question.")
         command["options"] = tuple(_name(o) for o in options)
-    if sum((bool(command), "inspect" in data, "collection" in data, "program" in data)) > 1:
+    if sum((bool(command), "inspect" in data, "collection" in data, "program" in data, "learn" in data)) > 1:
         raise ValueError("Use one world query at a time.")
     controls = {k: data[k] for k in ("save", "expect", "python") if k in data}
-    if controls and ("program" not in data or any(v is None for v in controls.values())):
+    if controls and (not ("program" in data or ("learn" in data and "python" not in data))
+                     or any(v is None for v in controls.values())):
         raise ValueError("Supply program controls with a program.")
     old = SharedWorld(notebook=session.notebook) if data.get("clear") else session.world
     facts = old.facts + (clauses(data["facts"]) if "facts" in data else ())
@@ -307,6 +315,8 @@ def request(session, data):
                       tables=tables) if "scene" in data or "facts" in data or tables else old
     if command:
         response = state.respond(session.notebook, **command)
+    elif "learn" in data:
+        response = world_learning.learn(state, data["learn"], data.get("save"), data.get("expect"))
     elif "program" in data:
         response = state.compute(data["program"], **controls)
     elif "collection" in data:

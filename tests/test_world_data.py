@@ -132,3 +132,36 @@ class DataTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.session.submit(dict(request, remember="entities"))
         self.assertIsNone(self.session.tools.pending)
+
+    def test_learning_uses_counterexamples_and_never_guesses_among_ties(self):
+        candidates = {"from":"orders", "where":[["item","left","hospital"]], "fields":["qty"]}
+        one = [{"item":"parcel","qty":1}]
+        first = self.world(observe={"orders":one}, learn=candidates, save="load", expect=1)
+        self.assertEqual((first["status"], first["remaining"]), ("ambiguous",4))
+        with self.assertRaises(ValueError):
+            self.world(program="load")
+        probe = self.world(observe={"orders":ROWS}, learn="load")
+        self.assertEqual({c["answer"] for c in probe["checks"]}, {1,2,4,11})
+        self.assertEqual(self.world(learn="load", expect=999)["status"], "conflict")
+        self.assertEqual(self.world(learn="load", scene={}, expect=2)["status"], "unknown")
+        self.assertEqual(self.world(inspect=True)["searches"]["load"]["remaining"], 4)
+        learned = self.world(scene=SCENE, learn="load", expect=4)
+        self.assertEqual(learned["status"], "identified")
+        self.assertEqual(learned["program"]["op"], "sum")
+        self.assertEqual(self.world(question="Count feedback where name = load")["answer"], 2)
+        self.assertEqual(self.world(program="load", facts="Eli went to the depot.")["answer"], 11)
+        self.assertEqual(self.world(program="load", facts="Mira went to the hospital.")["answer"], 7)
+        self.assertEqual(self.world(learn="load", expect=100)["status"], "conflict")
+        self.assertEqual(self.world(program="load")["answer"], 7)
+        with self.assertRaises(ValueError):
+            self.world(program="load", save="load")
+        self.assertEqual(self.world(clear=True, inspect=True)["searches"], {})
+
+    def test_search_shape_and_limits(self):
+        for spec in ({"from":"orders","where":[["item","eval",1]]},
+                     {"from":"orders","fields":["qty","qty"]},
+                     {"from":"orders","where":[["qty",">",i] for i in range(5)]},
+                     {"from":"feedback"}):
+            with self.assertRaises(ValueError):
+                self.world(learn=spec, save="tryit", expect=0)
+        self.assertEqual(self.world(inspect=True)["searches"], {})
