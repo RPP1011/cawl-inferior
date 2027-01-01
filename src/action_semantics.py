@@ -48,12 +48,12 @@ class Transition:
     after: Snapshot | None
 
 
-def overlapping_roles(model, values):
-    """A new argument may coincide with a fixed object learned in another role."""
+def overlapping_writes(model, values):
+    """An argument overlapping a fixed write can create ambiguous effects."""
     if not values:
         return []
     names=set(values)
-    relevant=model["candidates"]+model["rules"]["adds"]+model["rules"]["removes"]
+    relevant=model["rules"]["adds"]+model["rules"]["removes"]
     return sorted({t for fact in relevant for t in fact.split() if t in names})
 
 

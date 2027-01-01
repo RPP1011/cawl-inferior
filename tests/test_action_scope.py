@@ -103,6 +103,7 @@ class LearnedScopeTests(unittest.TestCase):
         self.s.submit({"world":{"actions":{"scan":SIGNATURE},"transitions":rows[::-1]}})
         self.assertEqual(self.scope()["reads"]["possible"],["near b"])
         self.assertIsNone(self.predict([])["applicable"])
+        self.assertTrue(self.predict(["near b"],item="b")["applicable"])
         self.s.submit({"world":{"transitions":[transition("s3",[],[],item="c")]}})
         self.assertEqual(self.scope()["persistence"]["near ?0"]["absent"],"s3")
 

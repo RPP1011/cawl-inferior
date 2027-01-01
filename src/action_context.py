@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from itertools import combinations
 
-from action_semantics import missing_inputs, overlapping_roles, parse
+from action_semantics import as_observed, missing_inputs, overlapping_writes, parse
 from world_data import identifier
 
 ENUMERATE_LIMIT = 10
@@ -12,6 +12,13 @@ ENUMERATE_LIMIT = 10
 class Requirements:
     candidates: frozenset
     clauses: tuple
+
+    def for_binding(self, bindings):
+        # Two candidate reads may refer to the same fact in this call.
+        slots={v:"$"+k for k,v in bindings}
+        def local(facts):
+            return frozenset(as_observed(f,slots) for f in facts)
+        return Requirements(local(self.candidates),tuple((e,local(m)) for e,m in self.clauses))
 
     def allows(self, required):
         return all(required & missing for _, missing in self.clauses)
@@ -124,7 +131,7 @@ def predict(world, data):
         return dict(result,status="conflict",reason="Conflicting observations.")
     if not rows:
         return dict(result,reason="No demonstrations for this action.")
-    if overlap:=overlapping_roles(model,slots.values()):
+    if overlap:=overlapping_writes(model,slots.values()):
         return dict(result,reason="An argument overlaps a fixed object in the learned rule.",
                     overlapping=overlap)
     transfer=bool(query.bindings) and not any(r.bindings==query.bindings for r in rows if r.after is not None)
@@ -132,14 +139,15 @@ def predict(world, data):
     # Monotonicity: a subset of a rejected input cannot add a missing prerequisite.
     if state.complete:
         for r in rows:
-            if (r.after is None and (r.bindings==query.bindings or identified)
-                    and state.present<=r.before.present
-                    and not overlapping_roles(model,dict(r.bindings).values())):
+            if (r.after is None and r.bindings==query.bindings
+                    and state.present<=r.before.present):
                 return dict(result,status="rejected",applicable=False,witness=r.id)
     if transfer and not identified:
         return dict(result,reason="Need successful examples with different argument values.")
     if req is None:
         return dict(result,reason="Need a complete successful observation.")
+    if query.bindings:
+        req=req.for_binding(query.bindings)
     for witness,missing in req.clauses:
         if all(state.excludes(f) for f in missing):
             return dict(result,status="rejected",applicable=False,witness=witness,
