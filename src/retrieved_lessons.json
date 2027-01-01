@@ -1,0 +1,503 @@
+{
+  "bindings": [
+    {
+      "evidence": "fromnumeric.py:3784",
+      "operation": "mean",
+      "phrase": "arithmetic mean",
+      "via": "reference"
+    },
+    {
+      "evidence": "expanding.py:288",
+      "operation": "running_high",
+      "phrase": "expanding maximum",
+      "via": "reference"
+    },
+    {
+      "evidence": "expanding.py:366",
+      "operation": "scan running_sum / size",
+      "phrase": "expanding mean",
+      "via": "reference"
+    },
+    {
+      "evidence": "expanding.py:327",
+      "operation": "running_low",
+      "phrase": "expanding minimum",
+      "via": "reference"
+    },
+    {
+      "evidence": "expanding.py:249",
+      "operation": "running_sum",
+      "phrase": "expanding sum",
+      "via": "reference"
+    },
+    {
+      "evidence": "stdtypes.rst:150",
+      "operation": "compare >",
+      "phrase": "greater than",
+      "via": "reference"
+    },
+    {
+      "evidence": "stdtypes.rst:152",
+      "operation": "compare >=",
+      "phrase": "greater than or equal",
+      "via": "reference"
+    },
+    {
+      "evidence": "stdtypes.rst:146",
+      "operation": "compare <",
+      "phrase": "less than",
+      "via": "reference"
+    },
+    {
+      "evidence": "stdtypes.rst:148",
+      "operation": "compare <=",
+      "phrase": "less than or equal",
+      "via": "reference"
+    },
+    {
+      "evidence": "statistics.rst:516",
+      "operation": "center mean / map square / mean / sqrt",
+      "phrase": "population standard deviation",
+      "via": "reference"
+    },
+    {
+      "evidence": "statistics.rst:527",
+      "operation": "center mean / map square / mean",
+      "phrase": "population variance",
+      "via": "reference"
+    },
+    {
+      "evidence": "fromnumeric.py:2988",
+      "operation": "center low / high",
+      "phrase": "range of values",
+      "via": "reference"
+    },
+    {
+      "evidence": "statistics.rst:121",
+      "operation": "mean",
+      "phrase": "sample arithmetic mean",
+      "via": "reference"
+    },
+    {
+      "evidence": "fromnumeric.py:3914",
+      "operation": "center mean / map square / mean / sqrt",
+      "phrase": "standard deviation",
+      "via": "reference"
+    },
+    {
+      "evidence": "stdtypes.rst:150",
+      "operation": "compare >",
+      "phrase": "strictly greater than",
+      "via": "reference"
+    },
+    {
+      "evidence": "stdtypes.rst:146",
+      "operation": "compare <",
+      "phrase": "strictly less than",
+      "via": "reference"
+    },
+    {
+      "evidence": "fromnumeric.py:4121",
+      "operation": "center mean / map square / mean",
+      "phrase": "variance",
+      "via": "reference"
+    },
+    {
+      "evidence": "expanding.py:366",
+      "operation": "scan running_sum / size",
+      "phrase": "expanding average",
+      "via": "analogy"
+    },
+    {
+      "evidence": "expanding.py:366",
+      "operation": "scan running_sum / size",
+      "phrase": "running average",
+      "via": "analogy"
+    },
+    {
+      "evidence": "expanding.py:366",
+      "operation": "scan running_sum / size",
+      "phrase": "running mean",
+      "via": "analogy"
+    }
+  ],
+  "evidence": [
+    {
+      "api": "<",
+      "checks": 5,
+      "digest": "584a7e46f33d33e22df0d72d2e53cd4f20b68df9efdfb29a71f5f8061d2b0f4b",
+      "examples": 3,
+      "id": "stdtypes.rst:146",
+      "kind": "lexical",
+      "matches": 1,
+      "operation": "compare <",
+      "phrases": "strictly less than | less than",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.13.2/Doc/library/stdtypes.rst#L146"
+    },
+    {
+      "api": "<=",
+      "checks": 5,
+      "digest": "584a7e46f33d33e22df0d72d2e53cd4f20b68df9efdfb29a71f5f8061d2b0f4b",
+      "examples": 3,
+      "id": "stdtypes.rst:148",
+      "kind": "lexical",
+      "matches": 1,
+      "operation": "compare <=",
+      "phrases": "less than or equal",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.13.2/Doc/library/stdtypes.rst#L148"
+    },
+    {
+      "api": ">",
+      "checks": 5,
+      "digest": "584a7e46f33d33e22df0d72d2e53cd4f20b68df9efdfb29a71f5f8061d2b0f4b",
+      "examples": 3,
+      "id": "stdtypes.rst:150",
+      "kind": "lexical",
+      "matches": 1,
+      "operation": "compare >",
+      "phrases": "strictly greater than | greater than",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.13.2/Doc/library/stdtypes.rst#L150"
+    },
+    {
+      "api": ">=",
+      "checks": 5,
+      "digest": "584a7e46f33d33e22df0d72d2e53cd4f20b68df9efdfb29a71f5f8061d2b0f4b",
+      "examples": 3,
+      "id": "stdtypes.rst:152",
+      "kind": "lexical",
+      "matches": 1,
+      "operation": "compare >=",
+      "phrases": "greater than or equal",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.13.2/Doc/library/stdtypes.rst#L152"
+    },
+    {
+      "api": "==",
+      "checks": 5,
+      "digest": "584a7e46f33d33e22df0d72d2e53cd4f20b68df9efdfb29a71f5f8061d2b0f4b",
+      "examples": 3,
+      "id": "stdtypes.rst:154",
+      "kind": "lexical",
+      "matches": 1,
+      "operation": "compare ==",
+      "phrases": "equal",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.13.2/Doc/library/stdtypes.rst#L154"
+    },
+    {
+      "api": "!=",
+      "checks": 5,
+      "digest": "584a7e46f33d33e22df0d72d2e53cd4f20b68df9efdfb29a71f5f8061d2b0f4b",
+      "examples": 3,
+      "id": "stdtypes.rst:156",
+      "kind": "",
+      "matches": 0,
+      "operation": "",
+      "phrases": "not equal",
+      "status": "unsupported",
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.13.2/Doc/library/stdtypes.rst#L156"
+    },
+    {
+      "api": "mean",
+      "checks": 24,
+      "digest": "97a7ce318597d6cb9a7f8bfc1f123cd70077249bef13e21e58e1334a72902bbb",
+      "examples": 5,
+      "id": "statistics.rst:121",
+      "kind": "lexical",
+      "matches": 2,
+      "operation": "mean",
+      "phrases": "sample arithmetic mean | average",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.13.2/Doc/library/statistics.rst#L121"
+    },
+    {
+      "api": "median",
+      "checks": 24,
+      "digest": "97a7ce318597d6cb9a7f8bfc1f123cd70077249bef13e21e58e1334a72902bbb",
+      "examples": 5,
+      "id": "statistics.rst:339",
+      "kind": "",
+      "matches": 0,
+      "operation": "",
+      "phrases": "median",
+      "status": "unsupported",
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.13.2/Doc/library/statistics.rst#L339"
+    },
+    {
+      "api": "median_low",
+      "checks": 24,
+      "digest": "97a7ce318597d6cb9a7f8bfc1f123cd70077249bef13e21e58e1334a72902bbb",
+      "examples": 5,
+      "id": "statistics.rst:369",
+      "kind": "",
+      "matches": 0,
+      "operation": "",
+      "phrases": "low median",
+      "status": "unsupported",
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.13.2/Doc/library/statistics.rst#L369"
+    },
+    {
+      "api": "median_high",
+      "checks": 24,
+      "digest": "97a7ce318597d6cb9a7f8bfc1f123cd70077249bef13e21e58e1334a72902bbb",
+      "examples": 5,
+      "id": "statistics.rst:389",
+      "kind": "",
+      "matches": 0,
+      "operation": "",
+      "phrases": "high median",
+      "status": "unsupported",
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.13.2/Doc/library/statistics.rst#L389"
+    },
+    {
+      "api": "pstdev",
+      "checks": 24,
+      "digest": "97a7ce318597d6cb9a7f8bfc1f123cd70077249bef13e21e58e1334a72902bbb",
+      "examples": 5,
+      "id": "statistics.rst:516",
+      "kind": "composition",
+      "matches": 1,
+      "operation": "center mean / map square / mean / sqrt",
+      "phrases": "population standard deviation",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.13.2/Doc/library/statistics.rst#L516"
+    },
+    {
+      "api": "pvariance",
+      "checks": 24,
+      "digest": "97a7ce318597d6cb9a7f8bfc1f123cd70077249bef13e21e58e1334a72902bbb",
+      "examples": 5,
+      "id": "statistics.rst:527",
+      "kind": "composition",
+      "matches": 2,
+      "operation": "center mean / map square / mean",
+      "phrases": "population variance",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.13.2/Doc/library/statistics.rst#L527"
+    },
+    {
+      "api": "stdev",
+      "checks": 24,
+      "digest": "97a7ce318597d6cb9a7f8bfc1f123cd70077249bef13e21e58e1334a72902bbb",
+      "examples": 5,
+      "id": "statistics.rst:588",
+      "kind": "",
+      "matches": 0,
+      "operation": "",
+      "phrases": "sample standard deviation",
+      "status": "unsupported",
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.13.2/Doc/library/statistics.rst#L588"
+    },
+    {
+      "api": "variance",
+      "checks": 24,
+      "digest": "97a7ce318597d6cb9a7f8bfc1f123cd70077249bef13e21e58e1334a72902bbb",
+      "examples": 5,
+      "id": "statistics.rst:599",
+      "kind": "",
+      "matches": 0,
+      "operation": "",
+      "phrases": "sample variance",
+      "status": "unsupported",
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.13.2/Doc/library/statistics.rst#L599"
+    },
+    {
+      "api": "sum",
+      "checks": 24,
+      "digest": "0c0ee085a034eaf67eae5260b1bf1abc6c2825edde68974a3c642e1f07481b8d",
+      "examples": 5,
+      "id": "fromnumeric.py:2350",
+      "kind": "lexical",
+      "matches": 2,
+      "operation": "sum",
+      "phrases": "sum",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/numpy/numpy/v2.1.3/numpy/_core/fromnumeric.py#L2350"
+    },
+    {
+      "api": "cumsum",
+      "checks": 24,
+      "digest": "0c0ee085a034eaf67eae5260b1bf1abc6c2825edde68974a3c642e1f07481b8d",
+      "examples": 5,
+      "id": "fromnumeric.py:2905",
+      "kind": "lexical",
+      "matches": 1,
+      "operation": "running_sum",
+      "phrases": "cumulative sum",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/numpy/numpy/v2.1.3/numpy/_core/fromnumeric.py#L2905"
+    },
+    {
+      "api": "ptp",
+      "checks": 24,
+      "digest": "0c0ee085a034eaf67eae5260b1bf1abc6c2825edde68974a3c642e1f07481b8d",
+      "examples": 5,
+      "id": "fromnumeric.py:2988",
+      "kind": "composition",
+      "matches": 9,
+      "operation": "center low / high",
+      "phrases": "range of values",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/numpy/numpy/v2.1.3/numpy/_core/fromnumeric.py#L2988"
+    },
+    {
+      "api": "max",
+      "checks": 24,
+      "digest": "0c0ee085a034eaf67eae5260b1bf1abc6c2825edde68974a3c642e1f07481b8d",
+      "examples": 5,
+      "id": "fromnumeric.py:3082",
+      "kind": "lexical",
+      "matches": 5,
+      "operation": "high",
+      "phrases": "maximum",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/numpy/numpy/v2.1.3/numpy/_core/fromnumeric.py#L3082"
+    },
+    {
+      "api": "min",
+      "checks": 24,
+      "digest": "0c0ee085a034eaf67eae5260b1bf1abc6c2825edde68974a3c642e1f07481b8d",
+      "examples": 5,
+      "id": "fromnumeric.py:3226",
+      "kind": "lexical",
+      "matches": 1,
+      "operation": "low",
+      "phrases": "minimum",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/numpy/numpy/v2.1.3/numpy/_core/fromnumeric.py#L3226"
+    },
+    {
+      "api": "prod",
+      "checks": 24,
+      "digest": "0c0ee085a034eaf67eae5260b1bf1abc6c2825edde68974a3c642e1f07481b8d",
+      "examples": 5,
+      "id": "fromnumeric.py:3370",
+      "kind": "lexical",
+      "matches": 1,
+      "operation": "product",
+      "phrases": "product",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/numpy/numpy/v2.1.3/numpy/_core/fromnumeric.py#L3370"
+    },
+    {
+      "api": "cumprod",
+      "checks": 24,
+      "digest": "0c0ee085a034eaf67eae5260b1bf1abc6c2825edde68974a3c642e1f07481b8d",
+      "examples": 5,
+      "id": "fromnumeric.py:3502",
+      "kind": "lexical",
+      "matches": 1,
+      "operation": "running_product",
+      "phrases": "cumulative product",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/numpy/numpy/v2.1.3/numpy/_core/fromnumeric.py#L3502"
+    },
+    {
+      "api": "mean",
+      "checks": 24,
+      "digest": "0c0ee085a034eaf67eae5260b1bf1abc6c2825edde68974a3c642e1f07481b8d",
+      "examples": 5,
+      "id": "fromnumeric.py:3784",
+      "kind": "lexical",
+      "matches": 2,
+      "operation": "mean",
+      "phrases": "arithmetic mean",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/numpy/numpy/v2.1.3/numpy/_core/fromnumeric.py#L3784"
+    },
+    {
+      "api": "std",
+      "checks": 24,
+      "digest": "0c0ee085a034eaf67eae5260b1bf1abc6c2825edde68974a3c642e1f07481b8d",
+      "examples": 5,
+      "id": "fromnumeric.py:3914",
+      "kind": "composition",
+      "matches": 1,
+      "operation": "center mean / map square / mean / sqrt",
+      "phrases": "standard deviation",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/numpy/numpy/v2.1.3/numpy/_core/fromnumeric.py#L3914"
+    },
+    {
+      "api": "var",
+      "checks": 24,
+      "digest": "0c0ee085a034eaf67eae5260b1bf1abc6c2825edde68974a3c642e1f07481b8d",
+      "examples": 5,
+      "id": "fromnumeric.py:4121",
+      "kind": "composition",
+      "matches": 2,
+      "operation": "center mean / map square / mean",
+      "phrases": "variance",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/numpy/numpy/v2.1.3/numpy/_core/fromnumeric.py#L4121"
+    },
+    {
+      "api": "sum",
+      "checks": 24,
+      "digest": "3277a99a9ade798d75397f674078f94f181876738f248442f82af73320e70b7f",
+      "examples": 6,
+      "id": "expanding.py:249",
+      "kind": "lexical",
+      "matches": 1,
+      "operation": "running_sum",
+      "phrases": "expanding sum",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/pandas-dev/pandas/v2.2.3/pandas/core/window/expanding.py#L249"
+    },
+    {
+      "api": "max",
+      "checks": 24,
+      "digest": "3277a99a9ade798d75397f674078f94f181876738f248442f82af73320e70b7f",
+      "examples": 6,
+      "id": "expanding.py:288",
+      "kind": "lexical",
+      "matches": 1,
+      "operation": "running_high",
+      "phrases": "expanding maximum",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/pandas-dev/pandas/v2.2.3/pandas/core/window/expanding.py#L288"
+    },
+    {
+      "api": "min",
+      "checks": 24,
+      "digest": "3277a99a9ade798d75397f674078f94f181876738f248442f82af73320e70b7f",
+      "examples": 6,
+      "id": "expanding.py:327",
+      "kind": "lexical",
+      "matches": 1,
+      "operation": "running_low",
+      "phrases": "expanding minimum",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/pandas-dev/pandas/v2.2.3/pandas/core/window/expanding.py#L327"
+    },
+    {
+      "api": "mean",
+      "checks": 24,
+      "digest": "3277a99a9ade798d75397f674078f94f181876738f248442f82af73320e70b7f",
+      "examples": 6,
+      "id": "expanding.py:366",
+      "kind": "procedure",
+      "matches": 1,
+      "operation": "scan running_sum / size",
+      "phrases": "expanding mean",
+      "status": "verified",
+      "url": "https://raw.githubusercontent.com/pandas-dev/pandas/v2.2.3/pandas/core/window/expanding.py#L366"
+    },
+    {
+      "api": "median",
+      "checks": 24,
+      "digest": "3277a99a9ade798d75397f674078f94f181876738f248442f82af73320e70b7f",
+      "examples": 6,
+      "id": "expanding.py:405",
+      "kind": "",
+      "matches": 0,
+      "operation": "",
+      "phrases": "expanding median",
+      "status": "unsupported",
+      "url": "https://raw.githubusercontent.com/pandas-dev/pandas/v2.2.3/pandas/core/window/expanding.py#L405"
+    }
+  ]
+}

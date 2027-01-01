@@ -1,0 +1,152 @@
+{
+  "revision": "40f330135089faa768660b46189c0dfa667b6047",
+  "he": {
+    "unchanged": 164,
+    "reviewed": 115,
+    "programs": 244,
+    "pairs": 568,
+    "beam4_reasons": {
+      "active": 159,
+      "same probes": 66,
+      "omission": 3,
+      "budget": 16
+    },
+    "have_holdout": 0,
+    "possible": 0,
+    "16": {
+      "programs": 174,
+      "pairs": 177,
+      "retained": 0,
+      "lost": []
+    },
+    "8": {
+      "programs": 168,
+      "pairs": 114,
+      "retained": 0,
+      "lost": []
+    },
+    "4": {
+      "programs": 159,
+      "pairs": 68,
+      "retained": 0,
+      "lost": []
+    },
+    "2": {
+      "programs": 141,
+      "pairs": 26,
+      "retained": 0,
+      "lost": []
+    },
+    "1": {
+      "programs": 115,
+      "pairs": 0,
+      "retained": 0,
+      "lost": []
+    }
+  },
+  "mbpp": {
+    "unchanged": 378,
+    "reviewed": 173,
+    "programs": 579,
+    "pairs": 1996,
+    "beam4_reasons": {
+      "active": 314,
+      "same probes": 215,
+      "budget": 50
+    },
+    "have_holdout": 0,
+    "possible": 0,
+    "16": {
+      "programs": 357,
+      "pairs": 453,
+      "retained": 0,
+      "lost": []
+    },
+    "8": {
+      "programs": 356,
+      "pairs": 445,
+      "retained": 0,
+      "lost": []
+    },
+    "4": {
+      "programs": 314,
+      "pairs": 245,
+      "retained": 0,
+      "lost": []
+    },
+    "2": {
+      "programs": 242,
+      "pairs": 69,
+      "retained": 0,
+      "lost": []
+    },
+    "1": {
+      "programs": 173,
+      "pairs": 0,
+      "retained": 0,
+      "lost": []
+    }
+  },
+  "first": {
+    "unchanged": 164,
+    "reviewed": 124,
+    "programs": 551,
+    "pairs": 2551,
+    "beam4_reasons": {
+      "active": 258,
+      "same probes": 180,
+      "omission": 4,
+      "budget": 109
+    },
+    "have_holdout": 105,
+    "possible": 52,
+    "16": {
+      "programs": 360,
+      "pairs": 1005,
+      "retained": 51,
+      "lost": [
+        "HumanEval/18"
+      ]
+    },
+    "8": {
+      "programs": 317,
+      "pairs": 542,
+      "retained": 51,
+      "lost": [
+        "HumanEval/18"
+      ]
+    },
+    "4": {
+      "programs": 258,
+      "pairs": 239,
+      "retained": 51,
+      "lost": [
+        "HumanEval/18"
+      ]
+    },
+    "2": {
+      "programs": 184,
+      "pairs": 60,
+      "retained": 51,
+      "lost": [
+        "HumanEval/18"
+      ]
+    },
+    "1": {
+      "programs": 124,
+      "pairs": 0,
+      "retained": 50,
+      "lost": [
+        "HumanEval/116",
+        "HumanEval/18"
+      ]
+    },
+    "after_evidence": {
+      "retained": 52,
+      "lost": [],
+      "restored": [
+        "HumanEval/18"
+      ]
+    }
+  }
+}

@@ -1,0 +1,196 @@
+{
+  "final_demo": {
+    "digests": {
+      "checked/predictions.jsonl": "04b0430878cd41ac5d75967a459a8c522c4843282680628811bd3d1e0f1d2e18",
+      "checked/trace.jsonl": "8a00701a38f211dd151a7d7234d20c00f4507315825c767febf76af760e212f6",
+      "prior/predictions.jsonl": "419c80bfd9abe8bc21244a069693ad280665aa8af90541cb167e4b70168bc1a7",
+      "prior/trace.jsonl": "908b3ed04885fa6fa11a0d0868cbff37e0cde68da86eed517a84534ba3abc45c"
+    },
+    "grades": {
+      "pydata__xarray-9974": {
+        "checked": {
+          "FAIL_TO_PASS": {
+            "failure": 0,
+            "missing": 0,
+            "success": 1,
+            "total": 1
+          },
+          "PASS_TO_PASS": {
+            "failure": 0,
+            "missing": 0,
+            "success": 6210,
+            "total": 6210
+          },
+          "image": "starryzhang/sweb.eval.x86_64.pydata_1776_xarray-9974@sha256:006806b491bfbe3d32313d11e688d102ec7f6e53d4f43b23579772f943d1e4c2",
+          "log_sha256": "8211bdffd95beb7ab72b3da5f966407fecce10d8b8564070f8e01f4d6754aa0e",
+          "patch": "--- a/xarray/core/dataset.py\n+++ b/xarray/core/dataset.py\n@@ -9206,7 +9206,7 @@\n \n             present_dims.update(other_dims)\n             if w is not None:\n-                rhs = rhs * w[:, np.newaxis]\n+                rhs = rhs * w.reshape(w.shape + (1,) * (rhs.ndim - w.ndim))\n \n             with warnings.catch_warnings():\n                 if full:  # Copy np.polyfit behavior\n",
+          "resolved": true,
+          "targets": [
+            "xarray/tests/test_dataset.py::TestDataset::test_polyfit_weighted"
+          ]
+        },
+        "prior": {
+          "FAIL_TO_PASS": {
+            "failure": 1,
+            "missing": 0,
+            "success": 0,
+            "total": 1
+          },
+          "PASS_TO_PASS": {
+            "failure": 0,
+            "missing": 0,
+            "success": 6210,
+            "total": 6210
+          },
+          "image": "starryzhang/sweb.eval.x86_64.pydata_1776_xarray-9974@sha256:006806b491bfbe3d32313d11e688d102ec7f6e53d4f43b23579772f943d1e4c2",
+          "log_sha256": "61144bf6b6a3b03a1e8ce32e3f013053d46424ac446f0cd65cdb4ba6ed844bea",
+          "patch": "--- a/xarray/core/dataset.py\n+++ b/xarray/core/dataset.py\n@@ -748,7 +748,7 @@\n             data_vars, coords\n         )\n \n-        self._attrs = dict(attrs) if attrs else None\n+        self._attrs = dict(attrs) if attrs is not None else None\n         self._close = None\n         self._encoding = None\n         self._variables = variables\n",
+          "resolved": false,
+          "targets": [
+            "xarray/tests/test_dataset.py::TestDataset::test_polyfit_weighted"
+          ]
+        }
+      }
+    },
+    "totals": {
+      "cases": 2,
+      "changed": 1,
+      "checked_proposed": 1,
+      "checked_solved": 1,
+      "hypotheses": 3,
+      "prior_proposed": 1,
+      "prior_solved": 0,
+      "tasks": 1,
+      "top1": 1,
+      "top5": 1,
+      "with_array_operations": 1,
+      "with_repair_cases": 1,
+      "with_repair_checks": 1,
+      "with_repair_frames": 1,
+      "with_repair_hypotheses": 1,
+      "with_repair_links": 1
+    }
+  },
+  "followup": {
+    "digests": {
+      "checked/predictions.jsonl": "df3dd85f77a2512f85c1fb5b63b8c1e62d2a5302b94d9e8cccc794ce28ebbc96",
+      "checked/trace.jsonl": "9db851760ba5c97477299aadc8bc26d20744ed2a56d877a1bbc0f5fbe2ad3b3c",
+      "prior/predictions.jsonl": "7f7b1cdf0fb133a750448e5ec02ba95b3a6fd0e2fc4be3f6e3fb0abee4b70486",
+      "prior/trace.jsonl": "c4b0991dc81a59748f23512ecfaf7305cbbdc7b85ee94d73ce2a199baff02247"
+    },
+    "grades": {},
+    "totals": {
+      "cases": 2,
+      "changed": 0,
+      "checked_proposed": 0,
+      "checked_solved": 0,
+      "hypotheses": 0,
+      "prior_proposed": 0,
+      "prior_solved": 0,
+      "tasks": 16,
+      "top1": 14,
+      "top5": 15,
+      "with_array_operations": 0,
+      "with_repair_cases": 1,
+      "with_repair_checks": 0,
+      "with_repair_frames": 4,
+      "with_repair_hypotheses": 0,
+      "with_repair_links": 0
+    }
+  },
+  "fresh": {
+    "digests": {
+      "checked/predictions.jsonl": "0502f81b0e21c831e37991a89f33fb149139d6dea91fd3444aa0263ffffb382e",
+      "checked/trace.jsonl": "9b42a782b2b77db6427c9ff51327ec7a1f2f0de39775d9d8cd6e119485eb766f",
+      "prior/predictions.jsonl": "1e11dfa59fe64ef54b5ca204e2a3fd600359f919898246fafbb8ade6498834e2",
+      "prior/trace.jsonl": "38b2df622894312003e5e20eace6ec8d2ab385fe77ef6899be07af8e4e192aad"
+    },
+    "grades": {
+      "geopandas__geopandas-3502": {
+        "prior": {
+          "FAIL_TO_PASS": {
+            "failure": 1,
+            "missing": 0,
+            "success": 0,
+            "total": 1
+          },
+          "PASS_TO_PASS": {
+            "failure": 4,
+            "missing": 0,
+            "success": 2352,
+            "total": 2356
+          },
+          "image": "starryzhang/sweb.eval.x86_64.geopandas_1776_geopandas-3502@sha256:3927d6cb3d7fe44ea0fbb581ddece1e360d15426f319e5087d8686610e311a66",
+          "log_sha256": "bb939b961aa5fd2c1596ba30b2c87a8e16026a04af5a56766238c813240187ce",
+          "patch": "--- a/geopandas/array.py\n+++ b/geopandas/array.py\n@@ -317,7 +317,7 @@\n \n     def __init__(self, data, crs=None):\n         if isinstance(data, self.__class__):\n-            if not crs:\n+            if crs is None:\n                 crs = data.crs\n             data = data._data\n         elif not isinstance(data, np.ndarray):\n",
+          "resolved": false,
+          "targets": [
+            "geopandas/tests/test_geodataframe.py::test_geodataframe_crs_colname"
+          ]
+        }
+      },
+      "shapely__shapely-2226": {
+        "prior": {
+          "FAIL_TO_PASS": {
+            "failure": 0,
+            "missing": 0,
+            "success": 1,
+            "total": 1
+          },
+          "PASS_TO_PASS": {
+            "failure": 0,
+            "missing": 0,
+            "success": 5454,
+            "total": 5454
+          },
+          "image": "starryzhang/sweb.eval.x86_64.shapely_1776_shapely-2226@sha256:7572b1f8814df7b42f5fc719a1ef430b274112495988ea29bdd12b8d60ef33b5",
+          "log_sha256": "447dad35d034f2fb769879b4876dccdd4f5ebbc3664c67373af0ae46bd36370a",
+          "patch": "--- a/shapely/geometry/collection.py\n+++ b/shapely/geometry/collection.py\n@@ -33,7 +33,7 @@\n \n     def __new__(self, geoms=None):\n         \"\"\"Create a new GeometryCollection.\"\"\"\n-        if not geoms:\n+        if geoms is None:\n             # TODO better empty constructor\n             return shapely.from_wkt(\"GEOMETRYCOLLECTION EMPTY\")\n         if isinstance(geoms, BaseGeometry):\n",
+          "resolved": true,
+          "targets": [
+            "shapely/tests/geometry/test_collection.py::test_from_numpy_array"
+          ],
+          "test_only": {
+            "FAIL_TO_PASS": {
+              "failure": 1,
+              "missing": 0,
+              "success": 0,
+              "total": 1
+            },
+            "PASS_TO_PASS": {
+              "failure": 0,
+              "missing": 0,
+              "success": 5454,
+              "total": 5454
+            },
+            "image": "starryzhang/sweb.eval.x86_64.shapely_1776_shapely-2226@sha256:7572b1f8814df7b42f5fc719a1ef430b274112495988ea29bdd12b8d60ef33b5",
+            "log_sha256": "fb0b1358099a17a05edd1b5ab610569746a54ab7be73434ecaabdf95a01fb13a",
+            "patch": "",
+            "resolved": false,
+            "targets": [
+              "shapely/tests/geometry/test_collection.py::test_from_numpy_array"
+            ]
+          }
+        }
+      }
+    },
+    "totals": {
+      "cases": 0,
+      "changed": 2,
+      "checked_proposed": 0,
+      "checked_solved": 0,
+      "hypotheses": 8,
+      "prior_proposed": 2,
+      "prior_solved": 1,
+      "tasks": 69,
+      "top1": 42,
+      "top5": 63,
+      "with_array_operations": 0,
+      "with_repair_cases": 0,
+      "with_repair_checks": 0,
+      "with_repair_frames": 12,
+      "with_repair_hypotheses": 4,
+      "with_repair_links": 3
+    }
+  }
+}

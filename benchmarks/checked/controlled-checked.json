@@ -1,0 +1,9 @@
+{
+  "extra_inputs_per_task": 4,
+  "no_control_declined": 24,
+  "numpy_pairs": 14641,
+  "proposed": 24,
+  "tasks": 24,
+  "verified": 24,
+  "wrong_site_declined": 24
+}

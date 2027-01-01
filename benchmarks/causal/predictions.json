@@ -1,0 +1,20 @@
+{
+  "arms": {
+    "baseline": {
+      "jsonl": "a07c70691592727cac6a0610ff129ab8b366975db65c2bc88ca85ad6c1ad65cd",
+      "id_to_patch": "615cd71b5b159a51ca12e8db79cfc9c8e60b7d082984f42a581315d93fd7f0ca"
+    },
+    "causal": {
+      "jsonl": "6d642aca59b8e78001beb761777df962154f7d3bda5178307de7b5bdf080cf10",
+      "id_to_patch": "615cd71b5b159a51ca12e8db79cfc9c8e60b7d082984f42a581315d93fd7f0ca"
+    }
+  },
+  "submitted": {
+    "pdm-project__pdm-3109": "--- a/src/pdm/core.py\n+++ b/src/pdm/core.py\n@@ -348,4 +348,4 @@\n     \"\"\"The CLI entry function\"\"\"\n     core = Core()\n     with core.exit_stack:\n-        return core.main(args or sys.argv[1:])\n+        return core.main((args if args is not None else sys.argv[1:]))\n",
+    "pydata__xarray-9498": "--- a/xarray/core/dataset.py\n+++ b/xarray/core/dataset.py\n@@ -442,7 +442,7 @@\n             data_vars, coords\n         )\n \n-        self._attrs = dict(attrs) if attrs else None\n+        self._attrs = dict(attrs) if attrs is not None else None\n         self._close = None\n         self._encoding = None\n         self._variables = variables\n",
+    "pydata__xarray-9765": "--- a/xarray/core/dataset.py\n+++ b/xarray/core/dataset.py\n@@ -721,7 +721,7 @@\n             data_vars, coords\n         )\n \n-        self._attrs = dict(attrs) if attrs else None\n+        self._attrs = dict(attrs) if attrs is not None else None\n         self._close = None\n         self._encoding = None\n         self._variables = variables\n",
+    "pydata__xarray-9974": "--- a/xarray/core/dataset.py\n+++ b/xarray/core/dataset.py\n@@ -748,7 +748,7 @@\n             data_vars, coords\n         )\n \n-        self._attrs = dict(attrs) if attrs else None\n+        self._attrs = dict(attrs) if attrs is not None else None\n         self._close = None\n         self._encoding = None\n         self._variables = variables\n",
+    "pydata__xarray-10141": "--- a/xarray/core/dataset.py\n+++ b/xarray/core/dataset.py\n@@ -442,7 +442,7 @@\n             data_vars, coords\n         )\n \n-        self._attrs = dict(attrs) if attrs else None\n+        self._attrs = dict(attrs) if attrs is not None else None\n         self._close = None\n         self._encoding = None\n         self._variables = variables\n",
+    "yt-dlp__yt-dlp-12684": "--- a/yt_dlp/YoutubeDL.py\n+++ b/yt_dlp/YoutubeDL.py\n@@ -1834,6 +1834,7 @@\n         It will also download the videos if 'download'.\n         Returns the resolved ie_result.\n         \"\"\"\n+        ie_result = ie_result.copy()\n         if extra_info is None:\n             extra_info = {}\n         result_type = ie_result.get('_type', 'video')\n"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "gcd": {
+    "after": 0,
+    "before": 240,
+    "calls": 256,
+    "errors": {
+      "before_RecursionError": 240
+    },
+    "regressions": 0
+  },
+  "sieve": {
+    "after": 0,
+    "before": 99,
+    "calls": 101,
+    "errors": {},
+    "regressions": 0
+  }
+}

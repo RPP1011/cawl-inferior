@@ -1,0 +1,375 @@
+{
+  "baseline": {
+    "all": {
+      "exact_graph": 3339,
+      "exact_graph_pct": 19.333,
+      "exact_nodes": 3340,
+      "exact_nodes_pct": 19.3388,
+      "links": {
+        "f1": 0.0,
+        "fn": 30997,
+        "fp": 0,
+        "malformed": 38,
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "n": 17271,
+      "nodes": {
+        "f1": 30.0182,
+        "fn": 39377,
+        "fp": 2899,
+        "malformed": 6,
+        "precision": 75.773,
+        "recall": 18.7165,
+        "tp": 9067
+      },
+      "proposed": 11971
+    },
+    "dailylifeapis": {
+      "exact_graph": 796,
+      "exact_graph_pct": 18.5202,
+      "exact_nodes": 796,
+      "exact_nodes_pct": 18.5202,
+      "links": {
+        "f1": 0.0,
+        "fn": 8937,
+        "fp": 0,
+        "malformed": 4,
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "n": 4298,
+      "nodes": {
+        "f1": 34.4364,
+        "fn": 10443,
+        "fp": 295,
+        "malformed": 0,
+        "precision": 90.5297,
+        "recall": 21.2622,
+        "tp": 2820
+      },
+      "proposed": 3115
+    },
+    "huggingface": {
+      "exact_graph": 1303,
+      "exact_graph_pct": 17.5182,
+      "exact_nodes": 1304,
+      "exact_nodes_pct": 17.5316,
+      "links": {
+        "f1": 0.0,
+        "fn": 12082,
+        "fp": 0,
+        "malformed": 27,
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "n": 7438,
+      "nodes": {
+        "f1": 25.5937,
+        "fn": 16471,
+        "fp": 1920,
+        "malformed": 3,
+        "precision": 62.227,
+        "recall": 16.1098,
+        "tp": 3163
+      },
+      "proposed": 5086
+    },
+    "multi": {
+      "exact_graph": 0,
+      "exact_graph_pct": 0.0,
+      "exact_nodes": 0,
+      "exact_nodes_pct": 0.0,
+      "links": {
+        "f1": 0.0,
+        "fn": 30990,
+        "fp": 0,
+        "malformed": 38,
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "n": 11020,
+      "nodes": {
+        "f1": 23.0751,
+        "fn": 36472,
+        "fp": 1712,
+        "malformed": 0,
+        "precision": 76.9862,
+        "recall": 13.5714,
+        "tp": 5727
+      },
+      "proposed": 7439
+    },
+    "multimedia": {
+      "exact_graph": 1240,
+      "exact_graph_pct": 22.4029,
+      "exact_nodes": 1240,
+      "exact_nodes_pct": 22.4029,
+      "links": {
+        "f1": 0.0,
+        "fn": 9978,
+        "fp": 0,
+        "malformed": 7,
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "n": 5535,
+      "nodes": {
+        "f1": 31.9337,
+        "fn": 12463,
+        "fp": 684,
+        "malformed": 3,
+        "precision": 81.8471,
+        "recall": 19.8366,
+        "tp": 3084
+      },
+      "proposed": 3770
+    },
+    "single": {
+      "exact_graph": 3339,
+      "exact_graph_pct": 53.4668,
+      "exact_nodes": 3340,
+      "exact_nodes_pct": 53.4828,
+      "links": {
+        "f1": 0.0,
+        "fn": 1,
+        "fp": 0,
+        "malformed": 0,
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "n": 6245,
+      "nodes": {
+        "f1": 62.0126,
+        "fn": 2905,
+        "fp": 1187,
+        "malformed": 0,
+        "precision": 73.7795,
+        "recall": 53.4828,
+        "tp": 3340
+      },
+      "proposed": 4527
+    },
+    "unknown": {
+      "exact_graph": 0,
+      "exact_graph_pct": 0.0,
+      "exact_nodes": 0,
+      "exact_nodes_pct": 0.0,
+      "links": {
+        "f1": 0.0,
+        "fn": 6,
+        "fp": 0,
+        "malformed": 0,
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "n": 6,
+      "nodes": {
+        "f1": null,
+        "fn": 0,
+        "fp": 0,
+        "malformed": 6,
+        "precision": null,
+        "recall": null,
+        "tp": 0
+      },
+      "proposed": 5
+    }
+  },
+  "reader": {
+    "all": {
+      "exact_graph": 2757,
+      "exact_graph_pct": 15.9632,
+      "exact_nodes": 2917,
+      "exact_nodes_pct": 16.8896,
+      "links": {
+        "f1": 13.5694,
+        "fn": 28280,
+        "fp": 6332,
+        "malformed": 38,
+        "precision": 30.0254,
+        "recall": 8.7654,
+        "tp": 2717
+      },
+      "n": 17271,
+      "nodes": {
+        "f1": 42.7106,
+        "fn": 33125,
+        "fp": 7971,
+        "malformed": 6,
+        "precision": 65.775,
+        "recall": 31.6221,
+        "tp": 15319
+      },
+      "proposed": 12143
+    },
+    "dailylifeapis": {
+      "exact_graph": 858,
+      "exact_graph_pct": 19.9628,
+      "exact_nodes": 939,
+      "exact_nodes_pct": 21.8474,
+      "links": {
+        "f1": 21.9522,
+        "fn": 7582,
+        "fp": 2053,
+        "malformed": 4,
+        "precision": 39.7594,
+        "recall": 15.1617,
+        "tp": 1355
+      },
+      "n": 4298,
+      "nodes": {
+        "f1": 52.2987,
+        "fn": 8144,
+        "fp": 1194,
+        "malformed": 0,
+        "precision": 81.0866,
+        "recall": 38.5961,
+        "tp": 5119
+      },
+      "proposed": 2905
+    },
+    "huggingface": {
+      "exact_graph": 881,
+      "exact_graph_pct": 11.8446,
+      "exact_nodes": 906,
+      "exact_nodes_pct": 12.1807,
+      "links": {
+        "f1": 6.5784,
+        "fn": 11585,
+        "fp": 2531,
+        "malformed": 27,
+        "precision": 16.4135,
+        "recall": 4.1136,
+        "tp": 497
+      },
+      "n": 7438,
+      "nodes": {
+        "f1": 34.1641,
+        "fn": 14624,
+        "fp": 4685,
+        "malformed": 3,
+        "precision": 51.6761,
+        "recall": 25.517,
+        "tp": 5010
+      },
+      "proposed": 5357
+    },
+    "multi": {
+      "exact_graph": 291,
+      "exact_graph_pct": 2.6407,
+      "exact_nodes": 450,
+      "exact_nodes_pct": 4.0835,
+      "links": {
+        "f1": 13.8732,
+        "fn": 28273,
+        "fp": 5462,
+        "malformed": 38,
+        "precision": 33.2192,
+        "recall": 8.7673,
+        "tp": 2717
+      },
+      "n": 11020,
+      "nodes": {
+        "f1": 40.1896,
+        "fn": 30200,
+        "fp": 5514,
+        "malformed": 0,
+        "precision": 68.5148,
+        "recall": 28.4343,
+        "tp": 11999
+      },
+      "proposed": 7605
+    },
+    "multimedia": {
+      "exact_graph": 1018,
+      "exact_graph_pct": 18.3921,
+      "exact_nodes": 1072,
+      "exact_nodes_pct": 19.3677,
+      "links": {
+        "f1": 13.74,
+        "fn": 9113,
+        "fp": 1748,
+        "malformed": 7,
+        "precision": 33.1037,
+        "recall": 8.6691,
+        "tp": 865
+      },
+      "n": 5535,
+      "nodes": {
+        "f1": 45.4685,
+        "fn": 10357,
+        "fp": 2092,
+        "malformed": 3,
+        "precision": 71.2716,
+        "recall": 33.3826,
+        "tp": 5190
+      },
+      "proposed": 3881
+    },
+    "single": {
+      "exact_graph": 2466,
+      "exact_graph_pct": 39.4876,
+      "exact_nodes": 2467,
+      "exact_nodes_pct": 39.5036,
+      "links": {
+        "f1": 0.0,
+        "fn": 1,
+        "fp": 868,
+        "malformed": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "n": 6245,
+      "nodes": {
+        "f1": 55.2321,
+        "fn": 2925,
+        "fp": 2457,
+        "malformed": 0,
+        "precision": 57.4693,
+        "recall": 53.1625,
+        "tp": 3320
+      },
+      "proposed": 4533
+    },
+    "unknown": {
+      "exact_graph": 0,
+      "exact_graph_pct": 0.0,
+      "exact_nodes": 0,
+      "exact_nodes_pct": 0.0,
+      "links": {
+        "f1": 0.0,
+        "fn": 6,
+        "fp": 2,
+        "malformed": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "n": 6,
+      "nodes": {
+        "f1": null,
+        "fn": 0,
+        "fp": 0,
+        "malformed": 6,
+        "precision": null,
+        "recall": null,
+        "tp": 0
+      },
+      "proposed": 5
+    }
+  },
+  "sha256": "1627eaf2208c67786932bf6fc9dc688b65a61dd727ab2f16f350858f91659baf",
+  "status": {
+    "abstain": 5128,
+    "planned": 12143
+  }
+}

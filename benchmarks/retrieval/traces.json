@@ -1,0 +1,591 @@
+{
+  "revisions": {
+    "baseline": "92ae17053efc9c8f19c8bdf7263244af6aa69c25",
+    "control": "ad19a4ccf9060e0e2f98861dbab426a713105358",
+    "candidate": "df76a84ce3200b47fc64ca410f3551245d644377"
+  },
+  "inputs": [
+    [
+      3
+    ],
+    [
+      5,
+      5,
+      5,
+      5
+    ],
+    [
+      -7,
+      1,
+      4
+    ],
+    [
+      4,
+      0,
+      3,
+      7
+    ],
+    [
+      2,
+      3,
+      4
+    ],
+    [
+      9,
+      -10,
+      5
+    ],
+    [
+      0,
+      0,
+      8,
+      0
+    ],
+    [
+      3.5,
+      -2,
+      6
+    ],
+    [
+      6,
+      -6,
+      9,
+      0,
+      -7,
+      5,
+      -1,
+      3
+    ],
+    [
+      -8,
+      0,
+      3,
+      -6,
+      7,
+      -2,
+      3,
+      9,
+      -9,
+      2
+    ],
+    [
+      -2,
+      -1,
+      5
+    ],
+    [
+      3,
+      4,
+      9,
+      2,
+      -8,
+      8
+    ],
+    [
+      -7,
+      -8,
+      6,
+      5,
+      -7
+    ],
+    [
+      -9,
+      4,
+      -2,
+      5,
+      8,
+      10
+    ],
+    [
+      8,
+      10,
+      -6,
+      -8,
+      -4,
+      3,
+      -8,
+      -6,
+      6
+    ],
+    [
+      10,
+      3,
+      -7,
+      -4,
+      6,
+      7,
+      -2,
+      5,
+      -7
+    ],
+    [
+      -1,
+      -3,
+      -2,
+      1,
+      5,
+      10,
+      -1,
+      4
+    ],
+    [
+      -4,
+      7,
+      9,
+      4,
+      -9
+    ],
+    [
+      -8,
+      8,
+      -2,
+      -6,
+      -2,
+      6,
+      -7,
+      -4,
+      -7
+    ],
+    [
+      6,
+      4,
+      0,
+      4,
+      8,
+      6,
+      1
+    ]
+  ],
+  "traces": {
+    "mixed-count-rephrased": {
+      "prompt": "def transform(xs):\n    \"\"\"How many times was the running average strictly greater than 2?\n    transform([2, 6, -3, 9]) == 2\n    \"\"\"",
+      "python": "def transform(xs):\n    a = xs\n    import itertools\n    return sum(1 for x in [(u / v) for u,v in zip(itertools.accumulate(a),range(1,len(a)+1))] if (x > 2))",
+      "encoding": {
+        "instruction": "how many times was the running average strictly greater than 2?",
+        "arguments": "xs=sequence[number]",
+        "target": "number",
+        "route": "matched flow",
+        "readings": [
+          {
+            "start": 0,
+            "stop": 2,
+            "phrase": "how many",
+            "operation": "size"
+          },
+          {
+            "start": 0,
+            "stop": 2,
+            "phrase": "how many",
+            "operation": "sum"
+          },
+          {
+            "start": 2,
+            "stop": 5,
+            "phrase": "times was the",
+            "operation": null
+          },
+          {
+            "start": 5,
+            "stop": 7,
+            "phrase": "running average",
+            "operation": "scan running_sum / size"
+          },
+          {
+            "start": 7,
+            "stop": 10,
+            "phrase": "strictly greater than",
+            "operation": "compare >"
+          },
+          {
+            "start": 10,
+            "stop": 11,
+            "phrase": "2",
+            "operation": null
+          }
+        ],
+        "unknown": [],
+        "unbound": [
+          "times"
+        ],
+        "cue_only": [],
+        "truncated": false,
+        "phrases": [
+          {
+            "start": 0,
+            "stop": 2,
+            "phrase": "how many",
+            "status": "matched",
+            "source": "flow",
+            "unknown_combination": false,
+            "reading": "size, sum",
+            "operation": "reduce size",
+            "fragments": ""
+          },
+          {
+            "start": 2,
+            "stop": 3,
+            "phrase": "times",
+            "status": "unknown",
+            "source": "gap",
+            "unknown_combination": false,
+            "reading": "",
+            "operation": "",
+            "fragments": ""
+          },
+          {
+            "start": 5,
+            "stop": 7,
+            "phrase": "running average",
+            "status": "matched",
+            "source": "flow",
+            "unknown_combination": false,
+            "reading": "scan running_sum / size",
+            "operation": "state scan running_sum / size",
+            "fragments": ""
+          },
+          {
+            "start": 7,
+            "stop": 11,
+            "phrase": "strictly greater than 2",
+            "status": "matched",
+            "source": "flow",
+            "unknown_combination": false,
+            "reading": "",
+            "operation": "test identity > 2",
+            "fragments": ""
+          }
+        ],
+        "unknown_phrases": [
+          "times"
+        ],
+        "unbound_phrases": [],
+        "unknown_combinations": [],
+        "unresolved_phrases": [
+          "times"
+        ],
+        "phrases_truncated": false
+      },
+      "obligations": [
+        {
+          "position": 0,
+          "role": "state",
+          "operation": "state scan running_sum / size",
+          "phrase": "running average",
+          "evidence": "expanding.py:366"
+        },
+        {
+          "position": 1,
+          "role": "test",
+          "operation": "test identity > 2",
+          "phrase": "strictly greater than 2",
+          "evidence": "stdtypes.rst:150"
+        },
+        {
+          "position": 2,
+          "role": "reduce",
+          "operation": "reduce size",
+          "phrase": "how many"
+        }
+      ],
+      "first_table_input": [
+        3
+      ],
+      "table": {
+        "source": "world-relation",
+        "collection": "meter",
+        "fields": [
+          "v"
+        ],
+        "goal": "number",
+        "revision": 1,
+        "answer": 1,
+        "obligations": [
+          {
+            "position": 0,
+            "role": "state",
+            "operation": "state scan running_sum / size",
+            "phrase": "running average",
+            "evidence": "expanding.py:366"
+          },
+          {
+            "position": 1,
+            "role": "test",
+            "operation": "test identity > 2",
+            "phrase": "strictly greater than 2",
+            "evidence": "stdtypes.rst:150"
+          },
+          {
+            "position": 2,
+            "role": "reduce",
+            "operation": "reduce size",
+            "phrase": "how many"
+          }
+        ],
+        "states": [
+          {
+            "position": 0,
+            "input": "3",
+            "before": "None",
+            "after": "(3, 1)",
+            "kept": true,
+            "value": "3.0"
+          }
+        ],
+        "chosen": {
+          "steps": "state scan running_sum / size / test identity > 2 / reduce size"
+        },
+        "trace": [
+          {
+            "steps": "state scan running_sum / size / test identity > 2 / reduce size"
+          }
+        ]
+      },
+      "checks": {
+        "baseline": {
+          "python": "00001101100000010100",
+          "table": "11000000000000000001"
+        },
+        "control": {
+          "python": "00001101100000010100",
+          "table": "11000000000000000001"
+        },
+        "candidate": {
+          "python": "11111111111111111111",
+          "table": "11111111111111111111"
+        }
+      }
+    },
+    "procedure-negative-rephrased": {
+      "prompt": "def transform(xs):\n    \"\"\"Does the running mean ever become negative?\n    transform([2, 6, -3, 9]) == False\n    \"\"\"",
+      "python": "def transform(xs):\n    a = xs\n    return all(x < 0 for x in a)",
+      "encoding": {
+        "instruction": "does the running mean ever become negative?",
+        "arguments": "xs=sequence[number]",
+        "target": "flag",
+        "route": "unbound flow",
+        "readings": [
+          {
+            "start": 0,
+            "stop": 2,
+            "phrase": "does the",
+            "operation": null
+          },
+          {
+            "start": 2,
+            "stop": 4,
+            "phrase": "running mean",
+            "operation": "scan running_sum / size"
+          },
+          {
+            "start": 4,
+            "stop": 6,
+            "phrase": "ever become",
+            "operation": null
+          },
+          {
+            "start": 6,
+            "stop": 7,
+            "phrase": "negative",
+            "operation": "negative"
+          }
+        ],
+        "unknown": [
+          "ever",
+          "become"
+        ],
+        "unbound": [
+          "running",
+          "mean",
+          "negative"
+        ],
+        "cue_only": [],
+        "truncated": false,
+        "phrases": [
+          {
+            "start": 2,
+            "stop": 4,
+            "phrase": "running mean",
+            "status": "unbound",
+            "source": "relation",
+            "unknown_combination": false,
+            "reading": "scan running_sum / size",
+            "operation": "",
+            "fragments": ""
+          },
+          {
+            "start": 4,
+            "stop": 6,
+            "phrase": "ever become",
+            "status": "unknown",
+            "source": "gap",
+            "unknown_combination": false,
+            "reading": "",
+            "operation": "",
+            "fragments": ""
+          },
+          {
+            "start": 6,
+            "stop": 7,
+            "phrase": "negative",
+            "status": "unbound",
+            "source": "relation",
+            "unknown_combination": false,
+            "reading": "negative",
+            "operation": "",
+            "fragments": ""
+          }
+        ],
+        "unknown_phrases": [
+          "ever become"
+        ],
+        "unbound_phrases": [
+          "running mean",
+          "negative"
+        ],
+        "unknown_combinations": [],
+        "unresolved_phrases": [
+          "running mean",
+          "ever become",
+          "negative"
+        ],
+        "phrases_truncated": false
+      },
+      "obligations": [],
+      "first_table_input": [
+        3
+      ],
+      "table": {
+        "source": "world-relation",
+        "collection": "meter",
+        "fields": [
+          "v"
+        ],
+        "goal": "flag",
+        "revision": 1,
+        "answer": null,
+        "trace": [],
+        "reason": "No unique interpretation."
+      },
+      "checks": {
+        "baseline": {
+          "python": "11011011100100010001",
+          "table": "11111011110110110011"
+        },
+        "control": {
+          "python": "11011011100100010001",
+          "table": "11111011110110110011"
+        },
+        "candidate": {
+          "python": "11011011100100010001",
+          "table": "--------------------"
+        }
+      }
+    },
+    "HumanEval/69": {
+      "control": {
+        "reply_sha256": "f60332181c20a080d8be6eed568c2b0df6ad2da605f7eb0ce080dfea77b0fd11",
+        "submitted": true,
+        "arguments": "lst=sequence[number]",
+        "target": "number",
+        "route": "unbound flow",
+        "comparison": [
+          {
+            "fragments": "",
+            "operation": "",
+            "phrase": "greater than zero",
+            "reading": "positive",
+            "source": "relation",
+            "start": 16,
+            "status": "unbound",
+            "stop": 19,
+            "unknown_combination": false
+          },
+          {
+            "fragments": "equal",
+            "operation": "",
+            "phrase": "greater than or equal to",
+            "reading": "",
+            "source": "gap",
+            "start": 23,
+            "status": "unknown",
+            "stop": 28,
+            "unknown_combination": true
+          }
+        ]
+      },
+      "candidate": {
+        "reply_sha256": "f60332181c20a080d8be6eed568c2b0df6ad2da605f7eb0ce080dfea77b0fd11",
+        "submitted": true,
+        "arguments": "lst=sequence[number]",
+        "target": "number",
+        "route": "unbound flow",
+        "comparison": [
+          {
+            "fragments": "",
+            "operation": "",
+            "phrase": "greater than zero",
+            "reading": "positive",
+            "source": "relation",
+            "start": 16,
+            "status": "unbound",
+            "stop": 19,
+            "unknown_combination": false
+          },
+          {
+            "fragments": "",
+            "operation": "",
+            "phrase": "greater than or equal",
+            "reading": "compare >=",
+            "source": "relation",
+            "start": 23,
+            "status": "unbound",
+            "stop": 27,
+            "unknown_combination": false
+          }
+        ]
+      }
+    },
+    "Mbpp/167": {
+      "control": {
+        "reply_sha256": "faae6fc61452a7d960d1e5b9c6db91d9a72e19744f6bf721208618a2205f9ca1",
+        "submitted": false,
+        "arguments": "arg0=number",
+        "target": "number",
+        "route": "outside flow types",
+        "comparison": [
+          {
+            "fragments": "equal",
+            "operation": "",
+            "phrase": "greater than or equal to",
+            "reading": "",
+            "source": "gap",
+            "start": 11,
+            "status": "unknown",
+            "stop": 16,
+            "unknown_combination": true
+          }
+        ]
+      },
+      "candidate": {
+        "reply_sha256": "faae6fc61452a7d960d1e5b9c6db91d9a72e19744f6bf721208618a2205f9ca1",
+        "submitted": false,
+        "arguments": "arg0=number",
+        "target": "number",
+        "route": "outside flow types",
+        "comparison": [
+          {
+            "fragments": "",
+            "operation": "",
+            "phrase": "greater than or equal",
+            "reading": "compare >=",
+            "source": "relation",
+            "start": 11,
+            "status": "recognized",
+            "stop": 15,
+            "unknown_combination": false
+          }
+        ]
+      }
+    }
+  }
+}

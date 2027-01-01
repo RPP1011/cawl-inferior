@@ -1,0 +1,36 @@
+{
+  "file_hits": {
+    "baseline": {
+      "top1": 117,
+      "top3": 173,
+      "top5": 190
+    },
+    "discovery": {
+      "top1": 117,
+      "top3": 172,
+      "top5": 186
+    },
+    "no_templates": {
+      "top1": 127,
+      "top3": 172,
+      "top5": 191
+    },
+    "only_templates": {
+      "top1": 109,
+      "top3": 167,
+      "top5": 185
+    }
+  },
+  "templates_added": {
+    "top1_gained": 1,
+    "top1_lost": 11,
+    "top1_order_changed": 27,
+    "top3_gained": 3,
+    "top3_lost": 3,
+    "top3_order_changed": 94,
+    "top5_gained": 1,
+    "top5_lost": 6,
+    "top5_order_changed": 142
+  },
+  "total": 225
+}

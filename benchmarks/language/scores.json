@@ -1,0 +1,375 @@
+{
+  "baseline": {
+    "all": {
+      "exact_graph": 3339,
+      "exact_graph_pct": 19.333,
+      "exact_nodes": 3340,
+      "exact_nodes_pct": 19.3388,
+      "links": {
+        "f1": 0.0,
+        "fn": 30997,
+        "fp": 0,
+        "malformed": 38,
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "n": 17271,
+      "nodes": {
+        "f1": 30.0182,
+        "fn": 39377,
+        "fp": 2899,
+        "malformed": 6,
+        "precision": 75.773,
+        "recall": 18.7165,
+        "tp": 9067
+      },
+      "proposed": 11971
+    },
+    "dailylifeapis": {
+      "exact_graph": 796,
+      "exact_graph_pct": 18.5202,
+      "exact_nodes": 796,
+      "exact_nodes_pct": 18.5202,
+      "links": {
+        "f1": 0.0,
+        "fn": 8937,
+        "fp": 0,
+        "malformed": 4,
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "n": 4298,
+      "nodes": {
+        "f1": 34.4364,
+        "fn": 10443,
+        "fp": 295,
+        "malformed": 0,
+        "precision": 90.5297,
+        "recall": 21.2622,
+        "tp": 2820
+      },
+      "proposed": 3115
+    },
+    "huggingface": {
+      "exact_graph": 1303,
+      "exact_graph_pct": 17.5182,
+      "exact_nodes": 1304,
+      "exact_nodes_pct": 17.5316,
+      "links": {
+        "f1": 0.0,
+        "fn": 12082,
+        "fp": 0,
+        "malformed": 27,
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "n": 7438,
+      "nodes": {
+        "f1": 25.5937,
+        "fn": 16471,
+        "fp": 1920,
+        "malformed": 3,
+        "precision": 62.227,
+        "recall": 16.1098,
+        "tp": 3163
+      },
+      "proposed": 5086
+    },
+    "multi": {
+      "exact_graph": 0,
+      "exact_graph_pct": 0.0,
+      "exact_nodes": 0,
+      "exact_nodes_pct": 0.0,
+      "links": {
+        "f1": 0.0,
+        "fn": 30990,
+        "fp": 0,
+        "malformed": 38,
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "n": 11020,
+      "nodes": {
+        "f1": 23.0751,
+        "fn": 36472,
+        "fp": 1712,
+        "malformed": 0,
+        "precision": 76.9862,
+        "recall": 13.5714,
+        "tp": 5727
+      },
+      "proposed": 7439
+    },
+    "multimedia": {
+      "exact_graph": 1240,
+      "exact_graph_pct": 22.4029,
+      "exact_nodes": 1240,
+      "exact_nodes_pct": 22.4029,
+      "links": {
+        "f1": 0.0,
+        "fn": 9978,
+        "fp": 0,
+        "malformed": 7,
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "n": 5535,
+      "nodes": {
+        "f1": 31.9337,
+        "fn": 12463,
+        "fp": 684,
+        "malformed": 3,
+        "precision": 81.8471,
+        "recall": 19.8366,
+        "tp": 3084
+      },
+      "proposed": 3770
+    },
+    "single": {
+      "exact_graph": 3339,
+      "exact_graph_pct": 53.4668,
+      "exact_nodes": 3340,
+      "exact_nodes_pct": 53.4828,
+      "links": {
+        "f1": 0.0,
+        "fn": 1,
+        "fp": 0,
+        "malformed": 0,
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "n": 6245,
+      "nodes": {
+        "f1": 62.0126,
+        "fn": 2905,
+        "fp": 1187,
+        "malformed": 0,
+        "precision": 73.7795,
+        "recall": 53.4828,
+        "tp": 3340
+      },
+      "proposed": 4527
+    },
+    "unknown": {
+      "exact_graph": 0,
+      "exact_graph_pct": 0.0,
+      "exact_nodes": 0,
+      "exact_nodes_pct": 0.0,
+      "links": {
+        "f1": 0.0,
+        "fn": 6,
+        "fp": 0,
+        "malformed": 0,
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "n": 6,
+      "nodes": {
+        "f1": null,
+        "fn": 0,
+        "fp": 0,
+        "malformed": 6,
+        "precision": null,
+        "recall": null,
+        "tp": 0
+      },
+      "proposed": 5
+    }
+  },
+  "reader": {
+    "all": {
+      "exact_graph": 2926,
+      "exact_graph_pct": 16.9417,
+      "exact_nodes": 3155,
+      "exact_nodes_pct": 18.2676,
+      "links": {
+        "f1": 17.8254,
+        "fn": 26982,
+        "fp": 10036,
+        "malformed": 38,
+        "precision": 28.5745,
+        "recall": 12.9529,
+        "tp": 4015
+      },
+      "n": 17271,
+      "nodes": {
+        "f1": 50.6051,
+        "fn": 28309,
+        "fp": 10998,
+        "malformed": 6,
+        "precision": 64.6741,
+        "recall": 41.5635,
+        "tp": 20135
+      },
+      "proposed": 14161
+    },
+    "dailylifeapis": {
+      "exact_graph": 720,
+      "exact_graph_pct": 16.752,
+      "exact_nodes": 812,
+      "exact_nodes_pct": 18.8925,
+      "links": {
+        "f1": 24.8998,
+        "fn": 7197,
+        "fp": 3299,
+        "malformed": 4,
+        "precision": 34.5307,
+        "recall": 19.4696,
+        "tp": 1740
+      },
+      "n": 4298,
+      "nodes": {
+        "f1": 58.6942,
+        "fn": 6858,
+        "fp": 2157,
+        "malformed": 0,
+        "precision": 74.8073,
+        "recall": 48.2922,
+        "tp": 6405
+      },
+      "proposed": 3522
+    },
+    "huggingface": {
+      "exact_graph": 982,
+      "exact_graph_pct": 13.2025,
+      "exact_nodes": 1023,
+      "exact_nodes_pct": 13.7537,
+      "links": {
+        "f1": 10.4073,
+        "fn": 11171,
+        "fp": 4514,
+        "malformed": 27,
+        "precision": 16.7926,
+        "recall": 7.5401,
+        "tp": 911
+      },
+      "n": 7438,
+      "nodes": {
+        "f1": 42.5731,
+        "fn": 12599,
+        "fp": 6380,
+        "malformed": 3,
+        "precision": 52.4413,
+        "recall": 35.8307,
+        "tp": 7035
+      },
+      "proposed": 6224
+    },
+    "multi": {
+      "exact_graph": 349,
+      "exact_graph_pct": 3.167,
+      "exact_nodes": 578,
+      "exact_nodes_pct": 5.245,
+      "links": {
+        "f1": 18.4022,
+        "fn": 26975,
+        "fp": 8631,
+        "malformed": 38,
+        "precision": 31.7492,
+        "recall": 12.9558,
+        "tp": 4015
+      },
+      "n": 11020,
+      "nodes": {
+        "f1": 49.0425,
+        "fn": 25975,
+        "fp": 7740,
+        "malformed": 0,
+        "precision": 67.7016,
+        "recall": 38.4464,
+        "tp": 16224
+      },
+      "proposed": 8951
+    },
+    "multimedia": {
+      "exact_graph": 1224,
+      "exact_graph_pct": 22.1138,
+      "exact_nodes": 1320,
+      "exact_nodes_pct": 23.8482,
+      "links": {
+        "f1": 20.1106,
+        "fn": 8614,
+        "fp": 2223,
+        "malformed": 7,
+        "precision": 38.0262,
+        "recall": 13.6701,
+        "tp": 1364
+      },
+      "n": 5535,
+      "nodes": {
+        "f1": 54.2039,
+        "fn": 8852,
+        "fp": 2461,
+        "malformed": 3,
+        "precision": 73.1215,
+        "recall": 43.063,
+        "tp": 6695
+      },
+      "proposed": 4415
+    },
+    "single": {
+      "exact_graph": 2577,
+      "exact_graph_pct": 41.265,
+      "exact_nodes": 2577,
+      "exact_nodes_pct": 41.265,
+      "links": {
+        "f1": 0.0,
+        "fn": 1,
+        "fp": 1403,
+        "malformed": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "n": 6245,
+      "nodes": {
+        "f1": 58.3122,
+        "fn": 2334,
+        "fp": 3258,
+        "malformed": 0,
+        "precision": 54.5543,
+        "recall": 62.6261,
+        "tp": 3911
+      },
+      "proposed": 5205
+    },
+    "unknown": {
+      "exact_graph": 0,
+      "exact_graph_pct": 0.0,
+      "exact_nodes": 0,
+      "exact_nodes_pct": 0.0,
+      "links": {
+        "f1": 0.0,
+        "fn": 6,
+        "fp": 2,
+        "malformed": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "n": 6,
+      "nodes": {
+        "f1": null,
+        "fn": 0,
+        "fp": 0,
+        "malformed": 6,
+        "precision": null,
+        "recall": null,
+        "tp": 0
+      },
+      "proposed": 5
+    }
+  },
+  "sha256": "f2703a332abe8556ea109a0fc4a569471bf78aa4e9416150dae17280a695ddc6",
+  "status": {
+    "abstain": 3110,
+    "planned": 14161
+  }
+}

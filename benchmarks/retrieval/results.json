@@ -1,0 +1,391 @@
+{
+  "bindings": {
+    "analogy": 3,
+    "reference": 17
+  },
+  "evidence": {
+    "composition": 5,
+    "lexical": 16,
+    "procedure": 1,
+    "unsupported": 7
+  },
+  "fresh": {
+    "calls": 440,
+    "first": {
+      "baseline": {
+        "both": 0,
+        "python": 6,
+        "table": 0
+      },
+      "candidate": {
+        "both": 23,
+        "python": 26,
+        "table": 23
+      },
+      "control": {
+        "both": 0,
+        "python": 6,
+        "table": 0
+      },
+      "total": 36
+    },
+    "scores": {
+      "all": {
+        "baseline": {
+          "both": 0,
+          "python": 6,
+          "table": 0
+        },
+        "candidate": {
+          "both": 23,
+          "python": 26,
+          "table": 23
+        },
+        "control": {
+          "both": 0,
+          "python": 6,
+          "table": 0
+        },
+        "total": 36
+      },
+      "composition": {
+        "baseline": {
+          "both": 0,
+          "python": 2,
+          "table": 0
+        },
+        "candidate": {
+          "both": 6,
+          "python": 6,
+          "table": 6
+        },
+        "control": {
+          "both": 0,
+          "python": 2,
+          "table": 0
+        },
+        "total": 9
+      },
+      "descriptive": {
+        "baseline": {
+          "both": 0,
+          "python": 3,
+          "table": 0
+        },
+        "candidate": {
+          "both": 0,
+          "python": 3,
+          "table": 0
+        },
+        "control": {
+          "both": 0,
+          "python": 3,
+          "table": 0
+        },
+        "total": 12
+      },
+      "direct": {
+        "baseline": {
+          "both": 0,
+          "python": 1,
+          "table": 0
+        },
+        "candidate": {
+          "both": 12,
+          "python": 12,
+          "table": 12
+        },
+        "control": {
+          "both": 0,
+          "python": 1,
+          "table": 0
+        },
+        "total": 12
+      },
+      "lexical": {
+        "baseline": {
+          "both": 0,
+          "python": 0,
+          "table": 0
+        },
+        "candidate": {
+          "both": 6,
+          "python": 6,
+          "table": 6
+        },
+        "control": {
+          "both": 0,
+          "python": 0,
+          "table": 0
+        },
+        "total": 9
+      },
+      "mixed": {
+        "baseline": {
+          "both": 0,
+          "python": 0,
+          "table": 0
+        },
+        "candidate": {
+          "both": 6,
+          "python": 6,
+          "table": 6
+        },
+        "control": {
+          "both": 0,
+          "python": 0,
+          "table": 0
+        },
+        "total": 9
+      },
+      "procedure": {
+        "baseline": {
+          "both": 0,
+          "python": 4,
+          "table": 0
+        },
+        "candidate": {
+          "both": 5,
+          "python": 8,
+          "table": 5
+        },
+        "control": {
+          "both": 0,
+          "python": 4,
+          "table": 0
+        },
+        "total": 9
+      },
+      "rephrased": {
+        "baseline": {
+          "both": 0,
+          "python": 2,
+          "table": 0
+        },
+        "candidate": {
+          "both": 11,
+          "python": 11,
+          "table": 11
+        },
+        "control": {
+          "both": 0,
+          "python": 2,
+          "table": 0
+        },
+        "total": 12
+      }
+    },
+    "solved_with_citation": {
+      "baseline": {
+        "python": 0
+      },
+      "candidate": {
+        "python": 23,
+        "table": 23
+      },
+      "control": {
+        "python": 0
+      }
+    },
+    "timeouts": 0
+  },
+  "grammar_sha256": "ea5fd88b474df00711ea10aa399a19c9b46b378b13eb00f7fd86836736aed96e",
+  "he": {
+    "changes": {
+      "baseline_to_control": {
+        "different_replies": 0,
+        "routes": {},
+        "traces": []
+      },
+      "control_to_candidate": {
+        "different_replies": 0,
+        "routes": {
+          "contradicted flow": 1,
+          "outside flow types": 11,
+          "unbound flow": 5
+        },
+        "traces": [
+          "HumanEval/4",
+          "HumanEval/36",
+          "HumanEval/44",
+          "HumanEval/69",
+          "HumanEval/71",
+          "HumanEval/72",
+          "HumanEval/74",
+          "HumanEval/78",
+          "HumanEval/96",
+          "HumanEval/102",
+          "HumanEval/103",
+          "HumanEval/107",
+          "HumanEval/120",
+          "HumanEval/124",
+          "HumanEval/129",
+          "HumanEval/135",
+          "HumanEval/146"
+        ]
+      }
+    },
+    "count": 164,
+    "metrics": {
+      "baseline": {
+        "errors": 0,
+        "evidence_in_obligations": 0,
+        "recorded": 153,
+        "seconds": 6.5292,
+        "unknown_combination_prompts": 14
+      },
+      "candidate": {
+        "errors": 0,
+        "evidence_in_obligations": 0,
+        "recorded": 153,
+        "seconds": 4.464,
+        "unknown_combination_prompts": 9
+      },
+      "control": {
+        "errors": 0,
+        "evidence_in_obligations": 0,
+        "recorded": 153,
+        "seconds": 4.9964,
+        "unknown_combination_prompts": 14
+      }
+    },
+    "other_grades": {
+      "he-01.json": {
+        "flips": [
+          "HumanEval/139"
+        ],
+        "plus": 86
+      },
+      "he-02.json": {
+        "flips": [],
+        "plus": 87
+      },
+      "he-03.json": {
+        "flips": [],
+        "plus": 87
+      }
+    },
+    "predictions_sha256": "948849935e0730d175e4ca83db8c3ca2bf84617a58e9d39aba1d0ff61a4a3826",
+    "scores": {
+      "base": 93,
+      "plus": 87
+    },
+    "submitted": 124,
+    "timeouts": []
+  },
+  "image": "sha256:1c2d48de407bf4a3e092b22db0e407d29e43d27f5565a8e71c529ec344a4a539",
+  "mbpp": {
+    "changes": {
+      "baseline_to_control": {
+        "different_replies": 0,
+        "routes": {},
+        "traces": []
+      },
+      "control_to_candidate": {
+        "different_replies": 0,
+        "routes": {
+          "outside flow types": 12,
+          "unbound flow": 1
+        },
+        "traces": [
+          "Mbpp/9",
+          "Mbpp/56",
+          "Mbpp/167",
+          "Mbpp/170",
+          "Mbpp/239",
+          "Mbpp/244",
+          "Mbpp/256",
+          "Mbpp/277",
+          "Mbpp/283",
+          "Mbpp/388",
+          "Mbpp/433",
+          "Mbpp/745",
+          "Mbpp/797"
+        ]
+      }
+    },
+    "count": 378,
+    "metrics": {
+      "baseline": {
+        "errors": 0,
+        "evidence_in_obligations": 0,
+        "recorded": 354,
+        "seconds": 3.7802,
+        "unknown_combination_prompts": 37
+      },
+      "candidate": {
+        "errors": 0,
+        "evidence_in_obligations": 0,
+        "recorded": 354,
+        "seconds": 3.1933,
+        "unknown_combination_prompts": 31
+      },
+      "control": {
+        "errors": 0,
+        "evidence_in_obligations": 0,
+        "recorded": 354,
+        "seconds": 2.9182,
+        "unknown_combination_prompts": 37
+      }
+    },
+    "other_grades": {
+      "mbpp-01.json": {
+        "flips": [
+          "Mbpp/589"
+        ],
+        "plus": 94
+      }
+    },
+    "predictions_sha256": "c6d8bb32a15e10d7ddb5a273ec7dd3e1338ab1330ade36e0ce0708bd74b3427d",
+    "scores": {
+      "base": 120,
+      "plus": 93
+    },
+    "submitted": 173,
+    "timeouts": []
+  },
+  "observations_sha256": "b935a70e5defda5ed3be047e788f6b7dadf5623b87e36750c8f92cf66b2e1372",
+  "prior": {
+    "compositions": {
+      "baseline": {
+        "errors": 0,
+        "solved": 63,
+        "submitted": 63
+      },
+      "candidate": {
+        "errors": 0,
+        "solved": 63,
+        "submitted": 63
+      },
+      "control": {
+        "errors": 0,
+        "solved": 63,
+        "submitted": 63
+      },
+      "total": 63
+    },
+    "reworded": {
+      "baseline": {
+        "errors": 12,
+        "solved": 12,
+        "submitted": 18
+      },
+      "candidate": {
+        "errors": 12,
+        "solved": 12,
+        "submitted": 18
+      },
+      "control": {
+        "errors": 12,
+        "solved": 12,
+        "submitted": 18
+      },
+      "total": 18
+    }
+  },
+  "revisions": {
+    "baseline": "92ae17053efc9c8f19c8bdf7263244af6aa69c25",
+    "candidate": "df76a84ce3200b47fc64ca410f3551245d644377",
+    "control": "ad19a4ccf9060e0e2f98861dbab426a713105358"
+  }
+}

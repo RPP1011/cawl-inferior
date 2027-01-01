@@ -1,0 +1,64 @@
+{
+  "median_seconds": {
+    "baseline": 5.33385,
+    "candidate": 6.3792
+  },
+  "runs": [
+    {
+      "pair": 0,
+      "arm": "baseline",
+      "seconds": 4.6752,
+      "median_ms": 5.617,
+      "predictions_sha256": "2a7c08980e03075b8c3856e16683b7dde0d1dd17463297d922143d6764fd625e"
+    },
+    {
+      "pair": 0,
+      "arm": "candidate",
+      "seconds": 4.7692,
+      "median_ms": 7.444,
+      "predictions_sha256": "d7ba450020de3ca0c4b4d6e2f7ac2c1cc70215da80cfc2f801f4395509d7e315"
+    },
+    {
+      "pair": 1,
+      "arm": "candidate",
+      "seconds": 5.8637,
+      "median_ms": 12.026,
+      "predictions_sha256": "d7ba450020de3ca0c4b4d6e2f7ac2c1cc70215da80cfc2f801f4395509d7e315"
+    },
+    {
+      "pair": 1,
+      "arm": "baseline",
+      "seconds": 5.0459,
+      "median_ms": 6.424,
+      "predictions_sha256": "2a7c08980e03075b8c3856e16683b7dde0d1dd17463297d922143d6764fd625e"
+    },
+    {
+      "pair": 2,
+      "arm": "baseline",
+      "seconds": 5.6218,
+      "median_ms": 6.911,
+      "predictions_sha256": "2a7c08980e03075b8c3856e16683b7dde0d1dd17463297d922143d6764fd625e"
+    },
+    {
+      "pair": 2,
+      "arm": "candidate",
+      "seconds": 6.8947,
+      "median_ms": 8.704,
+      "predictions_sha256": "d7ba450020de3ca0c4b4d6e2f7ac2c1cc70215da80cfc2f801f4395509d7e315"
+    },
+    {
+      "pair": 3,
+      "arm": "candidate",
+      "seconds": 7.6413,
+      "median_ms": 12.878,
+      "predictions_sha256": "d7ba450020de3ca0c4b4d6e2f7ac2c1cc70215da80cfc2f801f4395509d7e315"
+    },
+    {
+      "pair": 3,
+      "arm": "baseline",
+      "seconds": 8.223,
+      "median_ms": 7.895,
+      "predictions_sha256": "2a7c08980e03075b8c3856e16683b7dde0d1dd17463297d922143d6764fd625e"
+    }
+  ]
+}

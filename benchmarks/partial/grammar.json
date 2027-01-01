@@ -1,0 +1,228 @@
+{
+  "controls": {
+    "review lamp before send lamp": "clarify",
+    "review missing": "clarify",
+    "send crate": "clarify",
+    "send lamp then review folder": "clarify",
+    "send lamp zorf wrap": "clarify",
+    "ship lamp zorf review lamp": "clarify"
+  },
+  "correct": 648,
+  "example": {
+    "result": {
+      "answer": [
+        "inspect folder",
+        "dispatch lamp"
+      ],
+      "reading": {
+        "grammar": {
+          "answer": "inspect folder dispatch lamp",
+          "grounded": [
+            "folder",
+            "lamp"
+          ],
+          "input": "send lamp zorf review folder",
+          "known": true,
+          "source": "grammar",
+          "trace": [
+            {
+              "emits": [
+                "dispatch",
+                "lamp"
+              ],
+              "pattern": [
+                0,
+                1
+              ],
+              "program": [
+                0,
+                1
+              ]
+            },
+            {
+              "emits": [
+                "inspect",
+                "folder"
+              ],
+              "pattern": [
+                0,
+                1
+              ],
+              "program": [
+                0,
+                1
+              ]
+            },
+            {
+              "emits": [
+                "inspect",
+                "folder",
+                "dispatch",
+                "lamp"
+              ],
+              "pattern": [
+                0,
+                "zorf",
+                1
+              ],
+              "program": [
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        "guards": {
+          "dispatch lamp": [
+            "finished 1"
+          ],
+          "inspect folder": []
+        },
+        "links": [
+          {
+            "rule": "grammar",
+            "source": "inspect folder",
+            "target": "dispatch lamp"
+          }
+        ],
+        "nodes": [
+          {
+            "action": "inspect",
+            "arguments": {
+              "item": "folder"
+            },
+            "name": "inspect folder",
+            "phrase": "send lamp zorf review folder",
+            "proof": [
+              "/tables/inventory/2"
+            ],
+            "rule": "grammar",
+            "tool": null
+          },
+          {
+            "action": "dispatch",
+            "arguments": {
+              "item": "lamp"
+            },
+            "name": "dispatch lamp",
+            "phrase": "send lamp zorf review folder",
+            "proof": [
+              "/tables/inventory/0"
+            ],
+            "rule": "grammar",
+            "tool": null
+          }
+        ],
+        "unmatched": []
+      },
+      "source": "procedure",
+      "status": "planned",
+      "trace": {
+        "goal": [
+          "finished 1",
+          "finished 2"
+        ],
+        "initial": [],
+        "inputs": [],
+        "links": [
+          {
+            "fact": "finished 1",
+            "origin": 1,
+            "relation": "adds",
+            "step": 1
+          },
+          {
+            "fact": "inspect folder",
+            "origin": 1,
+            "relation": "adds",
+            "step": 1
+          },
+          {
+            "fact": "finished 1",
+            "origin": 1,
+            "relation": "requires",
+            "step": 2
+          },
+          {
+            "fact": "dispatch lamp",
+            "origin": 2,
+            "relation": "adds",
+            "step": 2
+          },
+          {
+            "fact": "finished 2",
+            "origin": 2,
+            "relation": "adds",
+            "step": 2
+          }
+        ],
+        "missing": [],
+        "revision": 3,
+        "states": 3,
+        "steps": [
+          {
+            "action": "inspect folder",
+            "status": "simulated",
+            "step": 1
+          },
+          {
+            "action": "dispatch lamp",
+            "status": "simulated",
+            "step": 2
+          }
+        ]
+      }
+    },
+    "teach": [
+      [
+        "send",
+        "dispatch"
+      ],
+      [
+        "review",
+        "inspect"
+      ],
+      [
+        "wrap",
+        "pack"
+      ],
+      [
+        "weigh",
+        "measure"
+      ],
+      [
+        "red",
+        "box"
+      ],
+      [
+        "blue",
+        "crate"
+      ],
+      [
+        "review red",
+        "inspect box"
+      ],
+      [
+        "send blue",
+        "dispatch crate"
+      ],
+      [
+        "send zorf review",
+        "inspect dispatch"
+      ],
+      [
+        "review zorf send",
+        "dispatch inspect"
+      ],
+      [
+        "send red zorf review",
+        "inspect dispatch box"
+      ],
+      [
+        "send zorf review red",
+        "inspect box dispatch"
+      ]
+    ]
+  },
+  "pairs": 648
+}

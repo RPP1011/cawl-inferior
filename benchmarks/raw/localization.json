@@ -1,0 +1,36 @@
+{
+  "arms": {
+    "baseline": {
+      "patch_file_hit": 3,
+      "proposals": 5,
+      "tasks": 225,
+      "top1": 117,
+      "top3": 173,
+      "top5": 190
+    },
+    "discovery": {
+      "patch_file_hit": 3,
+      "proposals": 5,
+      "tasks": 225,
+      "top1": 117,
+      "top3": 172,
+      "top5": 186
+    }
+  },
+  "paired": {
+    "patch_changed": 0,
+    "shortlist_changed": 175,
+    "top1_gains": 12,
+    "top1_losses": 12,
+    "top3_gains": 6,
+    "top3_losses": 7,
+    "top5_gains": 2,
+    "top5_losses": 6,
+    "used_frame": 44,
+    "used_induced": 195,
+    "used_path_match": 85,
+    "used_qualified": 63,
+    "used_syntax": 135,
+    "used_unique": 191
+  }
+}

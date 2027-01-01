@@ -1,0 +1,267 @@
+{
+  "first": {
+    "protocol": {
+      "image": "sha256:1c2d48de407bf4a3e092b22db0e407d29e43d27f5565a8e71c529ec344a4a539",
+      "dataset_sha256": "42526ec0e7d5f3ee0b06d6ced98f8c8bae3d76519151bfb3d36f79010645bd7f",
+      "count": 164,
+      "deadline_seconds": 3,
+      "prompts_sha256": "55e95ea383fa139bc39d184d069f707def337a1b106ac1d4689d477b54e672c7"
+    },
+    "baseline": {
+      "commit": "722ace07e0c980aa8a99bccc7a54ae63d5f5faa0",
+      "submitted": 98,
+      "abstained": 66,
+      "inference_errors": 0,
+      "inference_seconds": 3.759,
+      "median_ms": 6.564,
+      "grading_seconds": 104.265,
+      "pass_at_1": {
+        "base": 0.32926829268292684,
+        "plus": 0.2926829268292683
+      },
+      "passed": {
+        "base": 54,
+        "plus": 48
+      },
+      "timeouts": [],
+      "incomplete": [],
+      "predictions_sha256": "2a7c08980e03075b8c3856e16683b7dde0d1dd17463297d922143d6764fd625e"
+    },
+    "candidate": {
+      "commit": "12f0aabf361b2a7a981acadc392f978be8cc422b",
+      "submitted": 111,
+      "abstained": 53,
+      "inference_errors": 0,
+      "inference_seconds": 7.9161,
+      "median_ms": 11.027,
+      "grading_seconds": 104.943,
+      "pass_at_1": {
+        "base": 0.4268292682926829,
+        "plus": 0.39634146341463417
+      },
+      "passed": {
+        "base": 70,
+        "plus": 65
+      },
+      "timeouts": [],
+      "incomplete": [],
+      "predictions_sha256": "d7ba450020de3ca0c4b4d6e2f7ac2c1cc70215da80cfc2f801f4395509d7e315"
+    },
+    "changes": {
+      "base": {
+        "gains": [
+          "HumanEval/9",
+          "HumanEval/33",
+          "HumanEval/37",
+          "HumanEval/46",
+          "HumanEval/68",
+          "HumanEval/87",
+          "HumanEval/100",
+          "HumanEval/102",
+          "HumanEval/104",
+          "HumanEval/117",
+          "HumanEval/120",
+          "HumanEval/131",
+          "HumanEval/135",
+          "HumanEval/139",
+          "HumanEval/143",
+          "HumanEval/163"
+        ],
+        "regressions": [],
+        "net": 16,
+        "unchanged_output_flips": [],
+        "net_on_changed_outputs": 16
+      },
+      "plus": {
+        "gains": [
+          "HumanEval/9",
+          "HumanEval/15",
+          "HumanEval/33",
+          "HumanEval/37",
+          "HumanEval/46",
+          "HumanEval/68",
+          "HumanEval/87",
+          "HumanEval/100",
+          "HumanEval/102",
+          "HumanEval/104",
+          "HumanEval/117",
+          "HumanEval/120",
+          "HumanEval/131",
+          "HumanEval/135",
+          "HumanEval/139",
+          "HumanEval/143",
+          "HumanEval/163"
+        ],
+        "regressions": [],
+        "net": 17,
+        "unchanged_output_flips": [
+          "HumanEval/15"
+        ],
+        "net_on_changed_outputs": 16
+      }
+    },
+    "changed_prior_submissions": [
+      "HumanEval/68",
+      "HumanEval/107",
+      "HumanEval/122",
+      "HumanEval/129",
+      "HumanEval/143",
+      "HumanEval/147"
+    ],
+    "changed_predictions": 20
+  },
+  "second": {
+    "protocol": {
+      "image": "sha256:1c2d48de407bf4a3e092b22db0e407d29e43d27f5565a8e71c529ec344a4a539",
+      "dataset_sha256": "42526ec0e7d5f3ee0b06d6ced98f8c8bae3d76519151bfb3d36f79010645bd7f",
+      "count": 164,
+      "deadline_seconds": 3,
+      "prompts_sha256": "55e95ea383fa139bc39d184d069f707def337a1b106ac1d4689d477b54e672c7"
+    },
+    "baseline": {
+      "commit": "722ace07e0c980aa8a99bccc7a54ae63d5f5faa0",
+      "submitted": 98,
+      "abstained": 66,
+      "inference_errors": 0,
+      "inference_seconds": 3.759,
+      "median_ms": 6.564,
+      "grading_seconds": 103.716,
+      "pass_at_1": {
+        "base": 0.32926829268292684,
+        "plus": 0.29878048780487804
+      },
+      "passed": {
+        "base": 54,
+        "plus": 49
+      },
+      "timeouts": [],
+      "incomplete": [],
+      "predictions_sha256": "2a7c08980e03075b8c3856e16683b7dde0d1dd17463297d922143d6764fd625e"
+    },
+    "candidate": {
+      "commit": "12f0aabf361b2a7a981acadc392f978be8cc422b",
+      "submitted": 111,
+      "abstained": 53,
+      "inference_errors": 0,
+      "inference_seconds": 7.9161,
+      "median_ms": 11.027,
+      "grading_seconds": 103.602,
+      "pass_at_1": {
+        "base": 0.4268292682926829,
+        "plus": 0.39634146341463417
+      },
+      "passed": {
+        "base": 70,
+        "plus": 65
+      },
+      "timeouts": [],
+      "incomplete": [],
+      "predictions_sha256": "d7ba450020de3ca0c4b4d6e2f7ac2c1cc70215da80cfc2f801f4395509d7e315"
+    },
+    "changes": {
+      "base": {
+        "gains": [
+          "HumanEval/9",
+          "HumanEval/33",
+          "HumanEval/37",
+          "HumanEval/46",
+          "HumanEval/68",
+          "HumanEval/87",
+          "HumanEval/100",
+          "HumanEval/102",
+          "HumanEval/104",
+          "HumanEval/117",
+          "HumanEval/120",
+          "HumanEval/131",
+          "HumanEval/135",
+          "HumanEval/139",
+          "HumanEval/143",
+          "HumanEval/163"
+        ],
+        "regressions": [],
+        "net": 16,
+        "unchanged_output_flips": [],
+        "net_on_changed_outputs": 16
+      },
+      "plus": {
+        "gains": [
+          "HumanEval/9",
+          "HumanEval/33",
+          "HumanEval/37",
+          "HumanEval/46",
+          "HumanEval/68",
+          "HumanEval/87",
+          "HumanEval/100",
+          "HumanEval/102",
+          "HumanEval/104",
+          "HumanEval/117",
+          "HumanEval/120",
+          "HumanEval/131",
+          "HumanEval/135",
+          "HumanEval/139",
+          "HumanEval/143",
+          "HumanEval/163"
+        ],
+        "regressions": [],
+        "net": 16,
+        "unchanged_output_flips": [],
+        "net_on_changed_outputs": 16
+      }
+    },
+    "changed_prior_submissions": [
+      "HumanEval/68",
+      "HumanEval/107",
+      "HumanEval/122",
+      "HumanEval/129",
+      "HumanEval/143",
+      "HumanEval/147"
+    ],
+    "changed_predictions": 20
+  },
+  "repeated_changes": {
+    "base": {
+      "gains": [
+        "HumanEval/9",
+        "HumanEval/33",
+        "HumanEval/37",
+        "HumanEval/46",
+        "HumanEval/68",
+        "HumanEval/87",
+        "HumanEval/100",
+        "HumanEval/102",
+        "HumanEval/104",
+        "HumanEval/117",
+        "HumanEval/120",
+        "HumanEval/131",
+        "HumanEval/135",
+        "HumanEval/139",
+        "HumanEval/143",
+        "HumanEval/163"
+      ],
+      "regressions": [],
+      "net": 16
+    },
+    "plus": {
+      "gains": [
+        "HumanEval/9",
+        "HumanEval/33",
+        "HumanEval/37",
+        "HumanEval/46",
+        "HumanEval/68",
+        "HumanEval/87",
+        "HumanEval/100",
+        "HumanEval/102",
+        "HumanEval/104",
+        "HumanEval/117",
+        "HumanEval/120",
+        "HumanEval/131",
+        "HumanEval/135",
+        "HumanEval/139",
+        "HumanEval/143",
+        "HumanEval/163"
+      ],
+      "regressions": [],
+      "net": 16
+    }
+  }
+}

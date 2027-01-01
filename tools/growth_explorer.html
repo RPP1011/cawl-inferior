@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cawl · Python synthesis traces</title>
+<style>
+:root{--ink:#182e35;--muted:#506571;--line:#cfdbdc;--accent:#056b60;--mint:#e3f3ee}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7f6;color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1200px;margin:auto;padding:32px 28px}
+h1,h2,h3,p{margin:0 0 12px} h1{font-size:32px;letter-spacing:-1px} h2{font-size:23px;overflow-wrap:anywhere} h3{font-size:16px;margin-top:20px}
+small,.sub{color:var(--muted);font-size:13px}.kicker{color:var(--accent);font:600 12px/1.7 ui-monospace,monospace;letter-spacing:1.5px}
+header{display:grid;grid-template-columns:1fr auto;align-items:start;gap:24px}
+header p{max-width:720px}header span{color:var(--muted);font-size:14px}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;margin-top:20px}
+aside,article,header table{background:white;border-radius:10px;border:1px solid var(--line);min-width:0}
+aside{padding:15px;align-self:start;position:sticky;top:8px}article{padding:23px}
+button,select,input{font:inherit;color:inherit;border:1px solid var(--line);background:white;border-radius:6px;padding:7px 10px}
+button,select{cursor:pointer}button:hover,button[aria-current=true]{color:var(--accent);background:var(--mint)}
+aside input,select{display:block;width:100%;margin:0 0 8px}
+#choices{max-height:54vh;overflow:auto;margin-top:8px}#choices button{width:100%;text-align:left;border:0;border-radius:5px;padding:8px;display:grid;overflow-wrap:anywhere}
+#choices button+button{border-top:1px solid #ecf0ef}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}nav button{font-size:13px}
+table{border-spacing:0;text-align:left;width:100%;font-size:14px}header table{width:auto;white-space:nowrap}
+td,th{padding:8px 10px;vertical-align:top;border-bottom:1px solid #e5eaea;overflow-wrap:anywhere}
+th{font-size:12px;font-weight:600;color:var(--muted)}tr:last-child td{border:0}
+code,pre{font:13px/1.55 ui-monospace,monospace;overflow-wrap:anywhere}pre{background:#132f38;color:#f4ffff;border-radius:7px;margin:9px 0 14px;padding:14px;white-space:pre-wrap}
+.callout{background:var(--mint);border-left:3px solid var(--accent);padding:12px 16px;margin:14px 0}.callout p:last-child{margin-bottom:0}
+details{margin-top:10px;border:1px solid var(--line);padding:9px;border-radius:7px}summary{cursor:pointer;font-weight:600}
+.scroll{overflow:auto;max-height:360px}footer{margin-top:18px}
+@media(max-width:800px){main{padding:14px}header,.layout{display:block}aside{position:static;margin-bottom:14px}#choices{max-height:170px}article{padding:13px}header table{width:100%;margin-bottom:15px}td,th{padding:6px 4px;font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="kicker">CAWL / FROZEN REPLAY</div>
+<h1>Where synthesis stops</h1>
+<p>Limiting search to the first example cut the HumanEval+ gain from 19 solves to 7. On MBPP+, 156 requests had a parsed example but no plan reached world verification.</p>
+<span>542 tasks · 02de544 → 696342c · Each replay matched the recorded answer and trace</span></div>
+<table><thead><tr><th>Test</th><th>Before</th><th>After</th><th>Gain</th></tr></thead><tbody>
+<tr><td>HumanEval+</td><td>65</td><td>84</td><td>+19</td></tr>
+<tr><td>First example only</td><td>49</td><td>56</td><td>+7</td></tr>
+<tr><td>MBPP+</td><td>87</td><td>88</td><td>+1</td></tr></tbody></table>
+</header>
+<nav id="picks" aria-label="Selected examples"></nav>
+<div class="layout">
+<aside>
+<input type="search" id="search" placeholder="Find ID or function" aria-label="Find ID or function">
+<select id="suite" aria-label="Test suite"><option value="">Both suites</option><option>Mbpp</option><option>HumanEval</option></select>
+<select id="filter" aria-label="Outcome"><option value="">All outcomes</option><option>new plus pass</option><option>no parsed request</option><option>no examples</option><option>no world proposals</option><option>no fit</option><option>unresolved</option><option>failed base</option><option>base only</option><option>passed plus</option></select>
+<small id="count" aria-live="polite"></small><div id="choices"></div>
+</aside>
+<article id="view"></article>
+</div>
+<footer class="sub">Offline diagnostic · Examples are parsed literal observations. A check of 1 indicates agreement with that public observation. Scores compare candidates within a stage. The original grammar can supply an answer before world search. The probes below a trace never contributed to the recorded score.</footer>
+</main>
+<script>
+const data=/*RECORDS*/{};
+const $=id=>document.getElementById(id);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const code=s=>'<pre>'+esc(s)+'</pre>';
+const featured=[
+ ['Mbpp/723','Two lists','The only new MBPP+ pass. Cawl aligned the two lists, compared each pair and summed the matches.'],
+ ['Mbpp/142','Three lists','The same positional comparison now needs three lists. The alignment operator accepts two. The parser found three arguments, and no complete plan reached verification.'],
+ ['Mbpp/90','Wrong output type','The ranker tried returning the longest word. The task asks for its length. The typed catalog contains a length → highest path that fits, but the learned stage did not try it.'],
+ ['Mbpp/257','Eight ties','The example maps (10, 20) to (20, 10). Swapping and descending sort agree. The additional demonstration below separates them.'],
+ ['Mbpp/64','Misleading cue','The word “value” favored taking an absolute value before sorting. For scores −8 and 1, magnitude reverses the intended order.'],
+ ['Mbpp/272','Wording','The catalog could project the last item. The phrase “rear element” failed to activate a plan.'],
+ ['HumanEval/161','Lost branch','With only the first example, reversing the text looked sufficient. The full set distinguished two branches.'],
+ ['HumanEval/21','One example worked','The first example alone distinguished the normalization operation within the proposed set.']];
+const stages=[['views','Sequence views'],['policy','Learned ranking'],['composition','Composition']];
+function table(head,rows){
+ return '<div class="scroll"><table><thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+
+ rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function plans(name,v){
+ if(!v?.checked)return '';
+ return '<details><summary>'+esc(name)+' · '+v.checked+' checked</summary>'+
+ table(['Operation sequence','Checks','Support'],v.plans.map(p=>[p.steps,p.checks,p.support]))+'</details>';
+}
+function select(id){
+ for(const b of $('choices').children)b.setAttribute('aria-current',String(b.dataset.id===id));
+ if(!id){$('view').textContent='No matching records. Try clearing the filters.';return}
+ const r=data[id], note=featured.find(x=>x[0]===id)?.[2];
+ let body='<div class="kicker">'+esc(id)+'</div><h2>'+esc(r.function||'No parsed function')+'</h2>'+
+ '<p>'+esc(r.before)+' → <strong>'+esc(r.after)+'</strong>'+(r.after==='abstain'?' · '+esc(r.diagnosis):'')+'</p>';
+ if(note)body+='<div class="callout">'+esc(note)+'</div>';
+ body+='<p class="sub">'+esc(r.examples??0)+' parsed example'+(r.examples===1?'':'s')+' · '+esc(r.arity??'unknown')+' argument'+(r.arity===1?'':'s')+' · Route '+esc(r.route)+'</p>';
+ if(r.grammar_offers!==undefined)body+='<p>The grammar proposed '+r.grammar_offers+' expression'+(r.grammar_offers===1?'':'s')+'. '+(r.grammar_answer?'It returned a candidate.':'It returned no candidate.')+'</p>';
+ body+=table(['World stage','Checked','Exact','Decision'],stages.map(([key,name])=>{
+   const v=r[key];return [name,v?.checked??0,v?.exact??0,!v?'Skipped':!v.checked?'No plan checked':v.selected?v.chosen:v.exact?'Unresolved':'No exact fit'];
+ }));
+ for(const [key,name] of stages)body+=plans(name,r[key]);
+ if(r.signals.length)body+='<details><summary>Learned signals</summary>'+code(JSON.stringify(r.signals,null,2))+'</details>';
+ if(r.after!=='abstain')body+='<h3>Submitted Python</h3>'+code(r.source);
+ if(r.first)body+='<h3>HumanEval with one example at most</h3><p>'+esc(r.first)+'</p>'+(r.first_source===r.source?'<small>Same submission as the full run.</small>':code(r.first_source));
+ if(r.illustration){
+  const z=r.illustration;
+  body+='<h3>Separate ungraded demonstration</h3><p>Changing this fragment</p>'+code(z.before)+'<p>to the following</p>'+code(z.after)+'<p>produced this response</p>'+code(z.answer);
+ }
+ if(r.catalog_probe||r.bypass_probe)body+='<h3>Diagnostic probes</h3>';
+ if(r.catalog_probe){
+  const c=r.catalog_probe;
+  body+='<p>Without language filtering, the typed key catalog enumerated '+c.enumerated+' paths. '+c.exact+' fit the examples.'+(c.first?' First fit · '+esc(c.first.join(' → ')):'')+'</p>';
+ }
+ if(r.bypass_probe){
+   const v=r.bypass_probe;
+   body+='<p>Trying composition after an earlier decision yielded '+(v.checked??0)+' checked plans and '+(v.exact??0)+' exact fits. These alternatives were ungraded.</p>'+plans('Bypass probe',v);
+ }
+ $('view').innerHTML=body;
+}
+function refresh(preferred){
+ const query=$('search').value.toLowerCase(), filter=$('filter').value, suite=$('suite').value;
+ const ids=Object.keys(data).filter(id=>{
+  const r=data[id];
+  return id.startsWith(suite)&&(id+' '+(r.function||'')).toLowerCase().includes(query)&&
+   (!filter||(filter==='new plus pass'?r.after==='passed plus'&&r.before!=='passed plus':r.diagnosis===filter));
+ });
+ $('count').textContent=ids.length+' of '+Object.keys(data).length+' tasks';
+ $('choices').replaceChildren(...ids.map(id=>{
+   const b=document.createElement('button');b.dataset.id=id;
+   b.innerHTML='<small>'+esc(id)+' · '+esc(data[id].diagnosis)+'</small>'+esc(data[id].function||'Unparsed');
+   b.onclick=()=>select(id);return b;
+ }));
+ select(ids.includes(preferred)?preferred:ids[0]);
+ const chosen=$('choices').querySelector('[aria-current="true"]');
+ if(chosen)$('choices').scrollTop=chosen.offsetTop-$('choices').offsetTop;
+}
+for(const [id,title] of featured){
+ const b=document.createElement('button');b.textContent=title;
+ b.onclick=()=>{$('suite').value=$('filter').value='';$('search').value=id;refresh(id)};
+ $('picks').append(b);
+}
+for(const field of ['suite','search','filter'])$(field).oninput=()=>refresh();
+refresh('Mbpp/723');
+</script>
+</body>
+</html>

@@ -1,0 +1,339 @@
+{
+  "revisions": {
+    "baseline": "71d6983377c5d3933edcd746ee1b5ea0be82ae39",
+    "candidate": "2fc084815099bbfed397cb6b8788b37fecd21c17"
+  },
+  "human": {
+    "seconds": 97.219,
+    "image": "sha256:1c2d48de407bf4a3e092b22db0e407d29e43d27f5565a8e71c529ec344a4a539",
+    "unique": 219,
+    "full": {
+      "baseline": {
+        "submitted": 127,
+        "errors": 0,
+        "passed": {
+          "base": 89,
+          "plus": 84
+        },
+        "timeouts": []
+      },
+      "candidate": {
+        "submitted": 127,
+        "errors": 0,
+        "passed": {
+          "base": 89,
+          "plus": 84
+        },
+        "timeouts": []
+      },
+      "base": {
+        "gains": [],
+        "losses": [],
+        "net": 0
+      },
+      "plus": {
+        "gains": [],
+        "losses": [],
+        "net": 0
+      }
+    },
+    "first": {
+      "baseline": {
+        "submitted": 130,
+        "errors": 0,
+        "passed": {
+          "base": 60,
+          "plus": 56
+        },
+        "timeouts": []
+      },
+      "candidate": {
+        "submitted": 130,
+        "errors": 0,
+        "passed": {
+          "base": 60,
+          "plus": 56
+        },
+        "timeouts": []
+      },
+      "base": {
+        "gains": [],
+        "losses": [],
+        "net": 0,
+        "original_gains_still_passing": []
+      },
+      "plus": {
+        "gains": [],
+        "losses": [],
+        "net": 0,
+        "original_gains_still_passing": []
+      }
+    }
+  },
+  "mbpp": {
+    "public_sha256": "783499a4615ce9089324abce73966075361d9bda9f8bc41b3db240f617a2eaa7",
+    "dataset_sha256": "b54e762755248ca411b523c917fa9f93c07b5ff2966bf60b3917b853926a3dad",
+    "image": "sha256:1c2d48de407bf4a3e092b22db0e407d29e43d27f5565a8e71c529ec344a4a539",
+    "seconds": 308.853,
+    "unique_pairs": 381,
+    "baseline": {
+      "commit": "71d6983377c5d3933edcd746ee1b5ea0be82ae39",
+      "count": 378,
+      "submitted": 175,
+      "abstained": 203,
+      "passed": {
+        "base": 119,
+        "plus": 93
+      },
+      "pass_at_1": {
+        "base": 0.3148148148148148,
+        "plus": 0.24603174603174602
+      },
+      "predictions_sha256": "cc1f975a248855fff86665a59fff401a62d10c543ba50f7ca07885ad21a9d700",
+      "errors": 0,
+      "timeouts": [],
+      "incomplete": []
+    },
+    "candidate": {
+      "commit": "2fc084815099bbfed397cb6b8788b37fecd21c17",
+      "count": 378,
+      "submitted": 173,
+      "abstained": 205,
+      "passed": {
+        "base": 120,
+        "plus": 94
+      },
+      "pass_at_1": {
+        "base": 0.31746031746031744,
+        "plus": 0.24867724867724866
+      },
+      "predictions_sha256": "c6d8bb32a15e10d7ddb5a273ec7dd3e1338ab1330ade36e0ce0708bd74b3427d",
+      "errors": 0,
+      "timeouts": [],
+      "incomplete": []
+    },
+    "changes": {
+      "base": {
+        "gains": [
+          "Mbpp/564"
+        ],
+        "regressions": []
+      },
+      "plus": {
+        "gains": [
+          "Mbpp/564"
+        ],
+        "regressions": []
+      }
+    },
+    "changed_predictions": 3
+  },
+  "evidence": {
+    "he": {
+      "changed": {},
+      "hashes": {
+        "baseline": {
+          "predictions.jsonl": "81409690484b538a7e1fb53fda498895bed27af7775f2437dad08513600abc3b",
+          "trace.jsonl": "abf353f193cab2da88391c0517db465f62338300cf17f7666fe3cb771977c06d"
+        },
+        "candidate": {
+          "predictions.jsonl": "81409690484b538a7e1fb53fda498895bed27af7775f2437dad08513600abc3b",
+          "trace.jsonl": "c25a9eb358294bd5e6be03610de46eadf68e3e7727d737aa634c6b6a3162f571"
+        }
+      }
+    },
+    "first": {
+      "changed": {},
+      "hashes": {
+        "baseline": {
+          "predictions.jsonl": "f604a8df6ed73523c113060955bb4d9f6164646431de8baf0bee12dfbf400549",
+          "trace.jsonl": "558fb37f5a07a0b8be60ffc5e6e186d3a7b543f70be190b153ae6205a687faad"
+        },
+        "candidate": {
+          "predictions.jsonl": "f604a8df6ed73523c113060955bb4d9f6164646431de8baf0bee12dfbf400549",
+          "trace.jsonl": "87b8495be56ef8db2d23ecc0c984173122d3cf6a1eda7ffa8f093fbb100e2d8e"
+        }
+      }
+    },
+    "mbpp": {
+      "changed": {
+        "Mbpp/103": {
+          "submitted": [
+            true,
+            false
+          ],
+          "before": {
+            "candidate": 0,
+            "checks": "1",
+            "matched": 1,
+            "phrases": "number",
+            "steps": "stack / sum",
+            "support": 1.0,
+            "types": "sequence[number] -> number"
+          },
+          "after": null,
+          "requirements": null,
+          "rejected": [
+            {
+              "candidate": 0,
+              "checks": "1",
+              "matched": 1,
+              "missing": "requires flags",
+              "phrases": "number",
+              "semantic": false,
+              "steps": "stack / sum",
+              "support": 1.0,
+              "types": "sequence[number] -> number"
+            }
+          ]
+        },
+        "Mbpp/564": {
+          "submitted": [
+            true,
+            true
+          ],
+          "before": {
+            "candidate": 0,
+            "checks": "1",
+            "matched": 1,
+            "phrases": "number of",
+            "steps": "stack / size",
+            "support": 1.4,
+            "types": "sequence[unknown] -> number"
+          },
+          "after": {
+            "candidate": 0,
+            "checks": "1",
+            "matched": 1,
+            "missing": "",
+            "phrases": "unequal / number of",
+            "semantic": true,
+            "steps": "input 1 / combinations 2 / map distinct / sum",
+            "support": 2.35,
+            "types": "sequence[record[number,number]] -> sequence[flag] -> number"
+          },
+          "requirements": {
+            "action": "count",
+            "binding": "length hypothesis on input 2",
+            "layout": "combinations",
+            "phrases": "unordered / pairs / number of / unequal",
+            "predicate": "distinct",
+            "source": 1,
+            "unresolved": "",
+            "width": 2
+          },
+          "rejected": [
+            {
+              "candidate": 3,
+              "checks": "1",
+              "matched": 1,
+              "missing": "group domain, predicate distinct, action count, fixed argument count",
+              "phrases": "number of",
+              "semantic": false,
+              "steps": "stack / size",
+              "support": 1.4,
+              "types": "sequence[unknown] -> number"
+            }
+          ]
+        },
+        "Mbpp/801": {
+          "submitted": [
+            true,
+            false
+          ],
+          "before": {
+            "candidate": 0,
+            "checks": "1",
+            "matched": 1,
+            "phrases": "count",
+            "steps": "stack / size",
+            "support": 1.15,
+            "types": "sequence[number] -> number"
+          },
+          "after": null,
+          "requirements": null,
+          "rejected": [
+            {
+              "candidate": 0,
+              "checks": "1",
+              "matched": 1,
+              "missing": "fixed argument count",
+              "phrases": "count",
+              "semantic": false,
+              "steps": "stack / size",
+              "support": 1.15,
+              "types": "sequence[number] -> number"
+            },
+            {
+              "candidate": 1,
+              "checks": "1",
+              "matched": 1,
+              "missing": "requires flags",
+              "phrases": "count",
+              "semantic": false,
+              "steps": "stack / sum",
+              "support": 1.0,
+              "types": "sequence[number] -> number"
+            }
+          ]
+        }
+      },
+      "hashes": {
+        "baseline": {
+          "predictions.jsonl": "cc1f975a248855fff86665a59fff401a62d10c543ba50f7ca07885ad21a9d700",
+          "trace.jsonl": "c6371c6870c984d3ffe33f49e79cfee3b8514aea5490b725b2947d05a19bfb59"
+        },
+        "candidate": {
+          "predictions.jsonl": "c6d8bb32a15e10d7ddb5a273ec7dd3e1338ab1330ade36e0ce0708bd74b3427d",
+          "trace.jsonl": "861343be20d8ad855c6e55e3d6a45f20a30ef7b5e111b0eea58af62e9930c9f1"
+        }
+      }
+    }
+  },
+  "probes": {
+    "compositions": {
+      "total": 63,
+      "baseline": {
+        "solved": [
+          2,
+          2
+        ],
+        "both": 2,
+        "unstable": [
+          "unordered-2-distinct"
+        ]
+      },
+      "candidate": {
+        "solved": [
+          63,
+          63
+        ],
+        "both": 63,
+        "unstable": []
+      }
+    },
+    "reworded": {
+      "total": 18,
+      "baseline": {
+        "solved": [
+          0,
+          0
+        ],
+        "both": 0,
+        "unstable": [
+          "reworded-unordered-2-distinct"
+        ]
+      },
+      "candidate": {
+        "solved": [
+          0,
+          0
+        ],
+        "both": 0,
+        "unstable": [
+          "reworded-unordered-2-distinct"
+        ]
+      }
+    }
+  }
+}

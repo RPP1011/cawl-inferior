@@ -1,0 +1,18 @@
+{
+  "cawl-intervention": {
+    "calls": 3,
+    "hidden_passed": true,
+    "input_hash": "0329898565126213ff08b761443ea34f67ac090052dc222a27ec44fb26db00de",
+    "readback": "8ce9180189b17500cdc8ec055c463269f26ca02b02c914dd4725f6df22df5aff",
+    "route": "causal_edit",
+    "status": "edited"
+  },
+  "cawl-matched": {
+    "calls": 2,
+    "hidden_passed": false,
+    "input_hash": "0329898565126213ff08b761443ea34f67ac090052dc222a27ec44fb26db00de",
+    "readback": null,
+    "route": "no_supported_edit",
+    "status": "stopped"
+  }
+}

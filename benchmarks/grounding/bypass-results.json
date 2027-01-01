@@ -1,0 +1,73 @@
+{
+  "image": "sha256:1c2d48de407bf4a3e092b22db0e407d29e43d27f5565a8e71c529ec344a4a539",
+  "seconds": 92.394,
+  "unique": 258,
+  "normal": {
+    "submitted": 127,
+    "passed": {
+      "base": 89,
+      "plus": 84
+    },
+    "timeouts": [],
+    "errors": 0
+  },
+  "bypass": {
+    "submitted": 40,
+    "passed": {
+      "base": 37,
+      "plus": 37
+    },
+    "timeouts": [],
+    "errors": 0
+  },
+  "plus_recovered": [],
+  "plus_lost": [
+    "HumanEval/0",
+    "HumanEval/1",
+    "HumanEval/12",
+    "HumanEval/120",
+    "HumanEval/121",
+    "HumanEval/13",
+    "HumanEval/133",
+    "HumanEval/14",
+    "HumanEval/15",
+    "HumanEval/155",
+    "HumanEval/157",
+    "HumanEval/158",
+    "HumanEval/16",
+    "HumanEval/18",
+    "HumanEval/2",
+    "HumanEval/24",
+    "HumanEval/25",
+    "HumanEval/26",
+    "HumanEval/27",
+    "HumanEval/29",
+    "HumanEval/31",
+    "HumanEval/34",
+    "HumanEval/4",
+    "HumanEval/42",
+    "HumanEval/44",
+    "HumanEval/45",
+    "HumanEval/46",
+    "HumanEval/5",
+    "HumanEval/51",
+    "HumanEval/52",
+    "HumanEval/54",
+    "HumanEval/55",
+    "HumanEval/56",
+    "HumanEval/57",
+    "HumanEval/58",
+    "HumanEval/60",
+    "HumanEval/61",
+    "HumanEval/63",
+    "HumanEval/66",
+    "HumanEval/7",
+    "HumanEval/71",
+    "HumanEval/8",
+    "HumanEval/85",
+    "HumanEval/9",
+    "HumanEval/96",
+    "HumanEval/97",
+    "HumanEval/98"
+  ]
+}

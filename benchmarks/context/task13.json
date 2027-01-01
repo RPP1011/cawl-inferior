@@ -1,0 +1,355 @@
+{
+  "domains": {
+    "blocks/task13": {
+      "0": {
+        "answered": 0,
+        "conflicts": 0,
+        "correct": 0,
+        "exact": 0,
+        "lookup": 0,
+        "next_state": 0,
+        "novel_exact": 0,
+        "positive": 66,
+        "predicted": 0,
+        "total": 128
+      },
+      "16": {
+        "answered": 0,
+        "conflicts": 0,
+        "correct": 0,
+        "exact": 0,
+        "lookup": 0,
+        "next_state": 0,
+        "novel_exact": 0,
+        "positive": 66,
+        "predicted": 0,
+        "total": 128
+      },
+      "64": {
+        "answered": 0,
+        "conflicts": 0,
+        "correct": 0,
+        "exact": 0,
+        "lookup": 0,
+        "next_state": 0,
+        "novel_exact": 0,
+        "positive": 66,
+        "predicted": 0,
+        "total": 128
+      },
+      "256": {
+        "answered": 31,
+        "conflicts": 0,
+        "correct": 31,
+        "exact": 30,
+        "lookup": 28,
+        "next_state": 28,
+        "novel_exact": 2,
+        "positive": 66,
+        "predicted": 30,
+        "total": 128
+      }
+    },
+    "gripper/task13": {
+      "0": {
+        "answered": 0,
+        "conflicts": 0,
+        "correct": 0,
+        "exact": 0,
+        "lookup": 0,
+        "next_state": 0,
+        "novel_exact": 0,
+        "positive": 66,
+        "predicted": 0,
+        "total": 128
+      },
+      "16": {
+        "answered": 0,
+        "conflicts": 0,
+        "correct": 0,
+        "exact": 0,
+        "lookup": 0,
+        "next_state": 0,
+        "novel_exact": 0,
+        "positive": 66,
+        "predicted": 0,
+        "total": 128
+      },
+      "64": {
+        "answered": 0,
+        "conflicts": 0,
+        "correct": 0,
+        "exact": 0,
+        "lookup": 0,
+        "next_state": 0,
+        "novel_exact": 0,
+        "positive": 66,
+        "predicted": 0,
+        "total": 128
+      },
+      "256": {
+        "answered": 4,
+        "conflicts": 0,
+        "correct": 4,
+        "exact": 3,
+        "lookup": 0,
+        "next_state": 1,
+        "novel_exact": 3,
+        "positive": 66,
+        "predicted": 3,
+        "total": 128
+      }
+    },
+    "logistics/task13": {
+      "0": {
+        "answered": 0,
+        "conflicts": 0,
+        "correct": 0,
+        "exact": 0,
+        "lookup": 0,
+        "next_state": 0,
+        "novel_exact": 0,
+        "positive": 67,
+        "predicted": 0,
+        "total": 128
+      },
+      "16": {
+        "answered": 0,
+        "conflicts": 0,
+        "correct": 0,
+        "exact": 0,
+        "lookup": 0,
+        "next_state": 0,
+        "novel_exact": 0,
+        "positive": 67,
+        "predicted": 0,
+        "total": 128
+      },
+      "64": {
+        "answered": 0,
+        "conflicts": 0,
+        "correct": 0,
+        "exact": 0,
+        "lookup": 0,
+        "next_state": 0,
+        "novel_exact": 0,
+        "positive": 67,
+        "predicted": 0,
+        "total": 128
+      },
+      "256": {
+        "answered": 14,
+        "conflicts": 0,
+        "correct": 14,
+        "exact": 2,
+        "lookup": 0,
+        "next_state": 0,
+        "novel_exact": 2,
+        "positive": 67,
+        "predicted": 2,
+        "total": 128
+      }
+    },
+    "miconic/task13": {
+      "0": {
+        "answered": 0,
+        "conflicts": 0,
+        "correct": 0,
+        "exact": 0,
+        "lookup": 0,
+        "next_state": 0,
+        "novel_exact": 0,
+        "positive": 65,
+        "predicted": 0,
+        "total": 128
+      },
+      "16": {
+        "answered": 2,
+        "conflicts": 0,
+        "correct": 2,
+        "exact": 0,
+        "lookup": 0,
+        "next_state": 0,
+        "novel_exact": 0,
+        "positive": 65,
+        "predicted": 0,
+        "total": 128
+      },
+      "64": {
+        "answered": 4,
+        "conflicts": 0,
+        "correct": 4,
+        "exact": 0,
+        "lookup": 0,
+        "next_state": 0,
+        "novel_exact": 0,
+        "positive": 65,
+        "predicted": 0,
+        "total": 128
+      },
+      "256": {
+        "answered": 12,
+        "conflicts": 0,
+        "correct": 12,
+        "exact": 2,
+        "lookup": 0,
+        "next_state": 0,
+        "novel_exact": 2,
+        "positive": 65,
+        "predicted": 2,
+        "total": 128
+      }
+    },
+    "movie/task13": {
+      "0": {
+        "answered": 0,
+        "conflicts": 0,
+        "correct": 0,
+        "exact": 0,
+        "lookup": 0,
+        "next_state": 0,
+        "novel_exact": 0,
+        "positive": 128,
+        "predicted": 0,
+        "total": 128
+      },
+      "16": {
+        "answered": 25,
+        "conflicts": 0,
+        "correct": 25,
+        "exact": 0,
+        "lookup": 0,
+        "next_state": 0,
+        "novel_exact": 0,
+        "positive": 128,
+        "predicted": 0,
+        "total": 128
+      },
+      "64": {
+        "answered": 75,
+        "conflicts": 0,
+        "correct": 75,
+        "exact": 6,
+        "lookup": 0,
+        "next_state": 6,
+        "novel_exact": 6,
+        "positive": 128,
+        "predicted": 6,
+        "total": 128
+      },
+      "256": {
+        "answered": 124,
+        "conflicts": 0,
+        "correct": 124,
+        "exact": 104,
+        "lookup": 101,
+        "next_state": 104,
+        "novel_exact": 3,
+        "positive": 128,
+        "predicted": 104,
+        "total": 128
+      }
+    },
+    "satellite/task13": {
+      "0": {
+        "answered": 0,
+        "conflicts": 0,
+        "correct": 0,
+        "exact": 0,
+        "lookup": 0,
+        "next_state": 0,
+        "novel_exact": 0,
+        "positive": 66,
+        "predicted": 0,
+        "total": 128
+      },
+      "16": {
+        "answered": 0,
+        "conflicts": 0,
+        "correct": 0,
+        "exact": 0,
+        "lookup": 0,
+        "next_state": 0,
+        "novel_exact": 0,
+        "positive": 66,
+        "predicted": 0,
+        "total": 128
+      },
+      "64": {
+        "answered": 1,
+        "conflicts": 0,
+        "correct": 1,
+        "exact": 1,
+        "lookup": 0,
+        "next_state": 0,
+        "novel_exact": 1,
+        "positive": 66,
+        "predicted": 1,
+        "total": 128
+      },
+      "256": {
+        "answered": 1,
+        "conflicts": 0,
+        "correct": 1,
+        "exact": 1,
+        "lookup": 0,
+        "next_state": 0,
+        "novel_exact": 1,
+        "positive": 66,
+        "predicted": 1,
+        "total": 128
+      }
+    }
+  },
+  "sha256": "57040df486250b7117b4924316d56cc60dabae7b1be17cff519c652062e3f801",
+  "totals": {
+    "0": {
+      "answered": 0,
+      "conflicts": 0,
+      "correct": 0,
+      "exact": 0,
+      "lookup": 0,
+      "next_state": 0,
+      "novel_exact": 0,
+      "positive": 458,
+      "predicted": 0,
+      "total": 768
+    },
+    "16": {
+      "answered": 27,
+      "conflicts": 0,
+      "correct": 27,
+      "exact": 0,
+      "lookup": 0,
+      "next_state": 0,
+      "novel_exact": 0,
+      "positive": 458,
+      "predicted": 0,
+      "total": 768
+    },
+    "64": {
+      "answered": 80,
+      "conflicts": 0,
+      "correct": 80,
+      "exact": 7,
+      "lookup": 0,
+      "next_state": 6,
+      "novel_exact": 7,
+      "positive": 458,
+      "predicted": 7,
+      "total": 768
+    },
+    "256": {
+      "answered": 186,
+      "conflicts": 0,
+      "correct": 186,
+      "exact": 142,
+      "lookup": 129,
+      "next_state": 133,
+      "novel_exact": 13,
+      "positive": 458,
+      "predicted": 142,
+      "total": 768
+    }
+  }
+}

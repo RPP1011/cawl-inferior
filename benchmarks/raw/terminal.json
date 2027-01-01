@@ -1,0 +1,271 @@
+{
+  "baseline": {
+    "checks": 14,
+    "passed": 0,
+    "solved": 0,
+    "tasks": 5,
+    "trials": {
+      "constraints-scheduling": {
+        "adapter": "cawl-survey",
+        "agent_seconds": 0.6182,
+        "calls": 2,
+        "checks": 3,
+        "checksum": "9a5bd7ae25b2f47f096a98fbe45797ce6eb8e8b79485c6a8c3f6899b733900c5",
+        "inferred_input": null,
+        "observations": {},
+        "passed": 0,
+        "reason": "Expected one explicit, unambiguous output path.",
+        "reward": 0,
+        "status": "stopped",
+        "steps": [],
+        "survey": {
+          "enabled": false,
+          "files": 3,
+          "previews": 3,
+          "sha256": "1bcdb8e8e558cbc4443c88157d70a48d9951ff363095de6dc195429f01180ca2"
+        },
+        "task": "constraints-scheduling"
+      },
+      "gcode-to-text": {
+        "adapter": "cawl-survey",
+        "agent_seconds": 0.8142,
+        "calls": 3,
+        "checks": 2,
+        "checksum": "03ae50cea240e23ea8a1ccb8ba3f1999953805044e7beaef60746325e32b27d5",
+        "inferred_input": null,
+        "observations": {
+          "files": 0,
+          "rule": "workbench"
+        },
+        "passed": 0,
+        "reason": "No supported transformation for these inputs.",
+        "reward": 0,
+        "status": "stopped",
+        "steps": [
+          {
+            "ok": true,
+            "tool": "list_files"
+          }
+        ],
+        "survey": {
+          "enabled": false,
+          "files": 1,
+          "previews": 0,
+          "sha256": "0775917e981cc1ebcd7cb678f7966cbf0cc7272baa08897428e24ae958e00eed"
+        },
+        "task": "gcode-to-text"
+      },
+      "merge-diff-arc-agi-task": {
+        "adapter": "cawl-survey",
+        "agent_seconds": 0.7508,
+        "calls": 2,
+        "checks": 5,
+        "checksum": "1a8cc51f3c9a1aaa7f1170b6d359c2ff75e3a5c8e5633f4907fdb6a92cb675df",
+        "inferred_input": null,
+        "observations": {},
+        "passed": 0,
+        "reason": "Expected one explicit, unambiguous output path.",
+        "reward": 0,
+        "status": "stopped",
+        "steps": [],
+        "survey": {
+          "enabled": false,
+          "files": 3,
+          "previews": 1,
+          "sha256": "87a6a075187e1d8c229e70f4b9f1ee49d305286a46635ddd8732c2a5a51bff35"
+        },
+        "task": "merge-diff-arc-agi-task"
+      },
+      "multi-source-data-merger": {
+        "adapter": "cawl-survey",
+        "agent_seconds": 0.5867,
+        "calls": 2,
+        "checks": 3,
+        "checksum": "cf4ae6aba446f1efbf49b781b2a9bd10b978ba909ea4955de6cb8e941342dad4",
+        "inferred_input": null,
+        "observations": {},
+        "passed": 0,
+        "reason": "Expected one explicit, unambiguous output path.",
+        "reward": 0,
+        "status": "stopped",
+        "steps": [],
+        "survey": {
+          "enabled": false,
+          "files": 3,
+          "previews": 2,
+          "sha256": "b2806910e010b28f843668e07b4ba04ce14b9fd09150891b46193148b2730c6d"
+        },
+        "task": "multi-source-data-merger"
+      },
+      "regex-log": {
+        "adapter": "cawl-survey",
+        "agent_seconds": 0.796,
+        "calls": 2,
+        "checks": 1,
+        "checksum": "e6ae25407da37ad8d5a62d3527937049957a15a3b0f0346bf393e575d4406076",
+        "inferred_input": null,
+        "observations": {},
+        "passed": 0,
+        "reason": "Expected one explicit, unambiguous output path.",
+        "reward": 0,
+        "status": "stopped",
+        "steps": [],
+        "survey": {
+          "enabled": false,
+          "files": 0,
+          "previews": 0,
+          "sha256": "771baf118e09275c62e4dfa69bb584058235b8a87b752d04935942a3264e3785"
+        },
+        "task": "regex-log"
+      }
+    }
+  },
+  "discovery": {
+    "checks": 14,
+    "passed": 0,
+    "solved": 0,
+    "tasks": 5,
+    "trials": {
+      "constraints-scheduling": {
+        "adapter": "cawl-discovery",
+        "agent_seconds": 2.1967,
+        "calls": 2,
+        "checks": 3,
+        "checksum": "9a5bd7ae25b2f47f096a98fbe45797ce6eb8e8b79485c6a8c3f6899b733900c5",
+        "inferred_input": null,
+        "observations": {},
+        "passed": 0,
+        "reason": "Expected one explicit, unambiguous output path.",
+        "reward": 0,
+        "status": "stopped",
+        "steps": [],
+        "survey": {
+          "enabled": true,
+          "files": 3,
+          "kinds": [
+            "induced",
+            "path"
+          ],
+          "previews": 3,
+          "raw_entities": 34,
+          "raw_patterns": 7,
+          "raw_relations": 27,
+          "sha256": "1bcdb8e8e558cbc4443c88157d70a48d9951ff363095de6dc195429f01180ca2"
+        },
+        "task": "constraints-scheduling"
+      },
+      "gcode-to-text": {
+        "adapter": "cawl-discovery",
+        "agent_seconds": 2.2069,
+        "calls": 3,
+        "checks": 2,
+        "checksum": "03ae50cea240e23ea8a1ccb8ba3f1999953805044e7beaef60746325e32b27d5",
+        "inferred_input": null,
+        "observations": {
+          "files": 0,
+          "rule": "workbench"
+        },
+        "passed": 0,
+        "reason": "No supported transformation for these inputs.",
+        "reward": 0,
+        "status": "stopped",
+        "steps": [
+          {
+            "ok": true,
+            "tool": "list_files"
+          }
+        ],
+        "survey": {
+          "enabled": true,
+          "files": 1,
+          "kinds": [
+            "path"
+          ],
+          "previews": 0,
+          "raw_entities": 3,
+          "raw_patterns": 0,
+          "raw_relations": 2,
+          "sha256": "0775917e981cc1ebcd7cb678f7966cbf0cc7272baa08897428e24ae958e00eed"
+        },
+        "task": "gcode-to-text"
+      },
+      "merge-diff-arc-agi-task": {
+        "adapter": "cawl-discovery",
+        "agent_seconds": 0.6513,
+        "calls": 2,
+        "checks": 5,
+        "checksum": "1a8cc51f3c9a1aaa7f1170b6d359c2ff75e3a5c8e5633f4907fdb6a92cb675df",
+        "inferred_input": null,
+        "observations": {},
+        "passed": 0,
+        "reason": "Expected one explicit, unambiguous output path.",
+        "reward": 0,
+        "status": "stopped",
+        "steps": [],
+        "survey": {
+          "enabled": true,
+          "files": 3,
+          "kinds": [
+            "path"
+          ],
+          "previews": 1,
+          "raw_entities": 6,
+          "raw_patterns": 0,
+          "raw_relations": 6,
+          "sha256": "87a6a075187e1d8c229e70f4b9f1ee49d305286a46635ddd8732c2a5a51bff35"
+        },
+        "task": "merge-diff-arc-agi-task"
+      },
+      "multi-source-data-merger": {
+        "adapter": "cawl-discovery",
+        "agent_seconds": 0.6202,
+        "calls": 2,
+        "checks": 3,
+        "checksum": "cf4ae6aba446f1efbf49b781b2a9bd10b978ba909ea4955de6cb8e941342dad4",
+        "inferred_input": null,
+        "observations": {},
+        "passed": 0,
+        "reason": "Expected one explicit, unambiguous output path.",
+        "reward": 0,
+        "status": "stopped",
+        "steps": [],
+        "survey": {
+          "enabled": true,
+          "files": 3,
+          "kinds": [
+            "column",
+            "path"
+          ],
+          "previews": 2,
+          "raw_entities": 18,
+          "raw_patterns": 0,
+          "raw_relations": 14,
+          "sha256": "b2806910e010b28f843668e07b4ba04ce14b9fd09150891b46193148b2730c6d"
+        },
+        "task": "multi-source-data-merger"
+      },
+      "regex-log": {
+        "adapter": "cawl-discovery",
+        "agent_seconds": 1.1635,
+        "calls": 2,
+        "checks": 1,
+        "checksum": "e6ae25407da37ad8d5a62d3527937049957a15a3b0f0346bf393e575d4406076",
+        "inferred_input": null,
+        "observations": {},
+        "passed": 0,
+        "reason": "Expected one explicit, unambiguous output path.",
+        "reward": 0,
+        "status": "stopped",
+        "steps": [],
+        "survey": {
+          "enabled": true,
+          "files": 0,
+          "previews": 0,
+          "sha256": "771baf118e09275c62e4dfa69bb584058235b8a87b752d04935942a3264e3785"
+        },
+        "task": "regex-log"
+      }
+    }
+  },
+  "revision": "f2e8c75e23add71613117eecc9498f53bcd7e04e"
+}

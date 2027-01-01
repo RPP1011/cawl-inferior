@@ -1,0 +1,60 @@
+{
+  "steps": [
+    "Convert orders.csv to JSON and save to orders.json",
+    "Convert orders.json to CSV and save to restored.csv"
+  ],
+  "first": {
+    "action": "Convert orders.csv to JSON and save to orders.json",
+    "calls": [
+      "list_files",
+      "read_files",
+      "create_file",
+      "read_files"
+    ],
+    "readback": "verified",
+    "done": 1,
+    "total": 2,
+    "status": "ready",
+    "evidence": {
+      "fact": "Convert orders.csv to JSON and save to orders.json",
+      "collection": "artifacts",
+      "status": "pass",
+      "expected": 1,
+      "actual": 1,
+      "revision": 4,
+      "fresh": true,
+      "origin": "terminal/3",
+      "proof": [
+        "/tables/artifacts/0"
+      ]
+    }
+  },
+  "after_restart": "report has 1 of 2 steps complete. The next step is \u201cConvert orders.json to CSV and save to restored.csv\u201d.",
+  "second": {
+    "action": "Convert orders.json to CSV and save to restored.csv",
+    "calls": [
+      "list_files",
+      "read_files",
+      "create_file",
+      "read_files"
+    ],
+    "readback": "verified",
+    "done": 2,
+    "total": 2,
+    "status": "complete",
+    "evidence": {
+      "fact": "Convert orders.json to CSV and save to restored.csv",
+      "collection": "artifacts",
+      "status": "pass",
+      "expected": 1,
+      "actual": 1,
+      "revision": 3,
+      "fresh": true,
+      "origin": "terminal/2",
+      "proof": [
+        "/tables/artifacts/0"
+      ]
+    }
+  },
+  "matching_rows": 2
+}

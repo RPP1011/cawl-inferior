@@ -2,8 +2,8 @@
 
 Each production has a Python spelling and a fixed, local operation. Search
 applies the operations to *data* in the examples, never to code in the prompt.
-Candidate source is emitted only after selection. No code execution, internet,
-weights, embeddings, test corpus or task IDs are involved.
+Candidate source is emitted only after selection. The optional session planner
+learns preferences from local demonstrations. No prompt code is executed.
 """
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ import statistics
 import textwrap
 from dataclasses import dataclass
 from functools import lru_cache
+from world_construction import Construction, admit, derivation, promising
 
 
 def literal(node):
@@ -61,6 +62,36 @@ def first_expr(text):
     return text[:3200].splitlines()[0].strip() if text else ''
 
 
+def expected_value(text):
+    """Read a literal or a bounded integer calculation with an optional check."""
+    def arithmetic(node):
+        if isinstance(node,ast.BinOp) and type(node.op) in binary:
+            x,y = arithmetic(node.left),arithmetic(node.right)
+            n = binary[type(node.op)](x,y)
+        else:
+            n = literal(node)
+        if type(n) is not int or abs(n)>10**14:
+            raise ValueError
+        return n
+    binary = {ast.Add:operator.add,ast.Sub:operator.sub,ast.Mult:operator.mul,
+              ast.FloorDiv:operator.floordiv,ast.Mod:operator.mod}
+    try:
+        return literal(ast.parse(text,mode='eval').body)
+    except (SyntaxError,ValueError):
+        if len(text)>240 or not re.fullmatch(r'[\d ()+*/%=\t-]+',text):
+            raise ValueError
+    parts = text.split('=')
+    if len(parts)>2:
+        raise ValueError
+    nodes = [ast.parse(p.strip(),mode='eval').body for p in parts]
+    if not isinstance(nodes[0],ast.BinOp) or any(len(list(ast.walk(n)))>40 for n in nodes):
+        raise ValueError
+    value = arithmetic(nodes[0])
+    if len(nodes)==2 and arithmetic(nodes[1])!=value:
+        raise ValueError('Inconsistent worked example')
+    return value
+
+
 def parse_examples(doc, name, params, defaults=None):
     cases = []
     for m in list(re.finditer(r'(?<!\w)' + re.escape(name) + r'\s*(?=\()', doc))[:32]:
@@ -68,14 +99,27 @@ def parse_examples(doc, name, params, defaults=None):
             tail = doc[m.end():].lstrip()
             call = first_expr(tail)
             trail = tail[len(call):]
-            delimiter = re.match(r'(?:[ \t]*(?:(?:[=-]+>|==?|→|(?:(?:will|should|must) +)?(?:returns?|gives?|yields?|outputs?)\b|:|is\b)\s*:?\s*|\n\s*(?:\.\.\.\s*)?))', trail, re.I)
+            trail = re.sub(r'^[ \t]*#[ \t]*', '', trail, count=1)
+            delimiter = re.match(r'(?:[ \t]*(?:(?:[=-]+>|==?|[→⇒➜➝➞⟶⟹]|(?:(?:will|should|must) +)?(?:returns?|gives?|yields?|outputs?)\b|:|is\b)\s*:?\s*|\n\s*(?:\.\.\.\s*)?))', trail, re.I)
             if not delimiter:
                 continue
-            expected = first_expr(trail[delimiter.end():].lstrip())
+            rhs = trail[delimiter.end():].lstrip()
+            expected = first_expr(rhs)
+            if expected.startswith('(') and re.match(r'[ \t]*[+*/%=-]',rhs[len(expected):]):
+                expected = rhs.splitlines()[0].strip()
+            if expected.startswith(('(','[','{')) and re.match(r'[ \t]*(?:[+*/%=\[(-]|\.\w)',rhs[len(expected):]):
+                continue
+            # Don't turn a broken quoted literal or a longer expression into
+            # evidence for just its first token.
+            if expected[:1] in ("'", '"') and re.match(r"""[ \t]*(?:[\w'"+*/%\[(-]|\.\w)""", rhs[len(expected):]):
+                continue
             if not expected or '>>>' in expected:
                 continue
             op = ast.parse('f' + call, mode='eval').body
             if not isinstance(op, ast.Call) or not isinstance(op.func, ast.Name) or op.func.id != 'f':
+                continue
+            supplied = params[:len(op.args)] + [kw.arg for kw in op.keywords]
+            if len(set(supplied)) != len(supplied) or not set(supplied) <= set(params):
                 continue
             args = dict(defaults or {})
             args.update(zip(params, (literal(x) for x in op.args)))
@@ -85,13 +129,49 @@ def parse_examples(doc, name, params, defaults=None):
             expected = re.sub(r'(?i)^(true|false|none|[+-]?\d+(?:\.\d+)?)(?:[.!]| +(?:#.*|because .*|since .*|as .*|\(.*))$', r'\1', expected.strip())
             if expected.lower() in ('true', 'false', 'none'):
                 expected = expected.title()
-            out = literal(ast.parse(expected, mode='eval').body)
+            out = expected_value(expected)
             obs = tuple(args[k] for k in params), out
             if obs not in cases:
                 cases.append(obs)
-        except (ValueError, KeyError, TypeError, SyntaxError, RecursionError):
+        except (ValueError, KeyError, TypeError, SyntaxError, RecursionError, ArithmeticError):
             continue
     return cases[:12]
+
+
+def infer_header(text,*,parsed_out=None):
+    """Treat a literal Python assertion or doctest as a function request.
+
+    The name and positional arity come from syntax only. Ignore nested calls,
+    starred arguments and incomplete comparisons. Never execute a snippet.
+    """
+    for line in text.splitlines():
+        example = re.match(r"^\s*(?:>>>|assert)\s+(.+)",line)
+        if not example:
+            continue
+        try:
+            expr = ast.parse(example[1],mode="eval").body
+            if isinstance(expr,ast.Compare):
+                if len(expr.ops)!=1 or not isinstance(expr.ops[0],ast.Eq):
+                    continue
+                expr = expr.left
+            if (not isinstance(expr,ast.Call) or not isinstance(expr.func,ast.Name)
+                    or expr.func.id.startswith("__") or expr.keywords or not 1<=len(expr.args)<=4):
+                continue
+            for arg in expr.args:
+                literal(arg)
+            params = ", ".join(f"arg{i}" for i in range(len(expr.args)))
+            body = text.strip()
+            if not body.startswith(('"""',"'''")):
+                body = '"""\n' + body + '\n"""'
+            stub = f"def {expr.func.id}({params}):\n" + textwrap.indent(body,"    ")
+            parsed = parse_prompt(stub)
+            if parsed and parsed[5]:
+                if parsed_out is not None:
+                    parsed_out.append(parsed)
+                return stub
+        except (ValueError,TypeError,SyntaxError,RecursionError):
+            continue
+    return text
 
 
 def parse_prompt(text):
@@ -102,6 +182,22 @@ def parse_prompt(text):
     if not m:
         return None
     src = textwrap.dedent(text[m.start():].split(chr(96) * 3)[0]).strip()
+    if len(re.findall(r'(?m)^def\s+',src))>1:
+        # A completed helper can precede a documented but unfinished function.
+        try:
+            module = ast.parse(src)
+        except (SyntaxError,ValueError,RecursionError):
+            return None
+        def stub(fn):
+            return (isinstance(fn,ast.FunctionDef) and ast.get_docstring(fn) is not None
+                    and all(isinstance(s,ast.Pass) or
+                            (isinstance(s,ast.Expr) and isinstance(s.value,ast.Constant)
+                             and s.value.value is Ellipsis) for s in fn.body[1:]))
+        targets = [fn for fn in module.body if stub(fn)]
+        if len(targets)!=1:
+            return None
+        target = targets[0]
+        src = '\n'.join(src.splitlines()[target.lineno-1:target.end_lineno])
     sig = re.search(r'^def\s+([a-zA-Z_]\w*)\s*\(([^()]{0,640})\)\s*(?:->\s*([^:\n]{1,160}))?\s*:', src)
     if not sig or sig[1].startswith('__'):
         return None
@@ -119,15 +215,37 @@ def parse_prompt(text):
         doc = doc[3:].split(doc[:3],1)[0].strip()
     defaults_by_name = dict(zip(params[len(params)-len(defaults):], map(literal, node.args.defaults)))
     cases = parse_examples(doc, node.name, params, defaults_by_name)
+    if len(cases)<12:
+        # Independent sections may mix direct calls and named examples.
+        pairs = re.findall(r'(?im)^[ \t]*input\s*:\s*([^\n]+)\n[ \t]*output\s*:\s*([^\n]+)', doc)
+        for inputs, output in pairs[:12]:
+            row = f'{node.name}({inputs}) == {output}'
+            cases.extend(parse_examples(row, node.name, params, defaults_by_name)[:1])
+    if len(cases)<12:
+        # "For x=..., y=... the result should be ..." still has to parse
+        # as one complete call with literal argument bindings.
+        pairs = re.findall(r'(?im)^[ \t]*(?:for|given)[ \t]+(\w+[ \t]*=[^\n]+?)'
+                           r'[, \t]+(?:the )?(?:result|output|answer) (?:should be|is) (.+)$', doc)
+        for inputs, output in pairs[:12]:
+            row = f'{node.name}({inputs}) == {output}'
+            found = parse_examples(row,node.name,params,defaults_by_name)[:1]
+            if not found and len(params)==1 and ',' in inputs:
+                # A single named input may be followed by an explanation
+                # before the result marker. Never splice an incomplete value.
+                left,_,explanation = inputs.partition(',')
+                if '=' not in explanation and explanation.strip()[:1].isalpha():
+                    row = f'{node.name}({left}) == {output}'
+                    found = parse_examples(row,node.name,params,defaults_by_name)[:1]
+            cases.extend(found)
     if not cases:
         # Recover plain example tables, while requiring a literal on both sides.
         for line in doc.splitlines()[:64]:
-            m = re.fullmatch(r"\s*(?:[•*-] )?(?:input\s*[:=]\s*)?(.+?)\s*(?:[-=]+>|→|⇒)\s*(.+?)\s*", line, re.I)
+            m = re.fullmatch(r"\s*(?:[•*-] )?(?:input\s*[:=]\s*)?(.+?)\s*(?:[-=]+>|[→⇒➜➝➞⟶⟹])\s*(.+?)\s*", line, re.I)
             if m:
                 row = node.name
                 row += "(" + m[1] + ") == " + m[2]
                 cases.extend(parse_examples(row, node.name, params, defaults_by_name))
-        cases=cases[:12]
+    cases = [case for i,case in enumerate(cases) if case not in cases[:i]][:12]
     desc = re.split(r'>>>|\b(?:for example|examples?|e\.g\.)\s*:?\s*\n|(?<!\w)' + re.escape(node.name) + r'\s*\(', doc, maxsplit=1, flags=re.I)[0]
     name = re.sub('([a-z])([A-Z])', r'\1 \2', node.name).replace('_', ' ').lower()
     cues = (name + ' ' + desc).lower().replace('_', ' ')
@@ -203,6 +321,9 @@ class Search:
         self.values = [xs for xs, _ in self.cases]
         self.target = [y for _, y in self.cases]
         self.best = None
+        self.review = None
+        self.construction = Construction()
+        self.paths = {}
         self.relevance = {}
         if not self.values:
             for i, p in enumerate(self.params):
@@ -260,7 +381,8 @@ class Search:
         complexity = len(expr) * 0.009 + expr.count('\n') * .035
         priority = relevance - complexity
         if self.best and self.best[0] and priority <= self.best[1]:
-            return
+            if self.review is None or not self.review.explore():
+                return
         try:
             exact = bool(self.target) and all(equal(fn(*args), out) for args, out in self.cases)
         except (ArithmeticError, ValueError, IndexError, TypeError, KeyError, AttributeError, StopIteration, RecursionError):
@@ -268,6 +390,8 @@ class Search:
         if self.target and not exact:
             return
         score = exact, priority
+        if self.review and exact:
+            self.review.record(expr if body else 'return '+expr,fn,priority,'expression')
         if self.best is None or score > self.best[:2]:
             self.best = exact, priority, expr if body else 'return ' + expr
 
@@ -286,14 +410,20 @@ class Search:
         if self.n == 1 and self.supports(0, str):
             self.string()
         # A short verified program with strong linguistic support takes precedence.
-        if self.cases and (self.best is None or self.best[1] < 4.2):
+        if self.review and self.review.flow and self.review.checks and '0' not in self.review.checks:
+            # A fully grounded, verified flow already outranks every unconstrained
+            # composition. Keep short alternatives as disagreement probes.
+            self.construction.complete_flow += 1
+        elif self.cases and (self.best is None or self.best[1] < 4.2):
             try:
                 Compose(self).search()
             except (ArithmeticError, ValueError, KeyError, TypeError, IndexError, RecursionError):
                 pass
         if self.best is None:
             return None
-        body = self.best[2]
+        return self.render(self.best[2])
+
+    def render(self, body):
         aliases = list('abcd'[:self.n])
         imports = []
         for mod in ('statistics', 'math', 'collections', 'itertools', 're', 'operator'):
@@ -331,7 +461,7 @@ class Search:
             Op('list(dict.fromkeys(a))', lambda a: list(dict.fromkeys(a)), r'dedup|without duplicates|remove duplicates|unique elements'),
             Op('sorted(set(a))', lambda a: sorted(set(a)), r'sorted (?:unique|distinct)|unique sorted'),
             Op('list(itertools.accumulate(a))', lambda a: list(itertools.accumulate(a)), r'prefix sum|running sum|cumulative sum'),
-            Op('list(itertools.accumulate(a, max))', lambda a: list(itertools.accumulate(a, max)), r'running max|largest so far|maximum so far|prefix max'),
+            Op('list(itertools.accumulate(a, max))', lambda a: list(itertools.accumulate(a, max)), r'(?:rolling|running|cumulative|prefix) max|largest so far|maximum so far'),
             Op('a == a[::-1]', lambda a: a == a[::-1], r'palindrom'),
             Op('a[::-1]', lambda a: a[::-1], r'reverse'),
             Op('a[0]', lambda a: a[0], r'first (?:element|character|item)'),
@@ -530,7 +660,7 @@ class Search:
             self.offer(r'(?:normaliz|rescal|scale).*0.*1|unit interval', '[(x - min(a)) / (max(a) - min(a)) for x in a]', lambda a: [(x-min(a))/(max(a)-min(a)) for x in a])
             self.offer(r'even (?:positions|indices|indexes)', 'sum(a[::2])', lambda a: sum(a[::2]))
             self.offer(r'odd (?:positions|indices|indexes)', 'sum(a[1::2])', lambda a: sum(a[1::2]))
-            self.offer(r'prefix|cumulative|running', 'list(itertools.accumulate(a, min))', lambda a: list(itertools.accumulate(a, min)))
+            self.offer(r'prefix|cumulative|running|rolling min', 'list(itertools.accumulate(a, min))', lambda a: list(itertools.accumulate(a, min)))
         if self.n == 2 and nums and self.supports(1, int, float):
             for comparator, op, cue in [('<', operator.lt, r'closer|less than|below'), ('<=', operator.le, r'within|at most|no more than'), ('==', operator.eq, r'equal|exactly')]:
                 expr = f'any(abs(x - y) {comparator} b for x, y in itertools.combinations(a, 2))'
@@ -632,8 +762,14 @@ return factors''', factors, 7, True)
         for xs,out in self.cases:
             if type(out) == int and 0 <= xs[0] <= 5:
                 initial[xs[0]] = out
-        if len(initial) >= 2 and set(initial) == set(range(len(initial))):
-            seeds.insert(0, tuple(initial[i] for i in range(len(initial))))
+        # Stop at the first gap. Later observations test the recurrence, and
+        # must not be copied into its initial state.
+        prefix = []
+        while len(prefix) in initial:
+            prefix.append(initial[len(prefix)])
+        for width in range(2, len(prefix)+1):
+            if any(args[0] >= width for args, _ in self.cases):
+                seeds.insert(0, tuple(prefix[:width]))
         for seed in dict.fromkeys(seeds):
             k = len(seed)
             pattern = r'fibo' if k==2 else (r'tribo' if k==3 else rf'\b{k}\b')
@@ -874,7 +1010,7 @@ return sign + (s or '0')""", convert, 7, True)
                 ('[a[i:i+b] for i in range(0, len(a), b)]', lambda a,b:[a[i:i+b] for i in range(0,len(a),b)], r'chunks?|partition|divide into|groups of'),
                 ('[a[i:i+b] for i in range(len(a)-b+1)]', lambda a,b:[a[i:i+b] for i in range(limited(len(a)-b+1))], r'substrings?|windows?|consecutive'),
                 ('sorted(a)[:b]', lambda a,b:sorted(a)[:b], r'smallest|lowest'),
-                ('sorted(a)[-b:]', lambda a,b:sorted(a)[-b:], r'largest|highest|top'),
+                ('sorted(a)[-b:] if b else []', lambda a,b:sorted(a)[-b:] if b else [], r'largest|highest|top|maximum'),
                 ('sorted(a, reverse=True)[:b]', lambda a,b:sorted(a,reverse=True)[:b], r'top|largest|greatest'),
                 ('sorted(a)[b-1]', lambda a,b:sorted(a)[b-1], r'kth smallest|k.th smallest'),
                 ('sorted(a)[-b]', lambda a,b:sorted(a)[-b], r'kth largest|k.th largest'),
@@ -918,11 +1054,33 @@ return sign + (s or '0')""", convert, 7, True)
             self.offer('join|separat|delimiter', 'b.join(a)', lambda a,b:b.join(a))
 
 
-def synth(text: str) -> str | None:
+def synth(text: str, *, planner=None, parsed=None) -> str | None:
     """Return a complete Python function, or None when the grammar has no answer."""
     try:
-        parsed = parse_prompt(text)
-        return Search(parsed).generate() if parsed else None
+        if parsed is None:
+            parsed = parse_prompt(text)
+        if parsed:
+            search = Search(parsed)
+            if search.cases and hasattr(planner,'start_review'):
+                planner.start_review(search)
+            # A grounded domain is a constraint on every hypothesis, including
+            # shortcuts the expression grammar could fit to a single example.
+            if search.cases and hasattr(planner,"requirements"):
+                requirements = planner.requirements(search)
+                if requirements:
+                    result = planner.relate(search,requirements)
+                    return search.review.finish(planner,search,result) if search.review else result
+            result = search.generate()
+            if planner is not None and search.cases:
+                if result is None:
+                    result = planner(search)
+                if hasattr(planner,"rank") and not (planner.trace and planner.trace["exact"]):
+                    result = planner.rank(search,result)
+                if result is None and hasattr(planner, "compose"):
+                    result = planner.compose(search)
+                if result is None and hasattr(planner, "relate"):
+                    result = planner.relate(search)
+            return search.review.finish(planner,search,result) if search.review else result
     except (ArithmeticError, ValueError, KeyError, TypeError, SyntaxError, IndexError, RecursionError):
         return None
 
@@ -937,6 +1095,8 @@ class Witness:
     reward: float
     used: frozenset
     depth: int
+    parent: object = None
+    cue: str = ''
 
     @property
     def priority(self):
@@ -960,6 +1120,11 @@ class Compose:
         self.arity = owner.n
         self.score = owner.score
         self.best_verified = None
+        self.stats = owner.construction
+        self.regions = {}
+        self.pivot = {}
+        self.recipes = {}
+        self.counts = None
         self.parts = {}
         # Invert a tuple or fixed-length list. Every coordinate becomes a new
         # synthesis goal, all sharing the same search through intermediates.
@@ -982,6 +1147,9 @@ class Compose:
         self.types.update(type(x) for v in self.parts.values() for x in v)
         if self.types & {float, int}:
             self.types |= {float, int}
+        self.simple = not self.parts and not self.verbal
+        self.operands = tuple(re.compile(r'\b'+x+r'\b') for x in 'abcd'[1:self.arity])
+        self.tails = tuple(args[1:] for args in self.cases)
 
     @staticmethod
     def safe(v):
@@ -993,39 +1161,80 @@ class Compose:
             return math.isfinite(v)
         return v is None or type(v) is bool
 
-    def make(self, parent, code, fn, cue='', cost=0., label='', weight=2.3):
+    def make(self, parent, code, fn, cue='', cost=0., label='', weight=2.3, *, terminal=False):
         if self.limit <= 0:
             return
         self.limit -= 1
+        stats = self.stats
+        stats.attempted += 1
+        label = label or cue or code
+        if label in parent.used:
+            stats.repeated += 1
+            return
+        expr = code.replace('@',parent.code)
+        if len(expr)>370:
+            return
+        closed = terminal and self.simple
+        if closed and self.operands and any(not op.search(expr) for op in self.operands):
+            stats.missing_operand += 1
+            return
+        # A text span can supply support once per path. Cache its locations
+        # within this request, never across different instructions.
+        hits = self.regions.get(cue)
+        if hits is None:
+            hits = self.regions[cue] = (frozenset(('at',j) for m in rx(cue).finditer(self.s.text)
+                for j in range(m.start(),m.end()) if self.s.text[j].isalnum()) if cue else frozenset())
+        credit = self.score(cue)*min(1.8,weight) if hits and parent.used.isdisjoint(hits) else 0
+        prior = parent.reward + credit - max(0.,cost)
+        if parent.used and credit:
+            prior -= .15 * parent.depth
+        if closed and ((len(self.cases)==1 and prior<1) or
+                       (self.best_verified and prior-.72*(parent.depth+1)-.012*len(expr)
+                        <= self.best_verified.priority)):
+            stats.dominated += 1
+            return
         try:
-            outputs = tuple(fn(o,*args[1:]) for o,args in zip(parent.observed,self.cases))
-            if any(not self.safe(o) for o in outputs):
-                return
+            if closed:
+                # Start each operator at its most recent counterexample. The
+                # remaining evaluations are resumed only after this one fits.
+                i = self.pivot.get(code,0)
+                first = fn(parent.observed[i],*self.tails[i])
+                if type(first) not in self.types:
+                    stats.type_conflict += 1
+                    return
+                if not self.safe(first) or not equal(first,self.goal[i]):
+                    stats.mismatch += 1
+                    return
+                if len(self.cases)>1:
+                    stats.resumed += 1
+                    values = [None]*len(self.cases)
+                    values[i] = first
+                    for j,o in enumerate(parent.observed):
+                        if i==j:
+                            continue
+                        v = fn(o,*self.tails[j])
+                        if not self.safe(v) or not equal(v,self.goal[j]):
+                            self.pivot[code] = j
+                            stats.mismatch += 1
+                            return
+                        values[j] = v
+                    outputs = tuple(values)
+                else:
+                    outputs = (first,)
+            else:
+                outputs = tuple(fn(o,*tail) for o,tail in zip(parent.observed,self.tails))
+                if any(not self.safe(o) for o in outputs):
+                    return
         except (ArithmeticError, KeyError, TypeError, ValueError, IndexError, AttributeError,
                 RecursionError, StopIteration, statistics.StatisticsError):
             return
         # An extra stage that changes none of the displayed values cannot
         # earn credit just because it echoes a word in the statement.
         if parent.depth and outputs==parent.observed and repr(outputs)==repr(parent.observed):
+            stats.equivalent += 1
             return
-        expr = code.replace('@',parent.code)
-        if len(expr)>370:
-            return
-        label = label or cue or code
-        if label in parent.used:
-            return
-        # Credit a region of the instruction once, regardless of how
-        # many superficially related operators happen to mention it.
-        hits = frozenset()
-        if cue:
-            hits = frozenset(('at',j) for m in rx(cue).finditer(self.s.text)
-                             for j in range(m.start(),m.end()) if self.s.text[j].isalnum())
-        credit = self.score(cue)*min(1.8,weight) if hits and not parent.used.intersection(hits) else 0
-        prior = parent.reward + credit - max(0.,cost)
-        if len(parent.used)>0 and credit:
-            prior -= .15 * parent.depth
         w = Witness(expr,lambda a,*xs: fn(parent.fn(a,*xs),*xs),outputs,
-                    prior,parent.used | {label} | hits,parent.depth+1)
+                    prior,parent.used | {label} | hits,parent.depth+1,parent,cue)
         self.consider(w)
         return w
 
@@ -1038,7 +1247,7 @@ class Compose:
                 if equal(obs,self.goal):
                     fun=lambda *args,p=first,q=last:p if w.fn(*args) else q
                     self.record(Witness(f"{first!r} if {w.code} else {last!r}",
-                                        fun,obs,w.reward,w.used,w.depth+1))
+                                        fun,obs,w.reward,w.used,w.depth+1,w))
         if equal(w.observed,self.goal):
             self.record(w)
         for j,subgoal in self.parts.items():
@@ -1058,6 +1267,8 @@ class Compose:
         self.best_verified = w
         # Reuse the same final verification and rendering as the short grammar.
         self.s.add(w.code,w.fn,weight=w.reward-.72*w.depth+.4)
+        if self.s.review:
+            self.s.paths['return '+w.code] = derivation(w,self.s.text)
 
     def seeds(self):
         root = Witness('a',lambda a,*xs:a,tuple(x[0] for x in self.cases),0.,frozenset(),0)
@@ -1149,7 +1360,7 @@ class Compose:
                 yield 'bin(x).count("1")',lambda x:bin(x).count('1'),r'bits?\b|binary|number of ones'
                 yield 'x % 2',lambda x:x%2,r'parity|odd|even'
         if domain <= {str,list,tuple}:
-            yield 'len(x)',len,r'length|size|longest|shortest|number of'
+            yield 'len(x)',len,r'length|size|longest|shortest|number of(?!\s+(?:unique|distinct|different))'
             yield 'len(set(x))',lambda x:len(set(x)),r'unique|distinct|different'
             yield 'x[0]',operator.itemgetter(0),r'first|initial|start'
             yield 'x[-1]',operator.itemgetter(-1),r'last|final|end'
@@ -1231,7 +1442,7 @@ class Compose:
     def finish(self,w,domain):
         """Try operations whose output types unify with a goal."""
         def emit(spelling,func,cue='',weight=2.3):
-            return self.make(w,spelling,lambda v,*_:func(v),cue,weight=weight)
+            return self.make(w,spelling,lambda v,*_:func(v),cue,weight=weight,terminal=True)
         if self.types & {float,int}:
             emit('len(@)',len,r'length|number of|count|how many|size')
             emit('len(set(@))',lambda a:len(set(a)),r'distinct|different|unique')
@@ -1272,16 +1483,13 @@ class Compose:
                 emit(f'{sep!r}.join({expr})',lambda a,d=sep:d.join(map(str,a)),
                      r'join|concatenat|separat|space|words?')
             if self.arity==2 and self.s.supports(1,str):
-                self.make(w,'b.join(map(str, @))',lambda a,b:b.join(map(str,a)),r'separat|join|delimiter')
+                self.make(w,'b.join(map(str, @))',lambda a,b:b.join(map(str,a)),r'separat|join|delimiter',terminal=True)
         if dict in self.types:
             emit('dict(collections.Counter(@))',lambda a:dict(collections.Counter(a)),r'frequen|histogram|occur|count')
             emit('dict(@)',dict,r'key|pair|dictionary')
 
-    def expand(self,w,domain):
-        def unsupported(cue):
-            return not self.score(cue) and (w.depth>=2 or len(self.cases)<2)
-        def emit(code,f,cue='',cost=0.):
-            return self.make(w,code,lambda a,*_:f(a),cue,cost)
+    @staticmethod
+    def structural():
         # Order and structural changes can be followed by arbitrary transforms.
         for code,f,cue in [
             ('sorted(@)',sorted,r'sort|ascending|increasing|order|alphabet'),
@@ -1292,27 +1500,46 @@ class Compose:
             ('@[1::2]',lambda a:a[1::2],r'odd.*(?:position|indice|index)'),
             ('[x for x in @ if @.count(x)==1]',lambda a:[x for x in a if a.count(x)==1],r'once|unique|non.repeating'),
             ('[x for x in @ if @.count(x)>1]',lambda a:[x for x in a if a.count(x)>1],r'repeat|duplicate|more than once')]:
-            if not unsupported(cue) and ('.count' not in code or max(map(len,w.observed))<=128):
-                yield emit(code,f,cue)
-        if domain <= {list,tuple}:
-            yield emit('[y for x in @ for y in x]',lambda a:[y for x in a for y in x],r'flatten|nested|matrix')
-            yield emit('[list(x) for x in zip(*@)]',lambda a:[list(x) for x in zip(*a)],r'column|transpose|matrix')
+            yield code,f,cue
+
+    def extents(self):
         cardinal = {'one':1, 'two':2, 'three':3, 'four':4, 'five':5, 'six':6,
                     'seven':7, 'eight':8, 'nine':9, 'ten':10}
         for match in re.finditer(r'\b(first|last|top|bottom) (\d{1,2}|'+ '|'.join(cardinal)+r')\b',self.s.text):
             count = cardinal.get(match[2]) or int(match[2])
             if not 1<=count<=99:
                 continue
-            if match[1] in ('last','bottom'):
-                yield emit(f'@[-{count}:]',lambda v,n=count:v[-n:],match[0])
+            yield match[0],match[1] in ('last','bottom'),count
+
+    def expand(self,w,domain):
+        # All prefixes of the same type and depth class share a grammar.
+        restricted = w.depth>=2 or len(self.cases)<2
+        key = frozenset(domain),restricted
+        if key not in self.recipes:
+            def enabled(rows):
+                return tuple(r for r in rows if not restricted or self.score(r[2]))
+            self.recipes[key] = (enabled(self.structural()),enabled(self.predicates(domain)),
+                                 enabled(self.atomics(domain)))
+        structural,predicates,atomics = self.recipes[key]
+        def emit(code,f,cue='',cost=0.):
+            return self.make(w,code,lambda a,*_:f(a),cue,cost)
+        for code,f,cue in structural:
+            if ('.count' not in code or max(map(len,w.observed))<=128):
+                yield emit(code,f,cue)
+        if domain <= {list,tuple}:
+            yield emit('[y for x in @ for y in x]',lambda a:[y for x in a for y in x],r'flatten|nested|matrix')
+            yield emit('[list(x) for x in zip(*@)]',lambda a:[list(x) for x in zip(*a)],r'column|transpose|matrix')
+        if self.counts is None:
+            self.counts = tuple(self.extents())
+        for text,last,count in self.counts:
+            if last:
+                yield emit(f'@[-{count}:]',lambda v,n=count:v[-n:],text)
             else:
-                yield emit(f'@[:{count}]',lambda v,n=count:v[:n],match[0])
+                yield emit(f'@[:{count}]',lambda v,n=count:v[:n],text)
         if self.arity==2 and self.s.supports(1,int):
             yield self.make(w,'@[:b]',lambda a,b:a[:b],r'first|top|smallest|prefix')
             yield self.make(w,'@[-b:]',lambda a,b:a[-b:],r'last|largest|suffix')
-        for code,test,cue in self.predicates(domain):
-            if unsupported(cue):
-                continue
+        for code,test,cue in predicates:
             yield self.make(w,'[x for x in @ if '+code+']',
                             lambda a,*xs,f=test:[x for x in a if f(x,*xs)],cue)
             if self.types & {list,int} and self.score('index|position|indices|indexes'):
@@ -1322,10 +1549,8 @@ class Compose:
                 for fn,quantifier in [(any,r'any|exist|some|at least|one'),(all,r'all|every|each')]:
                     self.make(w,fn.__name__+'('+code+' for x in @)',
                               lambda a,*xs,f=test,q=fn:q(f(x,*xs) for x in a),
-                              cue, cost=-self.score(quantifier)*1.5)
-        for code,f,cue in self.atomics(domain):
-            if unsupported(cue):
-                continue
+                              cue, cost=-self.score(quantifier)*1.5,terminal=True)
+        for code,f,cue in atomics:
             # A compound key can compare or order the *original* elements,
             # without losing them when a projection is many-to-one.
             if self.score(r'order|sort|highest|lowest|smallest|largest|longest|shortest|maximum|minimum|most|least|greatest|closest|farthest') and self.score(cue):
@@ -1353,34 +1578,36 @@ class Compose:
     def search(self):
         if sum(len(repr(a)) for a in self.cases)>7500:
             return
-        seen = {}
-        frontier = list(self.seeds())
+        seen = set()
+        frontier = {}
+        admit(frontier,seen,self.seeds(),self.stats)
         for depth in range(5):
-            chosen = {}
-            for w in frontier:
-                if not w or not all(type(v) in (list,tuple,str) for v in w.observed):
-                    continue
-                if max(map(len,w.observed))>512 or sum(map(len,w.observed))>1200:
-                    continue
-                digest = repr(w.observed)
-                if len(digest)>15000 or digest in seen:
-                    continue
-                if digest not in chosen or w.priority>chosen[digest].priority:
-                    chosen[digest]=w
-            if not chosen:
+            if not frontier:
                 break
-            beam=sorted(chosen.items(),key=lambda kv:kv[1].priority,reverse=True)[:32]
-            frontier=[]
-            for digest,w in beam:
+            beam = sorted(frontier.items(),key=lambda kv:kv[1].priority,reverse=True)[:32]
+            seen.update(key for key,_ in beam)
+            frontier = {}
+            # Reconsider the reserve against the best verified program so far.
+            # A tuple component or a verbal answer needs its own score bound.
+            width = self.s.review.beam if self.s.review and self.s.review.beam else 4
+            self.stats.reserved += max(0,len(beam)-width)
+            for rank,(_,w) in enumerate(beam):
                 if self.limit<=0:
                     break
-                seen[digest]=w.priority
+                if rank>=width:
+                    if self.simple and not promising(w,5-depth,self.best_verified):
+                        self.stats.bound_pruned += 1
+                        continue
+                    self.stats.reopened += 1
                 domain = {type(x) for v in w.observed for x in v}
                 if not domain:
                     continue
+                if depth==4 and self.types=={list} and list not in domain:
+                    self.stats.type_conflict += 1
+                    continue
                 self.finish(w,domain)
                 if depth<4:
-                    frontier.extend(self.expand(w,domain))
+                    admit(frontier,seen,self.expand(w,domain),self.stats)
         if self.parts and self.parts.keys()==self.other.keys():
             components=tuple(self.other[j] for j in range(len(self.parts)))
             form=type(self.goal[0])

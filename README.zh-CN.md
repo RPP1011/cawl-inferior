@@ -10,6 +10,8 @@
 
 [![Cawl Inferior与小型指令模型横评](docs/assets/benchmarks.png)](docs/assets/benchmarks.png)
 
+[试用离线工具调用](docs/tools.md)，包括计算器和单词计数工具。
+
 <details>
 <summary>PyBot与Cawl Inferior能力对比</summary>
 

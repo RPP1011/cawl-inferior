@@ -1,0 +1,96 @@
+{
+  "baseline": {
+    "commit": "722ace07e0c980aa8a99bccc7a54ae63d5f5faa0",
+    "results": {
+      "lanes": {
+        "submitted": false,
+        "correct": 0,
+        "total": 20
+      },
+      "ticks": {
+        "submitted": false,
+        "correct": 0,
+        "total": 20
+      },
+      "score": {
+        "submitted": false,
+        "correct": 0,
+        "total": 20
+      },
+      "tokens": {
+        "submitted": false,
+        "correct": 0,
+        "total": 20
+      },
+      "points": {
+        "submitted": false,
+        "correct": 0,
+        "total": 20
+      },
+      "rise": {
+        "submitted": false,
+        "correct": 0,
+        "total": 20
+      },
+      "level": {
+        "submitted": false,
+        "correct": 0,
+        "total": 20
+      },
+      "magnitude": {
+        "submitted": false,
+        "correct": 0,
+        "total": 20
+      }
+    },
+    "solved": 0,
+    "total": 8
+  },
+  "candidate": {
+    "commit": "12f0aabf361b2a7a981acadc392f978be8cc422b",
+    "results": {
+      "lanes": {
+        "submitted": true,
+        "correct": 20,
+        "total": 20
+      },
+      "ticks": {
+        "submitted": true,
+        "correct": 20,
+        "total": 20
+      },
+      "score": {
+        "submitted": true,
+        "correct": 20,
+        "total": 20
+      },
+      "tokens": {
+        "submitted": true,
+        "correct": 20,
+        "total": 20
+      },
+      "points": {
+        "submitted": true,
+        "correct": 20,
+        "total": 20
+      },
+      "rise": {
+        "submitted": true,
+        "correct": 20,
+        "total": 20
+      },
+      "level": {
+        "submitted": true,
+        "correct": 20,
+        "total": 20
+      },
+      "magnitude": {
+        "submitted": false,
+        "correct": 0,
+        "total": 20
+      }
+    },
+    "solved": 7,
+    "total": 8
+  }
+}

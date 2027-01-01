@@ -1,0 +1,34 @@
+[
+  ["stock01", "For teas, ignore capitalization.", [
+    [["Earl","Grey"],["earl","grey"],true], [["black"],["Black"],true]]],
+  ["stock02", "For tool sets, ignore repetition.", [
+    [["hex","hex","torx"],["hex","torx"],true], [["awl"],["awl","awl"],true]]],
+  ["stock03", "In our book index capitalization matters.", [
+    [["IT"],["It"],false], [["Dune"],["dune"],false]]],
+  ["stock04", "For fabric bundles repetition matters.", [
+    [["silk"],["silk","silk"],false], [["wool","wool","linen"],["wool","linen"],false]]],
+  ["stock05", "When comparing spices disregard order.", [
+    [["salt","thyme"],["thyme","salt"],true], [["mint","sage","dill"],["sage","dill","mint"],true]]],
+  ["stock06", "For nested packages respect order.", [
+    [["box","bag"],["bag","box"],false], [["tin","jar","tray"],["tray","tin","jar"],false]]],
+  ["stock07", "On battery labels disregard case.", [
+    [["Lr","45"],["LR","45"],true], [["c"],["C"],true]]],
+  ["stock08", "For camera models respect case.", [
+    [["x","pro"],["X","pro"],false], [["L"],["l"],false]]],
+  ["stock09", "For search tags disregard duplicates.", [
+    [["dry","dry"],["dry"],true], [["fine","red","fine"],["fine","red"],true]]],
+  ["stock10", "On component invoices respect duplicates.", [
+    [["fan"],["fan","fan"],false], [["cpu","ram"],["cpu","ram","ram"],false]]],
+  ["stock11", "With book titles case makes no difference.", [
+    [["Up"],["up"],true], [["North","Sea"],["north","sea"],true]]],
+  ["stock12", "Within a set repetition makes no difference.", [
+    [["pen","pen"],["pen"],true], [["pad","pin","pin"],["pad","pin"],true]]],
+  ["stock13", "On invoices pay attention to repetition.", [
+    [["vat","vat"],["vat"],false], [["fee","fee","tax"],["fee","tax"],false]]],
+  ["stock14", "For edition codes pay attention to case.", [
+    [["first"],["FIRST"],false], [["UK","ii"],["uk","II"],false]]],
+  ["stock15", "In bundles disregard sequence.", [
+    [["mat","pot"],["pot","mat"],true], [["pan","lid","cup"],["cup","lid","pan"],true]]],
+  ["stock16", "For assembly kits respect sequence.", [
+    [["pin","nut"],["nut","pin"],false], [["bolt","cap","clip"],["bolt","clip","cap"],false]]]
+]

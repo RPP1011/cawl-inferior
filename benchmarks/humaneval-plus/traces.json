@@ -1,0 +1,325 @@
+[
+  {
+    "prompt_sha256": "41c45573886f68a38b5dc46f74ab70ef4cb79656e72bc97a04b861810158fa8c",
+    "reply_sha256": "b208c5b19ccf1036c56dab8eb337c8f54e6d6ccf863cec390ff81c275dcd7dfd",
+    "route": "code",
+    "seconds": 0.03091,
+    "submitted": true,
+    "task_id": "HumanEval/33",
+    "trace": {
+      "chosen": {
+        "candidate": 2,
+        "checks": "11",
+        "matched": 2,
+        "steps": "slice 0::3 / sorted / scatter",
+        "support": 2.7
+      },
+      "considered": 35,
+      "exact": 2,
+      "examples": 2,
+      "finalists": [
+        2
+      ],
+      "function": "sort_third",
+      "revision": 1,
+      "selection": [
+        {
+          "collection": "synthesis_plans",
+          "id": 0,
+          "inputs": [],
+          "observed": 35,
+          "op": "read",
+          "origin": "python/synthesis",
+          "type": "records"
+        },
+        {
+          "id": 1,
+          "inputs": [
+            0
+          ],
+          "observed": 2,
+          "op": "filter",
+          "predicate": [
+            "matched",
+            "=",
+            2
+          ],
+          "type": "records"
+        },
+        {
+          "id": 2,
+          "inputs": [
+            1
+          ],
+          "matched": [
+            "/tables/synthesis_plans/2"
+          ],
+          "observed": 1,
+          "op": "filter",
+          "predicate": [
+            "support",
+            "=",
+            2.7
+          ],
+          "type": "records"
+        },
+        {
+          "field": "candidate",
+          "id": 3,
+          "inputs": [
+            2
+          ],
+          "observed": 1,
+          "op": "project",
+          "type": "values"
+        },
+        {
+          "id": 4,
+          "inputs": [
+            3
+          ],
+          "observed": 1,
+          "op": "select",
+          "type": "values"
+        }
+      ]
+    },
+    "solution": "def sort_third(l):\n    a = l\n    out = a.copy()\n    out[0::3] = sorted(a[0::3])\n    return out"
+  },
+  {
+    "prompt_sha256": "431d1a56bd425ed0718c9996fd486badefa4547c69e80bc5e81526cec2abae70",
+    "reply_sha256": "a329095146757e0695e5ce6afc6d8e59d8c15cbcb683d15bc3b6d451b782fd58",
+    "route": "clarify-code",
+    "seconds": 0.029669,
+    "submitted": false,
+    "task_id": "HumanEval/70",
+    "trace": {
+      "considered": 35,
+      "exact": 0,
+      "examples": 3,
+      "finalists": [],
+      "function": "strange_sort_list",
+      "revision": 1,
+      "selection": [
+        {
+          "collection": "synthesis_plans",
+          "id": 0,
+          "inputs": [],
+          "observed": 35,
+          "op": "read",
+          "origin": "python/synthesis",
+          "type": "records"
+        },
+        {
+          "id": 1,
+          "inputs": [
+            0
+          ],
+          "matched": [],
+          "observed": 0,
+          "op": "filter",
+          "predicate": [
+            "matched",
+            "=",
+            3
+          ],
+          "type": "records"
+        },
+        {
+          "field": "candidate",
+          "id": 2,
+          "inputs": [
+            1
+          ],
+          "observed": 0,
+          "op": "project",
+          "type": "values"
+        },
+        {
+          "id": 3,
+          "inputs": [
+            2
+          ],
+          "observed": 0,
+          "op": "select",
+          "type": "values"
+        }
+      ]
+    },
+    "solution": "# abstained"
+  },
+  {
+    "prompt_sha256": "8de3ecf44a0ece8d4e372c37aa51439548bd77398c179f009834d5b5d1ea34fb",
+    "reply_sha256": "80de6853df7ebbea43b17cee2b0342753efdce8cefeea52a8b10474ac661d01c",
+    "route": "code",
+    "seconds": 0.14089,
+    "submitted": true,
+    "task_id": "HumanEval/87",
+    "trace": {
+      "chosen": {
+        "candidate": 1,
+        "checks": "111",
+        "matched": 3,
+        "steps": "matching coordinates / order by p[0], -p[1] / list",
+        "support": 0
+      },
+      "considered": 8,
+      "exact": 1,
+      "examples": 3,
+      "finalists": [
+        1
+      ],
+      "function": "get_row",
+      "revision": 1,
+      "selection": [
+        {
+          "collection": "synthesis_plans",
+          "id": 0,
+          "inputs": [],
+          "observed": 8,
+          "op": "read",
+          "origin": "python/synthesis",
+          "type": "records"
+        },
+        {
+          "id": 1,
+          "inputs": [
+            0
+          ],
+          "observed": 1,
+          "op": "filter",
+          "predicate": [
+            "matched",
+            "=",
+            3
+          ],
+          "type": "records"
+        },
+        {
+          "id": 2,
+          "inputs": [
+            1
+          ],
+          "matched": [
+            "/tables/synthesis_plans/1"
+          ],
+          "observed": 1,
+          "op": "filter",
+          "predicate": [
+            "support",
+            "=",
+            0
+          ],
+          "type": "records"
+        },
+        {
+          "field": "candidate",
+          "id": 3,
+          "inputs": [
+            2
+          ],
+          "observed": 1,
+          "op": "project",
+          "type": "values"
+        },
+        {
+          "id": 4,
+          "inputs": [
+            3
+          ],
+          "observed": 1,
+          "op": "select",
+          "type": "values"
+        }
+      ]
+    },
+    "solution": "def get_row(lst, x):\n    a, b = lst, x\n    values = sorted([(i, j) for i, row in enumerate(a) for j, x in enumerate(row) if x == b], key=lambda p: (p[0], -p[1]))\n    return list(values)"
+  },
+  {
+    "prompt_sha256": "c69d29724082028ac075ad280590d3c1081894ff2e8db4e3cfb88476bb44ec3c",
+    "reply_sha256": "fef7623ad6d94f2876fd9cb93712570d1268134194f3615b313c660da1d1f130",
+    "route": "code",
+    "seconds": 0.151736,
+    "submitted": true,
+    "task_id": "HumanEval/135",
+    "trace": {
+      "chosen": {
+        "candidate": 0,
+        "checks": "11",
+        "matched": 2,
+        "steps": "indices / current < previous / maximum or -1",
+        "support": 2.0
+      },
+      "considered": 3,
+      "exact": 1,
+      "examples": 2,
+      "finalists": [
+        0
+      ],
+      "function": "can_arrange",
+      "revision": 1,
+      "selection": [
+        {
+          "collection": "synthesis_plans",
+          "id": 0,
+          "inputs": [],
+          "observed": 3,
+          "op": "read",
+          "origin": "python/synthesis",
+          "type": "records"
+        },
+        {
+          "id": 1,
+          "inputs": [
+            0
+          ],
+          "observed": 1,
+          "op": "filter",
+          "predicate": [
+            "matched",
+            "=",
+            2
+          ],
+          "type": "records"
+        },
+        {
+          "id": 2,
+          "inputs": [
+            1
+          ],
+          "matched": [
+            "/tables/synthesis_plans/0"
+          ],
+          "observed": 1,
+          "op": "filter",
+          "predicate": [
+            "support",
+            "=",
+            2.0
+          ],
+          "type": "records"
+        },
+        {
+          "field": "candidate",
+          "id": 3,
+          "inputs": [
+            2
+          ],
+          "observed": 1,
+          "op": "project",
+          "type": "values"
+        },
+        {
+          "id": 4,
+          "inputs": [
+            3
+          ],
+          "observed": 1,
+          "op": "select",
+          "type": "values"
+        }
+      ]
+    },
+    "solution": "def can_arrange(arr):\n    a = arr\n    values = [i for i in range(1, len(a)) if a[i] < a[i-1]]\n    return max(values) if values else -1"
+  }
+]

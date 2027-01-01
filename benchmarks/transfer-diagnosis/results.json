@@ -1,0 +1,306 @@
+{
+  "he": {
+    "total": 164,
+    "examples": {
+      "2": 52,
+      "1": 26,
+      "0": 21,
+      "3": 30,
+      "7": 2,
+      "5": 12,
+      "4": 13,
+      "6": 8
+    },
+    "outcomes": {
+      "passed plus": 84,
+      "failed base": 38,
+      "base only": 5,
+      "no examples": 5,
+      "no world proposals": 21,
+      "no fit": 11
+    },
+    "composition": {
+      "skipped": 115,
+      "selected": 17,
+      "empty": 26,
+      "no fit": 6
+    },
+    "previous_abstentions": {
+      "skipped": 7,
+      "selected": 17,
+      "empty": 24,
+      "no fit": 5
+    },
+    "previous_wrong_submissions": {
+      "failed base": 38,
+      "base only": 5,
+      "abstain": 3
+    },
+    "bypass_probe_on_previous_errors": {
+      "empty": 19,
+      "no fit": 8,
+      "skipped": 19
+    },
+    "plus_gains": 19,
+    "gains_with_multiple_examples": 17,
+    "abstentions_with_catalog_paths": 7,
+    "abstentions_with_catalog_fit": 0
+  },
+  "mb": {
+    "total": 378,
+    "examples": {
+      "unparsed": 24,
+      "1": 354
+    },
+    "outcomes": {
+      "no parsed request": 24,
+      "failed base": 53,
+      "passed plus": 88,
+      "no world proposals": 156,
+      "base only": 27,
+      "no fit": 27,
+      "unresolved": 3
+    },
+    "composition": {
+      "skipped": 190,
+      "empty": 169,
+      "no fit": 14,
+      "selected": 2,
+      "unresolved": 3
+    },
+    "previous_abstentions": {
+      "skipped": 24,
+      "empty": 169,
+      "no fit": 14,
+      "selected": 2,
+      "unresolved": 3
+    },
+    "previous_wrong_submissions": {
+      "failed base": 52,
+      "base only": 27
+    },
+    "bypass_probe_on_previous_errors": {
+      "empty": 62,
+      "no fit": 10,
+      "selected": 4,
+      "unresolved": 3
+    },
+    "plus_gains": 1,
+    "gains_with_multiple_examples": 0,
+    "abstentions_with_catalog_paths": 27,
+    "abstentions_with_catalog_fit": 3
+  },
+  "sensitivity": {
+    "seconds": 90.68,
+    "image": "sha256:1c2d48de407bf4a3e092b22db0e407d29e43d27f5565a8e71c529ec344a4a539",
+    "unique": 241,
+    "full": {
+      "baseline": {
+        "submitted": 111,
+        "errors": 0,
+        "passed": {
+          "base": 70,
+          "plus": 65
+        },
+        "timeouts": [],
+        "grade_flips": []
+      },
+      "candidate": {
+        "submitted": 127,
+        "errors": 0,
+        "passed": {
+          "base": 89,
+          "plus": 84
+        },
+        "timeouts": [],
+        "grade_flips": []
+      },
+      "base": {
+        "gains": [
+          "HumanEval/103",
+          "HumanEval/11",
+          "HumanEval/111",
+          "HumanEval/133",
+          "HumanEval/136",
+          "HumanEval/150",
+          "HumanEval/158",
+          "HumanEval/159",
+          "HumanEval/161",
+          "HumanEval/21",
+          "HumanEval/49",
+          "HumanEval/62",
+          "HumanEval/69",
+          "HumanEval/73",
+          "HumanEval/76",
+          "HumanEval/77",
+          "HumanEval/79",
+          "HumanEval/88",
+          "HumanEval/99"
+        ],
+        "losses": [],
+        "net": 19
+      },
+      "plus": {
+        "gains": [
+          "HumanEval/103",
+          "HumanEval/11",
+          "HumanEval/111",
+          "HumanEval/133",
+          "HumanEval/136",
+          "HumanEval/150",
+          "HumanEval/158",
+          "HumanEval/159",
+          "HumanEval/161",
+          "HumanEval/21",
+          "HumanEval/49",
+          "HumanEval/62",
+          "HumanEval/69",
+          "HumanEval/73",
+          "HumanEval/76",
+          "HumanEval/77",
+          "HumanEval/79",
+          "HumanEval/88",
+          "HumanEval/99"
+        ],
+        "losses": [],
+        "net": 19
+      }
+    },
+    "first": {
+      "baseline": {
+        "submitted": 123,
+        "errors": 0,
+        "passed": {
+          "base": 53,
+          "plus": 49
+        },
+        "timeouts": []
+      },
+      "candidate": {
+        "submitted": 130,
+        "errors": 0,
+        "passed": {
+          "base": 60,
+          "plus": 56
+        },
+        "timeouts": []
+      },
+      "base": {
+        "gains": [
+          "HumanEval/11",
+          "HumanEval/136",
+          "HumanEval/21",
+          "HumanEval/62",
+          "HumanEval/76",
+          "HumanEval/77",
+          "HumanEval/79"
+        ],
+        "losses": [],
+        "net": 7,
+        "original_gains_still_passing": [
+          "HumanEval/11",
+          "HumanEval/136",
+          "HumanEval/21",
+          "HumanEval/62",
+          "HumanEval/76",
+          "HumanEval/77",
+          "HumanEval/79"
+        ]
+      },
+      "plus": {
+        "gains": [
+          "HumanEval/11",
+          "HumanEval/136",
+          "HumanEval/21",
+          "HumanEval/62",
+          "HumanEval/76",
+          "HumanEval/77",
+          "HumanEval/79"
+        ],
+        "losses": [],
+        "net": 7,
+        "original_gains_still_passing": [
+          "HumanEval/11",
+          "HumanEval/136",
+          "HumanEval/21",
+          "HumanEval/62",
+          "HumanEval/76",
+          "HumanEval/77",
+          "HumanEval/79"
+        ]
+      }
+    }
+  },
+  "mbpp_pair": {
+    "public_sha256": "783499a4615ce9089324abce73966075361d9bda9f8bc41b3db240f617a2eaa7",
+    "dataset_sha256": "b54e762755248ca411b523c917fa9f93c07b5ff2966bf60b3917b853926a3dad",
+    "image": "sha256:1c2d48de407bf4a3e092b22db0e407d29e43d27f5565a8e71c529ec344a4a539",
+    "seconds": 273.291,
+    "unique_pairs": 380,
+    "baseline": {
+      "commit": "02de544bad7e98ccba1a2f5ab0548a69be7b7f25",
+      "count": 378,
+      "submitted": 166,
+      "abstained": 212,
+      "passed": {
+        "base": 114,
+        "plus": 87
+      },
+      "pass_at_1": {
+        "base": 0.30158730158730157,
+        "plus": 0.23015873015873015
+      },
+      "predictions_sha256": "9aba9f60c2ba371a281c99f4e5cb00021476bc8c90c62f03c85709f82bd7a5f7",
+      "errors": 0,
+      "timeouts": [],
+      "incomplete": []
+    },
+    "candidate": {
+      "commit": "696342cfa5487f4edf28c99f076c74539687e2db",
+      "count": 378,
+      "submitted": 168,
+      "abstained": 210,
+      "passed": {
+        "base": 115,
+        "plus": 88
+      },
+      "pass_at_1": {
+        "base": 0.30423280423280424,
+        "plus": 0.2328042328042328
+      },
+      "predictions_sha256": "cca5a5d762b5f5043c2f610127c6bc65f6b794dacf2d6f99522f3167407c567c",
+      "errors": 0,
+      "timeouts": [],
+      "incomplete": []
+    },
+    "changes": {
+      "base": {
+        "gains": [
+          "Mbpp/723"
+        ],
+        "regressions": []
+      },
+      "plus": {
+        "gains": [
+          "Mbpp/723"
+        ],
+        "regressions": []
+      }
+    },
+    "changed_predictions": 2,
+    "previous_baseline_drift": [
+      {
+        "task": "Mbpp/589",
+        "source_sha256": "e9777600a0d866bb7e79b4c69c4b632d2e2d49aeaefd76d67e47d8f12adb4fc1",
+        "before": [
+          "pass",
+          "pass"
+        ],
+        "now": [
+          "pass",
+          "fail"
+        ]
+      }
+    ]
+  }
+}

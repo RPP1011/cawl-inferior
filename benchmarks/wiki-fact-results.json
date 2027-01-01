@@ -1,0 +1,54 @@
+{
+  "nq": {
+    "gained": 0,
+    "lost": 0,
+    "parsed": 71,
+    "facts": {
+      "total": 3610,
+      "answered": 0,
+      "exact": 0,
+      "em_pct": 0.0,
+      "token_f1_pct": 0.0
+    },
+    "passages": {
+      "total": 3610,
+      "answered": 3520,
+      "exact": 151,
+      "em_pct": 4.183,
+      "token_f1_pct": 6.143
+    },
+    "facts_first": {
+      "total": 3610,
+      "answered": 3520,
+      "exact": 151,
+      "em_pct": 4.183,
+      "token_f1_pct": 6.143
+    }
+  },
+  "webq": {
+    "gained": 0,
+    "lost": 0,
+    "parsed": 15,
+    "facts": {
+      "total": 2032,
+      "answered": 1,
+      "exact": 0,
+      "em_pct": 0.0,
+      "token_f1_pct": 0.0
+    },
+    "passages": {
+      "total": 2032,
+      "answered": 2026,
+      "exact": 100,
+      "em_pct": 4.921,
+      "token_f1_pct": 7.979
+    },
+    "facts_first": {
+      "total": 2032,
+      "answered": 2026,
+      "exact": 100,
+      "em_pct": 4.921,
+      "token_f1_pct": 7.979
+    }
+  }
+}

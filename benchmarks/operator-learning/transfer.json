@@ -1,0 +1,418 @@
+{
+  "commit": "25e3deb4a13b2fdf8d555a61dc99d31c3414c7ab",
+  "solved": {
+    "disabled": 10,
+    "uniform": 10,
+    "learned": 18
+  },
+  "tasks": 20,
+  "results": [
+    {
+      "prompt": "def process(data):\n    \"\"\"Order the ledger by the third column.\n    process([['ab', -9, -8, -5, -7], ['Cpbapb', 0, 7, -6, -5], ['bbaqbA', -2, 8, 2, 9], ['q', -7, -7, -5, -9]]) == [['ab', -9, -8, -5, -7], ['q', -7, -7, -5, -9], ['Cpbapb', 0, 7, -6, -5], ['bbaqbA', -2, 8, 2, 9]]\n    \"\"\"",
+      "tests": 24,
+      "answers": {
+        "disabled": {
+          "submitted": false,
+          "passed": 0
+        },
+        "uniform": {
+          "submitted": false,
+          "passed": 0
+        },
+        "learned": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return sorted(a, key=lambda x: x[2])"
+        }
+      }
+    },
+    {
+      "prompt": "def process(data):\n    \"\"\"Return the first field for each record.\n    process([['AXaAaa', 9, 2, -9, -9], ['bp', -3, 0, 8, 1], ['XXaXApa', -5, 0, -4, 7], ['q', 7, -6, -2, 2]]) == ['AXaAaa', 'bp', 'XXaXApa', 'q']\n    \"\"\"",
+      "tests": 24,
+      "answers": {
+        "disabled": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return [x[0] for x in a]"
+        },
+        "uniform": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return [x[0] for x in a]"
+        },
+        "learned": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return [x[0] for x in a]"
+        }
+      }
+    },
+    {
+      "prompt": "def process(data):\n    \"\"\"Select the record with the minimum second component.\n    process([['C', 8, -8, 5, -3], ['qa', -1, -7, -7, 7], ['paabp', -5, 2, 4, 8], ['AbAbpqq', 0, 7, -6, 5]]) == ['paabp', -5, 2, 4, 8]\n    \"\"\"",
+      "tests": 24,
+      "answers": {
+        "disabled": {
+          "submitted": true,
+          "passed": 6,
+          "program": "def process(data):\n    a = data\n    return a[-2] if len(a)>1 else -1"
+        },
+        "uniform": {
+          "submitted": true,
+          "passed": 6,
+          "program": "def process(data):\n    a = data\n    return a[-2] if len(a)>1 else -1"
+        },
+        "learned": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return min(a, key=lambda x: x[1])"
+        }
+      }
+    },
+    {
+      "prompt": "def process(data):\n    \"\"\"Sort in descending order by last column.\n    process([['qCbCaXp', 6, -6, 3, -9], ['bXCbqAa', -9, 3, -1, 8], ['aCqAAq', 5, 6, 2, 5], ['CpA', 3, 0, 1, 3]]) == [['bXCbqAa', -9, 3, -1, 8], ['aCqAAq', 5, 6, 2, 5], ['CpA', 3, 0, 1, 3], ['qCbCaXp', 6, -6, 3, -9]]\n    \"\"\"",
+      "tests": 24,
+      "answers": {
+        "disabled": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return sorted(a, key=lambda x: x[-1], reverse=True)"
+        },
+        "uniform": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return sorted(a, key=lambda x: x[-1], reverse=True)"
+        },
+        "learned": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return sorted(a, key=lambda x: x[-1], reverse=True)"
+        }
+      }
+    },
+    {
+      "prompt": "def process(data):\n    \"\"\"Find the total of the fourth field.\n    process([['b', 7, -8, 0, 8], ['A', -6, 7, -3, 1], ['C', 0, -8, -6, -4], ['pXAqqp', 6, 0, -4, 9]]) == -13\n    \"\"\"",
+      "tests": 24,
+      "answers": {
+        "disabled": {
+          "submitted": false,
+          "passed": 0
+        },
+        "uniform": {
+          "submitted": false,
+          "passed": 0
+        },
+        "learned": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return sum(x[3] for x in a)"
+        }
+      }
+    },
+    {
+      "prompt": "def process(data):\n    \"\"\"Sort according to the absolute value of the second column.\n    process([['bACAXXp', -2, -2, -6, -8], ['CbapA', -5, 4, -1, 0], ['bpXbX', 9, -7, -4, -3], ['qqXXXCa', 1, 0, 8, 9]]) == [['qqXXXCa', 1, 0, 8, 9], ['bACAXXp', -2, -2, -6, -8], ['CbapA', -5, 4, -1, 0], ['bpXbX', 9, -7, -4, -3]]\n    \"\"\"",
+      "tests": 24,
+      "answers": {
+        "disabled": {
+          "submitted": false,
+          "passed": 0
+        },
+        "uniform": {
+          "submitted": false,
+          "passed": 0
+        },
+        "learned": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return sorted(a, key=lambda x: abs(x[1]))"
+        }
+      }
+    },
+    {
+      "prompt": "def process(data):\n    \"\"\"Rank by length of the first field.\n    process([['aXX', 7, 1, 2, 6], ['pAXCbb', 4, 3, -8, -9], ['bb', -3, -5, 7, -9], ['XaqAp', -1, -7, 3, -3]]) == [['bb', -3, -5, 7, -9], ['aXX', 7, 1, 2, 6], ['XaqAp', -1, -7, 3, -3], ['pAXCbb', 4, 3, -8, -9]]\n    \"\"\"",
+      "tests": 24,
+      "answers": {
+        "disabled": {
+          "submitted": false,
+          "passed": 0
+        },
+        "uniform": {
+          "submitted": false,
+          "passed": 0
+        },
+        "learned": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return sorted(a, key=lambda x: len(x[0]))"
+        }
+      }
+    },
+    {
+      "prompt": "def process(data):\n    \"\"\"Collect the square of the third component for each record.\n    process([['b', 3, 9, -4, -8], ['babp', -1, -9, -9, -2], ['qACAA', 8, 1, -2, -4], ['CC', 7, -5, 3, -6]]) == [81, 81, 1, 25]\n    \"\"\"",
+      "tests": 24,
+      "answers": {
+        "disabled": {
+          "submitted": false,
+          "passed": 0
+        },
+        "uniform": {
+          "submitted": false,
+          "passed": 0
+        },
+        "learned": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return [(x[2])**2 for x in a]"
+        }
+      }
+    },
+    {
+      "prompt": "def process(data):\n    \"\"\"Return the row with the smallest sum.\n    process([[6], [-6, -4], [-3, -5, -5, 9, 5], [7, 0, -5, 9, 4, -2]]) == [-6, -4]\n    \"\"\"",
+      "tests": 24,
+      "answers": {
+        "disabled": {
+          "submitted": true,
+          "passed": 14,
+          "program": "def process(data):\n    a = data\n    return min(a)"
+        },
+        "uniform": {
+          "submitted": true,
+          "passed": 14,
+          "program": "def process(data):\n    a = data\n    return min(a)"
+        },
+        "learned": {
+          "submitted": true,
+          "passed": 14,
+          "program": "def process(data):\n    a = data\n    return min(a)"
+        }
+      }
+    },
+    {
+      "prompt": "def process(data):\n    \"\"\"Sort by the number of distinct entries.\n    process([[-3, -8, -9, 4, 8], [5, 3, -8], [4], [-3, 5, 8]]) == [[4], [5, 3, -8], [-3, 5, 8], [-3, -8, -9, 4, 8]]\n    \"\"\"",
+      "tests": 24,
+      "answers": {
+        "disabled": {
+          "submitted": true,
+          "passed": 14,
+          "program": "def process(data):\n    a = data\n    return sorted(a, key=lambda x: len(x))"
+        },
+        "uniform": {
+          "submitted": true,
+          "passed": 14,
+          "program": "def process(data):\n    a = data\n    return sorted(a, key=lambda x: len(x))"
+        },
+        "learned": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return sorted(a, key=lambda x: len(set(x)))"
+        }
+      }
+    },
+    {
+      "prompt": "def process(data):\n    \"\"\"Order by product of entries.\n    process([[-3, -2, -3, 9, 8], [3], [6, 1, -3], [-5, 9]]) == [[-3, -2, -3, 9, 8], [-5, 9], [6, 1, -3], [3]]\n    \"\"\"",
+      "tests": 24,
+      "answers": {
+        "disabled": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    import math\n    return sorted(a, key=lambda x: math.prod(x))"
+        },
+        "uniform": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    import math\n    return sorted(a, key=lambda x: math.prod(x))"
+        },
+        "learned": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    import math\n    return sorted(a, key=lambda x: math.prod(x))"
+        }
+      }
+    },
+    {
+      "prompt": "def process(data):\n    \"\"\"Choose the longest row.\n    process([[1, 3, 2, 0, -8], [-8], [-1, 5], [7, 2, 8, -6, -7]]) == [1, 3, 2, 0, -8]\n    \"\"\"",
+      "tests": 24,
+      "answers": {
+        "disabled": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return max(a, key=len) if a else None"
+        },
+        "uniform": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return max(a, key=len) if a else None"
+        },
+        "learned": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return max(a, key=len) if a else None"
+        }
+      }
+    },
+    {
+      "prompt": "def process(data):\n    \"\"\"Sort labels ignoring case.\n    process(['p', 'abC', 'X', 'XpCqA']) == ['abC', 'p', 'X', 'XpCqA']\n    \"\"\"",
+      "tests": 24,
+      "answers": {
+        "disabled": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return sorted(a, key=lambda x: x.lower())"
+        },
+        "uniform": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return sorted(a, key=lambda x: x.lower())"
+        },
+        "learned": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return sorted(a, key=lambda x: x.lower())"
+        }
+      }
+    },
+    {
+      "prompt": "def process(data):\n    \"\"\"Return the last character for every word.\n    process(['CabA', 'AA', 'pXapCX', 'aqpCq']) == ['A', 'A', 'X', 'q']\n    \"\"\"",
+      "tests": 24,
+      "answers": {
+        "disabled": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return [x[-1] for x in a]"
+        },
+        "uniform": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return [x[-1] for x in a]"
+        },
+        "learned": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return [x[-1] for x in a]"
+        }
+      }
+    },
+    {
+      "prompt": "def process(data):\n    \"\"\"Find the total length of all names.\n    process(['aCaX', 'pAabA', 'pppAp', 'qCbbaa']) == 20\n    \"\"\"",
+      "tests": 24,
+      "answers": {
+        "disabled": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return sum(len(x) for x in a)"
+        },
+        "uniform": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return sum(len(x) for x in a)"
+        },
+        "learned": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return sum(len(x) for x in a)"
+        }
+      }
+    },
+    {
+      "prompt": "def process(data):\n    \"\"\"Keep the shortest word.\n    process(['X', 'bCa', 'apCpbA', 'A']) == 'X'\n    \"\"\"",
+      "tests": 24,
+      "answers": {
+        "disabled": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return min(a, key=len) if a else None"
+        },
+        "uniform": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return min(a, key=len) if a else None"
+        },
+        "learned": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return min(a, key=lambda x: len(x))"
+        }
+      }
+    },
+    {
+      "prompt": "def process(data):\n    \"\"\"Select the value of greatest magnitude.\n    process([8, -7, -7, 7]) == 8\n    \"\"\"",
+      "tests": 24,
+      "answers": {
+        "disabled": {
+          "submitted": true,
+          "passed": 16,
+          "program": "def process(data):\n    a = data\n    return max(a)"
+        },
+        "uniform": {
+          "submitted": true,
+          "passed": 16,
+          "program": "def process(data):\n    a = data\n    return max(a)"
+        },
+        "learned": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return max(a, key=lambda x: abs(x))"
+        }
+      }
+    },
+    {
+      "prompt": "def process(data):\n    \"\"\"Sort by distance from zero.\n    process([-3, 4, -2, 2]) == [-2, 2, -3, 4]\n    \"\"\"",
+      "tests": 24,
+      "answers": {
+        "disabled": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return sorted(a, key=lambda x: x ** 2)"
+        },
+        "uniform": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return sorted(a, key=lambda x: x ** 2)"
+        },
+        "learned": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return sorted(a, key=lambda x: abs(x))"
+        }
+      }
+    },
+    {
+      "prompt": "def process(data):\n    \"\"\"Return the sum of squares.\n    process([-1, -7, -1, 8]) == 115\n    \"\"\"",
+      "tests": 24,
+      "answers": {
+        "disabled": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return sum(x ** 2 for x in a)"
+        },
+        "uniform": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return sum(x ** 2 for x in a)"
+        },
+        "learned": {
+          "submitted": true,
+          "passed": 24,
+          "program": "def process(data):\n    a = data\n    return sum((x)**2 for x in a)"
+        }
+      }
+    },
+    {
+      "prompt": "def process(data):\n    \"\"\"Order by distance from ten.\n    process([0, 1, -6, -3]) == [1, 0, -3, -6]\n    \"\"\"",
+      "tests": 24,
+      "answers": {
+        "disabled": {
+          "submitted": false,
+          "passed": 0
+        },
+        "uniform": {
+          "submitted": false,
+          "passed": 0
+        },
+        "learned": {
+          "submitted": false,
+          "passed": 0
+        }
+      }
+    }
+  ]
+}

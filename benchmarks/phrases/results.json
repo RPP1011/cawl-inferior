@@ -1,0 +1,181 @@
+{
+  "baseline": "c926cb658fb26b8fff08ba4ad9e84b020f16ae37",
+  "candidate": "8844efef93b93c17d6e33255056fd826d881b43c",
+  "he": {
+    "identical_replies": 164,
+    "recorded": 153,
+    "truncated": 2,
+    "prompts_with_multiword_gap": 119,
+    "prompts_with_unfamiliar_combination": 14,
+    "combinations_by_prompt": {
+      "HumanEval/17": [
+        "integers corresponding",
+        "not last"
+      ],
+      "HumanEval/26": [
+        "remove all"
+      ],
+      "HumanEval/69": [
+        "greater than or equal to"
+      ],
+      "HumanEval/71": [
+        "greater than"
+      ],
+      "HumanEval/72": [
+        "less than or equal"
+      ],
+      "HumanEval/75": [
+        "prime numbers"
+      ],
+      "HumanEval/78": [
+        "greater than"
+      ],
+      "HumanEval/88": [
+        "index value"
+      ],
+      "HumanEval/103": [
+        "greater than"
+      ],
+      "HumanEval/124": [
+        "not less than"
+      ],
+      "HumanEval/133": [
+        "upper int"
+      ],
+      "HumanEval/135": [
+        "not greater than"
+      ],
+      "HumanEval/146": [
+        "greater than"
+      ],
+      "HumanEval/152": [
+        "absolute difference"
+      ]
+    },
+    "predictions_sha256": "948849935e0730d175e4ca83db8c3ca2bf84617a58e9d39aba1d0ff61a4a3826"
+  },
+  "mbpp": {
+    "identical_replies": 378,
+    "recorded": 354,
+    "truncated": 0,
+    "prompts_with_multiword_gap": 231,
+    "prompts_with_unfamiliar_combination": 37,
+    "combinations_by_prompt": {
+      "Mbpp/9": [
+        "greater than"
+      ],
+      "Mbpp/11": [
+        "remove first"
+      ],
+      "Mbpp/63": [
+        "maximum difference"
+      ],
+      "Mbpp/142": [
+        "same position"
+      ],
+      "Mbpp/161": [
+        "remove all"
+      ],
+      "Mbpp/165": [
+        "same position"
+      ],
+      "Mbpp/167": [
+        "smallest power",
+        "greater than or equal to"
+      ],
+      "Mbpp/226": [
+        "index values"
+      ],
+      "Mbpp/235": [
+        "even bits"
+      ],
+      "Mbpp/239": [
+        "greater than or equal to",
+        "less than or equal to"
+      ],
+      "Mbpp/244": [
+        "greater than"
+      ],
+      "Mbpp/256": [
+        "prime numbers"
+      ],
+      "Mbpp/277": [
+        "greater than or equal to"
+      ],
+      "Mbpp/280": [
+        "index position"
+      ],
+      "Mbpp/283": [
+        "less than or equal to"
+      ],
+      "Mbpp/308": [
+        "largest products"
+      ],
+      "Mbpp/388": [
+        "highest power",
+        "less than or equal to"
+      ],
+      "Mbpp/412": [
+        "remove odd"
+      ],
+      "Mbpp/433": [
+        "greater than"
+      ],
+      "Mbpp/437": [
+        "remove odd"
+      ],
+      "Mbpp/451": [
+        "remove all"
+      ],
+      "Mbpp/459": [
+        "remove uppercase"
+      ],
+      "Mbpp/478": [
+        "remove lowercase"
+      ],
+      "Mbpp/593": [
+        "remove leading"
+      ],
+      "Mbpp/597": [
+        "sorted arrays"
+      ],
+      "Mbpp/630": [
+        "coordinate tuple"
+      ],
+      "Mbpp/638": [
+        "index rounded"
+      ],
+      "Mbpp/639": [
+        "lowercase letter"
+      ],
+      "Mbpp/730": [
+        "remove consecutive"
+      ],
+      "Mbpp/763": [
+        "minimum difference"
+      ],
+      "Mbpp/770": [
+        "fourth power"
+      ],
+      "Mbpp/772": [
+        "remove all"
+      ],
+      "Mbpp/778": [
+        "consecutive duplicates"
+      ],
+      "Mbpp/791": [
+        "remove tuples"
+      ],
+      "Mbpp/793": [
+        "last position"
+      ],
+      "Mbpp/800": [
+        "remove all"
+      ],
+      "Mbpp/809": [
+        "smaller than"
+      ]
+    },
+    "predictions_sha256": "c6d8bb32a15e10d7ddb5a273ec7dd3e1338ab1330ade36e0ce0708bd74b3427d"
+  }
+}

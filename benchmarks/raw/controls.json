@@ -1,0 +1,18 @@
+{
+  "baseline": {
+    "ambiguous": 16,
+    "declined_ambiguous": 16,
+    "exact": 0,
+    "requests": 32
+  },
+  "discovery": {
+    "ambiguous": 16,
+    "declined_ambiguous": 16,
+    "exact": 32,
+    "requests": 32
+  },
+  "terminal_templates": {
+    "all_pairs_correct": 32,
+    "groups": 32
+  }
+}

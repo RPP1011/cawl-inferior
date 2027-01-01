@@ -1,0 +1,418 @@
+{
+  "tasks": 12,
+  "compiled": 10,
+  "cases": [
+    [
+      1
+    ],
+    [
+      -1
+    ],
+    [
+      0
+    ],
+    [
+      5,
+      -4,
+      -3,
+      2
+    ],
+    [
+      99,
+      100,
+      -10,
+      9
+    ],
+    [
+      -3,
+      -3,
+      2,
+      0,
+      5
+    ],
+    [
+      17,
+      102
+    ],
+    [
+      -2,
+      1,
+      11
+    ],
+    [
+      -2,
+      -101,
+      0,
+      -101
+    ],
+    [
+      17,
+      1,
+      4,
+      -101,
+      2
+    ],
+    [
+      -2,
+      4,
+      2,
+      0,
+      1,
+      -101
+    ],
+    [
+      4,
+      -2,
+      1,
+      -101,
+      102,
+      102,
+      4
+    ],
+    [
+      0,
+      -25
+    ],
+    [
+      2,
+      0,
+      -2
+    ],
+    [
+      102,
+      4,
+      2,
+      -9
+    ],
+    [
+      102,
+      2,
+      -25,
+      1,
+      -25
+    ],
+    [
+      -101,
+      -2,
+      4,
+      1,
+      -9,
+      -2
+    ],
+    [
+      4,
+      17,
+      2,
+      -101,
+      -25,
+      2,
+      2
+    ],
+    [
+      -101,
+      2
+    ],
+    [
+      1,
+      4,
+      11
+    ],
+    [
+      -2,
+      2,
+      102,
+      4
+    ],
+    [
+      102,
+      -9,
+      -25,
+      -101,
+      17
+    ],
+    [
+      1,
+      -9,
+      4,
+      17,
+      1,
+      1
+    ],
+    [
+      -101,
+      2,
+      -101,
+      17,
+      -25,
+      1,
+      17
+    ],
+    []
+  ],
+  "complete": 10,
+  "passed": 250,
+  "results": {
+    "meter": {
+      "intent": "Is any cumulative sum below zero?",
+      "steps": [
+        {
+          "position": 0,
+          "role": "state",
+          "operation": "state running_sum",
+          "phrase": "cumulative sum"
+        },
+        {
+          "position": 1,
+          "role": "test",
+          "operation": "test negative",
+          "phrase": "below zero"
+        },
+        {
+          "position": 2,
+          "role": "reduce",
+          "operation": "reduce any",
+          "phrase": "any"
+        }
+      ],
+      "checks": "1111111111111111111111111",
+      "python": "def apply(a):\n    import itertools\n    return any((x < 0) for x in itertools.accumulate(a))",
+      "javascript": "function apply(xs) {\n  function safe(x) {\n    if (!Number.isSafeInteger(x)) throw new RangeError(\"Expected a safe integer\");\n    return x;\n  }\n  if (!Array.isArray(xs) || xs.length > 2048) throw new RangeError(\"Expected a bounded array\");\n  let values = Array.from(xs, safe);\n  let prev;\n  values = values.map((x, i) => {\n    prev = i ? safe(prev + x) : x;\n    return prev;\n  });\n  values = values.map(x => (x < 0));\n  return values.some(Boolean);\n}"
+    },
+    "inventory": {
+      "intent": "Are all running totals positive?",
+      "steps": [
+        {
+          "position": 0,
+          "role": "state",
+          "operation": "state running_sum",
+          "phrase": "running totals"
+        },
+        {
+          "position": 1,
+          "role": "test",
+          "operation": "test positive",
+          "phrase": "positive"
+        },
+        {
+          "position": 2,
+          "role": "reduce",
+          "operation": "reduce all",
+          "phrase": "all"
+        }
+      ],
+      "checks": "1111111111111111111111111",
+      "python": "def apply(a):\n    import itertools\n    return all((x > 0) for x in itertools.accumulate(a))",
+      "javascript": "function apply(xs) {\n  function safe(x) {\n    if (!Number.isSafeInteger(x)) throw new RangeError(\"Expected a safe integer\");\n    return x;\n  }\n  if (!Array.isArray(xs) || xs.length > 2048) throw new RangeError(\"Expected a bounded array\");\n  let values = Array.from(xs, safe);\n  let prev;\n  values = values.map((x, i) => {\n    prev = i ? safe(prev + x) : x;\n    return prev;\n  });\n  values = values.map(x => (x > 0));\n  return values.every(Boolean);\n}"
+    },
+    "temperatures": {
+      "intent": "Report the running minimum.",
+      "steps": [
+        {
+          "position": 0,
+          "role": "state",
+          "operation": "state running_low",
+          "phrase": "running minimum"
+        },
+        {
+          "position": 1,
+          "role": "reduce",
+          "operation": "reduce collect",
+          "phrase": "sequence result"
+        }
+      ],
+      "checks": "1111111111111111111111111",
+      "python": "def apply(a):\n    import itertools\n    return [x for x in itertools.accumulate(a, min)]",
+      "javascript": "function apply(xs) {\n  function safe(x) {\n    if (!Number.isSafeInteger(x)) throw new RangeError(\"Expected a safe integer\");\n    return x;\n  }\n  if (!Array.isArray(xs) || xs.length > 2048) throw new RangeError(\"Expected a bounded array\");\n  let values = Array.from(xs, safe);\n  let prev;\n  values = values.map((x, i) => {\n    prev = i ? safe(Math.min(prev, x)) : x;\n    return prev;\n  });\n  return values;\n}"
+    },
+    "coefficients": {
+      "intent": "Report the running product.",
+      "steps": [
+        {
+          "position": 0,
+          "role": "state",
+          "operation": "state running_product",
+          "phrase": "running product"
+        },
+        {
+          "position": 1,
+          "role": "reduce",
+          "operation": "reduce collect",
+          "phrase": "sequence result"
+        }
+      ],
+      "checks": "1111111111111111111111111",
+      "python": "def apply(a):\n    import operator\n    import itertools\n    return [x for x in itertools.accumulate(a, operator.mul)]",
+      "javascript": "function apply(xs) {\n  function safe(x) {\n    if (!Number.isSafeInteger(x)) throw new RangeError(\"Expected a safe integer\");\n    return x;\n  }\n  if (!Array.isArray(xs) || xs.length > 2048) throw new RangeError(\"Expected a bounded array\");\n  let values = Array.from(xs, safe);\n  let prev;\n  values = values.map((x, i) => {\n    prev = i ? safe(prev * x) : x;\n    return prev;\n  });\n  return values;\n}"
+    },
+    "payments": {
+      "intent": "Sum squares of odd positive payments.",
+      "steps": [
+        {
+          "position": 0,
+          "role": "test",
+          "operation": "test odd",
+          "phrase": "odd"
+        },
+        {
+          "position": 1,
+          "role": "test",
+          "operation": "test positive",
+          "phrase": "positive"
+        },
+        {
+          "position": 2,
+          "role": "map",
+          "operation": "map square",
+          "phrase": "squares"
+        },
+        {
+          "position": 3,
+          "role": "reduce",
+          "operation": "reduce sum",
+          "phrase": "sum"
+        }
+      ],
+      "checks": "1111111111111111111111111",
+      "python": "def apply(a):\n    return sum((x)**2 for x in a if (x % 2 != 0) and (x > 0))",
+      "javascript": "function apply(xs) {\n  function safe(x) {\n    if (!Number.isSafeInteger(x)) throw new RangeError(\"Expected a safe integer\");\n    return x;\n  }\n  if (!Array.isArray(xs) || xs.length > 2048) throw new RangeError(\"Expected a bounded array\");\n  let values = Array.from(xs, safe);\n  values = values.filter(x => (x % 2 !== 0) && (x > 0));\n  values = values.map(x => safe(x * x));\n  const add = (a, b) => safe(a + b);\n  return values.reduce(add, 0);\n}"
+    },
+    "signals": {
+      "intent": "Sum cubes of even negative signals.",
+      "steps": [
+        {
+          "position": 0,
+          "role": "test",
+          "operation": "test even",
+          "phrase": "even"
+        },
+        {
+          "position": 1,
+          "role": "test",
+          "operation": "test negative",
+          "phrase": "negative"
+        },
+        {
+          "position": 2,
+          "role": "map",
+          "operation": "map cube",
+          "phrase": "cubes"
+        },
+        {
+          "position": 3,
+          "role": "reduce",
+          "operation": "reduce sum",
+          "phrase": "sum"
+        }
+      ],
+      "checks": "1111111111111111111111111",
+      "python": "def apply(a):\n    return sum((x ** 3) for x in a if (x % 2 == 0) and (x < 0))",
+      "javascript": "function apply(xs) {\n  function safe(x) {\n    if (!Number.isSafeInteger(x)) throw new RangeError(\"Expected a safe integer\");\n    return x;\n  }\n  if (!Array.isArray(xs) || xs.length > 2048) throw new RangeError(\"Expected a bounded array\");\n  let values = Array.from(xs, safe);\n  values = values.filter(x => (x % 2 === 0) && (x < 0));\n  values = values.map(x => safe(x * x * x));\n  const add = (a, b) => safe(a + b);\n  return values.reduce(add, 0);\n}"
+    },
+    "prices": {
+      "intent": "Product of prices with more than one digit from the last three entries.",
+      "steps": [
+        {
+          "position": 0,
+          "role": "scope",
+          "operation": "scope last",
+          "phrase": "last three"
+        },
+        {
+          "position": 1,
+          "role": "test",
+          "operation": "test digits > 1",
+          "phrase": "more than one digit"
+        },
+        {
+          "position": 2,
+          "role": "reduce",
+          "operation": "reduce product",
+          "phrase": "product"
+        }
+      ],
+      "checks": "1111111111111111111111111",
+      "python": "def apply(a):\n    import math\n    return math.prod(x for x in (a[-3:] if 3 else []) if (len(str(abs(x))) > 1))",
+      "javascript": "function apply(xs) {\n  function safe(x) {\n    if (!Number.isSafeInteger(x)) throw new RangeError(\"Expected a safe integer\");\n    return x;\n  }\n  if (!Array.isArray(xs) || xs.length > 2048) throw new RangeError(\"Expected a bounded array\");\n  let values = Array.from(xs, safe);\n  values = 3 ? values.slice(-3) : [];\n  values = values.filter(x => (String(Math.abs(x)).length > 1));\n  if (values.length > 128) throw new RangeError(\"Product too long\");\n  return values.reduce((a, b) => safe(a * b), 1);\n}"
+    },
+    "batches": {
+      "intent": "Sum values with exactly two digits from the first three batches.",
+      "steps": [
+        {
+          "position": 0,
+          "role": "scope",
+          "operation": "scope first",
+          "phrase": "first three"
+        },
+        {
+          "position": 1,
+          "role": "test",
+          "operation": "test digits == 2",
+          "phrase": "exactly two digits"
+        },
+        {
+          "position": 2,
+          "role": "reduce",
+          "operation": "reduce sum",
+          "phrase": "sum"
+        }
+      ],
+      "checks": "1111111111111111111111111",
+      "python": "def apply(a):\n    return sum(x for x in a[:3] if (len(str(abs(x))) == 2))",
+      "javascript": "function apply(xs) {\n  function safe(x) {\n    if (!Number.isSafeInteger(x)) throw new RangeError(\"Expected a safe integer\");\n    return x;\n  }\n  if (!Array.isArray(xs) || xs.length > 2048) throw new RangeError(\"Expected a bounded array\");\n  let values = Array.from(xs, safe);\n  values = values.slice(0, 3);\n  values = values.filter(x => (String(Math.abs(x)).length === 2));\n  const add = (a, b) => safe(a + b);\n  return values.reduce(add, 0);\n}"
+    },
+    "changes": {
+      "intent": "Count negative running totals.",
+      "steps": [
+        {
+          "position": 0,
+          "role": "state",
+          "operation": "state running_sum",
+          "phrase": "running totals"
+        },
+        {
+          "position": 1,
+          "role": "test",
+          "operation": "test negative",
+          "phrase": "negative"
+        },
+        {
+          "position": 2,
+          "role": "reduce",
+          "operation": "reduce size",
+          "phrase": "count"
+        }
+      ],
+      "checks": "1111111111111111111111111",
+      "python": "def apply(a):\n    import itertools\n    return sum(1 for x in itertools.accumulate(a) if (x < 0))",
+      "javascript": "function apply(xs) {\n  function safe(x) {\n    if (!Number.isSafeInteger(x)) throw new RangeError(\"Expected a safe integer\");\n    return x;\n  }\n  if (!Array.isArray(xs) || xs.length > 2048) throw new RangeError(\"Expected a bounded array\");\n  let values = Array.from(xs, safe);\n  let prev;\n  values = values.map((x, i) => {\n    prev = i ? safe(prev + x) : x;\n    return prev;\n  });\n  values = values.filter(x => (x < 0));\n  return values.length;\n}"
+    },
+    "records": {
+      "intent": "Sum the running maximum.",
+      "steps": [
+        {
+          "position": 0,
+          "role": "state",
+          "operation": "state running_high",
+          "phrase": "running maximum"
+        },
+        {
+          "position": 1,
+          "role": "reduce",
+          "operation": "reduce sum",
+          "phrase": "sum"
+        }
+      ],
+      "checks": "1111111111111111111111111",
+      "python": "def apply(a):\n    import itertools\n    return sum(x for x in itertools.accumulate(a, max))",
+      "javascript": "function apply(xs) {\n  function safe(x) {\n    if (!Number.isSafeInteger(x)) throw new RangeError(\"Expected a safe integer\");\n    return x;\n  }\n  if (!Array.isArray(xs) || xs.length > 2048) throw new RangeError(\"Expected a bounded array\");\n  let values = Array.from(xs, safe);\n  let prev;\n  values = values.map((x, i) => {\n    prev = i ? safe(Math.max(prev, x)) : x;\n    return prev;\n  });\n  const add = (a, b) => safe(a + b);\n  return values.reduce(add, 0);\n}"
+    },
+    "stock": {
+      "intent": "Does stock ever dip into the red if it starts at zero and each entry is a change?",
+      "unsupported": true
+    },
+    "elevation": {
+      "intent": "Give the lowest altitude seen so far at each step.",
+      "unsupported": true
+    }
+  }
+}

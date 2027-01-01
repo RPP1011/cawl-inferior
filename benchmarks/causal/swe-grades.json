@@ -1,0 +1,170 @@
+{
+  "grades": {
+    "pdm-project__pdm-3109": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "missing": 0,
+        "success": 0,
+        "total": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 7,
+        "missing": 0,
+        "success": 897,
+        "total": 904
+      },
+      "basis": "live",
+      "failed_targets": [
+        "tests/cli/test_config.py::test_config_password_save_into_keyring"
+      ],
+      "image": "starryzhang/sweb.eval.x86_64.pdm-project_1776_pdm-3109@sha256:b2a8decf89349079ab3eefe97c1304fa61c76139b9091cb538a61cf15fcffd59",
+      "log_sha256": "4f19538efa1580a87516c82dfba35eceab1d15a55b27fb60cb4c52941e2fa595",
+      "path": "src/pdm/core.py",
+      "resolved": false,
+      "rule": "constraint_presence"
+    },
+    "pydata__xarray-10141": {
+      "FAIL_TO_PASS": {
+        "failure": 0,
+        "missing": 2,
+        "success": 0,
+        "total": 2
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "missing": 16404,
+        "success": 0,
+        "total": 16404
+      },
+      "basis": "required_target_failure",
+      "failed_targets": [],
+      "image": "starryzhang/sweb.eval.x86_64.pydata_1776_xarray-10141@sha256:09cc6c3bf96f2e68869e0a879490e0d82f5f9875218cb6ca2fb82d0eaa56b861",
+      "log_sha256": "796a3327e48e804ddcd2da5a8d58625a09161b5d899193dd057c767dfbffa661",
+      "path": "xarray/core/dataset.py",
+      "resolved": false,
+      "rule": "constraint_presence",
+      "target_repeat": {
+        "failed": [
+          "xarray/tests/test_backends_datatree.py::TestNetCDF4DatatreeIO::test_decode_cf",
+          "xarray/tests/test_backends_datatree.py::TestH5NetCDFDatatreeIO::test_decode_cf"
+        ],
+        "sha256": "4efa703cf69e9e1bba6b26b66a5ef712e8661dc4c5c06b9daa7b2441e76f4038"
+      }
+    },
+    "pydata__xarray-9498": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "missing": 0,
+        "success": 0,
+        "total": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "missing": 0,
+        "success": 6322,
+        "total": 6322
+      },
+      "basis": "live",
+      "failed_targets": [
+        "xarray/tests/test_coding_times.py::test_encode_cf_timedelta_small_dtype_missing_value[False]"
+      ],
+      "image": "starryzhang/sweb.eval.x86_64.pydata_1776_xarray-9498@sha256:d916bfa95cdfb5292ac7e3dfe63dd9a1028dca24259b9278352094a897149a26",
+      "log_sha256": "0e8eb35a34182991980fff2984313f8935a21fe285b1983b30e5c8f8f472367c",
+      "path": "xarray/core/dataset.py",
+      "resolved": false,
+      "rule": "constraint_presence"
+    },
+    "pydata__xarray-9765": {
+      "FAIL_TO_PASS": {
+        "failure": 0,
+        "missing": 1,
+        "success": 0,
+        "total": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "missing": 15166,
+        "success": 0,
+        "total": 15166
+      },
+      "basis": "required_target_failure",
+      "failed_targets": [],
+      "image": "starryzhang/sweb.eval.x86_64.pydata_1776_xarray-9765@sha256:44881a32b0e7bc5b6959cd2c0cc96095f08f12da7d9af6d372f66f2ba7793605",
+      "log_sha256": "94cbe667e6d11dc609c2317ab10ac94cddae494655591c1aa3e11cbf36d300f4",
+      "path": "xarray/core/dataset.py",
+      "resolved": false,
+      "rule": "constraint_presence",
+      "target_repeat": {
+        "failed": [
+          "xarray/tests/test_conventions.py::TestDecodeCF::test_decode_coordinates_with_key_values"
+        ],
+        "sha256": "f39cbbb35d86d6322a15a522d4d491cde2865beb8ebadf4c4328341ec3ff452a"
+      }
+    },
+    "pydata__xarray-9974": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "missing": 0,
+        "success": 0,
+        "total": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "missing": 0,
+        "success": 6210,
+        "total": 6210
+      },
+      "basis": "live",
+      "failed_targets": [
+        "xarray/tests/test_dataset.py::TestDataset::test_polyfit_weighted"
+      ],
+      "image": "starryzhang/sweb.eval.x86_64.pydata_1776_xarray-9974@sha256:006806b491bfbe3d32313d11e688d102ec7f6e53d4f43b23579772f943d1e4c2",
+      "log_sha256": "61144bf6b6a3b03a1e8ce32e3f013053d46424ac446f0cd65cdb4ba6ed844bea",
+      "path": "xarray/core/dataset.py",
+      "resolved": false,
+      "rule": "constraint_presence",
+      "target_repeat": {
+        "failed": [
+          "xarray/tests/test_dataset.py::TestDataset::test_polyfit_weighted"
+        ],
+        "sha256": "1f763a7708aec08089cd4af682cb41094d77802d8ba21fdfe5c414a97d76c4e9"
+      }
+    },
+    "yt-dlp__yt-dlp-12684": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "missing": 0,
+        "success": 0,
+        "total": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 15,
+        "missing": 0,
+        "success": 862,
+        "total": 877
+      },
+      "basis": "live",
+      "failed_targets": [
+        "test/test_jsinterp.py::TestJSInterpreter::test_extract_function_with_global_stack"
+      ],
+      "image": "starryzhang/sweb.eval.x86_64.yt-dlp_1776_yt-dlp-12684@sha256:250488e241da94b9865b76208a15395fdb4e994f9e6a63437914947ae8fa66cc",
+      "log_sha256": "51b7918bfbaaef4d6befbd27cba40d154016b1eb37f6e636258d6cd12f025d37",
+      "path": "yt_dlp/YoutubeDL.py",
+      "resolved": false,
+      "rule": "constraint_input",
+      "target_repeat": {
+        "failed": [
+          "test/test_jsinterp.py::TestJSInterpreter::test_extract_function_with_global_stack"
+        ],
+        "sha256": "e838f5cbf472e65a4c5337973790996a1cb4529728c2a2a024c6ef8808df8265"
+      }
+    }
+  },
+  "per_arm": {
+    "abstained": 179,
+    "patches": 6,
+    "resolved": 0,
+    "tasks": 185
+  },
+  "revision": "c162b30735aeac2c87add60a0f03a6885eaa3604"
+}

@@ -1,0 +1,48 @@
+{
+  "constraints-scheduling": [
+    "environment/Dockerfile",
+    "environment/inputs/alice_calendar.ics",
+    "environment/inputs/bob_calendar.ics",
+    "environment/inputs/carol_calendar.ics",
+    "instruction.md",
+    "task.toml",
+    "tests/test.sh",
+    "tests/test_outputs.py"
+  ],
+  "merge-diff-arc-agi-task": [
+    "environment/Dockerfile",
+    "environment/task-deps/bundle1.bundle",
+    "environment/task-deps/bundle2.bundle",
+    "environment/task-deps/examples.json",
+    "instruction.md",
+    "task.toml",
+    "tests/test.json",
+    "tests/test.sh",
+    "tests/test_outputs.py"
+  ],
+  "gcode-to-text": [
+    "environment/Dockerfile",
+    "environment/text.gcode.gz",
+    "instruction.md",
+    "task.toml",
+    "tests/test.sh",
+    "tests/test_outputs.py"
+  ],
+  "multi-source-data-merger": [
+    "environment/Dockerfile",
+    "environment/data/source_a/users.json",
+    "environment/data/source_b/users.csv",
+    "environment/data/source_c/users.parquet",
+    "instruction.md",
+    "task.toml",
+    "tests/test.sh",
+    "tests/test_outputs.py"
+  ],
+  "regex-log": [
+    "environment/Dockerfile",
+    "instruction.md",
+    "task.toml",
+    "tests/test.sh",
+    "tests/test_outputs.py"
+  ]
+}

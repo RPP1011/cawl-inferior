@@ -1,0 +1,78 @@
+{
+  "atoms": [
+    [[7, -3, 7, 4, 9], [
+      [5, ["size", "length", "lengths", "long", "longest", "shortest", "count", "how many", "number of"]],
+      [24, ["sum", "sums", "total", "add", "combined", "plus"]],
+      [-5292, ["product", "multiply", "multiplied"]],
+      [4.8, ["mean", "average"]],
+      [[7, -3, 4, 9], ["distinct", "unique", "deduplicate", "remove duplicates"]],
+      [[9, 4, 7, -3, 7], ["reverse", "backwards", "reversed"]],
+      [[-3, 4, 7, 7, 9], ["ascending", "increasing", "sort", "order"]],
+      [[9, 7, 7, 4, -3], ["descending", "decreasing"]],
+      [[0, 1, 0, 2, 3], ["pattern", "patterns", "equality classes", "repetition structure"]],
+      [[2, 1, 1, 1], ["frequencies", "multiplicities", "occurrence counts"]]
+    ]],
+    [[8, 10, -6, -10, 21, 11], [
+      [8, ["first", "initial", "leading", "front"]],
+      [10, ["second", "second field"]],
+      [-6, ["third", "third field"]],
+      [11, ["last", "final", "trailing", "rear", "end"]],
+      [-10, ["minimum", "smallest", "lowest", "min", "least", "shortest"]]
+    ]],
+    [[11, 6, 2, -6, 22, -8], [
+      [22, ["maximum", "largest", "highest", "max", "greatest", "most", "longest"]]
+    ]],
+    [["silt", "moss", "silt", "elm"], [
+      [{"silt":2,"moss":1,"elm":1}, ["histogram", "frequency", "occurrences", "tally", "number of times", "group counts"]]
+    ]],
+    [["t", "e", "m", "p"], [
+      ["temp", ["join", "concatenate", "joined"]]
+    ]],
+    [[[2, 4], [6], [9, 5]], [
+      [[2, 4, 6, 9, 5], ["flatten", "concatenate", "combine", "merge"]]
+    ]],
+    [[false, true, false, true, true], [
+      [3, ["count", "number", "how many", "number of", "sum", "total"]]
+    ]],
+    [[4, 4, 4, 4], [
+      [true, ["equal", "same", "agreement", "agree", "identical", "matching", "match", "matches"]]
+    ]],
+    [[1, 5, 2, 9], [
+      [true, ["distinct", "different", "all different"]]
+    ]],
+    [-8, [
+      [8, ["magnitude", "absolute", "absolute value"]],
+      [64, ["squared", "squares", "square"]]
+    ]],
+    [2.7, [[3, ["round", "rounded"]]]],
+    ["Soft Rain", [
+      ["soft rain", ["lowercase", "lower case", "case insensitive"]],
+      ["SOFT RAIN", ["uppercase", "upper case", "capitals"]],
+      [["Soft", "Rain"], ["words", "tokens", "split"]]
+    ]]
+  ],
+  "contrasts": [
+    [[["ash","oak"],["red","red"],["oak","ash"]], [true,false,true], ["unequal","not equal"]],
+    [[[false, true], [false, false], [true, true], []], [true, false, true, false], ["any", "some", "at least one"]],
+    [[[false, true], [true, true], [false, false], []], [false, true, false, true], ["all", "every", "always"]],
+    [[-3, 0, 2, 7, -6], [false, true, true, false, true], ["even"]],
+    [[-3, 0, 2, 7, -6], [true, false, false, true, false], ["odd"]],
+    [[-3, 0, 2, 7, -6], [false, false, true, true, false], ["positive"]],
+    [[-3, 0, 2, 7, -6], [true, false, false, false, true], ["negative"]]
+  ],
+  "groupings": [
+    [["ordered","pair","pairs"], "abc", ["ab","ac","ba","bc","ca","cb"]],
+    [["adjacent","consecutive","pair","pairs"], "abc", ["ab","bc"]],
+    [["ordered","triple","triples"], "abc", ["abc","acb","bac","bca","cab","cba"]],
+    [["unordered","triple","triples"], "abcd", ["abc","abd","acd","bcd"]],
+    [["adjacent","consecutive","quadruples"], "abcde", ["abcd","bcde"]],
+    [["unordered","quadruples"], "abcde", ["abcd","abce","abde","acde","bcde"]]
+  ],
+  "order": [
+    ["square of sum", [6,2,1], 81],
+    ["sum of square", [6,2,1], 41],
+    ["reverse then first", [9,2,7], 7],
+    ["square after sum", [5,8], 169],
+    ["square followed by total", [3,8], 73]
+  ]
+}
