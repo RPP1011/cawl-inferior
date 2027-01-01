@@ -5,10 +5,10 @@ from copy import deepcopy
 import json
 import re
 
-from causal_edits import (Substitute, bound, defaults, features, outcome,
+from causal_edits import (Substitute, defaults, features, outcome,
                           parse, shape)
-from source_behavior import frames
-from source_world import Source, body_nodes, FUNCTION
+from repair_observations import assertions
+from source_world import body_nodes, FUNCTION
 from world_constraints import encode, equal
 from world_data import Table
 
@@ -16,37 +16,16 @@ from world_data import Table
 LIMIT=48
 
 
-def literal(node):
-    return bound(ast.literal_eval(node))
+def group(cases):
+    groups=defaultdict(list)
+    for row in cases:
+        if row["kind"]=="assertion":
+            groups[row["callee"]].append((row["line"],json.loads(row["inputs"]),json.loads(row["expected"])))
+    return groups
 
 
 def examples(issue):
-    """Only explicit Python assertions state an oracle. Ordinary REPL output may be wrong."""
-    groups=defaultdict(list)
-    for line,text in enumerate(issue.splitlines(),1):
-        text=text.strip().strip(chr(96)).removeprefix(">>> ").strip()
-        if not text.startswith("assert ") or len(text)>600:
-            continue
-        try:
-            stmt,=ast.parse(text).body
-            if not isinstance(stmt,ast.Assert):
-                continue
-            test=stmt.test
-            if isinstance(test,ast.Compare) and len(test.ops)==1 and isinstance(test.ops[0],(ast.Eq,ast.Is)):
-                call=test.left
-                expect=literal(test.comparators[0])
-            elif isinstance(test,ast.UnaryOp) and isinstance(test.op,ast.Not):
-                call,expect=test.operand,False
-            else:
-                call,expect=test,True
-            if not isinstance(call,ast.Call) or not isinstance(call.func,ast.Name) or call.keywords:
-                continue
-            args=[literal(a) for a in call.args]
-            if len(encode(args))<=160:
-                groups[call.func.id].append((line,args,expect))
-        except (ValueError,TypeError,SyntaxError,OverflowError,RecursionError):
-            continue
-    return groups
+    return group(assertions(issue))
 
 
 def expression(fn):
@@ -95,10 +74,9 @@ def check(fn,node,replacement,slots,rule,cases):
     return checks,fixed and preserved and all(c["status"]!="rejected" for c in checks)
 
 
-def resolve(session,files,issue,trace):
+def collect(state,sources,issue):
     """Read the world's learned edits, project their conditions and only emit a unique checked diff."""
     from source_repair import Site
-    state=session.world
     if "causal_rules" not in state.tables:
         state=state.stage(tables=defaults())
     rules=defaultdict(list)
@@ -111,24 +89,21 @@ def resolve(session,files,issue,trace):
         error=json.loads(trial["before"]).get("error")
         if error:
             failures[trial["rule"]].append((error,trial))
-    cases=examples(issue)
+    cases=group(state.tables['repair_cases'].rows)
     words=set(re.findall(r"\w+",issue))
     evidence=[]
     checks=[]
     options={}
     matches=0
     incomplete=False
-    for path in trace["ranked"]:
-        try:
-            src=Source(path,files[path])
-        except (ValueError,RecursionError):
-            continue
-        locations=set(frames(path,issue))
+    for path,src in sources.items():
+        locations=[f for f in state.tables["repair_frames"].rows if f["path"]==path]
         for scope in src.scopes:
             fn=src.one(scope)
             if not isinstance(fn,FUNCTION):
                 continue
-            lines={line for line,name in locations if name==fn.name and fn.lineno<=line<=fn.end_lineno}
+            lines={f["reported_line"] for f in locations if f["scope"] in (scope,fn.name)
+                   and fn.lineno<=f["reported_line"]<=fn.end_lineno}
             relevant=fn.name in words or lines
             for n in body_nodes(fn):
                 if not isinstance(n,(ast.Compare,ast.BinOp,ast.BoolOp,ast.Subscript,ast.Call,ast.IfExp,ast.UnaryOp)):
@@ -183,19 +158,13 @@ def resolve(session,files,issue,trace):
                         fix=site.proposal("causal_edit",[(a,b,"("+ast.unparse(replacement)+")")],
                                           intervention=rule["id"],condition=rule["condition"])
                         if fix:
-                            options[fix[1]]=fix
+                            options[fix[1]]=(fix,rows)
                     except (ValueError,TypeError,RecursionError,OverflowError,SyntaxError):
                         continue
     summary=dict(rules=sum(map(len,rules.values())),matched=matches,sites=evidence,
                  assertions=sum(map(len,cases.values())),checks=checks[:48],
                  candidates=len(options),truncated=incomplete or len(checks)>48)
-    patch=""
-    if len(options)==1 and not summary["truncated"]:
-        state,patch,details=next(iter(options.values()))
-        trace=dict(trace,**details)
-    elif len(options)>1:
-        trace=dict(trace,route="ambiguous")
-    session.world=state.stage(tables={
+    state=state.stage(tables={
         "causal_sites":Table.observe("causal_sites",evidence,"source/causal"),
         "causal_checks":Table.observe("causal_checks",checks[:48],"issue/causal")})
-    return patch,dict(trace,causality=summary)
+    return state,summary,list(options.values())

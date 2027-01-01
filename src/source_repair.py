@@ -5,7 +5,7 @@ import re
 
 from repository import rank
 from source_world import Source, FUNCTION, RELATIONS, arguments, body_nodes
-from world_data import Table
+from world_data import REPAIR, Table
 
 
 class Site:
@@ -107,7 +107,7 @@ def propose(session, problem, files, *, discover=False, causal=False):
                                                 for k,v in files.items())):
         raise ValueError("Expected an issue and Python source files.")
     rows = rank(problem, files)
-    tables = {name:None for name in (*RELATIONS, "repairs","causal_sites","causal_checks")}
+    tables = {name:None for name in (*RELATIONS,*REPAIR,"repairs","causal_sites","causal_checks")}
     if discover:
         from raw_source import rerank
         rows,observations,discovery=rerank(problem,files,rows)
@@ -118,6 +118,7 @@ def propose(session, problem, files, *, discover=False, causal=False):
         world.raw_batch=None
     ranked = world.compute({"from":"sources","op":"select","field":"path"})["answer"][:5]
     options = {}
+    parsed = {}
     counts = {rule.__name__:dict(files=0, proposals=0, errors=0) for rule in RULES}
     log = dict(ranked=ranked, ranking=rows[:5], rules=counts, skipped=[])
     if discover:
@@ -128,6 +129,8 @@ def propose(session, problem, files, *, discover=False, causal=False):
         except (ValueError, RecursionError):
             log["skipped"].append(path)
             continue
+        if causal:
+            parsed[path]=source
         for rule in RULES:
             count = counts[rule.__name__]
             count["files"] += 1
@@ -140,11 +143,11 @@ def propose(session, problem, files, *, discover=False, causal=False):
                 count["errors"] += 1
                 continue
     log["candidates"] = len(options)
+    if causal:
+        from repair_decision import decide
+        return decide(session,world,parsed,problem,log,options)
     if len(options) != 1:
         session.world = world
-        if causal and not options:
-            from causal_repair import resolve
-            return resolve(session,files,problem,dict(log,route="no_supported_edit"))
         return "", dict(log, route="ambiguous" if options else "no_supported_edit")
     session.world, patch, trace = next(iter(options.values()))
     return patch, dict(log, **trace)

@@ -339,6 +339,7 @@ def request(session, data):
         tables["broadcasts"]=observe_shapes(data["broadcasts"])
     if "interventions" in data:
         from causal_edits import fit
+        tables.update({key:None for key in world_data.REPAIR})
         tables.update(fit(data["interventions"]))
         tables.update(causal_sites=None,causal_checks=None)
     if "raw" in data:
