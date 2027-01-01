@@ -90,20 +90,21 @@ class Review:
             self.probes = examples + tuple(x for x in self.probes if x not in examples)
         self.items = {}
         self.extra = 0
-        self.flow = None
+        self.flow = self.complete = None
         self.evidence = {}
         self.history = []
         self.checks = ''
         self.encoding = {}
 
-    def verify(self,search,flow):
+    def verify(self,search,flow,*,omissions=True):
         """Only a complete derivation may displace an earlier answer.
 
         Also evaluate leave-one-step-out hypotheses to make an omitted
         obligation visible, even when it is invisible on the given examples.
         """
         self.flow = flow
-        for missing,plan in [(None,flow),*flow.alternatives()]:
+        alternatives = flow.alternatives() if omissions else ()
+        for missing,plan in [(None,flow),*alternatives]:
             body = 'return '+plan.python('abcd'[:search.n])
             checks = []
             for i,(args,expected) in enumerate(search.cases):
@@ -124,6 +125,15 @@ class Review:
                 self.record(body,plan.run,0.,'omission' if missing else 'derivation')
             if not missing:
                 self.complete = body
+
+        if omissions and self.complete:
+            # Keep contrasting observations for review without restarting
+            # unrestricted Python synthesis for an already verified reading.
+            from rulelab.composition import contrasts
+            for rival in contrasts(flow):
+                body = 'return '+rival.python('abcd'[:search.n])
+                if body not in self.items and all(equal(predict(rival.run,a),y) for a,y in search.cases):
+                    self.record(body,rival.run,0.,'contrast')
 
     def explore(self):
         self.extra += 1
@@ -285,7 +295,7 @@ class Review:
                 trace['chosen'] = dict(candidate=loop['live'][0],steps=preferred.body)
             else:
                 trace['reason'] = 'Conflicting or insufficient contract evidence.'
-        elif certified and not trace.get('variable'):
+        elif certified and not trace.get('variable') and trace.get('policy')!='relations':
             if 'chosen' in trace:
                 trace['earlier_choice'] = trace.pop('chosen')
             trace.update(policy='obligations',exact=len(rows),finalists=[0],

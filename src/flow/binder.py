@@ -10,7 +10,7 @@ from flow.expression import (BOUNDS, FILTERS, MAPS, OPS_FLOW, REDUCE, SCANS,
                              Binding, Expr, Flow, Scan)
 from relations.algebra import FLAG, NUMBER, UNKNOWN, Program, element, seq
 from relations.grammar import HEADS, trained
-from rulelab.composition import apply, compose, item
+from rulelab.composition import apply, compose, item, compositions, connector, OrderLimit
 
 NUMBER_WORDS = 'zero one two three four five six seven eight nine ten'.split()
 
@@ -163,17 +163,6 @@ def learn_order(grammar,lessons):
     grammar.precedence.update(edges)
 
 
-def connector(words,a,b,grammar):
-    """Use the direction learned from demonstrations, including nominal articles."""
-    gap = words[a.span[1]:b.span[0]]
-    forms = tuple(w for w in gap if w not in HEADS and w not in ('a','an','the','its'))
-    # In "last three readings" the noun supplies the sequence being sliced.
-    # A learned expression can occupy the same noun position.
-    if not gap and a.op in ('first','last'):
-        forms = ('of',)
-    return grammar.connectors.get(gap) or grammar.connectors.get(forms)
-
-
 def missing_operand(words,readings,grammar,covered):
     """An explicit link must not lose a partially recognized operand."""
     starts = {r.start for r in readings} | covered
@@ -191,97 +180,32 @@ def missing_operand(words,readings,grammar,covered):
     return False
 
 
-def orders(terms,edges,grammar):
-    """Enumerate only orders compatible with learned links and precedence."""
-    # A sequencing link joins completed expressions, so it also constrains
-    # nonadjacent words in the two subexpressions.
-    if 0 in edges:
-        i = edges.index(0)+1
-        for left in orders(terms[:i],edges[:i-1],grammar):
-            for right in orders(terms[i:],edges[i:],grammar):
-                yield left+right
-        return
-    # Repetition in descriptions is common. Keep distinct applications
-    # when linked, and the final mention of an otherwise repeated reading.
-    unique = {}
-    for i,t in enumerate(terms):
-        key = (t.op,t.negate,t.bound,t.limit)
-        if key in unique and all(e==1 for e in edges[unique[key][0]:i]):
-            key += (i,)
-        unique[key] = (i,t)
-    nodes = dict(unique.values())
-    signatures = {i:t.signature() for i,t in nodes.items()}
-
-    def extend(remaining):
-        if not remaining:
-            yield ()
-            return
-        waiting = {i-1 for i in remaining if i and edges[i-1]==1}
-        ready = [i for i in remaining if i not in waiting]
-        choices = [i for i in ready if not any(
-            (signatures[j],signatures[i]) in grammar.precedence for j in ready)]
-        # Keep the existing canonical order of commuting filters.
-        if all(nodes[i].predicate for i in choices):
-            choices = choices[:1]
-        for i in choices:
-            for tail in extend(tuple(j for j in remaining if j!=i)):
-                yield (nodes[i],*tail)
-    yield from extend(tuple(nodes))
-
-
-class OrderLimit(ValueError):
-    """A prefix of the possible orders cannot establish a unique answer."""
-
-
-def compositions(terms,words,grammar,source):
-    """Compose in dependency order. Each application checks the actual input type."""
-    terms = list(terms)
-    edges = []
-    for i in range(len(terms)-1):
-        rule = connector(words,terms[i],terms[i+1],grammar)
-        if not rule:
-            edges.append(None)
-            continue
-        first,second = rule.order()
-        edges.append(first)
-        target = terms[i+second]
-        # Keep only the marker's own words in phrase coverage, excluding
-        # surrounding nouns, articles and the implicit link of a slice.
-        marker = tuple(' '.join(rule.marker).split())
-        start,end = terms[i].span[1],terms[i+1].span[0]
-        for j in range(start,end-len(marker)+1):
-            if words[j:j+len(marker)]==marker:
-                link = Binding(rule.describe(),'rewrite',' '.join(marker),(j,j+len(marker)))
-                terms[i+second] = replace(target,links=(*target.links,link))
-                break
-    for index,path in enumerate(orders(terms,edges,grammar)):
-        if index>=8:
-            raise OrderLimit('Too many possible operation orders')
-        try:
-            x = compose(source,path)
-        except ValueError:
-            continue
-        yield x
-
-
 def as_term(row,grammar):
     return Term(row.name,row.phrase,(row.start,row.stop),program=grammar.definitions.get(row.name),
                 evidence=grammar.evidence.get(row.phrase,''))
 
 
-def whole_check(words,offsets,text,rows,end,series,params,grammar):
+def whole_check(words,offsets,text,rows,end,source,params,grammar,*,scalar=1):
     """Both operands of a comparison may be composed expressions."""
     if not rows:
         return None
     start = rows[0].start
-    source = argument(0,series)
+    series = source.type
     if len(rows)==1 and rows[0].name in OPS_FLOW:
         r = rows[0]
         if r.name not in ('all','any') and OPS_FLOW[r.name].infer(series)==FLAG:
             if set(words[r.stop:end])-HEADS-{'it','is','are'}:
                 return None
             return Expr(r.name,(source,),binding=as_term(r,grammar).note('check '+r.name))
-    comparisons = [i for i,r in enumerate(rows) if isinstance(grammar.definitions.get(r.name),tuple)]
+    # A measured property can apply to one whole input or to each bound item.
+    # Use the same type check in both positions, including non-numeric reductions.
+    if len(rows)==2:
+        for test,measure in (rows,rows[::-1]):
+            if (test.name in FILTERS and measure.name in OPS_FLOW
+                    and OPS_FLOW[measure.name].infer(series)==NUMBER):
+                return compose(source,(as_term(measure,grammar),as_term(test,grammar)))
+    comparisons = [i for i,r in enumerate(rows) if isinstance(grammar.definitions.get(r.name),tuple)
+                   or (r.name=='agree' and words[r.stop:r.stop+1]==('to',))]
     if len(comparisons)!=1 or not comparisons[0]:
         return None
     i = comparisons[0]
@@ -323,8 +247,8 @@ def whole_check(words,offsets,text,rows,end,series,params,grammar):
                 or (right and (len(right)!=1 or right[0].name not in ('low','high')
                     or right[0].stop>=end-len(arg)))):
             return None
-        rhs = argument(1,NUMBER)
-        label = 'argument 2'
+        rhs = argument(scalar,NUMBER)
+        label = 'argument '+str(scalar+1)
     elif right:
         rhs = measure(right,j,end)
         if rhs is None:
@@ -335,7 +259,7 @@ def whole_check(words,offsets,text,rows,end,series,params,grammar):
         label = str(n)
     else:
         return None
-    symbol = BOUNDS[grammar.definitions[cmp.name]][0]
+    symbol = '==' if cmp.name=='agree' else BOUNDS[grammar.definitions[cmp.name]][0]
     stop = end if rhs.op in ('argument','literal') else j
     note = Binding(f'check {lhs.op} {symbol} {label}',cmp.name,' '.join(words[cmp.start:stop]),
                    (cmp.start,stop),grammar.evidence.get(cmp.phrase,''))
@@ -361,7 +285,7 @@ def whole_flow(words,offsets,text,rows,inputs,params,grammar):
     checks = []
     for end in [*links,len(words)]:
         group = [r for r in rows if start<=r.start<end]
-        clause = whole_check(words,offsets,text,group,end,inputs[0],params,grammar)
+        clause = whole_check(words,offsets,text,group,end,argument(0,inputs[0]),params,grammar)
         if not clause:
             return None
         checks.append(clause)

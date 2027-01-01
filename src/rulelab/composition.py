@@ -1,7 +1,7 @@
 """Apply RuleLab's learned projections to pairs of operands in other domains."""
 from dataclasses import dataclass, replace
 from .rewrite import Grammar, mark
-from flow.expression import Expr
+from flow.expression import Binding, Expr
 from relations.algebra import SERIES, element, seq
 
 
@@ -45,6 +45,27 @@ def compose(source,steps,*,by_key=False):
     for step in steps:
         source = apply(source,step) if isinstance(step,str) else step.bind(source)
     return source
+
+
+def contrasts(flow):
+    """Probe substitutions at one typed slot of a quantified stream."""
+    from flow.expression import Flow, OPS_FLOW, SCANS
+    from relations.algebra import NUMBER
+    root = flow.root
+    if root.op not in ('any','all') or root.children[0].op!='map':
+        return
+    source,test = root.children[0].children
+    if source.type!=seq(NUMBER):
+        return
+    base = source.children[0] if source.op in SCANS else source
+    for scan in SCANS:
+        if scan!=source.op:
+            mapped = apply(apply(base,scan),test,'map')
+            yield Flow(apply(mapped,root.op),flow.inputs)
+    if test.op in OPS_FLOW and test.children[0].op=='item':
+        for name,op in OPS_FLOW.items():
+            if name!=test.op and op.infer(element(source.type))==test.type:
+                yield Flow(apply(apply(source,name,'map'),root.op),flow.inputs)
 
 
 def chains(t,path,goal):
@@ -120,3 +141,88 @@ def binary_rules(grammar):
                 and program in ((0,1),(1,0)) and all(isinstance(w,str) for w in pattern[1:-1])):
             marker = pattern[1:-1]
             yield marker,Projection(grammar,marker)
+
+
+def connector(words,a,b,grammar):
+    """Use the direction learned from demonstrations, including nominal articles."""
+    from relations.grammar import HEADS
+    gap = words[a.span[1]:b.span[0]]
+    forms = tuple(w for w in gap if w not in HEADS and w not in ('a','an','the','its'))
+    # In "last three readings" the noun supplies the sequence being sliced.
+    # A learned expression can occupy the same noun position.
+    if not gap and a.op in ('first','last'):
+        forms = ('of',)
+    return grammar.connectors.get(gap) or grammar.connectors.get(forms)
+
+
+def orders(terms,edges,grammar):
+    """Enumerate only orders compatible with learned links and precedence."""
+    # A sequencing link joins completed expressions, so it also constrains
+    # nonadjacent words in the two subexpressions.
+    if 0 in edges:
+        i = edges.index(0)+1
+        for left in orders(terms[:i],edges[:i-1],grammar):
+            for right in orders(terms[i:],edges[i:],grammar):
+                yield left+right
+        return
+    # Repetition in descriptions is common. Keep distinct applications
+    # when linked, and the final mention of an otherwise repeated reading.
+    unique = {}
+    for i,t in enumerate(terms):
+        key = (t.op,t.negate,t.bound,t.limit)
+        if key in unique and all(e==1 for e in edges[unique[key][0]:i]):
+            key += (i,)
+        unique[key] = (i,t)
+    nodes = dict(unique.values())
+    signatures = {i:t.signature() for i,t in nodes.items()}
+
+    def extend(remaining):
+        if not remaining:
+            yield ()
+            return
+        waiting = {i-1 for i in remaining if i and edges[i-1]==1}
+        ready = [i for i in remaining if i not in waiting]
+        choices = [i for i in ready if not any(
+            (signatures[j],signatures[i]) in grammar.precedence for j in ready)]
+        # Keep the existing canonical order of commuting filters.
+        if all(nodes[i].predicate for i in choices):
+            choices = choices[:1]
+        for i in choices:
+            for tail in extend(tuple(j for j in remaining if j!=i)):
+                yield (nodes[i],*tail)
+    yield from extend(tuple(nodes))
+
+
+class OrderLimit(ValueError):
+    """A prefix of the possible orders cannot establish a unique answer."""
+
+
+def compositions(terms,words,grammar,source):
+    """Compose in dependency order. Each application checks the actual input type."""
+    terms = list(terms)
+    edges = []
+    for i in range(len(terms)-1):
+        rule = connector(words,terms[i],terms[i+1],grammar)
+        if not rule:
+            edges.append(None)
+            continue
+        first,second = rule.order()
+        edges.append(first)
+        target = terms[i+second]
+        # Keep only the marker's own words in phrase coverage, excluding
+        # surrounding nouns, articles and the implicit link of a slice.
+        marker = tuple(' '.join(rule.marker).split())
+        start,end = terms[i].span[1],terms[i+1].span[0]
+        for j in range(start,end-len(marker)+1):
+            if words[j:j+len(marker)]==marker:
+                link = Binding(rule.describe(),'rewrite',' '.join(marker),(j,j+len(marker)))
+                terms[i+second] = replace(target,links=(*target.links,link))
+                break
+    for index,path in enumerate(orders(terms,edges,grammar)):
+        if index>=8:
+            raise OrderLimit('Too many possible operation orders')
+        try:
+            x = compose(source,path)
+        except ValueError:
+            continue
+        yield x

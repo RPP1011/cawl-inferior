@@ -1,12 +1,12 @@
 """Plan over types and learned phrases. No target values reach this module."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from relations.algebra import (OPS, ROWS, FLAG, NUMBER, UNKNOWN, Program, Step,
                               Type, element, seq, source_type)
 from relations.grammar import tokens
 from flow.binder import vocabulary
-from rulelab.composition import chains
-from flow.expression import Expr, Flow
+from rulelab.composition import apply, arguments, chains
+from flow.expression import Binding, Expr, Flow
 from relations.goals import read_goal, violations
 
 
@@ -26,10 +26,7 @@ class Candidate:
                     missing=list(self.missing))
 
 
-def sources(inputs,path,requirements=None):
-    if requirements and requirements.domain:
-        source = requirements.domain
-        yield source,source_type(source,inputs),path,''
+def sources(inputs,path):
     if len(inputs)==1:
         yield 'input',inputs[0],path,''
         return
@@ -49,26 +46,24 @@ _UNREAD = object()
 
 
 def group_candidates(requirements,inputs,target):
-    """Bind an open domain without discarding any consuming operation.
-
-    Repeated operations can have different roles, e.g. sum inside the
-    predicate and sum over flags. A single occurrence chart cannot express
-    that distinction after deduplicating its operation names.
-    """
-    steps = requirements.steps()
-    for source in requirements.choices or (requirements.domain,):
-        program = Program(source,steps)
-        types = [source_type(source,inputs)]
-        for step in steps:
-            output = step.infer(types[-1])
-            if output is None:
-                break
-            types.append(output)
-        else:
-            if target.accepts(types[-1]):
-                yield Candidate(program.bind(inputs),1.,requirements.evidence,tuple(types),
-                                requirements.missing(program),
-                                source.layout if requirements.choices else '')
+    """Vary only the unbound domain. Keep the same predicate tree in every branch."""
+    args = arguments(inputs)
+    test,action = requirements.condition,requirements.action
+    for group in requirements.choices or (requirements.domain,):
+        if not group:
+            continue
+        source = group.bind(args)
+        note = Binding(str(group),group.layout,' '.join(requirements.evidence))
+        x = replace(source,binding=note)
+        if test:
+            x = apply(x,test,'keep')
+        if action and action!='select':
+            op = 'size' if action=='count' else action
+            x = apply(x,op,binding=Binding('reduce '+op,op,action))
+        if target.accepts(x.type):
+            flow = Flow(x,tuple(inputs))
+            yield Candidate(flow,1.,requirements.evidence,tuple(n.type for n in x.walk() if n.binding),
+                            requirements.unresolved,group.layout if requirements.choices else '')
 
 
 def candidates(text,inputs,goal,grammar=None,limit=48,*,audit=False,requirements=_UNREAD,constructions=None):
@@ -84,24 +79,17 @@ def candidates(text,inputs,goal,grammar=None,limit=48,*,audit=False,requirements
             return []
         return [Candidate(requirements.comparison.bind(inputs),1.,requirements.evidence,
                           (*inputs,FLAG),requirements.unresolved)]
-    if requirements and (requirements.choices or (requirements.domain and requirements.projection)):
-        plans = [p for p in group_candidates(requirements,inputs,goal) if audit or not p.missing]
-        return plans if len(plans)<=limit else []
+    found = {}
+    if requirements:
+        plans = list(group_candidates(requirements,inputs,goal))
+        if not audit or requirements.choices:
+            return [p for p in plans if audit or not p.missing] if len(plans)<=limit else []
+        found.update((p.program,p) for p in plans)
     bindings = requirements.bindings if requirements else ()
     consumed = {i for b in bindings for i in range(b.start,b.stop)}
-    found = {}
-    # The requested output may already be the domain itself. In that case a
-    # zero-step projection still has to satisfy every declared constraint.
-    if requirements and requirements.domain:
-        domain = requirements.domain
-        rows = source_type(domain,inputs)
-        if goal.accepts(rows):
-            program = Program(domain,())
-            found[program] = Candidate(program.bind(inputs),1.,requirements.evidence,(rows,),
-                                       requirements.missing(program))
     for path,value in grammar.paths(text,consumed=consumed,operators=OPS):
         evidence = tuple(r.phrase for r in path)
-        for source,t,tail,prepare in sources(inputs,path,requirements):
+        for source,t,tail,prepare in sources(inputs,path):
             for steps,types,by_key in chains(t,tail,goal):
                 program = Program(source,steps,prepare,by_key)
                 # Prefer fewer implicit operations for the same lexical coverage.

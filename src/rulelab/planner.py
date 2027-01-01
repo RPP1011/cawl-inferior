@@ -30,13 +30,12 @@ class Planner:
             review.verify(search,reading.flow)
             review.encoding['route'] = ('contradicted flow' if '0' in review.checks
                                         else 'matched flow')
-        if reading.requirements or reading.variable:
+        if reading.flow and review.complete:
+            search.construction.complete_flow += 1
+            result = search.render(review.complete)
+        elif reading.requirements or reading.variable:
             # A grounded domain constrains every hypothesis, including shortcuts.
             result = backend.relate(search,reading)
-            if result and reading.variable=='order':
-                # Publish the selected expression's normal obligations and history.
-                selected = backend.trace['chosen']['candidate']
-                review.verify(search,reading.branches[selected].program)
         elif reading.taught:
             # A session instruction takes precedence over a coincidental example fit.
             # A taught Flow is already verified. Review will publish or reject it.
@@ -44,10 +43,14 @@ class Planner:
         else:
             result = self.search(search,backend,reading)
         if review:
+            if result and backend.selected:
+                review.verify(search,backend.selected,omissions=False)
             result = review.finish(backend,search,result)
         trace = backend.diagnostic[1] if backend.diagnostic else backend.trace
         if trace is not None:
             trace['rulelab'] = reading.describe()
+            if backend.selected:
+                trace['rulelab']['expression'] = backend.selected.root.describe()[:512]
             if reading.flow and '0' in review.checks:
                 trace['conflict'] = dict(failed_examples=[i for i,v in enumerate(review.checks) if v=='0'],
                                          fallback=bool(result))

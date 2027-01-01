@@ -49,9 +49,8 @@ class Interpretation:
 
 def bind(notebook,intent,inputs,target,*,params=(),constructions=None,allow_flow=True):
     """Read domain constraints first. They apply even when no Flow can be built."""
-    goal = read_goal(intent,inputs,target,grammar_for(notebook,grouping=True),
-                     constructions=constructions)
     grammar = grammar_for(notebook)
+    goal = read_goal(intent,inputs,target,grammar,constructions=constructions,params=params)
     encoding = encode(intent,params,inputs,target,goal)
     flow = None
     variable,branches = '',()

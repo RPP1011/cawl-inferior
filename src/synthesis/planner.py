@@ -91,7 +91,7 @@ class Planner:
     def __init__(self,world,*,ranking="learned",passes=0,law=None,beam=None):
         self.world = world
         self.trace = None
-        self.diagnostic = None
+        self.diagnostic = self.selected = None
         self.ranking = ranking
         self.passes,self.law = passes,law
         self.beam = beam
@@ -178,6 +178,7 @@ class Planner:
             if ranked:
                 rows[-1]["probability"] = round(ranked[i].probability,6)
             if relations:
+                rows[-1]['expression'] = relations[i].program.root.describe()[:512]
                 rows[-1]['phrases'] = ' / '.join(relations[i].evidence)[:512]
                 rows[-1]['types'] = ' -> '.join(map(str,relations[i].types))[:512]
                 rows[-1]['semantic'] = not relations[i].missing
@@ -238,6 +239,8 @@ class Planner:
             plan = candidates[index]
             source = search.render(plan.body)
             trace["chosen"] = rows[index]
+            if relations:
+                self.selected = relations[index].program
             if ranked:
                 trace["signals"] = ranked[index].explain()
         elif incumbent:

@@ -2,11 +2,15 @@
 from dataclasses import dataclass
 from functools import lru_cache
 from itertools import permutations
+import re
 
-from relations.algebra import FLAG, NUMBER, OPS, ROWS, SERIES, Step, element, seq
+from flow.binder import vocabulary, whole_check
+from flow.expression import Expr
+
+from relations.algebra import FLAG, NUMBER, SERIES, Step, Type, element, seq
 from relations.constructions import AXES, Comparison, learned
 from relations.domains import Grouping, LAYOUTS
-from relations.grammar import tokens, trained
+from relations.grammar import tokens
 
 
 @dataclass(frozen=True)
@@ -18,7 +22,7 @@ class Goal:
     unresolved: tuple
     bindings: tuple = ()
     comparison: Comparison | None = None
-    projection: str = ''
+    condition: Expr | None = None
     choices: tuple = ()
 
     def trace(self):
@@ -31,43 +35,15 @@ class Goal:
                         unresolved=', '.join(self.unresolved))
         group = self.choices[0] if self.choices else self.domain
         extent = group.extent if group else None
+        operand = self.condition.children[0] if self.condition else None
         return dict(source=group.column+1 if group else 0,
                     layout=self.domain.layout if self.domain else 'unknown',
                     width=group.width if group else 0,
                     binding='length hypothesis on input '+str(extent+1) if extent is not None else '',
                     predicate=self.predicate, action=self.action,
-                    **({'projection':self.projection} if self.projection else {}),
+                    **({'projection':operand.op} if operand and operand.op!='item' else {}),
                     phrases=' / '.join(self.evidence)[:512],
                     unresolved=', '.join((*self.unresolved,'layout') if self.choices else self.unresolved))
-
-    def steps(self):
-        """Lower the same obligations used to reject incomplete candidate paths."""
-        steps = (Step(self.projection,'map'),) if self.projection else ()
-        if self.predicate:
-            mode = 'keep' if self.action=='select' else 'map'
-            steps += (Step(self.predicate,mode),)
-        if self.action and self.action!='select':
-            op = self.action
-            if op=='count':
-                op = 'sum' if self.predicate else 'size'
-            steps += (Step(op),)
-        return steps
-
-    def missing(self, program):
-        """Reject plans that compute the answer over a different population."""
-        reasons = list(self.unresolved)
-        if program.source != self.domain and program.source not in self.choices:
-            reasons.append('group domain')
-        steps = program.steps
-        expected = self.steps()
-        if self.projection and steps[:1]!=expected[:1]:
-            reasons.append('projection '+self.projection)
-        n = 1+bool(self.projection)
-        if self.predicate and steps[:n]!=expected[:n]:
-            reasons.append('predicate '+self.predicate)
-        if self.action and (steps!=expected or program.by_key or program.prepare):
-            reasons.append('action '+self.action)
-        return tuple(reasons)
 
 
 @lru_cache(maxsize=12)
@@ -94,10 +70,12 @@ def infer_layout(axis, invariant):
     return next(iter(compatible)) if len(compatible)==1 else None
 
 
-def read_goal(text, inputs, result, grammar=None, *, constructions=None):
+def read_goal(text, inputs, result, grammar=None, *, constructions=None, params=()):
     """Keep a quantified group's width even if its layout is not specified."""
-    grammar = grammar or trained()
-    words = tokens(text)[:160]
+    grammar = grammar or vocabulary()
+    text = text.casefold()
+    offsets = list(re.finditer(r'[^\W_]+',text))[:160]
+    words = tuple(m[0] for m in offsets)
     bindings = (constructions or learned()).bind(words)
     phrases = tuple(' '.join(words[b.start:b.stop]) for b in bindings)
     consumed = {i for b in bindings for i in range(b.start,b.stop)}
@@ -110,7 +88,9 @@ def read_goal(text, inputs, result, grammar=None, *, constructions=None):
     layouts = {v for _,(k,v) in features if k=='layout'}
     if not bindings and not widths:
         return None
-    readings = list(grammar.read(words))
+    readings = [r for r in grammar.read(words) if r.name!='integer']
+    if len(words)==160:
+        unresolved.append('truncated instruction')
     names = {r.name for r in readings}
     # A group noun can describe an existing record. Require an instruction
     # to quantify groups before inferring a missing positional relationship.
@@ -138,67 +118,63 @@ def read_goal(text, inputs, result, grammar=None, *, constructions=None):
             layouts.add(layout)
         else:
             unresolved.append('unknown grouping effect')
-    domain = None
-    choices = ()
+    domain,choices = None,()
     columns = [i for i,t in enumerate(inputs) if t.kind in SERIES]
-    extents = [i for i,t in enumerate(inputs) if t==NUMBER]
+    scalars = [i for i,t in enumerate(inputs) if t==NUMBER]
+    head = next(i for i,w in enumerate(words) if grammar.group_words.get(w,('',))[0]=='width')
+    # The count word also names a reduction over flags. Keep it out of the
+    # item clause, where a second occurrence of sum can be a real operand.
+    outer = {'any','all'}
+    clause = [r for r in readings if r.name not in outer and
+              not (r.name in ('sum','size') and 'sum' in grammar.lexicon[tokens(r.phrase)]
+                   and grammar.domains['sum',r.phrase]=={seq(FLAG)})]
+    condition = None
     if len(widths)!=1 or len(layouts)>1:
         unresolved.append('ambiguous grouping')
-    elif len(columns)!=1 or len(extents)>1 or len(inputs)!=1+len(extents):
+    elif len(columns)!=1 or len(scalars)>1 or len(inputs)!=1+len(scalars):
         unresolved.append('ambiguous input roles')
     else:
-        roles = next(iter(widths)),columns[0],extents[0] if extents else None
+        width,column = next(iter(widths)),columns[0]
+        scalar = scalars[0] if scalars else None
+        if clause:
+            row = Expr('item',declared=Type('record',(element(inputs[column]),)*width))
+            roles = tuple(params[i] for i in (column,scalar) if i is not None and i<len(params))
+            try:
+                end = len(words)
+                while end and (not words[end-1] or words[end-1] in grammar.group_words):
+                    end -= 1
+                condition = whole_check(words,offsets,text,clause,end,row,roles,
+                                        grammar,scalar=scalar)
+            except ValueError:
+                pass
+            if condition and any(n.op=='argument' for n in condition.walk()):
+                scalar = None
         if layouts:
-            domain = Grouping(next(iter(layouts)),*roles)
+            domain = Grouping(next(iter(layouts)),width,column,scalar)
         elif not bindings:
-            choices = tuple(Grouping(layout,*roles) for layout in LAYOUTS)
-    # A row may itself satisfy a predicate, or a numeric reduction of it
-    # may be the predicate's operand. Count words also denote a sum over
-    # flags. That sense cannot introduce a numeric reduction of the row.
-    reductions = {r.name for r in readings if r.name in OPS and OPS[r.name].inputs==ROWS
-                  and OPS[r.name].infer(seq(NUMBER))==NUMBER
-                  and grammar.domains[r.name,r.phrase]!={seq(FLAG)}}
-    tests = {name for name in names if name in OPS and OPS[name].infer(NUMBER)==FLAG}
-    projection = ''
-    predicates = names & {'agree','distinct'}
-    if reductions and tests:
-        if len(reductions)==1:
-            projection, = reductions
-        else:
-            unresolved.append('ambiguous group projection')
-        predicates |= tests
-    if len(predicates)>1:
-        unresolved.append('conflicting predicates')
-    predicate = next(iter(predicates)) if len(predicates)==1 else ''
-    head = next(i for i,w in enumerate(words) if grammar.group_words.get(w,('',))[0]=='width')
-    if not predicate and (set(words) & {'where','whose','satisfying','with','having'}
+            choices = tuple(Grouping(layout,width,column,scalar) for layout in LAYOUTS)
+    predicate = condition.op if condition else ''
+    if not predicate and (clause or set(words) & {'where','whose','satisfying','with','having'}
                           or 'that' in words[head+1:]):
         unresolved.append('unknown predicate')
-    if 'unique' in names and 'distinct' not in names:
-        unresolved.append('unbound deduplication')
-    if names - {'size','sum','any','all','agree','distinct','unique',projection,predicate}:
-        unresolved.append('unsupported operation')
-    if reductions - {projection}:
-        unresolved.append('unsupported aggregation')
     action = ''
-    if 'size' in names and result.accepts(NUMBER):
+    if count and result.accepts(NUMBER):
         action = 'count'
-    elif predicate and result.accepts(FLAG) and len(names & {'any','all'})==1:
-        action = next(iter(names & {'any','all'}))
-    elif result.kind=='sequence' and not names & {'size','sum','any'}:
+    elif predicate and result.accepts(FLAG) and len(names & outer)==1:
+        action = next(iter(names & outer))
+    elif result.kind=='sequence' and not count and 'any' not in names:
         action = 'select'
-        if projection:
-            unresolved.append('cannot select original rows after projection')
     else:
         unresolved.append('unknown action')
     phrases = tuple(dict.fromkeys([w for w,_ in features]+[r.phrase for r in readings]+list(phrases)))
     return Goal(domain,predicate,action,phrases,tuple(unresolved),bindings,
-                projection=projection,choices=choices)
+                condition=condition,choices=choices)
 
 
 def violations(program, path, types, grammar, goal):
     """Test data dependence and the demonstrated domain of count-like sums."""
-    reasons = list(goal.missing(program)) if goal else []
+    # Only the branch built over the bound domain can discharge the goal.
+    reasons = [*goal.unresolved,'group domain'] if goal else []
     if program.source=='stack' and program.steps==(Step('size'),):
         reasons.append('fixed argument count')
     for reading,step,before in zip(path,program.steps,types):

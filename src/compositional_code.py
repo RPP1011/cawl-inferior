@@ -413,12 +413,7 @@ class Search:
             self.numeric()
         if self.n == 1 and self.supports(0, str):
             self.string()
-        # A short verified program with strong linguistic support takes precedence.
-        if self.review and self.review.flow and self.review.checks and '0' not in self.review.checks:
-            # A fully grounded, verified flow already outranks every unconstrained
-            # composition. Keep short alternatives as disagreement probes.
-            self.construction.complete_flow += 1
-        elif self.cases and (self.best is None or self.best[1] < 4.2):
+        if self.cases and (self.best is None or self.best[1] < 4.2):
             try:
                 Compose(self).search()
             except (ArithmeticError, ValueError, KeyError, TypeError, IndexError, RecursionError):
