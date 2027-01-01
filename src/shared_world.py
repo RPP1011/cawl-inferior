@@ -270,7 +270,8 @@ class SharedWorld(Grounding):
         import json
         from relation_algebra import Type, shape
         from relation_goals import read_goal
-        if (not isinstance(spec,dict) or set(spec)!={'from','fields','intent','goal'}
+        if (not isinstance(spec,dict) or set(spec)-{'render'}!={'from','fields','intent','goal'}
+                or spec.get('render','python') not in ('python','javascript')
                 or not isinstance(spec['intent'],str) or not 1<=len(spec['intent'])<=1200
                 or spec['goal'] not in ('number','flag','text','sequence','mapping','record','unknown')):
             raise ValueError('Supply a relation source, fields, intent and goal type.')
@@ -305,7 +306,16 @@ class SharedWorld(Grounding):
                 if not target.accepts(shape(result)):
                     return dict(response,reason='Result conflicts with the requested type.')
                 chosen = dict(steps=' / '.join(flow.labels))
+                if 'render' in spec:
+                    from flow_render import render
+                    language = spec['render']
+                    if language=='javascript' and any(type(x) is not int for x in columns[0]):
+                        return dict(response,answer=result,chosen=chosen,trace=[chosen],
+                                    render_error='JavaScript rendering requires integer observations.')
+                    response[language] = render(flow,language)
                 return dict(response,answer=result,chosen=chosen,trace=[chosen])
+        if 'render' in spec:
+            response['render_error'] = 'Only numeric flows can be rendered here.'
         options = self.relation_plans(spec['intent'],types,target,requirements=requirements,audit=True)
         response['trace'] = [c.describe() for c in options]
         options = [c for c in options if not c.missing]

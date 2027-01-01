@@ -14,8 +14,8 @@ from relation_probes import exact
 
 def prompts():
     # Independent reference operations. None are passed to the engine.
-    yield 'meter','Is any cumulative sum below zero?',lambda a:min(itertools.accumulate(a))<0
-    yield 'inventory','Are all running totals positive?',lambda a:min(itertools.accumulate(a))>0
+    yield 'meter','Is any cumulative sum below zero?',lambda a:min(itertools.accumulate(a),default=0)<0
+    yield 'inventory','Are all running totals positive?',lambda a:min(itertools.accumulate(a),default=1)>0
     yield 'temperatures','Report the running minimum.',lambda a:[min(a[:i+1]) for i in range(len(a))]
     yield 'coefficients','Report the running product.',lambda a:[math.prod(a[:i+1]) for i in range(len(a))]
     yield 'payments','Sum squares of odd positive payments.',lambda a:sum(x*x for x in a if x%2 and x>0)
@@ -24,7 +24,7 @@ def prompts():
     yield 'batches','Sum values with exactly two digits from the first three batches.',lambda a:sum(x for x in a[:3] if 10<=abs(x)<100)
     yield 'changes','Count negative running totals.',lambda a:sum(t<0 for t in itertools.accumulate(a))
     yield 'records','Sum the running maximum.',lambda a:sum(max(a[:i+1]) for i in range(len(a)))
-    yield 'stock','Does stock ever dip into the red if it starts at zero and each entry is a change?',lambda a:min(itertools.accumulate(a))<0
+    yield 'stock','Does stock ever dip into the red if it starts at zero and each entry is a change?',lambda a:min(itertools.accumulate(a),default=0)<0
     yield 'elevation','Give the lowest altitude seen so far at each step.',lambda a:[min(a[:i+1]) for i in range(len(a))]
 
 
