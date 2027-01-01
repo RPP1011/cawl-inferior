@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from itertools import islice
 
 from compositional_code import equal
+from operator_policy import trained
 from synthesis_views import terminals, views
 from world_data import Table
 
@@ -87,9 +88,10 @@ def proposals(search):
 
 
 class Planner:
-    def __init__(self,world):
+    def __init__(self,world,*,ranking="learned"):
         self.world = world
         self.trace = None
+        self.ranking = ranking
 
     def __call__(self,search):
         if sum(len(repr(item)) for item in search.cases) > 10000:
@@ -99,12 +101,27 @@ class Planner:
             if index==128:
                 return None
             candidates[plan.body] = plan
-        if not candidates:
-            return None
+        return self.check(search,list(candidates.values())) if candidates else None
+
+    def rank(self,search,incumbent):
+        """An existing answer can only be displaced by a majority first choice
+        that independently verifies every example. The same gate applies in
+        the uniform ablation. A failed refinement keeps the existing answer.
+        """
+        if self.ranking=="disabled" or sum(len(repr(x)) for x in search.cases)>10000:
+            return incumbent
+        ranked = trained().rank(search,uniform=self.ranking=="uniform")
+        if not ranked or (incumbent and ranked[0].probability<=0.5):
+            return incumbent
+        plans = [Proposal(r.program.steps,r.program.body(),r.program.execute,r.score)
+                 for r in ranked]
+        return self.check(search,plans,ranked=ranked,incumbent=incumbent) or incumbent
+
+    def check(self,search,candidates,*,ranked=None,incumbent=None):
         examples = [dict(case=i, inputs=repr(args)[:256], expected=repr(target)[:256])
                     for i,(args,target) in enumerate(search.cases)]
         rows = []
-        for i,plan in enumerate(candidates.values()):
+        for i,plan in enumerate(candidates):
             checks = []
             for args,expected in search.cases:
                 try:
@@ -114,6 +131,8 @@ class Planner:
                 checks.append("1" if match else "0")
             rows.append(dict(candidate=i, steps=" / ".join(plan.steps), matched=checks.count("1"),
                              checks="".join(checks), support=round(plan.support,4)))
+            if ranked:
+                rows[-1]["probability"] = round(ranked[i].probability,6)
         tables = {name:Table.observe(name,records,"python/synthesis")
                   for name,records in (("synthesis_examples",examples), ("synthesis_plans",rows))}
         world = self.world.stage(tables=tables)
@@ -130,10 +149,17 @@ class Planner:
                      considered=len(rows), exact=sum(r["matched"]==count for r in rows),
                      finalists=matches, selection=selection["graph"])
         source = None
-        if len(matches)==1:
+        if ranked:
+            trace.update(policy=self.ranking, incumbent=bool(incumbent),
+                         first_choice=rows[0], signals=ranked[0].explain())
+        if len(matches)==1 and (not incumbent or matches[0]==0):
             index = matches[0]
-            plan = list(candidates.values())[index]
+            plan = candidates[index]
             source = search.render(plan.body)
             trace["chosen"] = rows[index]
+            if ranked:
+                trace["signals"] = ranked[index].explain()
+        elif incumbent:
+            trace["retained"] = True
         self.world, self.trace = world, trace
         return source

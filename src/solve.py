@@ -19,7 +19,10 @@ from world_synthesis import Planner
 
 
 class Session:
-    def __init__(self, *, plan_db=None):
+    def __init__(self, *, plan_db=None, ranking="learned"):
+        if ranking not in ("disabled","uniform","learned"):
+            raise ValueError("Unknown Python search policy")
+        self.ranking = ranking
         self.plan_store = None
         if plan_db is not None:
             from plan_store import PlanStore
@@ -189,7 +192,7 @@ class Session:
         if 'text' in d:
             if response := self.world.dialogue(d["text"]):
                 return response
-            planner = Planner(self.world)
+            planner = Planner(self.world, ranking=self.ranking)
             answer,source=self.chat.answer(d['text'],planner=planner)
             if planner.trace:
                 self.world = planner.world

@@ -49,3 +49,28 @@ class OperatorTests(unittest.TestCase):
         self.assertEqual(options([3]),options([9,2]))
         self.assertEqual(options([3])[0].program.steps,("length","argmax"))
         self.assertAlmostEqual(sum(p.probability for p in options([3])),1.0)
+
+
+class WorldPolicyTests(unittest.TestCase):
+    def test_compete_for_verified_alternatives(self):
+        from solve import Session
+        prompt = task("Get the record with maximum length",[[4,7],[0]],[4,7])
+        old = Session(ranking="disabled").submit({"text":prompt})
+        self.assertIn("return max(a)",old["answer"])
+        session = Session()
+        reply = session.submit({"text":prompt})
+        self.assertIn("key=lambda x: len(x)",reply["answer"])
+        self.assertEqual(reply["trace"]["chosen"]["steps"],"length / argmax")
+        self.assertTrue(reply["trace"]["incumbent"])
+        self.assertIn("length",reply["trace"]["signals"][0]["terms"])
+        support = session.submit({"text":"Select probability from synthesis_plans where candidate = 0"})
+        self.assertGreater(support["answer"][0],.5)
+
+    def test_inconsistent_examples_remain_unsolved(self):
+        from solve import Session
+        prompt = task("Order by second field",[(0,7),(1,2)],[(1,2),(0,7)])
+        prompt = prompt[:-3]+'demo([(0,7),(1,2)]) == [(0,7),(1,2)]\n    """'
+        reply = Session().submit({"text":prompt})
+        self.assertEqual(reply["source"],"clarify-code")
+        self.assertEqual(reply["trace"]["exact"],0)
+        self.assertNotIn("chosen",reply["trace"])

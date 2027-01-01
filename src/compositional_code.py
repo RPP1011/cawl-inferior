@@ -2,8 +2,8 @@
 
 Each production has a Python spelling and a fixed, local operation. Search
 applies the operations to *data* in the examples, never to code in the prompt.
-Candidate source is emitted only after selection. No code execution, internet,
-weights, embeddings, test corpus or task IDs are involved.
+Candidate source is emitted only after selection. The optional session planner
+learns preferences from local demonstrations. No prompt code is executed.
 """
 from __future__ import annotations
 
@@ -942,8 +942,11 @@ def synth(text: str, *, planner=None) -> str | None:
         if parsed:
             search = Search(parsed)
             result = search.generate()
-            if result is None and planner is not None and search.cases:
-                return planner(search)
+            if planner is not None and search.cases:
+                if result is None:
+                    result = planner(search)
+                if hasattr(planner,"rank") and not (planner.trace and planner.trace["exact"]):
+                    result = planner.rank(search,result)
             return result
     except (ArithmeticError, ValueError, KeyError, TypeError, SyntaxError, IndexError, RecursionError):
         return None

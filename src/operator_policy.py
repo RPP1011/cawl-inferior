@@ -119,6 +119,8 @@ class Policy:
         tokens = words(search.text)
         signals = {}
         def signal(role,name,shape):
+            if uniform:
+                return Signal((),0.)
             key = role,name,shape
             if key not in signals:
                 signals[key] = self.signal(role,name,shape,tokens)
