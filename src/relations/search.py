@@ -1,8 +1,7 @@
 """Plan over types and learned phrases. No target values reach this module."""
 from dataclasses import dataclass, replace
 
-from relations.algebra import (OPS, ROWS, FLAG, NUMBER, UNKNOWN, Program, Step,
-                              Type, element, seq, source_type)
+from relations.algebra import OPS, FLAG, Program, Type, element, source_type
 from relations.grammar import tokens
 from flow.binder import vocabulary
 from rulelab.composition import arguments, chains, pipeline

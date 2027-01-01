@@ -194,6 +194,17 @@ class Expr:
         children = self.children[:1] if self.op in ('map','filter') or self.op in KEYS else self.children
         return all(c.accepts_item(t) for c in children)
 
+    def substitute(self,index,operand):
+        """Bind a typed argument to a prefix without rendering or evaluating it."""
+        if self.op=='argument' and self.value==index:
+            if not self.type.accepts(operand.type):
+                raise ValueError('Incompatible substitution')
+            return operand
+        if not self.children:
+            return self
+        children = tuple(c.substitute(index,operand) for c in self.children)
+        return replace(self,children=children)
+
     def walk(self):
         for child in self.children:
             yield from child.walk()

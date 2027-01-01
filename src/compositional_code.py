@@ -19,6 +19,9 @@ import textwrap
 from dataclasses import dataclass
 from functools import lru_cache
 from world_construction import Construction, admit, derivation, promising
+from flow.expression import Expr
+from relations.algebra import FLAG, TEXT, common, shape
+from rulelab.composition import apply, arguments, item, pipeline, primitive, signature
 
 
 def literal(node):
@@ -899,9 +902,7 @@ def synth(text: str, *, planner=None, parsed=None, policy=None) -> str | None:
     except (ArithmeticError, ValueError, KeyError, TypeError, SyntaxError, IndexError, RecursionError):
         return None
 
-# A typed, example-directed extension to the original short expressions.
-# Each node contains a Python spelling and a separate, fixed evaluator.
-# The evaluator consumes only inert literal arguments, never source.
+# The beam caches observations, credit and provenance for a typed prefix.
 @dataclass
 class Witness:
     code: str
@@ -912,6 +913,11 @@ class Witness:
     depth: int
     parent: object = None
     cue: str = ''
+    root: Expr | None = None
+
+    @classmethod
+    def typed(cls,root,*evidence):
+        return cls(root.python('abcd'),lambda *args:root.evaluate(args),*evidence,root=root)
 
     @property
     def priority(self):
@@ -929,6 +935,8 @@ class Compose:
     def __init__(self, owner):
         self.s = owner
         self.cases = tuple(owner.values)
+        self.inputs = signature(self.cases)
+        self.args = arguments(self.inputs)
         self.goal = tuple(owner.target)
         self.other = {}
         self.limit = 9500
@@ -976,7 +984,7 @@ class Compose:
             return math.isfinite(v)
         return v is None or type(v) is bool
 
-    def make(self, parent, code, fn, cue='', cost=0., label='', weight=2.3, *, terminal=False):
+    def make(self, parent, code, fn, cue='', cost=0., label='', weight=2.3, *, terminal=False, step=None):
         if self.limit <= 0:
             return
         self.limit -= 1
@@ -1048,10 +1056,23 @@ class Compose:
         if parent.depth and outputs==parent.observed and repr(outputs)==repr(parent.observed):
             stats.equivalent += 1
             return
-        w = Witness(expr,lambda a,*xs: fn(parent.fn(a,*xs),*xs),outputs,
-                    prior,parent.used | {label} | hits,parent.depth+1,parent,cue)
+        if step is None:
+            # Domain-specific leaves use the prefix and trailing arguments.
+            # Their output type comes from the observations just evaluated.
+            pattern = code.replace('@','@0')
+            root = primitive(code,(parent.root,*self.args[1:]),pattern,fn,common(map(shape,outputs)))
+        else:
+            root = step.substitute(0,parent.root)
+        w = Witness.typed(root,outputs,prior,parent.used | {label} | hits,parent.depth+1,parent,cue)
         self.consider(w)
         return w
+
+    def extend(self,parent,step,cue,cost=0.,*,terminal=False):
+        # Early rejection reads the cached prefix. Only a survivor needs a
+        # fully substituted tree. The normal verifier reruns that tree.
+        def evaluate(*args):
+            return step.evaluate(args)
+        return self.make(parent,step.python('@bcd'),evaluate,cue,cost,terminal=terminal,step=step)
 
     def consider(self,w):
         if type(w.observed[0]) not in self.types:
@@ -1060,9 +1081,9 @@ class Compose:
             for first,last in (self.verbal,self.verbal[::-1]):
                 obs=tuple(first if x else last for x in w.observed)
                 if equal(obs,self.goal):
-                    fun=lambda *args,p=first,q=last:p if w.fn(*args) else q
-                    self.record(Witness(f"{first!r} if {w.code} else {last!r}",
-                                        fun,obs,w.reward,w.used,w.depth+1,w))
+                    values = tuple(primitive('choice',(),repr(v),lambda x=v:x,TEXT) for v in (first,last))
+                    root = Expr('if',(w.root,*values))
+                    self.record(Witness.typed(root,obs,w.reward,w.used,w.depth+1,w))
         if equal(w.observed,self.goal):
             self.record(w)
         for j,subgoal in self.parts.items():
@@ -1086,7 +1107,7 @@ class Compose:
             self.s.paths['return '+w.code] = derivation(w,self.s.text)
 
     def seeds(self):
-        root = Witness('a',lambda a,*xs:a,tuple(x[0] for x in self.cases),0.,frozenset(),0)
+        root = Witness.typed(self.args[0],tuple(x[0] for x in self.cases),0.,frozenset(),0)
         if self.arity > 2:
             if all(all(type(x) in (int,float) for x in v) for v in self.cases):
                 args = ', '.join('abcd'[:self.arity])
@@ -1256,15 +1277,22 @@ class Compose:
 
     def finish(self,w,domain):
         """Try operations whose output types unify with a goal."""
+        source = Expr('argument',declared=w.root.type,value=0)
+        def reduce(op,cue):
+            try:
+                step = apply(source,op)
+            except ValueError:
+                return
+            return self.extend(w,step,cue,terminal=True)
         def emit(spelling,func,cue='',weight=2.3):
             return self.make(w,spelling,lambda v,*_:func(v),cue,weight=weight,terminal=True)
         if self.types & {float,int}:
-            emit('len(@)',len,r'length|number of|count|how many|size')
+            reduce('size',r'length|number of|count|how many|size')
             emit('len(set(@))',lambda a:len(set(a)),r'distinct|different|unique')
             if domain <= {int,float,bool}:
-                emit('sum(@)',sum,r'sum|add|total')
-                emit('math.prod(@)',math.prod,r'product|multiply')
-                emit('statistics.mean(@)',statistics.mean,r'average|mean')
+                reduce('sum',r'sum|add|total')
+                reduce('product',r'product|multiply')
+                reduce('mean',r'average|mean')
                 emit('statistics.median(@)',statistics.median,r'median|middle')
                 emit('max(@)-min(@)',lambda x:max(x)-min(x),r'range|difference|distance')
         if bool in self.types:
@@ -1277,8 +1305,8 @@ class Compose:
                     emit('@.index('+f.__name__+'(@)) if @ else -1',
                          lambda a,pick=f:a.index(pick(a)) if a else -1,cue)
         if self.types & domain:
-            emit('@[0]',operator.itemgetter(0),r'first|start|initial')
-            emit('@[-1]',operator.itemgetter(-1),r'last|end|final')
+            reduce('first',r'first|start|initial')
+            reduce('last',r'last|end|final')
             emit('min(@, default=None)',lambda a:min(a,default=None),r'min|least|smallest|lowest')
             emit('max(@, default=None)',lambda a:max(a,default=None),r'max|greatest|largest|highest')
             emit('statistics.mode(@)',statistics.mode,r'frequent|common|mode')
@@ -1354,17 +1382,21 @@ class Compose:
         if self.arity==2 and self.s.supports(1,int):
             yield self.make(w,'@[:b]',lambda a,b:a[:b],r'first|top|smallest|prefix')
             yield self.make(w,'@[-b:]',lambda a,b:a[-b:],r'last|largest|suffix')
+        source = Expr('argument',declared=w.root.type,value=0)
+        if source.type.kind not in ('record','sequence','text'):
+            return
+        row = item(source)
         for code,test,cue in predicates:
-            yield self.make(w,'[x for x in @ if '+code+']',
-                            lambda a,*xs,f=test:[x for x in a if f(x,*xs)],cue)
+            pattern = re.sub(r'\bx\b','@0',code)
+            condition = primitive(code,(row,*self.args[1:]),pattern,test,FLAG)
+            yield self.extend(w,pipeline(source,predicate=condition),cue)
             if self.types & {list,int} and self.score('index|position|indices|indexes'):
                 yield self.make(w,'[i for i,x in enumerate(@) if '+code+']',
                                 lambda a,*xs,f=test:[i for i,x in enumerate(a) if f(x,*xs)],cue)
             if bool in self.types:
                 for fn,quantifier in [(any,r'any|exist|some|at least|one'),(all,r'all|every|each')]:
-                    self.make(w,fn.__name__+'('+code+' for x in @)',
-                              lambda a,*xs,f=test,q=fn:q(f(x,*xs) for x in a),
-                              cue, cost=-self.score(quantifier)*1.5,terminal=True)
+                    self.extend(w,pipeline(source,predicate=condition,finish=fn.__name__),
+                                cue,cost=-self.score(quantifier)*1.5,terminal=True)
         for code,f,cue in atomics:
             # A compound key can compare or order the *original* elements,
             # without losing them when a projection is many-to-one.
@@ -1388,7 +1420,8 @@ class Compose:
                         yield emit('sorted(@, key=lambda x: '+code+suffix+')',
                                    lambda a,key=f,d=desc:sorted(a,key=key,reverse=d),
                                    cue,-1.8)
-            yield emit('['+code+' for x in @]',lambda a,key=f:[key(x) for x in a],cue)
+            projection = primitive(code,(row,),re.sub(r'\bx\b','@0',code),f)
+            yield self.extend(w,pipeline(source,transform=projection),cue)
 
     def search(self):
         if sum(len(repr(a)) for a in self.cases)>7500:
@@ -1426,10 +1459,8 @@ class Compose:
         if self.parts and self.parts.keys()==self.other.keys():
             components=tuple(self.other[j] for j in range(len(self.parts)))
             form=type(self.goal[0])
-            l,r=('(',')') if form is tuple else ('[',']')
-            code=l+', '.join(x.code for x in components)+r
-            fn=lambda *xs:form(p.fn(*xs) for p in components)
-            outputs=tuple(fn(*x) for x in self.cases)
+            root = Expr('record' if form is tuple else 'stack',tuple(p.root for p in components))
+            outputs = tuple(root.evaluate(x) for x in self.cases)
             if equal(outputs,self.goal):
-                self.record(Witness(code,fn,outputs,sum(p.reward for p in components),
+                self.record(Witness.typed(root,outputs,sum(p.reward for p in components),
                                     frozenset(),sum(p.depth for p in components)))
