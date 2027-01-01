@@ -7,7 +7,8 @@ from world_data import Table
 
 FUNCTION = (ast.FunctionDef, ast.AsyncFunctionDef)
 SCOPE = FUNCTION + (ast.ClassDef,)
-RELATIONS = ("symbols", "parameters", "calls", "assignments", "references", "bases", "conditions")
+RELATIONS = ("symbols", "parameters", "calls", "assignments", "references", "bases", "conditions",
+             "identities", "flows", "inheritance")
 
 
 def body_nodes(root):
@@ -73,8 +74,10 @@ class Source:
         return nodes[0] if len(nodes) == 1 else None
 
     def facts(self, scope, root):
-        def row(kind, node, **attrs):
-            return kind, dict(scope=scope, line=node.lineno, end=node.end_lineno,
+        from source_semantics import semantics
+
+        def row(relation, node, **attrs):
+            return relation, dict(scope=scope, line=node.lineno, end=node.end_lineno,
                               column=node.col_offset, **attrs)
         if scope:
             yield row("symbols", root, name=root.name, kind_name=type(root).__name__,
@@ -87,6 +90,8 @@ class Source:
                 yield row("parameters", arg, name=arg.arg, mode=mode,
                           required=default is None and mode not in ("varargs","kwargs"),
                           default=brief(default) if default is not None else None)
+        for relation, node, fields in semantics(self, scope, root):
+            yield row(relation, node, **fields)
         for n in body_nodes(root):
             if isinstance(n, ast.Call):
                 yield row("calls", n, callee=brief(n.func), positional=len(n.args),
