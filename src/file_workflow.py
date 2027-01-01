@@ -20,12 +20,20 @@ FIELDS = {
 PATH = re.compile(r"(?<![\w./-])(?:/app/[\w./-]+|[\w-]+\.(?:csv|tsv|jsonl?|txt|log|png|py)\b)")
 WRITE = re.compile(r"\b(?:write|export|output|save|put|create|produce|store|generate)\b"
                    r"[^.!?/\n]{0,90}$", re.I)
-NEGATIVE = re.compile(r"\b(?:do not|don't|never|avoid|without|explain how to|how (?:can|do) i)\b", re.I)
+EXAMPLE = re.compile(r"\(\s*(?:e\.g\.|for (?:example|instance)|such as)[^()\n]*\)", re.I)
+NEGATIVE = re.compile(r"\b(?:don't|do not|never|avoid|without|no need to|must not|should not|"
+                      r"explain how|show me how)\b", re.I)
+HOW = re.compile(r"\bhow (?:to|can i|do i|i can|would i)\b[^.!?\n]*$", re.I)
+# These narrow modifiers constrain content, leaving the file action intact.
+QUALIFIER = re.compile(r"\b(?:without (?:spaces?|whitespace|commas?|punctuation|newlines?)|"
+                       r"do not need to (?:track|sort|filter|count|include))\b", re.I)
 
 
 def paths(text):
     """Classify file mentions before routing to content rules."""
+    text = EXAMPLE.sub(" ", text)
     reads, writes = [], []
+    last_write = None
     for m in PATH.finditer(text):
         prefix = text[:m.start()]
         if re.search(r"\b(?:e\.g\.|for example|such as|for instance)[,:]?\s*[\"'`]*$", prefix, re.I):
@@ -37,12 +45,18 @@ def paths(text):
         if ".." in path.parts or any(p.startswith(".") for p in path.parts):
             raise ValueError("Paths must stay within the visible workspace.")
         verb = WRITE.search(prefix)
+        if verb and HOW.search(prefix[:verb.start()]):
+            raise ValueError("Expected an instruction, received a how-to question.")
+        if last_write and text[last_write:m.start()].strip(" \t\n,`'\"").lower() in ("", "and", "or"):
+            raise ValueError("Competing output paths.")
+        last_write = None
         if verb and not re.search(r"\b(?:from|using|read|parse|inspect|process)\b", verb[0], re.I):
             writes.append(str(path))
+            last_write = m.end()
         else:
             reads.append(str(path))
     writes = list(dict.fromkeys(writes))
-    if len(writes) != 1 or NEGATIVE.search(text):
+    if len(writes) != 1 or NEGATIVE.search(QUALIFIER.sub("", text)):
         raise ValueError("Expected one explicit, unambiguous output path.")
     output, = writes
     return list(dict.fromkeys(p for p in reads if p != output)), output
@@ -82,6 +96,10 @@ def run(text, trace):
     inputs, output = paths(text)
     fmt = Path(output).suffix[1:]
     trace.update(output=output, inputs=inputs)
+    if fmt not in ("csv", "tsv", "json", "jsonl", "py", "txt"):
+        raise ValueError("Unsupported output format.")
+    if fmt in ("csv", "tsv", "json", "jsonl") and any(Path(p).suffix == ".py" for p in inputs):
+        raise ValueError("Python input is not a data table.")
     manifests = {}
 
     def listing(folder):
@@ -148,6 +166,12 @@ def run(text, trace):
             content = transform(text, payload, fmt)
     if not content or len(content.encode("utf8")) > 32768:
         raise ValueError("Expected nonempty output up to 32 KiB.")
+    for m in re.finditer(r"\bwithout (?:spaces?|whitespace|commas?|punctuation|newlines?)\b[^.!?\n]*", text, re.I):
+        restrictions = m[0].lower()
+        for word, chars in (("space", " "), ("whitespace", r"\s"), ("comma", ","), ("newline", r"[\r\n]"),
+                            ("punctuation", r"[^\w\s]")):
+            if word in restrictions and re.search(chars, content):
+                raise ValueError("Output violates a formatting constraint.")
     receipt = yield "create_file", {"path": output, "content": content}
     if receipt != {"bytes": len(content.encode("utf8"))}:
         raise ValueError("Missing write confirmation.")

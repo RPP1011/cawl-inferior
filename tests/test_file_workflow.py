@@ -163,3 +163,20 @@ class WorkflowTests(unittest.TestCase):
                     self.assertEqual(result["status"], "verified", result)
                     self.assertEqual(output.read_text(), table(True))
                     output.unlink()
+
+    def test_output_scope_and_constraints(self):
+        from file_workflow import paths
+        self.assertEqual(paths("See how to begin. Write an ID without spaces (e.g. 42) to /app/id.txt."),
+                         ([], "/app/id.txt"))
+        self.assertEqual(paths("Export to items.json. You do not need to sort the data."),
+                         ([], "/app/items.json"))
+        for text in ("Show me how to write out.csv", "How to write a.csv?", "Write one.csv or two.csv",
+                     "Write one.csv and two.csv", "Do not need to create out.txt",
+                     "Transcribe a.png without writing b.txt"):
+            with self.subTest(text=text):
+                self.assertEqual(self.perform(text)["status"], "stopped")
+                self.assertFalse(self.calls)
+        (self.root/"input.csv").write_text("item,price\ncarrot,1\n")
+        reply = self.perform("Read input.csv. Write the table without commas to out.csv")
+        self.assertIn("formatting constraint", reply["reason"])
+        self.assertFalse((self.root/"out.csv").exists())
