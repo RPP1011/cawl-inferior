@@ -43,6 +43,7 @@ class Grammar:
         self.domains = defaultdict(set)
         self.order_examples = []
         self.connectors = {}
+        self.taught = frozenset()
         self.precedence = set()
         self.evidence = {}
         self.definitions = {}
@@ -150,6 +151,9 @@ class Grammar:
             if (form not in view.lexicon and form not in view.connectors
                     and all(w.isalpha() and w==w.casefold() for w in form)):
                 view.connectors[form] = rule
+        # Structural provenance. Clearing explanatory citations cannot change policy.
+        view.taught = frozenset((view.lexicon.keys()-self.lexicon.keys()) |
+                                (view.connectors.keys()-self.connectors.keys()))
         return view
 
     def score(self,words,path):

@@ -175,9 +175,9 @@ def describe(world,name,run,history=False):
     return deepcopy(result)
 
 
-def progress_question(world,text):
+def progress_question(world,text,*,match=None):
     """Read-only dialogue. Ambiguous questions never choose a plan on the user's behalf."""
-    match=progress_intent(world,text)
+    match=match or progress_intent(world,text)
     if not match:
         return
     intent,name,grammar=match

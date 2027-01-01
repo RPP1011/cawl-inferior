@@ -5,7 +5,6 @@ import re
 import language
 import map_queries
 import world_data
-import world_learning
 from rulelab.notebook import Notebook
 from world_program import Execution, Plan, parse_question, render
 from scene import Frame, World, key
@@ -98,25 +97,6 @@ class SharedWorld(Grounding):
         table = world_data.Table.observe(world_data.user_name(name), rows,
                                          "tool/" + result["name"] + "/" + result["tool_call_id"])
         return self.stage(tables={name: table})
-
-    def dialogue(self, text):
-        """Use existing evidence for short questions. Ordinary chat stays stateless here."""
-        if not isinstance(text, str) or not 1 <= len(text) <= 1200:
-            return None
-        if self.plans:
-            from plan_progress import progress_question
-            if reply := progress_question(self,text):
-                return reply
-        try:
-            plan = parse_question(text)
-        except ValueError:
-            return None
-        if plan and (plan.source in self.tables or plan.source in world_data.RESERVED):
-            return self.compute(plan)
-        if (self.facts or self.scene) and text.rstrip().endswith("?"):
-            result = self.respond(self.notebook, question=text)
-            if result["answer"] is not None:
-                return result
 
     def _interpret(self):
         lines, paths = [], []
@@ -268,25 +248,11 @@ class SharedWorld(Grounding):
         return response
 
     def relation_grammar(self,*,grouping=False):
-        # The grouping language predates numeric stream predicates. Importing
-        # those readings here can turn a type noun into an extra operation.
-        if grouping:
-            from relations.grammar import trained
-            return trained().for_session(self.notebook)
-        from flow.binder import vocabulary
-        return vocabulary().for_session(self.notebook)
+        from rulelab.interpretation import grammar_for
+        return grammar_for(self.notebook,grouping=grouping)
 
-    def relation_plans(self, intent, inputs, goal, *, requirements=None, audit=False):
-        """The same typed semantic search serves table queries and synthesis."""
-        from relations.search import candidates
-        return candidates(intent,inputs,goal,self.relation_grammar(),requirements=requirements,audit=audit,
-                          constructions=self.constructions)
-
-    def relate(self, spec):
-        """Evaluate a relation directly over columns in a world collection."""
-        import json
-        from relations.algebra import Type, shape
-        from relations.goals import read_goal
+    def relation_inputs(self,spec):
+        """Read a validated projection without interpreting the instruction."""
         if (not isinstance(spec,dict) or set(spec)-{'render'}!={'from','fields','intent','goal'}
                 or spec.get('render','python') not in ('python','javascript')
                 or not isinstance(spec['intent'],str) or not 1<=len(spec['intent'])<=1200
@@ -301,19 +267,23 @@ class SharedWorld(Grounding):
         response = dict(source='world-relation',collection=name,fields=fields,
                         goal=spec['goal'],revision=self.revision,answer=None)
         if any(row.get(f) is None for row in rows for f in fields):
-            return dict(response,reason='Missing field value.')
+            return None,dict(response,reason='Missing field value.')
         columns = [[r[f] for r in rows] for f in fields]
-        types = tuple(map(shape,columns))
-        target = Type(spec['goal'])
-        requirements = read_goal(spec['intent'],types,target,self.relation_grammar(grouping=True),
-                                 constructions=self.constructions)
+        return columns,response
+
+    def evaluate_relation(self,spec,columns,response,interpretation):
+        """Execute the already bound operation on the observed columns."""
+        import json
+        from relations.algebra import shape
+        requirements = interpretation.requirements
+        target = interpretation.target
+        response['rulelab'] = interpretation.describe()
         if requirements:
             response['requirements'] = requirements.describe()
             if requirements.bindings:
                 response['grounding'] = requirements.trace()
         else:
-            from flow.binder import compile_flow
-            flow = compile_flow(spec['intent'],types,target,grammar=self.relation_grammar())
+            flow = interpretation.flow
             if flow:
                 states = []
                 response.update(obligations=flow.obligations(),states=states)
@@ -337,14 +307,14 @@ class SharedWorld(Grounding):
                 return dict(response,answer=result,chosen=chosen,trace=[chosen])
         if 'render' in spec:
             response['render_error'] = 'Only numeric flows can be rendered here.'
-        options = self.relation_plans(spec['intent'],types,target,requirements=requirements,audit=True)
+        options = interpretation.alternatives()
         response['trace'] = [c.describe() for c in options]
         options = [c for c in options if not c.missing]
         if not options or (len(options)>1 and options[0].support==options[1].support):
             return dict(response,reason='No unique interpretation.')
         try:
             value = options[0].program.run(*columns)
-            if not Type(spec['goal']).accepts(shape(value)):
+            if not target.accepts(shape(value)):
                 return dict(response,reason='Observed result has incompatible type.')
             json.dumps(value,allow_nan=False)
         except (ValueError,TypeError,IndexError,ArithmeticError):
@@ -392,47 +362,13 @@ class SharedWorld(Grounding):
                               for name in self.legend}, state=self.story.snapshot())
 
 
-def request(session, data):
-    """Stage updates until both host validation and interpretation succeed."""
-    from spatial import inspect_asset
-
-    if not isinstance(data, dict) or not data or data.keys() - {
-            "clear", "scene", "facts", "question", "run", "start", "inspect", "options",
-            "observe", "collection", "program", "save", "expect", "python", "learn", "source", "knowledge", "library",
-            "actions","transitions","action_model","action_scope","hypotheses","predict_action","watch","raw",
-            "interventions","broadcasts","relation","contrasts","html","vocabulary","phrases"}:
-        raise ValueError("Unsupported world request.")
-    if ("run" in data and "question" in data) or ("start" in data and "run" not in data):
-        raise ValueError("Use a question or a learned command with an optional start.")
-    for field in ("clear", "inspect", "python"):
-        if field in data and data[field] is not True:
-            raise ValueError(f"Use true for {field}.")
-    command = {k: data[k] for k in ("question", "run", "start") if k in data}
-    if any(not isinstance(v, str) or not v.strip() or len(v) > 1200 for v in command.values()):
-        raise ValueError("Use short nonempty world commands.")
-    if "options" in data:
-        options = data["options"]
-        if "question" not in command or not isinstance(options, list) or not 2 <= len(options) <= 36:
-            raise ValueError("Supply 2 to 36 choices with a question.")
-        command["options"] = tuple(_name(o) for o in options)
-    if sum((bool(command), "inspect" in data, "collection" in data, "program" in data, "relation" in data,
-            "learn" in data, "action_model" in data, "action_scope" in data, "vocabulary" in data,
-            "phrases" in data,
-            "hypotheses" in data, "predict_action" in data)) > 1:
-        raise ValueError("Use one world query at a time.")
-    controls = {k: data[k] for k in ("save", "expect", "python") if k in data}
-    if controls and (not ("program" in data or ("learn" in data and "python" not in data))
-                     or any(v is None for v in controls.values())):
-        raise ValueError("Supply program controls with a program.")
-    old = SharedWorld(notebook=session.notebook) if data.get("clear") else session.world
+def observe(world, data):
+    """Build an uncommitted world revision from validated observations."""
+    old = world
     if data.get("clear"):
-        old.plans = session.world.plans.copy()
+        old = SharedWorld(notebook=world.notebook)
+        old.plans = world.plans.copy()
     facts = old.facts + (clauses(data["facts"]) if "facts" in data else ())
-    scene = data.get("scene", old.scene)
-    if isinstance(scene, str):
-        return inspect_asset(session, scene, {"world": deepcopy(data)})
-    if not isinstance(scene, dict):
-        raise ValueError("Expected scene geometry or an asset ID.")
     tables = {}
     if "html" in data:
         from html_world import observe as read_html
@@ -490,40 +426,4 @@ def request(session, data):
     if "transitions" in data:
         from action_semantics import update
         update(state,data["transitions"])
-    if command:
-        response = state.respond(session.notebook, **command)
-    elif "learn" in data:
-        response = world_learning.learn(state, data["learn"], data.get("save"), data.get("expect"))
-    elif "program" in data:
-        response = state.compute(data["program"], **controls)
-    elif "relation" in data:
-        response = state.relate(data["relation"])
-    elif "vocabulary" in data or "phrases" in data:
-        from world_vocabulary import request as vocabulary_request
-        key = 'phrases' if 'phrases' in data else 'vocabulary'
-        state,response = vocabulary_request(state,data[key],by_phrase=key=='phrases')
-    elif "collection" in data:
-        response = world_data.inspect_table(state, data["collection"])
-    elif "hypotheses" in data:
-        from action_context import hypotheses
-        response=hypotheses(state,data["hypotheses"])
-    elif "predict_action" in data:
-        from action_context import predict
-        response=predict(state,data["predict_action"])
-    elif "action_scope" in data:
-        from action_scope import describe
-        response=describe(state,data["action_scope"])
-    elif "action_model" in data:
-        action=world_data.identifier(data["action_model"])
-        if action not in state.models:
-            raise ValueError("No transition evidence for this action.")
-        response=dict(source="action_model",action=action,**deepcopy(state.models[action]))
-    elif data.get("inspect"):
-        response = state.snapshot()
-    else:
-        response = dict(source="world", updated=True, facts=len(facts), objects=len(state.objects),
-                        revision=state.revision)
-        if "transitions" in data:
-            response["models"]={name:model["status"] for name,model in state.models.items()}
-    session.world = state
-    return response
+    return state

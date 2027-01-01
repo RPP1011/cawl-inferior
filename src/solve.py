@@ -8,14 +8,14 @@ import sys,json
 from chat import Chat
 from policy import Portfolio
 from fill import describe
-import ranker,reason,discover
-from rulelab import unified
+import ranker,reason
+from rulelab.interpreter import interpret
+from rulelab.execution import Execution
 from tool_calls import ToolCalls
 import spatial
 import shared_world
 import file_workflow
 import world_data
-from synthesis.planner import Planner
 
 
 class Session:
@@ -30,6 +30,7 @@ class Session:
         self._reset()
 
     def _reset(self):
+        self.last_plan = []
         self.chat = Chat()
         self.tools = ToolCalls()
         self.pending_table = None
@@ -46,7 +47,14 @@ class Session:
     def notebook(self):
         return self.world.notebook
 
+    def _world_request(self,data):
+        result = Execution(self).run(interpret(self.world,{'world':data}))
+        self.stale_observations = {k:v for k,v in self.stale_observations.items()
+                                   if self.world.tables.get(k) is v}
+        return result
+
     def submit(self,d):
+        self.last_plan = []
         if not isinstance(d,dict):raise ValueError("Expected an object")
         if "context" in d:
             from in_context import request
@@ -60,7 +68,7 @@ class Session:
                 content=d["content"]
                 if isinstance(content,str) and content.strip():
                     try:
-                        shared_world.request(self,{"raw":{"terminal":content,"extend":True}})
+                        self._world_request({"raw":{"terminal":content,"extend":True}})
                         result["discovery"]=dict(status="observed",revision=self.world.revision,
                             relations=len(self.world.tables["raw_relations"].rows))
                     except (ValueError,RecursionError) as exc:
@@ -97,7 +105,7 @@ class Session:
             if not isinstance(scene, dict):
                 raise ValueError("Expected scene geometry.")
             if "world" in command:
-                reply = shared_world.request(self, dict(command["world"], scene=scene))
+                reply = self._world_request(dict(command["world"], scene=scene))
             else:
                 reply = spatial.answer(scene, self.notebook, **command)
             return dict(reply, tool_call_id=result["tool_call_id"])
@@ -162,10 +170,7 @@ class Session:
         if 'world' in d:
             if d.keys() - {"world", "reset"}:
                 raise ValueError("Put scene, facts and question inside world.")
-            result=shared_world.request(self, d["world"])
-            self.stale_observations={k:v for k,v in self.stale_observations.items()
-                                     if k in self.world.tables and self.world.tables[k] is v}
-            return result
+            return self._world_request(d['world'])
         if 'scene' in d:
             return spatial.request(self, d)
         if 'tools' in d:
@@ -182,37 +187,9 @@ class Session:
                         from passive import capture
                         self.pending_experience=capture(self,name,response["tool_calls"][0])
                 return response
-        if any(k in d for k in ('pool','reply','teach','run','stories','assignment','select','explain')):
-            before = self.notebook.examples
-            response = self.notebook.submit(d)
-            if before != self.notebook.examples:
-                self.world = self.world.stage()
-            return response
-        if 'understand' in d:
-            return unified.solve(d['understand']) or dict(answer=None)
-        if 'story' in d:
-            return unified.compare(d['story'],d['question'],d.get('remove',[]))
-        if 'teach_action' in d:
-            return discover.demo(d.get('observed'),d['teach_action'])
-        if 'text' in d:
-            passes = d.get('passes',0)
-            law = d.get('invariant')
-            beam = d.get('beam')
-            if beam is not None and (type(beam) is not int or not 1<=beam<=16 or not passes):
-                raise ValueError("Use a beam of 1 to 16 programs with a positive pass count.")
-            if (type(passes) is not int or not 0<=passes<=8 or
-                    law not in (None,'permutation','prefix','additive') or (law and not passes)):
-                raise ValueError("Use 1 to 8 synthesis passes with an optional sequence invariant.")
-            if response := self.world.dialogue(d["text"]):
-                return response
-            planner = Planner(self.world, ranking=self.ranking, passes=passes, law=law, beam=beam)
-            answer,source=self.chat.answer(d['text'],planner=planner)
-            if planner.diagnostic:
-                planner.world,planner.trace = planner.diagnostic
-            if planner.trace:
-                self.world = planner.world
-                return dict(answer=answer, source=source, trace=planner.trace)
-            return dict(answer=answer,source=source)
+        steps = interpret(self.world,d)
+        if steps:
+            return Execution(self).run(steps)
         if 'examples' in d:
             ex=d['examples'];rows=d['rows']
             if not 1<=len(ex)<=12 or not 1<=len(rows)<=50000:raise ValueError("Expected 1–12 examples and 1–50000 rows.")

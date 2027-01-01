@@ -142,12 +142,17 @@ def chains(t,path,goal):
     yield steps+(Step(last),),(*types,result),True
 
 
-def candidates(text,inputs,goal,grammar=None,limit=48,*,audit=False,requirements=None,constructions=None):
+_UNREAD = object()
+
+
+def candidates(text,inputs,goal,grammar=None,limit=48,*,audit=False,requirements=_UNREAD,constructions=None):
     """Only type information and request language are available before verification."""
     grammar = grammar or vocabulary()
     if not inputs or len(inputs)>16:
         return []
-    requirements = requirements or read_goal(text,inputs,goal,grammar,constructions=constructions)
+    # A caller that has already checked the domain can explicitly pass None.
+    if requirements is _UNREAD:
+        requirements = read_goal(text,inputs,goal,grammar,constructions=constructions)
     if requirements and requirements.comparison:
         if requirements.unresolved and not audit:
             return []
