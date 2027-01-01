@@ -1,5 +1,6 @@
 """Use the procedure grammar with a vocabulary induced from offered actions."""
-from action_grammar import clauses, folded, tokens
+from action_grammar import clauses, folded, tokens, taught
+from world_actions import Clarify
 from offered_words import fit, terms, rank
 from procedure_plan import label
 
@@ -23,7 +24,7 @@ def entries(catalog):
 
 
 
-def match(text,catalog,conditions):
+def match(text,catalog,conditions,world=None):
     entries_by_name={}
     for name,description,inputs,outputs in entries(catalog):
         if name in entries_by_name:
@@ -36,19 +37,25 @@ def match(text,catalog,conditions):
     model=fit(tuple((n,d[0]) for n,d in entries_by_name.items()))
     context=terms(text)
     nodes,links,unmatched={},{},[]
-    for phrase,kind,parts,ordered,trace in clauses(text,catalog=True):
+    for phrase,kind,parts,ordered,trace in clauses(text,catalog=True,world=world):
         if kind=="guard":
             raise ValueError("A guard needs an explicit condition.")
         for i,part in enumerate(parts):
-            candidates=rank(part,model,context=context)
+            prediction=taught(world,part)
+            if prediction:
+                if not prediction["known"] or prediction["answer"] not in entries_by_name:
+                    raise Clarify("The taught action needs a matching offer.",grammar=prediction)
+                candidates=[(None,prediction["answer"],[part])]
+            else:
+                candidates=rank(part,model,context=context)
             if len(candidates)!=1:
                 unmatched.append(part[:320])
                 continue
             score,name,shared=candidates[0]
             if nodes and (ordered or i) and name not in nodes:
                 links[next(reversed(nodes)),name]="explicit order"
-            nodes.setdefault(name,dict(name=name,phrase=part[:320],rule="offered vocabulary",
-                                      matched=shared,score=score,construction=trace))
+            nodes.setdefault(name,dict(name=name,phrase=part[:320],rule="grammar" if prediction else "offered vocabulary",
+                                      matched=shared,score=score,construction=trace,grammar=prediction))
     prior=[]
     for name in nodes:
         _,inputs,_=entries_by_name[name]

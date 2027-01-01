@@ -45,6 +45,17 @@ class RouteTests(unittest.TestCase):
             self.assertEqual("Review → Publish" in r["answer"],meaning=="remaining")
             self.assertTrue(r["question_grammar"]["trace"])
 
+    def test_composition_with_new_spans_and_mixed_vocabulary(self):
+        s=Session()
+        teach(s,True)
+        self.assertEqual(s.submit({"procedure":"Send parcel before read report"})["answer"],
+                         ["Read report","Send parcel"])
+        self.assertEqual(s.submit({"procedure":"lo then po"})["answer"],["scan","file"])
+        r=s.submit({"procedure":{"instructions":"lo then archive a receipt",
+                                 "catalog":[{"name":"scan"},{"name":"archive"}]}})
+        self.assertEqual(r["answer"],["scan","archive"])
+        self.assertEqual(r["reading"]["nodes"][0]["rule"],"grammar")
+
     def test_taught_single_calls_remain_schema_checked(self):
         def tool(name):
             fields={"id":{"type":"integer"}}

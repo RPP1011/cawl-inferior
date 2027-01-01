@@ -127,7 +127,25 @@ def sentences(text):
             yield " ".join(buf)
 
 
-def clauses(text, catalog=False):
+def taught_span(world,phrase):
+    """Reuse notebook order operators even when the operands are new phrases."""
+    if world is None or world.notebook.g is None:
+        return
+    g=world.notebook.g
+    words=tokens(phrase)
+    keys=tuple(map(folded,words))
+    patterns=sorted(g.programs,key=lambda f:(g.priority.get(f,0),len(f)),reverse=True)
+    for pattern in patterns:
+        program=g.programs[pattern]
+        if program not in ((0,1),(1,0)) or len(pattern)<3:
+            continue
+        frame=tuple(folded(w) if isinstance(w,str) else w for w in pattern)
+        rule=Construction("order",frame,program," ".join(map(str,pattern)))
+        if result:=rule.match(words,keys):
+            return rule,result
+
+
+def clauses(text, catalog=False, world=None):
     for sentence in sentences(text):
         pending=[(sentence,False)]
         count=0
@@ -139,12 +157,13 @@ def clauses(text, catalog=False):
             count+=1
             if count>128:
                 raise ValueError("Too many clauses.")
-            split=SERIES.match(phrase) or (catalog and COORDINATION.match(phrase))
+            learned=taught_span(world,phrase)
+            split=not learned and (SERIES.match(phrase) or (catalog and COORDINATION.match(phrase)))
             if split:
                 rule,(left,right)=split
                 pending.extend(((right,rule.intent=="sequence"),(left,ordered)))
                 continue
-            pair=CLAUSE.match(phrase)
+            pair=learned or CLAUSE.match(phrase)
             if pair:
                 rule,values=pair
                 yield phrase,rule.intent,tuple(clean(v) for v in values),ordered,rule.trace()

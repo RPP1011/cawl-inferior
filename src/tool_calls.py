@@ -174,8 +174,6 @@ def _select(text, tools, world=None):
         fields,required=catalog[name]
         if len(values)!=len(required) or any(v in catalog for v in values):
             return _clarify("The learned command must supply one value per required field.")
-        if world and any(a.get("tool")==name or verb==name for verb,a in world.actions.items()):
-            return _clarify("Use the registered action plan to check its prerequisites.")
         candidates=[(name,dict(zip(required,values)))]
     # Only phrase captures need conversion. JSON and inferred arguments are typed.
     from_text = bool(candidates)
@@ -195,6 +193,8 @@ def _select(text, tools, world=None):
         if len(candidates) != 1:
             return _clarify("Several interpretations match. Use /call NAME with JSON arguments.")
         name, args = candidates[0]
+        if world and any(a.get("tool")==name or verb==name for verb,a in world.actions.items()):
+            return _clarify("Use the registered action plan to check its prerequisites.")
     try:
         args = _arguments(*catalog[name], args, from_text=from_text)
     except ValueError as exc:

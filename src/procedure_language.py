@@ -9,7 +9,7 @@ UNHANDLED=set("not never unless except or if until otherwise without while eithe
               "don't repeat parallel when before after once require requires is are was were then".split())
 
 
-def read_order(text,conditions):
+def read_order(text,conditions,world=None):
     nodes,links,guards={},{},{}
     tail=None
     lookup={s.casefold():s for s in conditions}
@@ -17,13 +17,18 @@ def read_order(text,conditions):
     def add(chunk,phrase,trace):
         if not chunk or UNHANDLED.intersection(tokens(folded(chunk))) or "depends on" in folded(chunk):
             raise ValueError("Unresolved condition or order. Supply a check or structured steps.")
-        action=label(chunk[0].upper()+chunk[1:])
+        prediction=taught(world,chunk)
+        if prediction and not prediction["known"]:
+            raise Clarify("Ambiguous command in the sequence.",grammar=prediction)
+        action=label(prediction["answer"] if prediction else chunk[0].upper()+chunk[1:])
         node=nodes.setdefault(action.casefold(),dict(name=action,phrase=phrase[:320],rule="instruction"))
+        if prediction:
+            node["grammar"]=prediction
         if trace:
             node["construction"]=trace
         return node["name"]
 
-    for phrase,kind,values,_,trace in clauses(text):
+    for phrase,kind,values,_,trace in clauses(text,world=world):
         count=len(nodes)
         if kind=="guard" or kind=="dependency" and folded(values[0]) in lookup:
             a,c=values if kind=="guard" else values[::-1]
@@ -119,9 +124,9 @@ def compile_instructions(data, world=None, *, external=()):
         nodes,links,guards=taught_order(prediction,data.get("catalog"),conditions)
     elif "catalog" in data:
         from procedure_catalog import match
-        nodes,links,guards,unmatched=match(text,data["catalog"],conditions)
+        nodes,links,guards,unmatched=match(text,data["catalog"],conditions,world)
     else:
-        nodes,links,guards=read_order(text,conditions)
+        nodes,links,guards=read_order(text,conditions,world)
     if not 1<=len(nodes)<=32:
         raise ValueError("Need between 1 and 32 identifiable actions.")
     marks={n["name"]:f"finished {i}" for i,n in enumerate(nodes,1)}
