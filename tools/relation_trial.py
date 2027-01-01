@@ -76,7 +76,22 @@ def report(root):
                     or any(v['total']!=24 for v in r['results'].values())
                     or r['solved']!=sum(x['correct']==24 for x in r['results'].values())):
                 raise ValueError('Inconsistent probe record')
-        result['probes'] = probes
+        result['initial_unpaired'] = probes
+    if (root/'paired-probes.json').exists():
+        paired = json.loads((root/'paired-probes.json').read_text())
+        for arm,revision in REVISIONS.items():
+            p = paired[arm]
+            checks = p['checks']
+            if (p['commit']!=revision or set(checks)!=set(p['programs']) or len(checks)!=16
+                    or any(len(v)!=30 or set(v)-set('01-E') for v in checks.values())
+                    or p['solved']!=sum(v=='1'*30 for v in checks.values())
+                    or p['original_solved']!=sum(v[:24]=='1'*24 for v in checks.values())):
+                raise ValueError('Mismatched probe statuses')
+        a,b = paired['baseline'],paired['candidate']
+        for k,source in a['programs'].items():
+            if source==b['programs'][k] and a['checks'][k]!=b['checks'][k]:
+                raise ValueError('Unequal verdicts on identical programs')
+        result['paired_probes'] = paired
     return result
 
 
