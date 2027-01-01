@@ -1,0 +1,89 @@
+{
+  "by_domain": {
+    "blocks/task16": {
+      "all_exact": 70,
+      "bracketed": 78,
+      "distinct": 87,
+      "promoted": 70,
+      "promoted_exact": 70,
+      "required_exact": 70,
+      "spurious_write": 0,
+      "upper_exact": 70,
+      "with_success": 78,
+      "writes_exact": 78
+    },
+    "gripper/task16": {
+      "all_exact": 2,
+      "bracketed": 89,
+      "distinct": 89,
+      "promoted": 2,
+      "promoted_exact": 2,
+      "required_exact": 4,
+      "spurious_write": 0,
+      "upper_exact": 2,
+      "with_success": 89,
+      "writes_exact": 89
+    },
+    "logistics/task16": {
+      "all_exact": 1,
+      "bracketed": 91,
+      "distinct": 91,
+      "promoted": 0,
+      "promoted_exact": 0,
+      "required_exact": 72,
+      "spurious_write": 0,
+      "upper_exact": 1,
+      "with_success": 91,
+      "writes_exact": 91
+    },
+    "miconic/task16": {
+      "all_exact": 116,
+      "bracketed": 116,
+      "distinct": 116,
+      "promoted": 115,
+      "promoted_exact": 115,
+      "required_exact": 115,
+      "spurious_write": 0,
+      "upper_exact": 116,
+      "with_success": 116,
+      "writes_exact": 116
+    },
+    "movie/task16": {
+      "all_exact": 17,
+      "bracketed": 76,
+      "distinct": 76,
+      "promoted": 17,
+      "promoted_exact": 17,
+      "required_exact": 76,
+      "spurious_write": 0,
+      "upper_exact": 17,
+      "with_success": 76,
+      "writes_exact": 76
+    },
+    "satellite/task16": {
+      "all_exact": 0,
+      "bracketed": 118,
+      "distinct": 125,
+      "promoted": 0,
+      "promoted_exact": 0,
+      "required_exact": 113,
+      "spurious_write": 0,
+      "upper_exact": 0,
+      "with_success": 118,
+      "writes_exact": 116
+    }
+  },
+  "context": 256,
+  "total": {
+    "all_exact": 206,
+    "bracketed": 568,
+    "distinct": 584,
+    "promoted": 204,
+    "promoted_exact": 204,
+    "required_exact": 450,
+    "spurious_write": 0,
+    "upper_exact": 206,
+    "with_success": 568,
+    "writes_exact": 566
+  }
+}
