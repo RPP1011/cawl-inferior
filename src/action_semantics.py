@@ -199,14 +199,21 @@ def update(state, batch):
     effective=deepcopy(state.actions)
     summaries=[]
     for name,model in models.items():
+        summary=dict(action=name,status=model["status"],successes=model["successes"],
+                     rejections=model["rejections"],unresolved=len(model["probes"]),
+                     conflicts=len(model["conflicts"]))
         if state.actions[name].get("scope")=="learned":
             from action_scope import infer as infer_scope
-            model["relevance"]=infer_scope(groups[name],model)
+            relevance=model["relevance"]=infer_scope(groups[name],model)
+            reads=relevance["reads"]
+            summary.update(scope="learned",required_reads=len(reads["required"]),
+                           possible_reads=None if reads["possible"] is None else len(reads["possible"]),
+                           excluded_reads=len(reads["excluded"]),
+                           writes=sum(len(changes) for changes in relevance["writes"].values()),
+                           persistent_patterns=len(relevance["persistence"]))
         if model["status"]=="learned":
             effective[name].update(model["rules"])
-        summaries.append(dict(action=name,status=model["status"],successes=model["successes"],
-                              rejections=model["rejections"],unresolved=len(model["probes"]),
-                              conflicts=len(model["conflicts"])))
+        summaries.append(summary)
     _,rules=register(effective)
     # Keep the observations session-local. The public log contains evidence IDs,
     # applicability and scope. A transition never asserts a new current world state.

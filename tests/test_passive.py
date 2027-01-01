@@ -113,3 +113,17 @@ class PassiveTests(unittest.TestCase):
         self.assertFalse(Session().world.transitions)
         self.s.submit({"reset":True})
         self.assertEqual((self.s.world.watches,self.s.world.transitions),({},{}))
+
+    def test_learned_scope_uses_the_matched_receipts(self):
+        actions={"scan":dict(ACTIONS["scan"],scope="learned")}
+        self.s.submit({"world":{"actions":actions,"watch":WATCH}})
+        self.observe(item())
+        success=self.start()
+        self.reply(success,content=item(ready=False,done=True,accepted=True))
+        self.observe(item(ready=False))
+        rejected=self.start()
+        self.reply(rejected,content=item(ready=False,accepted=False))
+        scope=self.s.submit({"world":{"action_scope":"scan"}})
+        self.assertEqual(scope["reads"]["required"]["available $item"],[rejected])
+        self.assertEqual(scope["writes"]["adds"]["scanned $item"],[success])
+        self.assertEqual(scope["status"],"needs_data")

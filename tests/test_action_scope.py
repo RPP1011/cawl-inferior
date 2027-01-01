@@ -40,6 +40,8 @@ class LearnedScopeTests(unittest.TestCase):
         self.assertEqual(scope["reads"]["excluded"]["color red"],"second")
         self.assertEqual(scope["writes"]["adds"]["busy hub"],["first","second"])
         self.assertEqual(set(scope["persistence"]),{"color ?0","route $item ?0"})
+        self.assertEqual(self.s.submit({"text":"Select writes in action_models where action = scan"})["answer"],[4])
+        self.assertEqual(self.s.submit({"text":"Sum persistent_patterns in action_models"})["answer"],2)
         self.assertEqual(self.predict(["ready c"])["status"],"rejected")
         self.assertEqual(self.predict(["ready c","open hub"])["after"],["busy hub","done c"])
         scope["writes"]["adds"].clear()
