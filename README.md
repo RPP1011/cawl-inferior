@@ -10,6 +10,8 @@ on our [BBH, bAbI, SCAN, SICK, PAWS and HumanEval tests](docs/evaluation.md), it
 
 [![Cawl Inferior and small instruction-tuned language models](docs/assets/benchmarks.png)](docs/assets/benchmarks.png)
 
+[Try offline tool calling](docs/tools.md) with a calculator and word counter.
+
 <details>
 <summary>PyBot vs. Cawl Inferior</summary>
 

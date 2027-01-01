@@ -9,6 +9,10 @@ python3 src/chat.py
 
 In chat, try `Nora went to the garden. Nora went to the kitchen. Where is Nora?` Type `/trace` to inspect the last decision, `/reset` to start over, or `/exit` to quit.
 
+## Call a tool
+
+Run `python3 tools/tool_demo.py` to try the calculator and word counter. See [tool calling](tools.md) for the JSON protocol, custom function definitions and benchmark results.
+
 ## Teach a rule
 
 Run `python3 src/solve.py` and enter one JSON object per line. The same process remembers the examples.

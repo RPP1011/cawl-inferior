@@ -2,6 +2,7 @@
 Start python3 solve.py and send one {"text":"..."} or {"question":"...","options":[...]}.
 Send {"pool":["b","w","b do","w do"]}, then {"reply":"..."} per question, or send {"teach":[["b","B"]],"run":"b"}.
 Use {"examples":[[["a"],"A"],[["b"],"B"]],"rows":[["c"]]} to infer a transformation.
+Offer functions beside "text" with "tools". See docs/tools.md for the result protocol.
 """
 import sys,json
 from chat import Chat
@@ -10,12 +11,32 @@ from fill import describe
 import ranker,reason,discover
 from rulelab import unified
 from rulelab.notebook import Notebook
+from tool_calls import ToolCalls
+
+
 class Session:
     def __init__(self):
-        self.chat=Chat();self.notebook=Notebook()
+        self._reset()
+
+    def _reset(self):
+        self.chat = Chat()
+        self.notebook = Notebook()
+        self.tools = ToolCalls()
+
     def submit(self,d):
         if not isinstance(d,dict):raise ValueError("Expected an object")
-        if d.get('reset'):self.chat=Chat();self.notebook=Notebook()
+        if 'tool_call_id' in d or d.get('role') == 'tool':
+            return self.tools.finish(d)
+        if d.get('reset'):
+            self._reset()
+        if self.tools.pending:
+            raise ValueError("Return the pending tool result or reset the session.")
+        if 'tools' in d:
+            if d.keys() - {'text', 'tools', 'reset'}:
+                raise ValueError("Offer tools with a text request only.")
+            response = self.tools.plan(d.get('text'), d['tools'])
+            if response is not None:
+                return response
         if any(k in d for k in ('pool','reply','teach','run','stories','assignment','select','explain')):
             return self.notebook.submit(d)
         if 'understand' in d:
