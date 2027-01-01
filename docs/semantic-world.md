@@ -79,3 +79,11 @@ python3.12 -m venv .venv
 ```
 
 For the paired run, export `a41ecf3` and `df9ec4a` into separate trees, use the same two current driver files `tools/fresh_swe.py` and `tools/fresh_predict.py` in both, and make the downloaded `data` directory available to each. Run each predictor with fresh output paths. Compare each pair with `tools/audit_fresh.py BASELINE CANDIDATE` from the current tree. Use `--summary-only` on the grader to recompute aggregates from saved harness reports.
+
+### Local grading environment
+
+The 32 GB workspace used Docker's VFS driver, which copies the filesystem for each layer. To fit the published instance images, we used `crane export` by Linux AMD64 digest. Two Django runs used flattened imports. For the other submissions, the harness container builder populated an empty stopped Docker container from the exported filesystem, using the published working directory and environment with networking disabled. The harness still handled applying predictions, running the repository evaluation scripts and grading the logs. This is a local experiment with a custom image loading step.
+
+The rootless Docker user namespace required remapping 338 high-numbered owner IDs in the Matplotlib archive. Some xarray exports had dangling hard links in the Conda package cache. We deferred links until their targets existed and omitted unresolved links only under `/opt/miniconda3/pkgs/`. The loader aborts if links elsewhere cannot be resolved. Neither the source files nor the generated evaluation scripts were edited for these retries.
+
+Two Django processes reported a cleanup error when Docker tried to list another container that had already exited. Both had already written their test logs and per-case reports. To check the results independently of that cleanup step, `tools/recheck_grades.py DIRECTORY` verifies the original diff, regenerates the evaluation script from the pinned instance, compares the saved script, and re-runs the SWE-bench grading function on the raw log. An incomplete or inconsistent report fails this check.
