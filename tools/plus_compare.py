@@ -44,13 +44,40 @@ def compare(start, end):
         changes[key] = dict(gains=gains, regressions=losses, net=len(gains)-len(losses))
     changed = [a["task_id"] for a,b in zip(t0,t1) if a["submitted"] and
                (not b["submitted"] or a["reply_sha256"] != b["reply_sha256"])]
+    same = [a["task_id"] for a,b in zip(t0,t1) if a["submitted"]==b["submitted"]
+            and (not a["submitted"] or a["reply_sha256"]==b["reply_sha256"])]
+    for delta in changes.values():
+        delta["unchanged_output_flips"] = [k for k in delta["gains"]+delta["regressions"] if k in same]
+        delta["net_on_changed_outputs"] = (sum(k not in same for k in delta["gains"])
+                                           - sum(k not in same for k in delta["regressions"]))
     return dict(protocol=config, baseline=baseline, candidate=candidate, changes=changes,
-                changed_prior_submissions=changed)
+                changed_prior_submissions=changed, changed_predictions=config["count"]-len(same))
+
+
+def repeated(start,end,repeat):
+    """Only credit changes to outputs whose paired result recurs on both runs."""
+    first = compare(start,end)
+    second = compare(repeat/"baseline",repeat/"candidate")
+    for arm in ("baseline","candidate"):
+        if (first["protocol"] != second["protocol"] or
+                any(first[arm][k] != second[arm][k] for k in ("commit","predictions_sha256"))):
+            raise ValueError("Regrade must use identical samples")
+    robust = {}
+    for suite in first["changes"]:
+        one,two = first["changes"][suite],second["changes"][suite]
+        unstable = set(one["unchanged_output_flips"]+two["unchanged_output_flips"])
+        def common(key):
+            return [i for i in one[key] if i in two[key] and i not in unstable]
+        gains, losses = common("gains"),common("regressions")
+        robust[suite] = dict(gains=gains,regressions=losses,net=len(gains)-len(losses))
+    return dict(first=first,second=second,repeated_changes=robust)
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("start",type=Path)
     cli.add_argument("end",type=Path)
+    cli.add_argument("--repeat",type=Path)
     args = cli.parse_args()
-    print(json.dumps(compare(args.start,args.end),indent=2))
+    result = (repeated(args.start,args.end,args.repeat) if args.repeat else compare(args.start,args.end))
+    print(json.dumps(result,indent=2))

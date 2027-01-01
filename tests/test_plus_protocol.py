@@ -40,3 +40,16 @@ class ProtocolTests(unittest.TestCase):
             seal()
             with self.assertRaisesRegex(ValueError,"Unmatched"):
                 frozen(root)
+
+    def test_repeated_grades_exclude_drift_and_one_off_gains(self):
+        from unittest.mock import patch
+        from plus_compare import repeated
+
+        def report(gains):
+            arm = dict(commit="stable",predictions_sha256="same")
+            return dict(baseline=arm,candidate=arm,protocol={"count":164},changes={
+                "plus":dict(gains=gains,regressions=["loss"],unchanged_output_flips=["drift"])})
+        with patch("plus_compare.compare",side_effect=[report(["new","drift","once"]),
+                                                       report(["new","drift"])]):
+            delta = repeated(Path("a"),Path("b"),Path("repeat"))["repeated_changes"]["plus"]
+        self.assertEqual(delta,dict(gains=["new"],regressions=["loss"],net=0))
