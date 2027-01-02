@@ -89,3 +89,66 @@ def arrangement(text,options):
         return op('flags',*(every(exists,op('all',op('map',candidates,test(item(candidates),q))))
                             for q in questions))
     return inputs.finish(bind_value(valid,entailed),'unique')
+
+
+def precedence(classes,examples):
+    """Recover a total class order only if every next position is forced."""
+    pending = {c:set() for c in set(classes.values())}
+    for example in examples:
+        labels = [classes[word] for word in example.split()]
+        for x,y in zip(labels,labels[1:]):
+            pending[y].add(x)
+    order = []
+    while pending:
+        ready = [c for c,parents in pending.items() if not parents.difference(order)]
+        if len(ready)!=1:
+            raise ValueError('Insufficient or conflicting order evidence.')
+        order.append(ready[0])
+        del pending[ready[0]]
+    return order
+
+
+def modifier_class(word,classes):
+    """Use morphology and the local dictionary for open vocabulary modifiers."""
+    if word in classes:
+        return classes[word]
+    if word.endswith(('-size','-sized')):
+        return 'size'
+    from reason import senses
+    entries = senses(word)
+    if any('native or inhabitant of' in row[4] for row in entries):
+        return 'origin'
+    if any(re.search(r'\b(material made|metallic element|made by weaving)\b',r[4]) for r in entries):
+        return 'material'
+    if word.endswith('ing') and entries:
+        return 'purpose'
+    solids = r'(?:sphere|prism|cylinder|circle|cone|cube|pyramid|ellipse|oval)'
+    if (re.fullmatch(solids+r'-?(like|shaped)',word)
+            or any(re.match(r'resembling an? '+solids+r'\b',r[4]) for r in entries)):
+        return 'shape'
+    raise ValueError('Unknown modifier class.')
+
+
+def modifiers(choices):
+    """Check a permutation of the same modifiers against the induced precedence."""
+    from pathlib import Path
+    import json
+    from logic import COLORS
+    data = json.loads(Path(__file__).with_name('modifiers.json').read_text())
+    classes = {w:k for k,words in data['classes'].items() for w in words.split()}
+    classes.update(dict.fromkeys(COLORS,'color'))
+    order = precedence(classes,data['examples'])
+    inputs = Inputs()
+    levels = inputs.observe('modifier precedence',order)
+    variants = [s.lower().strip(' .').split() for s in choices]
+    modifiers,head = variants[0][:-1],variants[0][-1]
+    if not 2<=len(modifiers)<=20 or any(v[-1]!=head or sorted(v[:-1])!=sorted(modifiers)
+                                         for v in variants):
+        raise ValueError('Expected permutations with one common head.')
+    labels_by_word = {w:modifier_class(w,classes) for w in modifiers}
+    checks = []
+    for words in variants:
+        labels = inputs.observe(' '.join(words),[labels_by_word[w] for w in words[:-1]])
+        ranks = op('map',labels,op('index',levels,item(labels)))
+        checks.append(op('unchanged by ascending',ranks))
+    return inputs.finish(op('flags',*checks),'unique')

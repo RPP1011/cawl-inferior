@@ -1,0 +1,17 @@
+{
+  "classes": {
+    "age": "new old modern young ancient antique teenage recent middle-aged elderly youthful early late vintage contemporary old-fashioned newborn aged prehistoric",
+    "material": "wooden plastic cotton silk wool woolen steel gold silver metal leather glass paper rubber stone linen woollen iron copper ceramic denim aluminium aluminum bronze brass bamboo concrete nylon cardboard polyester marble clay velvet",
+    "origin": "american italian french chinese brazilian indian german japanese spanish turkish english russian greek mexican australian korean african irish dutch swedish swiss polish british canadian belgian scottish welsh portuguese kenyan thai norwegian danish finnish austrian argentinian cuban peruvian malaysian indonesian moroccan pakistani",
+    "opinion": "nice good bad horrible lovely terrible beautiful amazing wonderful odd funny ugly ridiculous cute delicious disgusting awesome silly fantastic awful pretty great weird gorgeous fabulous interesting unusual cozy cool adorable mysterious repulsive pleasant unpleasant attractive elegant delightful splendid charming strange excellent awful stunning",
+    "purpose": "sleeping walking camping running writing reading dining cooking cleaning swimming skiing racing surfing fishing gardening hunting sewing training work sports travel riding dancing climbing painting",
+    "shape": "round square oval rectangular triangular flat wide curved straight spherical oblong crooked circular cylindrical cone-shaped conical cubical cubic angular spiral hexagonal octagonal pointed diamond-shaped heart-shaped",
+    "size": "huge large tiny small midsize big tall short giant long little enormous gigantic medium massive petite narrow broad heavy thin fat skinny miniature life-size colossal immense compact oversize"
+  },
+  "examples": [
+    "lovely little old round",
+    "tall new rectangular blue",
+    "flat white italian wooden",
+    "red french leather riding"
+  ]
+}
