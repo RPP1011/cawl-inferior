@@ -7,11 +7,11 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from flow.render import render
-from relations.algebra import NUMBER, Program, seq
-from flow.binder import Scan, compile_flow, vocabulary
-from relations.induction import hypotheses, induce, learn, restore
-from relations.grammar import tokens
+from rulelab.flow.render import render
+from rulelab.relational.algebra import NUMBER, Program, seq
+from rulelab.flow.binder import Scan, compile_flow, vocabulary
+from rulelab.relational.induction import hypotheses, induce, learn, restore
+from rulelab.relational.grammar import tokens
 from shared_world import SharedWorld
 from solve import Session
 
@@ -76,7 +76,7 @@ class SharedGrammarTests(unittest.TestCase):
         for text,goal in [('population variance',NUMBER),('running average',seq(NUMBER)),
                           ('count values greater than or equal to 4',NUMBER)]:
             expected = compile_flow(text,[seq(NUMBER)],goal)
-            with patch('flow.binder.vocabulary',return_value=grammar):
+            with patch('rulelab.flow.binder.vocabulary',return_value=grammar):
                 flow = compile_flow(text,[seq(NUMBER)],goal)
             self.assertEqual(flow.labels,expected.labels)
             self.assertEqual(flow.run([2,6,4]),expected.run([2,6,4]))

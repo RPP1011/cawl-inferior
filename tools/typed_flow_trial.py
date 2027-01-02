@@ -19,6 +19,10 @@ REVISIONS = {'before':'8a687fde048a884e32677cd7253d051086259d82',
              'bound':'5710acb2d284814236fe880c7f3bfe0113c2b211'}
 RULELAB = {'before':'aa0eafc1b59840ad71d7d77ec822007750020c31',
            'interpreted':'b72021911c15e00bba9334286802a1178d12ad27'}
+INTERPRETATIONS = {'before':'82f6945b10ab70fdea6bd6eed1d49bf9117ca413',
+                   'atom':'9fccf6b3a7fecb10b378a02ed154f96d1815b3fe',
+                   'layout':'61a04b7a8dc7892cc835912110aff28d50005133',
+                   'refined':'6e23ccc8ce7095fa5d9db6e662297620f31580e2'}
 # Authored after freezing before and typed. The subsequent revisions
 # followed failure analysis. No labels go to the model.
 CASES = ([5,-6,3,2],[-2,4,-1,-3],[2,3,4,1],[-4,0,2,1],[3,-1,2,-1])
@@ -52,7 +56,10 @@ def probe(root,arm,revisions=REVISIONS):
         raise ValueError('Changed engine')
     sys.path.insert(0,str(engine/'src'))
     from solve import Session
-    from compositional_code import equal
+    if (engine/'src/rulelab/verification.py').exists():
+        from rulelab.verification import equal
+    else:
+        from compositional_code import equal
     records = []
     for intent,goal,fn in PROBES:
         for xs in CASES:
@@ -64,7 +71,7 @@ def probe(root,arm,revisions=REVISIONS):
             records.append(dict(intent=intent,goal=goal,signals=xs,answer=actual,expected=expected,
                                 correct=equal(actual,expected),steps=reply.get('chosen'),
                                 obligations=reply.get('obligations',[])))
-    if not {'relation_flow','flow.binder'}.intersection(check_engine(engine)):
+    if not {'relation_flow','flow.binder','rulelab.flow.binder'}.intersection(check_engine(engine)):
         raise ValueError('Missing Flow')
     with (root/(arm+'-tables.json')).open('x') as f:
         json.dump(dict(revision=revisions[arm],records=records),f,indent=2)
@@ -100,15 +107,17 @@ def tables(root,revisions=REVISIONS):
 if __name__=='__main__':
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('root',type=Path)
-    cli.add_argument('--rulelab',action='store_true',help='Compare the two RuleLab execution revisions')
+    trial = cli.add_mutually_exclusive_group()
+    trial.add_argument('--rulelab',action='store_true',help='Compare the two RuleLab execution revisions')
+    trial.add_argument('--interpretations',action='store_true',help='Compare binding and order alternatives')
     action = cli.add_mutually_exclusive_group()
-    action.add_argument('--probe',choices=sorted(REVISIONS.keys() | RULELAB.keys()))
+    action.add_argument('--probe',choices=sorted(REVISIONS.keys() | RULELAB.keys() | INTERPRETATIONS.keys()))
     action.add_argument('--infer',nargs=2,metavar=('SUITE','ARM'))
     action.add_argument('--grade-he',type=Path)
     action.add_argument('--grade-mbpp',action='store_true')
     args = cli.parse_args()
     root = args.root
-    revisions = RULELAB if args.rulelab else REVISIONS
+    revisions = INTERPRETATIONS if args.interpretations else RULELAB if args.rulelab else REVISIONS
     if args.probe:
         if args.probe not in revisions:
             cli.error('Choose a revision from the selected trial')

@@ -37,7 +37,7 @@ def bbh(path, ids):
         )
         random.seed("1234" + key)
         answer = Session().submit({"text": text})["answer"]
-        yield key, grade(answer, row["target"])
+        yield key, answer is not None and grade(answer, row["target"])
 
 
 def babi(path, ids):
@@ -89,12 +89,10 @@ def humaneval(path, ids):
 
 
 def pairs(path, ids, name):
-    from concepts.relations import infer, equivalent
-    from concepts.memory import Memory
 
     if not (ROOT / "src/concepts/store/topics.json").is_file():
         raise SystemExit("Build the semantic tables first. See docs/resources.md.")
-    memory = Memory("full")
+    session = Session()
     if name == "SICK":
         with zipfile.ZipFile(path) as source:
             lines = source.read("SICK.txt").decode().splitlines()
@@ -108,7 +106,7 @@ def pairs(path, ids, name):
             for r in csv.DictReader(lines, delimiter="\t")
             if r["SemEval_set"] == "TEST"
         )
-        classify = infer
+        relation = 'entailment'
     else:
         import pyarrow.parquet as pq
 
@@ -116,10 +114,11 @@ def pairs(path, ids, name):
             ("p" + str(r["id"]), r["sentence1"], r["sentence2"], r["label"])
             for r in pq.read_table(path).to_pylist()
         )
-        classify = equivalent
+        relation = 'equivalence'
     for key, left, right, gold in rows:
         if key in ids:
-            yield key, classify(left, right, memory)["pred"] == gold
+            reply = session.submit({'compare':dict(left=left,right=right,relation=relation)})
+            yield key, reply['answer'] == gold
 
 
 def main():

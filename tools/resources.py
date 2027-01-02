@@ -30,6 +30,9 @@ INPUTS = {
 }
 
 
+INPUTS["relations"] = INPUTS["dictionary"] = {"wordnet.zip": INPUTS["library"]["wordnet.zip"]}
+
+
 def run(*command, **kwargs):
     subprocess.run(
         command,
@@ -110,8 +113,20 @@ if __name__ == "__main__":
         with path.open("rb") as f:
             if hashlib.file_digest(f, "sha256").hexdigest() != expected:
                 raise SystemExit(f"Unexpected digest for {path}. See docs/resources.md")
-    if args.profile == "library":
-        run(sys.executable, "-B", ROOT / "tools/library.py", data)
+    if args.profile=="relations":
+        import sqlite3
+        from contextlib import closing
+        from library import relations
+        target = KB/"library.db"
+        if not target.is_file() or target.is_symlink():
+            raise SystemExit("Supply a local dictionary or library build first.")
+        with closing(sqlite3.connect(target)) as db, ZipFile(data/"wordnet.zip") as archive:
+            if db.execute("select 1 from sqlite_master where name='wordnet_links'").fetchone():
+                raise SystemExit("Relations already installed.")
+            relations(db,archive)
+    elif args.profile in ("dictionary", "library"):
+        flags = ["--dictionary-only"] if args.profile == "dictionary" else []
+        run(sys.executable, "-B", ROOT / "tools/library.py", data, *flags)
     elif args.profile == "science":
         science(data)
     else:

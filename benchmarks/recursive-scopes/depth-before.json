@@ -1,0 +1,31 @@
+{
+  "by_depth": {
+    "1": {
+      "abstained_correctly": 3,
+      "answer_and_evidence_correct": 6,
+      "answerable": 6,
+      "unanswerable": 3
+    },
+    "2": {
+      "abstained_correctly": 9,
+      "answer_and_evidence_correct": 0,
+      "answerable": 18,
+      "unanswerable": 9
+    },
+    "3": {
+      "abstained_correctly": 27,
+      "answer_and_evidence_correct": 0,
+      "answerable": 54,
+      "unanswerable": 27
+    },
+    "4": {
+      "abstained_correctly": 81,
+      "answer_and_evidence_correct": 0,
+      "answerable": 162,
+      "unanswerable": 81
+    }
+  },
+  "failures": 234,
+  "omit_path_lessons": false,
+  "revision": "4a309e089610e78a5c43b32b7bbf1955ea51b188"
+}

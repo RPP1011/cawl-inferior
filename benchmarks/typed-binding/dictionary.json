@@ -1,0 +1,16 @@
+{
+  "source": "WordNet 3.0",
+  "sha256": "cbda5ea6eef7f36a97a43d4a75f85e07fccbb4f23657d27b4ccbc93e2646ab59",
+  "headwords": 147306,
+  "single": 83118,
+  "links": 206941,
+  "polysemous": 26873,
+  "previously_missing_terms": 4351,
+  "previously_missing_links": 8388,
+  "exact_grammar_forms": 105,
+  "display_truncated": 0,
+  "multiword": 64188,
+  "synsets": 117659,
+  "missing_terms": 0,
+  "missing_links": 0
+}

@@ -1,0 +1,10 @@
+{
+  "dataset": "cais/mmlu",
+  "revision": "b4f97952bba29f55186343a7693089e4261f3e22",
+  "file": "all/test-00000-of-00001.parquet",
+  "sha256": "74a41822ce7d3def56e1682f958469c04642a5336a5ce912fa375fdb90fb25d7",
+  "order": "all 14042 rows in file order",
+  "prompt": "question and four options verbatim, no subject, demonstrations or cross-question history",
+  "tools": "none",
+  "metric": "100 times the fraction selecting the correct option by index, checking the corresponding answer text. Count abstentions, errors and invalid replies as misses."
+}

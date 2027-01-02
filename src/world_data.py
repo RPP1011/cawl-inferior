@@ -7,12 +7,13 @@ import re
 
 NAME = re.compile(r"[a-z][a-z0-9_]{0,47}")
 PROGRESS = ("plans", "plan_steps", "plan_events", "plan_dependencies", "plan_questions", "plan_rules")
-VIEWS = ("objects", "events", "entities", "places", "rules", "feedback", *PROGRESS)
+VIEWS = ("perspectives", "objects", "events", "entities", "places", "rules", "feedback", *PROGRESS)
 TRIAL = {"cases", "contracts", "executions", "checks", "branches"}
 PROCEDURE = {"procedure_steps", "procedure_links", "procedure_inputs"}
 LIBRARY = {"libraries", "imports", "apis", "api_calls", "dependencies"}
 REPAIR = {"repair_frames","repair_cases","repair_links","repair_hypotheses","repair_checks","array_operations"}
-RESERVED = {*VIEWS, *TRIAL, *PROCEDURE, *LIBRARY, *REPAIR, "broadcasts", "action_rules","action_models","action_evidence",
+RULE_AUDIT = ("rule_cases", "rule_catalog", "rule_examples", "rule_applications", "rule_effects")
+RESERVED = {*VIEWS, *RULE_AUDIT, *TRIAL, *PROCEDURE, *LIBRARY, *REPAIR, "broadcasts", "action_rules","action_models","action_evidence",
             "synthesis_examples", "synthesis_plans", "synthesis_goals", "operator_history",
             "comparison_evidence", "comparison_rules", "grammar_evidence", "grammar_bindings",
             "synthesis_hypotheses", "synthesis_disagreements",
@@ -20,6 +21,7 @@ RESERVED = {*VIEWS, *TRIAL, *PROCEDURE, *LIBRARY, *REPAIR, "broadcasts", "action
             "synthesis_rounds", "synthesis_votes",
             "synthesis_construction", "synthesis_derivation",
             "synthesis_intent", "synthesis_readings",
+            "word_senses", "synthesis_senses", "synthesis_meanings",
             "synthesis_words", "word_coverage", "synthesis_phrases", "phrase_coverage",
             "raw_entities","raw_relations","raw_patterns","raw_summary",
             "causal_rules","causal_trials","causal_sites","causal_checks","causal_hypotheses",
@@ -79,17 +81,26 @@ class Table:
 
 def view(world, name):
     """Derive rows on demand. A scene replacement cannot leave stale coordinates."""
+    if name == "perspectives":
+        from rulelab.language.perspective import collection
+        if not world.reports:
+            raise Unknown("No scoped observations.")
+        return collection(world.reports)
     if name in PROGRESS:
         from plan_progress import projection
         return projection(world,name)
+    if name in RULE_AUDIT:
+        if name not in world.rule_audit:
+            raise Unknown("No explained questions in this revision.")
+        return world.rule_audit[name]
     if name in world.tables:
         return world.tables[name]
     if name in ('grammar_evidence','grammar_bindings'):
-        from flow.binder import vocabulary
-        from relations.induction import tables
-        return tables(vocabulary().retrieval)[name]
+        from rulelab.flow.binder import vocabulary
+        from rulelab.relational.induction import tables, with_lessons
+        return tables(with_lessons(vocabulary().retrieval,world.word_lessons))[name]
     if name in ('comparison_rules','comparison_evidence'):
-        from relations.constructions import learned
+        from rulelab.relational.constructions import learned
         return (world.constructions or learned()).tables()[name]
     if name not in VIEWS:
         raise Unknown(f"No observation for {name}.")
@@ -144,7 +155,7 @@ def view(world, name):
 
 def collections(world):
     tables = {name: table.describe() for name, table in world.tables.items()}
-    for name in VIEWS:
+    for name in (*VIEWS, *world.rule_audit):
         try:
             tables[name] = view(world, name).describe()
         except Unknown:

@@ -10,9 +10,13 @@ from solve import Session
 
 WATCH = {
     "rulelab.interpreter": {"interpret"}, "rulelab.execution": {"query", "mutate"},
-    "rulelab.planner": {"bind", "relation", "synthesize"},
+    "rulelab.planner": {"bind", "relation", "synthesize", "interpret", "resolve"},
+    "rulelab.language.reading": {"bind", "execute", "verify", "choose"},
+    "rulelab.language.records": {"ground", "decide"},
+    "rulelab.language.derivation": {"execute"},
+    "rulelab.language.events": {"execute"},
     "tool_calls": {"plan", "_select"}, "tool_intent": {"infer"},
-    "chat": {"select", "gist"}, "workbench": {"solve"}, "rulelab.unified": {"solve"},
+    "chat": {"record"}, "workbench": {"solve"}, "rulelab.unified": {"solve"},
     "rulelab.notebook": {"predict"}, "language": {"query"}, "scene": {"resolve"},
     "spatial": {"ask", "bind", "walk", "direction"},
 }
@@ -29,8 +33,8 @@ def trace(session, request):
         if code.co_name not in WATCH.get(module, ()):
             return
         value = "empty" if result is None or result == [] else "returned"
-        if module == "chat" and code.co_name == "select" and isinstance(result, tuple):
-            value = result[1]
+        if module=="rulelab.language.reading" and code.co_name=="bind" and result:
+            value = result.route
         if module == "language" and result:
             value = result[0]
         events.append(dict(function=f"{module}.{code.co_name}", line=frame.f_lineno, outcome=value))

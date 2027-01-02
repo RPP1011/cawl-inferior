@@ -40,6 +40,8 @@ class SharedWorld(Grounding):
         self.legend = {}
         self.revision = 0
         self.tables = {}
+        # Explicit diagnostic views stay out of implicit collection selection.
+        self.rule_audit = {}
         self.programs = {}
         self.searches = {}
         self.last = None
@@ -50,6 +52,7 @@ class SharedWorld(Grounding):
         self.models = {}
         self.watches = {}
         self.raw_batch = None
+        self.word_lessons = {}
         self.operator_policy = None
         self.constructions = None
         self.plan_fences = {}
@@ -61,6 +64,7 @@ class SharedWorld(Grounding):
                  SharedWorld(self.scene if scene is None else scene,
                              self.facts if facts is None else facts, notebook=self.notebook))
         state.steps = []
+        state.rule_audit = {}
         state.revision = self.revision + 1
         state.programs = self.programs.copy()
         state.searches = self.searches.copy()
@@ -71,6 +75,7 @@ class SharedWorld(Grounding):
         state.models = self.models
         state.watches = self.watches
         state.raw_batch = self.raw_batch
+        state.word_lessons = self.word_lessons
         state.operator_policy = self.operator_policy
         state.constructions = self.constructions
         state.plan_fences = self.plan_fences.copy()
@@ -99,10 +104,17 @@ class SharedWorld(Grounding):
         return self.stage(tables={name: table})
 
     def _interpret(self):
-        lines, paths = [], []
+        from rulelab.language.perspective import reports
+        lines, paths, scoped = [], [], []
         for i, fact in enumerate(self.facts):
             path = f"/facts/{i}"
             text = language.clean(fact)
+            if claims:=reports(fact,path,self.notebook):
+                scoped.extend(claims)
+                # Preserve grounded custody events when a statement also lists quantities.
+                if not (len(claims)==1 and claims[0].scope.predicate=='owns'
+                        and not claims[0].scope.believer and language.event(text)):
+                    continue
             match = LEGEND.fullmatch(text)
             if match:
                 marker, place = map(_name, match.groups())
@@ -113,6 +125,9 @@ class SharedWorld(Grounding):
                 lines.append(re.sub(r"\b(is|was) (?:currently|now) ", r"\1 ", text))
                 paths.append(path)
 
+        self.reports = tuple(scoped)
+        if self.reports:
+            world_data.view(self,'perspectives')  # enforce the ordinary table budget
         # Remap the parser's one-based line numbers after removing the legend.
         events, missed = language.parse(lines)
         if missed:
@@ -247,13 +262,13 @@ class SharedWorld(Grounding):
         self.last = deepcopy(response)
         return response
 
-    def relation_grammar(self,*,grouping=False):
+    def relation_grammar(self):
         from rulelab.binding import grammar_for
-        return grammar_for(self.notebook,grouping=grouping)
+        return grammar_for(self.notebook,lessons=self.word_lessons)
 
     def relation_inputs(self,spec):
         """Read a validated projection without interpreting the instruction."""
-        if (not isinstance(spec,dict) or set(spec)-{'render'}!={'from','fields','intent','goal'}
+        if (not isinstance(spec,dict) or set(spec)-{'render','examples'}!={'from','fields','intent','goal'}
                 or spec.get('render','python') not in ('python','javascript')
                 or not isinstance(spec['intent'],str) or not 1<=len(spec['intent'])<=1200
                 or spec['goal'] not in ('number','flag','text','sequence','mapping','record','unknown')):
@@ -270,56 +285,6 @@ class SharedWorld(Grounding):
             return None,dict(response,reason='Missing field value.')
         columns = [[r[f] for r in rows] for f in fields]
         return columns,response
-
-    def evaluate_relation(self,spec,columns,response,interpretation):
-        """Execute the already bound operation on the observed columns."""
-        import json
-        from relations.algebra import shape
-        requirements = interpretation.requirements
-        target = interpretation.target
-        response['rulelab'] = interpretation.describe()
-        if requirements:
-            response['requirements'] = requirements.describe()
-            if requirements.bindings:
-                response['grounding'] = requirements.trace()
-        else:
-            flow = interpretation.flow
-            if flow:
-                states = []
-                response.update(obligations=flow.obligations(),states=states)
-                try:
-                    result = flow.run(*columns,history=states)
-                except (ValueError,TypeError,IndexError,ArithmeticError):
-                    return dict(response,reason='Flow undefined on these observations.')
-                if not target.accepts(shape(result)):
-                    return dict(response,reason='Result conflicts with the requested type.')
-                chosen = dict(steps=' / '.join(flow.labels))
-                if 'render' in spec:
-                    from flow.render import render
-                    language = spec['render']
-                    if language=='javascript' and any(type(x) is not int for x in columns[0]):
-                        return dict(response,answer=result,chosen=chosen,trace=[chosen],
-                                    render_error='JavaScript rendering requires integer observations.')
-                    try:
-                        response[language] = render(flow,language)
-                    except ValueError as exc:
-                        response['render_error'] = str(exc)
-                return dict(response,answer=result,chosen=chosen,trace=[chosen])
-        if 'render' in spec:
-            response['render_error'] = 'Only numeric flows can be rendered here.'
-        options = interpretation.alternatives()
-        response['trace'] = [c.describe() for c in options]
-        options = [c for c in options if not c.missing]
-        if not options or (len(options)>1 and options[0].support==options[1].support):
-            return dict(response,reason='No unique interpretation.')
-        try:
-            value = options[0].program.run(*columns)
-            if not target.accepts(shape(value)):
-                return dict(response,reason='Observed result has incompatible type.')
-            json.dumps(value,allow_nan=False)
-        except (ValueError,TypeError,IndexError,ArithmeticError):
-            return dict(response,reason='Operation undefined on observed data.')
-        return dict(response,answer=value,chosen=options[0].describe())
 
     def respond(self, notebook, *, question=None, run=None, start=None, options=()):
         self.steps = []
@@ -374,7 +339,7 @@ def observe(world, data):
         from html_world import observe as read_html
         tables["html_nodes"] = read_html(data["html"])
     if "contrasts" in data:
-        from relations.constructions import learned
+        from rulelab.relational.constructions import learned
         constructions = (old.constructions or learned()).extend(data['contrasts'])
         tables.update(constructions.tables())
     if "broadcasts" in data:

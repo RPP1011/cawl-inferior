@@ -1,0 +1,59 @@
+[
+  ["soundcheck", "I observe eight microphones. You observe five microphones.", [
+    ["How many microphones do you observe?", 5],
+    ["How many microphones do I observe?", 8],
+    ["How many microphones are there?", null, [8,13]]
+  ]],
+  ["orchard", "Sol sees six green pears and two yellow pears. Ren sees three green pears and four yellow pears.", [
+    ["How many green pears does Ren see?", 3],
+    ["How many green pears does Sol see?", 6],
+    ["How many pears does Sol see?", 8],
+    ["How many pears does Ren see?", 7]
+  ]],
+  ["gallery", "Uma owns two paintings. Uma sees nine paintings. I think Uma sees six paintings.", [
+    ["How many paintings does Uma own?", 2],
+    ["How many paintings does Uma see?", 9],
+    ["How many paintings do I think Uma sees?", 6]
+  ]],
+  ["marsh", "You think I see eleven cranes. I think you see four cranes. I see two cranes.", [
+    ["How many cranes do you believe I see?", 11],
+    ["How many cranes do I believe you see?", 4],
+    ["How many cranes do I see?", 2],
+    ["How many cranes do you see?", null]
+  ]],
+  ["survey", "There are thirteen satellites. Lin believes there are seven satellites. Lin sees three satellites.", [
+    ["How many satellites are there?", 13],
+    ["How many satellites does Lin believe there are?", 7],
+    ["How many satellites does Lin see?", 3]
+  ]],
+  ["workshop", "I believe the wrench is in the shed. You believe the wrench is in the studio. The wrench is in the garage.", [
+    ["Where do you believe the wrench is?", "studio"],
+    ["Where do I believe the wrench is?", "shed"],
+    ["Where is the wrench?", "garage"]
+  ]],
+  ["port", "Rhea sees the ferry at the pier. Dev sees the ferry at the terminal.", [
+    ["Where does Rhea see the ferry?", "pier"],
+    ["Where does Dev see the ferry?", "terminal"],
+    ["Where is the ferry?", null]
+  ]],
+  ["procession", "I see a white float, a red truck and a gold bus. You see a red truck, a white float and a gold bus.", [
+    ["How many things do I see to the left of the truck?", "1"],
+    ["How many things do you see to the left of the truck?", "0"]
+  ]],
+  ["campus", "Zuri sees two bicycles. Kai sees two bicycles.", [
+    ["How many bicycles are there?", null, [2,4]],
+    ["How many bicycles does Noa see?", null]
+  ]],
+  ["instruments", "I spot four violas. You spot nine violas.", [
+    ["Tav violas do you spot?", 9],
+    ["Tav violas do I spot?", 4]
+  ], [["tav","size"],["spot","see"]]],
+  ["reported speech", "Mika said, “I see seven kites.” I see three kites.", [
+    ["How many kites did Mika say she saw?", 7],
+    ["How many kites do I see?", 3]
+  ]],
+  ["time", "I saw six foxes yesterday. I see two foxes today.", [
+    ["How many foxes did I see yesterday?", 6],
+    ["How many foxes do I see today?", 2]
+  ]]
+]

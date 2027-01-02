@@ -1,0 +1,53 @@
+{
+"operations": [
+  [[[4,-7,2,6]], [[4,-3,-1,5]], ["cumulative sum","cumulative sums","running sum","running sums","balance","running total","running totals","prefix sum","prefix sums"]],
+  [[[4,-7,2,6]], [[4,-28,-56,-336]], ["cumulative product","running product","running products","cumulative products"]],
+  [[[4,-7,2,6]], [[4,4,4,6]], ["running maximum","rolling maximum","high water mark"]],
+  [[[4,-7,2,6]], [[4,-7,-7,-7]], ["running minimum","rolling minimum","low water mark"]],
+  [[[1,6,4,8],[1,10,100]], [5,10], ["median"]],
+  [["ÇaSe","aPpLe","3"], ["çAsE","ApPlE","3"], ["swap case","swapcase","invert case","toggle case"]],
+  [["  sun ","a b  ","  "], ["sun","a b",""], ["trim","strip","trim whitespace","strip whitespace"]],
+  [["Straße","PI"], ["strasse","pi"], ["casefold","case folding"]],
+  [["a","ab","x1","6",""], [true,true,false,false,false], ["alphabetic","alphabetical characters","letters only"]],
+  [["a","Z","a1","6","!"], [true,true,true,true,false], ["alphanumeric"]],
+  [["a","Z","a1","6","!"], [false,false,false,true,false], ["numeric characters","digits only"]],
+  [[29,64,0], [5,7,0], ["bit length","bit lengths"]],
+  [["q","A","7"], [113,65,55], ["code point","unicode code point","ascii value"]],
+  [[97,67,51], ["a","C","3"], ["from code point","from ascii"]],
+  [[2,-3,7], [8,-27,343], ["cube","cubed","cubes"]],
+  [[-9999,0,83,-112], [4,1,2,3], ["digit count","number of digits","count digits","digits","digit"]],
+  [[-3,3.5,0,4.75], [true,false,true,false], ["integer","integers","integral"]],
+  [[-8,0,4], [true,false,false], ["below zero","less than zero"]],
+  [[-8,0,4], [false,false,true], ["above zero","greater than zero"]],
+  [[["red","gold","gold","red"],["a","b","a","b"],["x","y"],["z","z"]],
+   [true,false,false,true], ["palindromic","palindrome","same forwards and backwards"]],
+  [[[4,4,9],[6,2,1],[5,3,5],[0,0]], [true,false,false,true], ["nondecreasing"]],
+  [[[4,4,9],[6,2,1],[5,3,5],[0,0]], [false,true,false,true], ["nonincreasing"]]
+],
+"infix": [
+  [[[8,2],[7,4]], [4,1.75], ["divided by"]],
+  [[[8,2],[7,4]], [6,3], ["minus"]],
+  [[[8,2],[7,4]], [10,11], ["plus","added to"]],
+  [[[8,2],[7,4]], [16,28], ["multiplied by","times"]]
+],
+"expressions": [
+  [[[840],[-57],[0]], [[8,4,0],[5,7],[0]], ["digits","decimal digits","individual digits"]],
+  [[[1],[2],[11],[25],[-3]], [false,true,true,false,false], ["prime","primes","primality"]],
+  [[[0],[2],[7],[36],[-1]], [true,false,false,true,false], ["perfect square","perfect squares"]],
+  [[[5],[0],[39],[8]], [2,0,4,1], ["set bits","population count","popcount","hamming weight"]],
+  [[[["red","blue","red"]],[[1,2,3]],[[]],[[0,0]]], [true,false,false,true],
+    ["duplicates","any duplicates","any duplicate","has duplicates","repeated entries","repeated values"]],
+  [[[["red","blue","red"]],[[1,2,3]],[[]],[[0,0]]], [2,3,0,1], ["distinct count","unique count","cardinality"]],
+  [[["pear","p","b"],["abc","x","y"],["lake","a","i"]], ["bear","abc","like"], ["replace","substitute"]],
+  [[[["a","b"],"."],[["cat","fox"]," "]], ["a.b","cat fox"], ["join with","join using"]],
+  [[[["a","b"],"a"],[[1,3,4],7],[[],9]], [true,false,false], ["membership","contains value","includes value"]],
+  [[[8.654,2],[231,-1],[2.11,1]], [8.65,230,2.1], ["round to","rounded to"]]
+],
+"order": [
+  ["running total", "last two", [5,-2,6], [-2,4]],
+  ["negative", "running total", [2,-3,4], [-1]],
+  ["square", "negative", [-4,5,3], [16]],
+  ["mean", "square", [3,1], 5],
+  ["any", "negative", [1,-4,2], true]
+]
+}

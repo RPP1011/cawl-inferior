@@ -1,0 +1,316 @@
+{
+  "BBH": {
+    "before": 138,
+    "count": 276,
+    "current": 138,
+    "gained": [],
+    "lost": [],
+    "routes": {
+      "abstained": 138,
+      "flow": 127,
+      "records": 11
+    }
+  },
+  "bAbI": {
+    "before": 320,
+    "count": 320,
+    "current": 320,
+    "gained": [],
+    "lost": [],
+    "routes": {
+      "events": 320
+    }
+  },
+  "fresh": {
+    "ablate": {
+      "answered": 1,
+      "answered_correctly": 1,
+      "correct": 10,
+      "correct_abstentions": 9,
+      "count": 41,
+      "required_abstentions": 10
+    },
+    "before": {
+      "answered": 3,
+      "answered_correctly": 3,
+      "correct": 12,
+      "correct_abstentions": 9,
+      "count": 41,
+      "required_abstentions": 10
+    },
+    "current": {
+      "answered": 28,
+      "answered_correctly": 28,
+      "correct": 38,
+      "correct_abstentions": 10,
+      "count": 41,
+      "required_abstentions": 10
+    },
+    "no_links": {
+      "answered": 2,
+      "answered_correctly": 2,
+      "correct": 11,
+      "correct_abstentions": 9,
+      "count": 41,
+      "required_abstentions": 10
+    }
+  },
+  "misses": [
+    {
+      "answer": null,
+      "bounds": null,
+      "correct": false,
+      "domain": "indirect pronouns",
+      "expected": 5,
+      "question": "How many harps does Lia think Bram believes Lia owns?",
+      "reason": "Incomplete scoped observation.",
+      "route": "records"
+    },
+    {
+      "answer": null,
+      "bounds": null,
+      "correct": false,
+      "domain": "indirect pronouns",
+      "expected": 2,
+      "question": "How many harps does Lia own?",
+      "reason": "Incomplete scoped observation.",
+      "route": "records"
+    },
+    {
+      "answer": null,
+      "bounds": null,
+      "correct": false,
+      "domain": "negative belief",
+      "expected": 3,
+      "question": "How many clocks does Liv believe there are?",
+      "reason": "Unresolved statement alongside a scoped report.",
+      "route": "records"
+    }
+  ],
+  "paired": {
+    "gained": [
+      [
+        "order",
+        "How many tents does Vera believe Noel thinks Anya sees?"
+      ],
+      [
+        "order",
+        "How many tents does Noel believe Vera thinks Anya sees?"
+      ],
+      [
+        "order",
+        "How many tents does Anya see?"
+      ],
+      [
+        "middle only",
+        "How many flags does Ken believe that Jae thinks Zoe believes Hugo sees?"
+      ],
+      [
+        "middle only",
+        "How many flags does Ken think Sal thinks Zoe believes Hugo sees?"
+      ],
+      [
+        "middle only",
+        "How many flags does Ken believe Zoe believes Hugo sees?"
+      ],
+      [
+        "repeated person",
+        "How many mugs does Ari think Dex thinks Ari believes you own?"
+      ],
+      [
+        "repeated person",
+        "How many mugs does Ari think Dex thinks you have?"
+      ],
+      [
+        "repeated person",
+        "How many mugs do you own?"
+      ],
+      [
+        "pronoun reversal",
+        "How many trams do I believe you think I see?"
+      ],
+      [
+        "pronoun reversal",
+        "How many trams do you believe I think I see?"
+      ],
+      [
+        "pronoun reversal",
+        "How many trams do I think I see?"
+      ],
+      [
+        "independent census",
+        "How many swans does Ola believe Neal thinks there are?"
+      ],
+      [
+        "independent census",
+        "How many swans does Neal believe there are?"
+      ],
+      [
+        "independent census",
+        "How many swans are there?"
+      ],
+      [
+        "locations",
+        "Where does Yas believe Miro thinks Sian believes the flute is?"
+      ],
+      [
+        "locations",
+        "Where does Yas think Sian believes the flute is?"
+      ],
+      [
+        "locations",
+        "Where does Sian think the flute is?"
+      ],
+      [
+        "locations",
+        "Where is the flute?"
+      ],
+      [
+        "four layers",
+        "How many kites does Gus believe Pat thinks Ida believes Tao thinks Rue owns?"
+      ],
+      [
+        "four layers",
+        "How many red kites does Gus think Pat thinks Ida believes Tao believes Rue owns?"
+      ],
+      [
+        "four layers",
+        "How many red kites does Gus think Pat believes Tao thinks Rue owns?"
+      ],
+      [
+        "relative position",
+        "How many things do you believe I think Ena sees to the left of the bowl?"
+      ],
+      [
+        "relative position",
+        "How many things do I believe you think Ena sees to the left of the bowl?"
+      ],
+      [
+        "new verbs",
+        "How many wagons do I suppose you reckon I notice?"
+      ],
+      [
+        "new verbs",
+        "How many wagons do you reckon I suppose I notice?"
+      ]
+    ],
+    "gained_without_links": [],
+    "lost": [],
+    "lost_without_links": [
+      [
+        "order",
+        "How many tents does Vera believe Noel thinks Anya sees?"
+      ],
+      [
+        "order",
+        "How many tents does Noel believe Vera thinks Anya sees?"
+      ],
+      [
+        "order",
+        "How many tents does Anya see?"
+      ],
+      [
+        "middle only",
+        "How many flags does Ken believe that Jae thinks Zoe believes Hugo sees?"
+      ],
+      [
+        "middle only",
+        "How many flags does Ken think Sal thinks Zoe believes Hugo sees?"
+      ],
+      [
+        "middle only",
+        "How many flags does Ken believe Zoe believes Hugo sees?"
+      ],
+      [
+        "repeated person",
+        "How many mugs does Ari think Dex thinks Ari believes you own?"
+      ],
+      [
+        "repeated person",
+        "How many mugs does Ari think Dex thinks you have?"
+      ],
+      [
+        "repeated person",
+        "How many mugs do you own?"
+      ],
+      [
+        "pronoun reversal",
+        "How many trams do I believe you think I see?"
+      ],
+      [
+        "pronoun reversal",
+        "How many trams do you believe I think I see?"
+      ],
+      [
+        "pronoun reversal",
+        "How many trams do I think I see?"
+      ],
+      [
+        "independent census",
+        "How many swans does Ola believe Neal thinks there are?"
+      ],
+      [
+        "independent census",
+        "How many swans does Neal believe there are?"
+      ],
+      [
+        "independent census",
+        "How many swans are there?"
+      ],
+      [
+        "locations",
+        "Where does Yas believe Miro thinks Sian believes the flute is?"
+      ],
+      [
+        "locations",
+        "Where does Yas think Sian believes the flute is?"
+      ],
+      [
+        "four layers",
+        "How many kites does Gus believe Pat thinks Ida believes Tao thinks Rue owns?"
+      ],
+      [
+        "four layers",
+        "How many red kites does Gus think Pat thinks Ida believes Tao believes Rue owns?"
+      ],
+      [
+        "four layers",
+        "How many red kites does Gus think Pat believes Tao thinks Rue owns?"
+      ],
+      [
+        "relative position",
+        "How many things do you believe I think Ena sees to the left of the bowl?"
+      ],
+      [
+        "relative position",
+        "How many things do I believe you think Ena sees to the left of the bowl?"
+      ],
+      [
+        "new verbs",
+        "How many wagons do I suppose you reckon I notice?"
+      ],
+      [
+        "new verbs",
+        "How many wagons do you reckon I suppose I notice?"
+      ],
+      [
+        "ordinary control",
+        "How many ropes do I see?"
+      ],
+      [
+        "ordinary control",
+        "How many ropes do you own?"
+      ],
+      [
+        "ordinary control",
+        "How many ropes do I believe you own?"
+      ]
+    ]
+  },
+  "revisions": {
+    "ablate": "3eb31202f40f3c56a2ac08029c1d5744ce7e649a",
+    "before": "4a309e089610e78a5c43b32b7bbf1955ea51b188",
+    "current": "3eb31202f40f3c56a2ac08029c1d5744ce7e649a",
+    "no_links": "3eb31202f40f3c56a2ac08029c1d5744ce7e649a"
+  }
+}

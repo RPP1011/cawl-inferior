@@ -2,13 +2,13 @@
 
 Cawl learned 20 phrase bindings. On 36 new numeric requests, Python went from 6 correct to 26 and table interpretation from 0 to 23. The improvement depended on recognizable wording. **All 542 EvalPlus submissions were identical across the three builds.** The new grammar changed how some questions were read, with no change to benchmark correctness.
 
-[Results](../benchmarks/retrieval/results.json) · [Selected traces](../benchmarks/retrieval/traces.json) · [Frozen grammar](../src/flow/retrieved_lessons.json) · [Acquisition](../tools/acquire_grammar.py) · [Probe definitions](../tools/retrieval_probes.py)
+[Results](../benchmarks/retrieval/results.json) · [Selected traces](../benchmarks/retrieval/traces.json) · [Frozen grammar](../src/rulelab/flow/retrieved_lessons.json) · [Acquisition](../tools/acquire_grammar.py) · [Probe definitions](../tools/retrieval_probes.py)
 
 ## Where learning happens
 
 The offline importer searches four versioned files from [Python](https://github.com/python/cpython/tree/v3.13.2/Doc/library), [NumPy](https://github.com/numpy/numpy/blob/v2.1.3/numpy/_core/fromnumeric.py) and [pandas](https://github.com/pandas-dev/pandas/blob/v2.2.3/pandas/core/window/expanding.py). It checks their hashes and extracts headings, table cells, aliases and decorator metadata. It reuses the library index for NumPy symbols. Downloads are read as text. A fixed list of locally installed numeric APIs supplies the observed input and output pairs. For expanding windows we also check a printed example against the local API.
 
-The [learner](../src/relations/induction.py) calls the grammar's existing observation matcher. Its 563 candidates cover numeric reductions, comparisons, typed compositions and pairs of running states. These are explicit design choices. The label and best fitting operation come from the observations. The shortest explanation must be unique and pass separate checks. A tie stays unresolved even if a verification case would distinguish it.
+The [learner](../src/rulelab/relational/induction.py) calls the grammar's existing observation matcher. Its 563 candidates cover numeric reductions, comparisons, typed compositions and pairs of running states. These are explicit design choices. The label and best fitting operation come from the observations. The shortest explanation must be unique and pass separate checks. A tie stays unresolved even if a verification case would distinguish it.
 
 | Kind of observation | Verified entries | Example interpretation |
 | --- | ---: | --- |
@@ -86,7 +86,7 @@ We tested acquisition with Python 3.12.14, NumPy 2.3.5 and pandas 2.2.3. The inf
 ```sh
 OUT=$(mktemp -d)
 python3 -B tools/acquire_grammar.py "$OUT/refs" "$OUT/learned.json" --observations "$OUT/examples.json"
-cmp "$OUT/learned.json" src/flow/retrieved_lessons.json
+cmp "$OUT/learned.json" src/rulelab/flow/retrieved_lessons.json
 sha256sum "$OUT/learned.json"
 ```
 

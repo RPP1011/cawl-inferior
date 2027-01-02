@@ -54,7 +54,7 @@ For an inferred expression, failed checks still allow other candidates. The trac
 | Mbpp/412 | Keep odd numbers | Keep even numbers | Pass |
 | Mbpp/166 | Count even items | Sum each even value minus one | Fail |
 
-The last task asks for pairs whose XOR is even. The selected shortcut matched the supplied example, but it never formed pairs. This illustrates the remaining gap between fitting observations and explaining the instruction.
+The last task asks for pairs whose XOR is even. The selected shortcut matched the supplied example, but it never formed pairs. A [later trial with competing interpretations](interpretations.md) revisits this failure and measures the effect of retaining the grouping constraint.
 
 ## Scope and measurements
 

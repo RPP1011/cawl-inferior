@@ -1,0 +1,549 @@
+{
+  "composed": {
+    "question": "How many otters does Nils think Cora sees?",
+    "response": {
+      "answer": 8,
+      "derivation": {
+        "collection": "perspectives",
+        "kind": "records",
+        "observations": [
+          {
+            "agent": "cora",
+            "believer": "tari",
+            "color": "",
+            "item": "otter",
+            "predicate": "observes",
+            "qty": 5,
+            "report": 0
+          },
+          {
+            "agent": "cora",
+            "believer": "nils",
+            "color": "",
+            "item": "otter",
+            "predicate": "observes",
+            "qty": 8,
+            "report": 1
+          },
+          {
+            "agent": "cora",
+            "believer": "",
+            "color": "",
+            "item": "otter",
+            "predicate": "observes",
+            "qty": 3,
+            "report": 2
+          }
+        ]
+      },
+      "evidence": [
+        "/input/0",
+        "/input/1",
+        "/input/2"
+      ],
+      "graph": [
+        {
+          "collection": "perspectives",
+          "id": 0,
+          "inputs": [],
+          "observed": 3,
+          "op": "read",
+          "origin": "perspectives",
+          "type": "records"
+        },
+        {
+          "id": 1,
+          "inputs": [
+            0
+          ],
+          "observed": 3,
+          "op": "filter",
+          "predicate": [
+            "predicate",
+            "=",
+            "observes"
+          ],
+          "type": "records"
+        },
+        {
+          "id": 2,
+          "inputs": [
+            1
+          ],
+          "observed": 3,
+          "op": "filter",
+          "predicate": [
+            "agent",
+            "=",
+            "cora"
+          ],
+          "type": "records"
+        },
+        {
+          "id": 3,
+          "inputs": [
+            2
+          ],
+          "observed": 1,
+          "op": "filter",
+          "predicate": [
+            "believer",
+            "=",
+            "nils"
+          ],
+          "type": "records"
+        },
+        {
+          "id": 4,
+          "inputs": [
+            3
+          ],
+          "observed": 1,
+          "op": "filter",
+          "predicate": [
+            "item",
+            "=",
+            "otter"
+          ],
+          "type": "records"
+        },
+        {
+          "field": "qty",
+          "id": 5,
+          "inputs": [
+            4
+          ],
+          "observed": 1,
+          "op": "project",
+          "type": "values"
+        },
+        {
+          "id": 6,
+          "inputs": [
+            5
+          ],
+          "observed": 8,
+          "op": "sum",
+          "type": "number"
+        }
+      ],
+      "groundings": {},
+      "perspective": {
+        "reports": [
+          {
+            "agent": "cora",
+            "believer": "tari",
+            "path": "/input/0",
+            "predicate": "observes",
+            "source": "Tari thinks that Cora sees five otters"
+          },
+          {
+            "agent": "cora",
+            "believer": "nils",
+            "path": "/input/1",
+            "predicate": "observes",
+            "source": "Nils believes Cora sees eight otters"
+          },
+          {
+            "agent": "cora",
+            "believer": "",
+            "path": "/input/2",
+            "predicate": "observes",
+            "source": "Cora sees three otters"
+          }
+        ],
+        "selected": [
+          1
+        ]
+      },
+      "positions": {},
+      "program": {
+        "field": "qty",
+        "from": "perspectives",
+        "op": "sum",
+        "where": [
+          [
+            "predicate",
+            "=",
+            "observes"
+          ],
+          [
+            "agent",
+            "=",
+            "cora"
+          ],
+          [
+            "believer",
+            "=",
+            "nils"
+          ],
+          [
+            "item",
+            "=",
+            "otter"
+          ]
+        ]
+      },
+      "revision": 0,
+      "source": "world",
+      "status": "computed"
+    }
+  },
+  "direct": {
+    "question": "How many otters does Cora see?",
+    "response": {
+      "answer": 3,
+      "derivation": {
+        "collection": "perspectives",
+        "kind": "records",
+        "observations": [
+          {
+            "agent": "cora",
+            "believer": "tari",
+            "color": "",
+            "item": "otter",
+            "predicate": "observes",
+            "qty": 5,
+            "report": 0
+          },
+          {
+            "agent": "cora",
+            "believer": "nils",
+            "color": "",
+            "item": "otter",
+            "predicate": "observes",
+            "qty": 8,
+            "report": 1
+          },
+          {
+            "agent": "cora",
+            "believer": "",
+            "color": "",
+            "item": "otter",
+            "predicate": "observes",
+            "qty": 3,
+            "report": 2
+          }
+        ]
+      },
+      "evidence": [
+        "/input/0",
+        "/input/1",
+        "/input/2"
+      ],
+      "graph": [
+        {
+          "collection": "perspectives",
+          "id": 0,
+          "inputs": [],
+          "observed": 3,
+          "op": "read",
+          "origin": "perspectives",
+          "type": "records"
+        },
+        {
+          "id": 1,
+          "inputs": [
+            0
+          ],
+          "observed": 3,
+          "op": "filter",
+          "predicate": [
+            "predicate",
+            "=",
+            "observes"
+          ],
+          "type": "records"
+        },
+        {
+          "id": 2,
+          "inputs": [
+            1
+          ],
+          "observed": 3,
+          "op": "filter",
+          "predicate": [
+            "agent",
+            "=",
+            "cora"
+          ],
+          "type": "records"
+        },
+        {
+          "id": 3,
+          "inputs": [
+            2
+          ],
+          "observed": 1,
+          "op": "filter",
+          "predicate": [
+            "believer",
+            "=",
+            ""
+          ],
+          "type": "records"
+        },
+        {
+          "id": 4,
+          "inputs": [
+            3
+          ],
+          "observed": 1,
+          "op": "filter",
+          "predicate": [
+            "item",
+            "=",
+            "otter"
+          ],
+          "type": "records"
+        },
+        {
+          "field": "qty",
+          "id": 5,
+          "inputs": [
+            4
+          ],
+          "observed": 1,
+          "op": "project",
+          "type": "values"
+        },
+        {
+          "id": 6,
+          "inputs": [
+            5
+          ],
+          "observed": 3,
+          "op": "sum",
+          "type": "number"
+        }
+      ],
+      "groundings": {},
+      "perspective": {
+        "reports": [
+          {
+            "agent": "cora",
+            "believer": "tari",
+            "path": "/input/0",
+            "predicate": "observes",
+            "source": "Tari thinks that Cora sees five otters"
+          },
+          {
+            "agent": "cora",
+            "believer": "nils",
+            "path": "/input/1",
+            "predicate": "observes",
+            "source": "Nils believes Cora sees eight otters"
+          },
+          {
+            "agent": "cora",
+            "believer": "",
+            "path": "/input/2",
+            "predicate": "observes",
+            "source": "Cora sees three otters"
+          }
+        ],
+        "selected": [
+          2
+        ]
+      },
+      "positions": {},
+      "program": {
+        "field": "qty",
+        "from": "perspectives",
+        "op": "sum",
+        "where": [
+          [
+            "predicate",
+            "=",
+            "observes"
+          ],
+          [
+            "agent",
+            "=",
+            "cora"
+          ],
+          [
+            "believer",
+            "=",
+            ""
+          ],
+          [
+            "item",
+            "=",
+            "otter"
+          ]
+        ]
+      },
+      "revision": 0,
+      "source": "world",
+      "status": "computed"
+    }
+  },
+  "direct_without_links": {
+    "question": "How many otters does Cora see?",
+    "response": {
+      "answer": null,
+      "interpretations": [],
+      "reason": "Incomplete scoped observation.",
+      "source": "world",
+      "status": "unknown"
+    }
+  },
+  "facts": "Tari thinks that Cora sees five otters. Nils believes Cora sees eight otters. Cora sees three otters.",
+  "learned": {
+    "bounds": {
+      "match": {
+        "believer": "",
+        "predicate": "observes"
+      },
+      "operators": [
+        "high",
+        "sum"
+      ],
+      "query": {
+        "agent": "",
+        "believer": "",
+        "predicate": "exists"
+      }
+    },
+    "evidence": {
+      "explicit": [
+        "predicate",
+        "agent",
+        "believer"
+      ],
+      "implicit": [
+        "believer"
+      ]
+    },
+    "lexicon": {
+      "lex": {
+        "believe": [
+          "asserts"
+        ],
+        "believes": [
+          "asserts"
+        ],
+        "has": [
+          "owns"
+        ],
+        "have": [
+          "owns"
+        ],
+        "i": [
+          "speaker"
+        ],
+        "lena": [
+          "lena"
+        ],
+        "observe": [
+          "observes"
+        ],
+        "observes": [
+          "observes"
+        ],
+        "omar": [
+          "omar"
+        ],
+        "own": [
+          "owns"
+        ],
+        "owns": [
+          "owns"
+        ],
+        "saw": [
+          "observes"
+        ],
+        "see": [
+          "observes"
+        ],
+        "sees": [
+          "observes"
+        ],
+        "think": [
+          "asserts"
+        ],
+        "thinks": [
+          "asserts"
+        ],
+        "you": [
+          "listener"
+        ]
+      },
+      "operators": [
+        {
+          "examples": 26,
+          "expression": "$2 $1",
+          "pattern": [
+            0,
+            1
+          ],
+          "priority": 0
+        },
+        {
+          "examples": 2,
+          "expression": "$2 $1",
+          "pattern": [
+            "do",
+            0,
+            1
+          ],
+          "priority": 1
+        },
+        {
+          "examples": 2,
+          "expression": "$2 $1",
+          "pattern": [
+            "does",
+            0,
+            1
+          ],
+          "priority": 1
+        },
+        {
+          "examples": 2,
+          "expression": "$2 $1",
+          "pattern": [
+            0,
+            "can",
+            1
+          ],
+          "priority": 0
+        },
+        {
+          "examples": 2,
+          "expression": "$2 $1",
+          "pattern": [
+            "can",
+            0,
+            1
+          ],
+          "priority": 1
+        }
+      ],
+      "silent": []
+    },
+    "links": [
+      [
+        "asserts",
+        []
+      ],
+      [
+        "asserts",
+        [
+          "that"
+        ]
+      ]
+    ],
+    "projection": {
+      "agent": "inner.agent",
+      "believer": "outer.believer",
+      "predicate": "inner.predicate"
+    },
+    "slots": {
+      "asserts": "believer",
+      "observes": "agent",
+      "owns": "agent"
+    }
+  }
+}

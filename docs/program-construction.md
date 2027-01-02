@@ -10,6 +10,8 @@ Run `python3 -BS src/solve.py`. Send these requests in one session.
 
 All the words pass the word check. The phrase check returns `["running average", "less than or equal to"]`. Cawl has learned `rolling maximum` as `running_high`. It only recognizes `average` inside the first phrase and `less than` and `equal` inside the second one.
 
+For ambiguous requests, [compare predictions and supply an example](sense-trial.md). The session exposes dictionary proposals in `synthesis_meanings`, their checks in `grammar_evidence` and verified lessons in `grammar_bindings`.
+
 ## Inspect the actual program interpretation
 
 ```jsonl
@@ -23,7 +25,7 @@ The single example accepts a plain mean. The report keeps both the unsupported p
 
 The [phrase check](../src/world_phrases.py) uses whole forms from the relation grammar, operator demonstrations and learned comparison patterns. Full session lessons retain word order and connecting words. It also reads measurements and negation from the numeric grammar. A dictionary match alone is `recognized`. For a numeric flow, `unbound` means a known form was left out, `matched` means the flow passed its displayed examples, and `contradicted` means that flow failed at least one. Other solver routes may reach a different result.
 
-An `unknown` span lacks a complete reading. `fragments` lists smaller readings. `unknown_combinations` singles out multiword gaps where none of the individual tokens appeared on the word warning list. The full rows are in `trace.encoding.phrases`. A standalone inspection updates `phrase_coverage` and `word_coverage` together. The old `world.vocabulary` command still returns the word list.
+An `unknown` span lacks a complete reading. `fragments` lists smaller readings. `unknown_combinations` singles out multiword gaps where none of the individual tokens appeared on the word warning list. The full rows are in `trace.encoding.phrases`. A standalone inspection updates `phrase_coverage` and `word_coverage` together. With the [optional WordNet index](typed-binding.md), `world.vocabulary` returns the words left unrecognized after dictionary lookup. `program_unknown` preserves the original list of program vocabulary gaps. The phrase audit still tests whole operations.
 
 Segmentation uses explicit punctuation, grammatical boundaries, learned modifiers and a six-token limit on ordinary unmatched runs. It is approximate. It can overgroup or split phrases, and a phrase may have support in other parts of Cawl. The diagnostic does not change ranking, teach a new meaning or reject a program. It scans up to 160 tokens and reports clipping in `phrases_truncated`.
 
@@ -66,6 +68,7 @@ Here `florps` has no entry. Cawl can still bind `positive` and `sum`. The collec
 | Status | What the evidence supports |
 | --- | --- |
 | `unknown` | No entry, role or selected expression cue in the inspected vocabulary |
+| `defined` | A dictionary sense covers this word, but the program vocabulary has no reading for it |
 | `cue` | A heuristic cue appears on the selected expression path, with no other recognized role |
 | `recognized` | Vocabulary entry outside an inspected numeric flow |
 | `unbound` | A known word without a bound operation in that flow |

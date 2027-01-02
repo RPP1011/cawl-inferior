@@ -1,0 +1,283 @@
+{
+  "revisions": {
+    "before": "8fe1e007f50559f9188db42381009941743f770c",
+    "synonyms": "7681d90a9fd30592a5d7bb72371d823482570d48",
+    "definitions": "09f1976054ec19ab2b53703f70f97bb5dcdd2201",
+    "refined": "86282e445e722d260ce5f88c2aa3a296d4dfb02d"
+  },
+  "image": "sha256:1c2d48de407bf4a3e092b22db0e407d29e43d27f5565a8e71c529ec344a4a539",
+  "human": {
+    "unique_pairs": 164,
+    "before": {
+      "count": 164,
+      "submitted": 119,
+      "base": 95,
+      "plus": 89,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "259574c0ebaf95160888e9e2d25b4138ee441a01d768de0dc677afd32a316a09",
+      "changed_predictions": [],
+      "plus_gains": [],
+      "plus_losses": [],
+      "changed_trace_count": 0,
+      "prompts_with_proposals": 0,
+      "proposals": {},
+      "verification": {}
+    },
+    "synonyms": {
+      "count": 164,
+      "submitted": 119,
+      "base": 95,
+      "plus": 89,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "259574c0ebaf95160888e9e2d25b4138ee441a01d768de0dc677afd32a316a09",
+      "changed_predictions": [],
+      "plus_gains": [],
+      "plus_losses": [],
+      "changed_trace_count": 1,
+      "prompts_with_proposals": 1,
+      "proposals": {
+        "rejected by binder": 2
+      },
+      "verification": {}
+    },
+    "definitions": {
+      "count": 164,
+      "submitted": 119,
+      "base": 95,
+      "plus": 89,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "259574c0ebaf95160888e9e2d25b4138ee441a01d768de0dc677afd32a316a09",
+      "changed_predictions": [],
+      "plus_gains": [],
+      "plus_losses": [],
+      "changed_trace_count": 3,
+      "prompts_with_proposals": 0,
+      "proposals": {},
+      "verification": {}
+    },
+    "refined": {
+      "count": 164,
+      "submitted": 119,
+      "base": 95,
+      "plus": 89,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "259574c0ebaf95160888e9e2d25b4138ee441a01d768de0dc677afd32a316a09",
+      "changed_predictions": [],
+      "plus_gains": [],
+      "plus_losses": [],
+      "changed_trace_count": 34,
+      "prompts_with_proposals": 20,
+      "proposals": {
+        "incomplete context": 23
+      },
+      "verification": {},
+      "replayed": 119
+    }
+  },
+  "mbpp": {
+    "unique_pairs": 378,
+    "before": {
+      "count": 378,
+      "submitted": 170,
+      "base": 125,
+      "plus": 98,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "590a0cd1ec5d7a29451dcd1e820d2db9e9e0be869de68f307ce7c1d4a0876ef0",
+      "changed_predictions": [],
+      "plus_gains": [],
+      "plus_losses": [],
+      "changed_trace_count": 0,
+      "prompts_with_proposals": 0,
+      "proposals": {},
+      "verification": {}
+    },
+    "synonyms": {
+      "count": 378,
+      "submitted": 170,
+      "base": 125,
+      "plus": 98,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "590a0cd1ec5d7a29451dcd1e820d2db9e9e0be869de68f307ce7c1d4a0876ef0",
+      "changed_predictions": [],
+      "plus_gains": [],
+      "plus_losses": [],
+      "changed_trace_count": 2,
+      "prompts_with_proposals": 2,
+      "proposals": {
+        "rejected by binder": 2
+      },
+      "verification": {}
+    },
+    "definitions": {
+      "count": 378,
+      "submitted": 170,
+      "base": 125,
+      "plus": 98,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "590a0cd1ec5d7a29451dcd1e820d2db9e9e0be869de68f307ce7c1d4a0876ef0",
+      "changed_predictions": [],
+      "plus_gains": [],
+      "plus_losses": [],
+      "changed_trace_count": 4,
+      "prompts_with_proposals": 2,
+      "proposals": {
+        "rejected by binder": 2
+      },
+      "verification": {}
+    },
+    "refined": {
+      "count": 378,
+      "submitted": 170,
+      "base": 125,
+      "plus": 98,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "590a0cd1ec5d7a29451dcd1e820d2db9e9e0be869de68f307ce7c1d4a0876ef0",
+      "changed_predictions": [],
+      "plus_gains": [],
+      "plus_losses": [],
+      "changed_trace_count": 164,
+      "prompts_with_proposals": 28,
+      "proposals": {
+        "incomplete context": 35,
+        "rejected by binder": 5,
+        "eligible": 1
+      },
+      "verification": {
+        "unresolved": 1
+      },
+      "replayed": 170
+    }
+  },
+  "diagnostics": {
+    "before": {
+      "aliases": {
+        "passed": 1,
+        "total": 8
+      },
+      "definitions": {
+        "passed": 0,
+        "total": 6
+      },
+      "abstention": {
+        "passed": 4,
+        "total": 7
+      }
+    },
+    "synonyms": {
+      "aliases": {
+        "passed": 8,
+        "total": 8
+      },
+      "definitions": {
+        "passed": 0,
+        "total": 6
+      },
+      "abstention": {
+        "passed": 4,
+        "total": 7
+      }
+    },
+    "definitions": {
+      "aliases": {
+        "passed": 8,
+        "total": 8
+      },
+      "definitions": {
+        "passed": 6,
+        "total": 6
+      },
+      "abstention": {
+        "passed": 5,
+        "total": 7
+      }
+    },
+    "refined": {
+      "aliases": {
+        "passed": 8,
+        "total": 8
+      },
+      "definitions": {
+        "passed": 6,
+        "total": 6
+      },
+      "abstention": {
+        "passed": 7,
+        "total": 7
+      }
+    }
+  },
+  "tables": {
+    "before": {
+      "total": 80,
+      "correct": 75,
+      "abstentions": 5,
+      "complete": 15
+    },
+    "synonyms": {
+      "total": 80,
+      "correct": 75,
+      "abstentions": 5,
+      "complete": 15
+    },
+    "definitions": {
+      "total": 80,
+      "correct": 75,
+      "abstentions": 5,
+      "complete": 15
+    },
+    "refined": {
+      "total": 80,
+      "correct": 75,
+      "abstentions": 5,
+      "complete": 15
+    }
+  },
+  "contrasts": {
+    "order": {
+      "total": 8,
+      "before": {
+        "solved": 8,
+        "submitted": 8
+      },
+      "synonyms": {
+        "solved": 8,
+        "submitted": 8
+      },
+      "definitions": {
+        "solved": 8,
+        "submitted": 8
+      },
+      "refined": {
+        "solved": 8,
+        "submitted": 8
+      }
+    },
+    "layout": {
+      "total": 18,
+      "before": {
+        "solved": 18,
+        "submitted": 18
+      },
+      "synonyms": {
+        "solved": 18,
+        "submitted": 18
+      },
+      "definitions": {
+        "solved": 18,
+        "submitted": 18
+      },
+      "refined": {
+        "solved": 18,
+        "submitted": 18
+      }
+    }
+  }
+}

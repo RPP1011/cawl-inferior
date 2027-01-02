@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cawl-inferior"
+version = "0.1.0"
+description = "Cawl's offline RuleLab JSON Lines session"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = []
+
+[project.scripts]
+cawl = "cawl:main"
+
+[tool.setuptools]
+# Keep the original interpreter and its absolute imports private to the CLI.
+package-dir = {cawl = "python/cawl", "cawl._runtime" = "src"}
+packages = [
+    "cawl", "cawl._runtime", "cawl._runtime.concepts", "cawl._runtime.rulelab",
+    "cawl._runtime.rulelab.discovery", "cawl._runtime.rulelab.flow",
+    "cawl._runtime.rulelab.language", "cawl._runtime.rulelab.relational",
+]
+include-package-data = false
+
+[tool.setuptools.package-data]
+"*" = ["*.json"]
+"cawl._runtime" = ["catalog_words.tsv", "kb/stop"]

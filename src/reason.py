@@ -1,6 +1,7 @@
 """Pure rules over input text and optional human-readable reference works."""
 import math, re, sqlite3, functools, itertools, collections, hashlib
 from pathlib import Path
+from rulelab import inspection
 HERE=Path(__file__).resolve().parent
 STOP=set("""a about above after again against all also among an and any are as at away be because been before being below between both but by can could did do does doing down during each few find for from further gave get gets give given go going had has have having he her here hers herself him himself his how i if in into is it its itself just kind know like made make many might most much must my of off on once one only or other our out over own people person same say she should so some such take than that the their theirs them themselves then there these they thing this those through to too two under up us use used using very want was we were what when where which while who why will with would you your yours following example best likely probably may still more less different cause answer question true false correct statements statement something called happens happen describes first next new based known means makes often way where usually type able result describe name need need someone become common good found world sometimes generally place another""".split())
 @functools.lru_cache(maxsize=40000)
@@ -29,6 +30,78 @@ def lookup(term):
     if not (HERE / 'kb' / 'library.db').is_file():
         return []
     return list(db().execute('select title,body,src from docs where title=? order by (src="WordNet") asc limit 7',(term,)))
+
+@functools.lru_cache(maxsize=1)
+def dictionary_available():
+    """Earlier optional libraries lack the sense index."""
+    if not (HERE / 'kb' / 'library.db').is_file():
+        return False
+    return bool(db().execute("select 1 from sqlite_master where type='table' and name='wordnet'").fetchone())
+
+
+# WordNet's suffix substitutions propose *possible* lemmas. Only accept a
+# headword in the relevant part of speech, after exact and exception lookup.
+INFLECTIONS = {
+    'noun': (('s',''),('ses','s'),('xes','x'),('zes','z'),('ches','ch'),
+             ('shes','sh'),('men','man'),('ies','y')),
+    'verb': (('s',''),('ies','y'),('es','e'),('es',''),('ed','e'),
+             ('ed',''),('ing','e'),('ing','')),
+    'adj': (('er',''),('est',''),('er','e'),('est','e')),
+}
+
+
+def senses(term):
+    # A compound lookup can itself apply learned projections. Trace it on
+    # every replay without reading or publishing a cached interpretation.
+    if inspection.current.get() is not None and ('_' in term or len(term.split())>1):
+        return _senses(term)
+    return _cached_senses(term)
+
+
+def _senses(term):
+    """Read all dictionary senses, preserving source IDs and within-part ordering."""
+    if not dictionary_available():
+        return ()
+    key = ' '.join(term.casefold().replace('_',' ').split())
+    if not key or len(key)>96:
+        return ()
+    entries = _entries(key)
+    if entries or ' ' not in key:
+        return entries
+    # Normalize the inflected constituent, then require the complete phrase
+    # to have a dictionary entry. Use the atomic lookup to avoid recursion.
+    from rulelab.language.nouns import variants
+    return tuple(row for form in variants(key,_entries) if form!=key
+                 for row in _entries(form) if row[1]=='noun')
+
+
+_cached_senses = functools.lru_cache(maxsize=16384)(_senses)
+senses.cache_clear = _cached_senses.cache_clear
+senses.cache_info = _cached_senses.cache_info
+
+
+def _entries(key,*,inflected=False):
+    fields = """select d.title,w.part,w.offset,w.sense,d.body
+                from docs d join wordnet w on w.entry=d.rowid """
+    order = " order by w.sense,w.part,d.title"
+    if not inflected:
+        exact = tuple(db().execute(fields+"where d.title=?"+order,(key,)))
+        if exact:
+            return exact
+    exceptions = tuple(db().execute(fields+"""join inflections i on d.title=i.lemma
+        and w.part=i.part where i.form=?"""+order,(key,)))
+    if exceptions or not key.isalpha():
+        return exceptions
+    rows = {}
+    for part,rules in INFLECTIONS.items():
+        for suffix,ending in rules:
+            if len(key)>len(suffix) and key.endswith(suffix):
+                base = key[:-len(suffix)]+ending
+                for row in db().execute(fields+"where d.title=? and w.part=?"+order,(base,part)):
+                    rows[row] = None
+    return tuple(sorted(rows,key=lambda r:(r[3],r[1],r[0])))
+
+
 def entries(s):
     a=words(s)
     if len(a)>15:a=sorted(dict.fromkeys(a),key=len,reverse=True)[:14]

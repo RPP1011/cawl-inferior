@@ -1,0 +1,410 @@
+{
+  "revision": "86282e445e722d260ce5f88c2aa3a296d4dfb02d",
+  "cases": [
+    [
+      4,
+      -3,
+      7,
+      0
+    ],
+    [
+      2,
+      2,
+      -1,
+      5
+    ],
+    [
+      -5,
+      -5,
+      1,
+      3
+    ],
+    [
+      10,
+      -1,
+      6,
+      9,
+      -7
+    ]
+  ],
+  "records": [
+    {
+      "group": "aliases",
+      "prompt": "Tot up the positive values",
+      "expected": [
+        11,
+        9,
+        4,
+        25
+      ],
+      "answers": [
+        11,
+        9,
+        4,
+        25
+      ],
+      "expression": "sum(filter(arg1, positive(item)))",
+      "correct": true
+    },
+    {
+      "group": "aliases",
+      "prompt": "Tote up the odd numbers",
+      "expected": [
+        4,
+        4,
+        -6,
+        1
+      ],
+      "answers": [
+        4,
+        4,
+        -6,
+        1
+      ],
+      "expression": "sum(filter(arg1, odd(item)))",
+      "correct": true
+    },
+    {
+      "group": "aliases",
+      "prompt": "Summate the squares",
+      "expected": [
+        74,
+        34,
+        60,
+        267
+      ],
+      "answers": [
+        74,
+        34,
+        60,
+        267
+      ],
+      "expression": "sum(map(arg1, square(item)))",
+      "correct": true
+    },
+    {
+      "group": "aliases",
+      "prompt": "Summation of cubes",
+      "expected": [
+        380,
+        140,
+        -222,
+        1601
+      ],
+      "answers": [
+        380,
+        140,
+        -222,
+        1601
+      ],
+      "expression": "sum(map(arg1, cube(item)))",
+      "correct": true
+    },
+    {
+      "group": "aliases",
+      "prompt": "Aggregate of even numbers",
+      "expected": [
+        4,
+        4,
+        0,
+        16
+      ],
+      "answers": [
+        4,
+        4,
+        0,
+        16
+      ],
+      "expression": "sum(filter(arg1, even(item)))",
+      "correct": true
+    },
+    {
+      "group": "aliases",
+      "prompt": "Mathematical product of positive values",
+      "expected": [
+        28,
+        20,
+        3,
+        540
+      ],
+      "answers": [
+        28,
+        20,
+        3,
+        540
+      ],
+      "expression": "product(filter(arg1, positive(item)))",
+      "correct": true
+    },
+    {
+      "group": "aliases",
+      "prompt": "Tot up the last two values",
+      "expected": [
+        7,
+        4,
+        4,
+        2
+      ],
+      "answers": [
+        7,
+        4,
+        4,
+        2
+      ],
+      "expression": "sum(tail(arg1, 2))",
+      "correct": true
+    },
+    {
+      "group": "aliases",
+      "prompt": "Summate the absolute values",
+      "expected": [
+        14,
+        10,
+        14,
+        33
+      ],
+      "answers": [
+        14,
+        10,
+        14,
+        33
+      ],
+      "expression": "sum(map(arg1, abs(item)))",
+      "correct": true
+    },
+    {
+      "group": "definitions",
+      "prompt": "Expected value",
+      "expected": [
+        2.0,
+        2.0,
+        -1.5,
+        3.4
+      ],
+      "answers": [
+        2.0,
+        2.0,
+        -1.5,
+        3.4
+      ],
+      "expression": "/(sum(arg1), size(arg1))",
+      "correct": true
+    },
+    {
+      "group": "definitions",
+      "prompt": "Sum of values divided by the number of values",
+      "expected": [
+        2.0,
+        2.0,
+        -1.5,
+        3.4
+      ],
+      "answers": [
+        2.0,
+        2.0,
+        -1.5,
+        3.4
+      ],
+      "expression": "/(sum(arg1), size(arg1))",
+      "correct": true
+    },
+    {
+      "group": "definitions",
+      "prompt": "Maximum minus minimum",
+      "expected": [
+        10,
+        6,
+        8,
+        17
+      ],
+      "answers": [
+        10,
+        6,
+        8,
+        17
+      ],
+      "expression": "-(high(arg1), low(arg1))",
+      "correct": true
+    },
+    {
+      "group": "definitions",
+      "prompt": "Sum of squares divided by the number of values",
+      "expected": [
+        18.5,
+        8.5,
+        15.0,
+        53.4
+      ],
+      "answers": [
+        18.5,
+        8.5,
+        15.0,
+        53.4
+      ],
+      "expression": "/(sum(map(arg1, square(item))), size(arg1))",
+      "correct": true
+    },
+    {
+      "group": "definitions",
+      "prompt": "Product of positive values minus sum of negative values",
+      "expected": [
+        31,
+        21,
+        13,
+        548
+      ],
+      "answers": [
+        31,
+        21,
+        13,
+        548
+      ],
+      "expression": "-(product(filter(arg1, positive(item))), sum(filter(arg1, negative(item))))",
+      "correct": true
+    },
+    {
+      "group": "definitions",
+      "prompt": "Maximum multiplied by minimum",
+      "expected": [
+        -21,
+        -5,
+        -15,
+        -70
+      ],
+      "answers": [
+        -21,
+        -5,
+        -15,
+        -70
+      ],
+      "expression": "*(high(arg1), low(arg1))",
+      "correct": true
+    },
+    {
+      "group": "abstention",
+      "prompt": "Tot, up the values",
+      "expected": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "answers": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "expression": null,
+      "correct": true
+    },
+    {
+      "group": "abstention",
+      "prompt": "Middling",
+      "expected": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "answers": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "expression": null,
+      "correct": true
+    },
+    {
+      "group": "abstention",
+      "prompt": "Summate except negative numbers",
+      "expected": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "answers": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "expression": null,
+      "correct": true
+    },
+    {
+      "group": "abstention",
+      "prompt": "Tot up the undisclosed adjustment",
+      "expected": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "answers": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "expression": null,
+      "correct": true
+    },
+    {
+      "group": "abstention",
+      "prompt": "Summate or multiply the numbers",
+      "expected": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "answers": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "expression": null,
+      "correct": true
+    },
+    {
+      "group": "abstention",
+      "prompt": "Sum of values divided by",
+      "expected": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "answers": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "expression": null,
+      "correct": true
+    },
+    {
+      "group": "abstention",
+      "prompt": "Count inversions",
+      "expected": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "answers": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "expression": "size(arg1)",
+      "correct": true
+    }
+  ]
+}

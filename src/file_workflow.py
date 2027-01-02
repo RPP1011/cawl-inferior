@@ -7,7 +7,7 @@ import re
 from file_reports import CountReport, extract_table
 import workbench
 import world_terminal
-import compositional_code
+from rulelab.planner import Planner
 
 
 LIMIT = 32
@@ -81,7 +81,7 @@ def batches(files):
 def transform(task, inputs, fmt):
     """Use Cawl's ordinary table and Python rules, with no execution of generated text."""
     if not inputs and fmt == "py":
-        source = compositional_code.synth(task) or workbench.python_task(task+"\nRaw code", [])
+        source = Planner().python_help(task,raw=True)
         if not source or not any(isinstance(n, ast.FunctionDef) for n in ast.parse(source).body):
             raise ValueError("No supported Python synthesis rule.")
         return source.rstrip()+"\n"

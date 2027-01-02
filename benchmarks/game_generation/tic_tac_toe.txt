@@ -1,0 +1,16 @@
+Tic-tac-toe is a game for two players on an empty three by three board.
+The players take turns placing marks, starting with X and alternating with O.
+Each digit chooses one square.
+1 selects northwest.
+2 selects north.
+3 selects northeast.
+4 selects west.
+5 selects center.
+6 selects east.
+7 selects southwest.
+8 selects south.
+9 selects southeast.
+An occupied square ignores the command without changing the turn.
+The first player to fill a row, column or diagonal with their own marks wins.
+A full board with no winner is a draw.
+From X's perspective, a win for O is a loss.

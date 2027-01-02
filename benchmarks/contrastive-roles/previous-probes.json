@@ -1,0 +1,149 @@
+{
+  "BBH": {
+    "before": 138,
+    "count": 276,
+    "current": 138,
+    "gained": [],
+    "lost": [],
+    "routes": {
+      "abstained": 138,
+      "flow": 127,
+      "records": 11
+    }
+  },
+  "bAbI": {
+    "before": 320,
+    "count": 320,
+    "current": 320,
+    "gained": [],
+    "lost": [],
+    "routes": {
+      "events": 320
+    }
+  },
+  "fresh": {
+    "ablate": {
+      "answered": 1,
+      "answered_correctly": 1,
+      "correct": 4,
+      "correct_abstentions": 3,
+      "count": 33,
+      "required_abstentions": 5
+    },
+    "before": {
+      "answered": 24,
+      "answered_correctly": 24,
+      "correct": 29,
+      "correct_abstentions": 5,
+      "count": 33,
+      "required_abstentions": 5
+    },
+    "current": {
+      "answered": 24,
+      "answered_correctly": 24,
+      "correct": 29,
+      "correct_abstentions": 5,
+      "count": 33,
+      "required_abstentions": 5
+    },
+    "no_links": {
+      "answered": 15,
+      "answered_correctly": 15,
+      "correct": 20,
+      "correct_abstentions": 5,
+      "count": 33,
+      "required_abstentions": 5
+    }
+  },
+  "misses": [
+    {
+      "answer": null,
+      "bounds": null,
+      "correct": false,
+      "domain": "reported speech",
+      "expected": 7,
+      "question": "How many kites did Mika say she saw?",
+      "reason": "No grounded interpretation.",
+      "route": "unknown"
+    },
+    {
+      "answer": null,
+      "bounds": null,
+      "correct": false,
+      "domain": "reported speech",
+      "expected": 3,
+      "question": "How many kites do I see?",
+      "reason": "No grounded interpretation.",
+      "route": "unknown"
+    },
+    {
+      "answer": null,
+      "bounds": null,
+      "correct": false,
+      "domain": "time",
+      "expected": 6,
+      "question": "How many foxes did I see yesterday?",
+      "reason": "Unresolved scope or qualifier.",
+      "route": "records"
+    },
+    {
+      "answer": null,
+      "bounds": null,
+      "correct": false,
+      "domain": "time",
+      "expected": 2,
+      "question": "How many foxes do I see today?",
+      "reason": "Unresolved scope or qualifier.",
+      "route": "records"
+    }
+  ],
+  "paired": {
+    "gained": [],
+    "gained_without_links": [],
+    "lost": [],
+    "lost_without_links": [
+      [
+        "gallery",
+        "How many paintings does Uma own?"
+      ],
+      [
+        "gallery",
+        "How many paintings does Uma see?"
+      ],
+      [
+        "gallery",
+        "How many paintings do I think Uma sees?"
+      ],
+      [
+        "marsh",
+        "How many cranes do you believe I see?"
+      ],
+      [
+        "marsh",
+        "How many cranes do I believe you see?"
+      ],
+      [
+        "marsh",
+        "How many cranes do I see?"
+      ],
+      [
+        "survey",
+        "How many satellites are there?"
+      ],
+      [
+        "survey",
+        "How many satellites does Lin believe there are?"
+      ],
+      [
+        "survey",
+        "How many satellites does Lin see?"
+      ]
+    ]
+  },
+  "revisions": {
+    "ablate": "1e7683c853267e070dd691e5a18629d31b8de72f",
+    "before": "f5e424efd88af89e9ae2028e3dccb227655a46d0",
+    "current": "1e7683c853267e070dd691e5a18629d31b8de72f",
+    "no_links": "1e7683c853267e070dd691e5a18629d31b8de72f"
+  }
+}

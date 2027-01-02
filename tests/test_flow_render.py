@@ -5,9 +5,9 @@ import sys
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from flow.render import render
-from relations.algebra import NUMBER,seq
-from flow.binder import compile_flow
+from rulelab.flow.render import render
+from rulelab.relational.algebra import NUMBER,seq
+from rulelab.flow.binder import compile_flow
 from solve import Session
 
 

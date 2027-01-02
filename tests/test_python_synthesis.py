@@ -4,7 +4,8 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"src"))
-from compositional_code import parse_prompt, synth
+from rulelab.python import parse_prompt
+from rulelab.planner import synth
 
 
 class ExampleTests(unittest.TestCase):
@@ -118,14 +119,14 @@ class PlanningTests(unittest.TestCase):
 
 class ViewTests(unittest.TestCase):
     def test_nested_filter_on_fresh_inputs(self):
-        from synthesis.views import views
-        from compositional_code import Search
+        from rulelab.discovery.views import views
+        from rulelab.discovery.problem import Problem
         prompt = '''def review(ids):
             """Sort numbers with no odd digits.
             review([13,24,40,3,6]) => [6,24,40]
             review([107,108,95]) => []
             """'''
-        s = Search(parse_prompt(prompt))
+        s = Problem(parse_prompt(prompt))
         matches = [v for v in views(s) if all(sorted(v.evaluate(*args))==y for args,y in s.cases)]
         self.assertEqual(len(matches),1)
         self.assertEqual(matches[0].evaluate([80,9,20,17,0]),[80,20,0])
@@ -142,15 +143,15 @@ class ViewTests(unittest.TestCase):
         self.assertIn("isupper()",reply["answer"])
 
     def test_default_is_learned_only_on_an_empty_projection(self):
-        from compositional_code import Search
-        from synthesis.planner import proposals
+        from rulelab.discovery.problem import Problem
+        from rulelab.discovery.proposals import proposals
         prompt = '''def collapse(n):
             """Find the product of even digits. Use -1 for no matches.
             collapse(248) -> 64
             collapse(135) -> -1
             collapse(204) -> 0
             """'''
-        search = Search(parse_prompt(prompt))
+        search = Problem(parse_prompt(prompt))
         fits = [p for p in proposals(search)
                 if all(p.evaluate(*args)==y for args,y in search.cases)]
         self.assertEqual(len(fits),1)
@@ -159,9 +160,9 @@ class ViewTests(unittest.TestCase):
 
 class BindingTests(unittest.TestCase):
     def plan(self,prompt):
-        from compositional_code import Search
-        from synthesis.planner import proposals
-        search = Search(parse_prompt(prompt))
+        from rulelab.discovery.problem import Problem
+        from rulelab.discovery.proposals import proposals
+        search = Problem(parse_prompt(prompt))
         fits = [p for p in proposals(search)
                 if all(p.evaluate(*args)==y for args,y in search.cases)]
         self.assertEqual(len(fits),1)

@@ -1,0 +1,138 @@
+{
+  "before": {
+    "archived": 192,
+    "bbh": {
+      "abstain": 2089,
+      "correct": 4358,
+      "wrong": 64
+    },
+    "misses": [
+      2,
+      7,
+      9,
+      18,
+      22,
+      25,
+      27,
+      28,
+      29
+    ],
+    "probes": {
+      "ambiguous": [
+        3,
+        8
+      ],
+      "category": [
+        7,
+        10
+      ],
+      "incomplete": [
+        6,
+        6
+      ],
+      "perspective": [
+        6,
+        6
+      ],
+      "qualified": [
+        5,
+        6
+      ]
+    },
+    "revision": "0b4fd50d56864b4e4fa87b9665e4d527912244f2"
+  },
+  "changed": {
+    "bbh": [],
+    "fresh": []
+  },
+  "holdouts": {
+    "exclude_noun": {
+      "correct": 12,
+      "folds": 12,
+      "novel": 12,
+      "novel_correct": 12,
+      "pairs": 12,
+      "unresolved": 0,
+      "unscored": 0
+    },
+    "exclude_target": {
+      "correct": 12,
+      "folds": 5,
+      "novel": 12,
+      "novel_correct": 12,
+      "pairs": 12,
+      "unresolved": 0,
+      "unscored": 0
+    },
+    "select_noun": {
+      "correct": 26,
+      "folds": 22,
+      "novel": 18,
+      "novel_correct": 18,
+      "pairs": 28,
+      "unresolved": 1,
+      "unscored": 2
+    },
+    "select_target": {
+      "correct": 28,
+      "folds": 20,
+      "novel": 20,
+      "novel_correct": 20,
+      "pairs": 28,
+      "unresolved": 0,
+      "unscored": 0
+    }
+  },
+  "intervention": {
+    "after": 2,
+    "before": null,
+    "question": "I see two seals. How many mammals do I see?",
+    "rule": "all(flags(any(flags(<=(arg1, 1), <=(arg3, 4))), any(flags(<=(arg1, 1), <=(arg4, 1))), any(flags(<=(arg2, 1), <=(arg4, 1)))))"
+  },
+  "learned": {
+    "archived": 192,
+    "bbh": {
+      "abstain": 2089,
+      "correct": 4358,
+      "wrong": 64
+    },
+    "misses": [
+      2,
+      7,
+      9,
+      18,
+      22,
+      25,
+      27,
+      28,
+      29
+    ],
+    "probes": {
+      "ambiguous": [
+        3,
+        8
+      ],
+      "category": [
+        7,
+        10
+      ],
+      "incomplete": [
+        6,
+        6
+      ],
+      "perspective": [
+        6,
+        6
+      ],
+      "qualified": [
+        5,
+        6
+      ]
+    },
+    "revision": "baee63fa8196828e95067204b4f3ec7f80a74a97"
+  },
+  "rules": {
+    "exclude": "<=(arg3, 0)",
+    "select": "all(flags(any(flags(<=(arg1, 1), <=(arg3, 3))), any(flags(<=(arg1, 1), <=(arg4, 1))), any(flags(<=(arg2, 1), <=(arg4, 1)))))"
+  }
+}

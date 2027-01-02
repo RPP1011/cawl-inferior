@@ -1,0 +1,77 @@
+{
+  "heads": [
+    ["i see", "observes", "speaker", ""],
+    ["you see", "observes", "listener", ""],
+    ["i observe", "observes", "speaker", ""],
+    ["you observe", "observes", "listener", ""],
+    ["i saw", "observes", "speaker", ""],
+    ["you saw", "observes", "listener", ""],
+    ["i own", "owns", "speaker", ""],
+    ["you own", "owns", "listener", ""],
+    ["i have", "owns", "speaker", ""],
+    ["you have", "owns", "listener", ""],
+    ["i think", "asserts", "", "speaker"],
+    ["you think", "asserts", "", "listener"],
+    ["i believe", "asserts", "", "speaker"],
+    ["you believe", "asserts", "", "listener"],
+    ["omar sees", "observes", "omar", ""],
+    ["lena sees", "observes", "lena", ""],
+    ["omar observes", "observes", "omar", ""],
+    ["lena observes", "observes", "lena", ""],
+    ["omar has", "owns", "omar", ""],
+    ["lena has", "owns", "lena", ""],
+    ["omar owns", "owns", "omar", ""],
+    ["lena owns", "owns", "lena", ""],
+    ["omar thinks", "asserts", "", "omar"],
+    ["lena thinks", "asserts", "", "lena"],
+    ["omar believes", "asserts", "", "omar"],
+    ["lena believes", "asserts", "", "lena"],
+    ["there are", "exists", "", ""],
+    ["there is", "exists", "", ""],
+    ["are there", "exists", "", ""]
+  ],
+  "forms": [
+    ["do you see", "observes", "listener", ""],
+    ["do i own", "owns", "speaker", ""],
+    ["does omar believe", "asserts", "", "omar"],
+    ["does lena see", "observes", "lena", ""],
+    ["you can see", "observes", "listener", ""],
+    ["i can observe", "observes", "speaker", ""],
+    ["can omar see", "observes", "omar", ""],
+    ["can you observe", "observes", "listener", ""]
+  ],
+  "joined": [
+    ["i think you see", "observes", "listener", "speaker"],
+    ["you think i see", "observes", "speaker", "listener"],
+    ["i believe that omar has", "owns", "omar", "speaker"],
+    ["lena thinks that there are", "exists", "", "lena"],
+    ["omar believes lena thinks", "asserts", "", "omar > lena"],
+    ["lena thinks that omar believes", "asserts", "", "lena > omar"]
+  ],
+  "support": [
+    ["i see", "i observe", true],
+    ["i see", "you see", false],
+    ["i see", "i own", false],
+    ["i think you see", "you see", false],
+    ["i think you see", "you think you see", false],
+    ["i think you see", "i believe you observe", true],
+    ["there are", "i believe there are", false],
+    ["", "i see", true],
+    ["", "you have", true],
+    ["", "there are", true],
+    ["", "i think you see", false]
+  ],
+  "bounded": [
+    ["are there", "i see", true],
+    ["there are", "you observe", true],
+    ["there are", "i own", false],
+    ["there are", "you think i see", false],
+    ["you see", "i see", false],
+    ["i believe there are", "i see", false]
+  ],
+  "observed_union": [
+    [[4, 2], [4, 6]],
+    [[3, 7, 2], [7, 12]],
+    [[9, 9], [9, 18]]
+  ]
+}

@@ -1,0 +1,7 @@
+[
+  [[[4,3],[4,4],[1,3]], [true,false,false], ["over","above","older than","heavier than","taller than","longer than","wider than","exceeds"]],
+  [[[4,3],[4,4],[1,3]], [false,false,true], ["under","below","younger than","lighter than","shorter than","cheaper than"]],
+  [[[4,3],[4,4],[1,3]], [true,true,false], ["no less than","at least","not below"]],
+  [[[4,3],[4,4],[1,3]], [false,true,true], ["no more than","at most","not above"]],
+  [[[4,3],[4,4],[1,3]], [false,true,false], ["equal to","exactly"]]
+]

@@ -1,0 +1,99 @@
+{
+  "BBH": {
+    "before": 137,
+    "count": 276,
+    "current": 138,
+    "gained": [
+      "reasoning_about_colored_objects/215"
+    ],
+    "lost": [],
+    "routes": {
+      "abstained": 138,
+      "flow": 127,
+      "records": 11
+    }
+  },
+  "bAbI": {
+    "before": 320,
+    "count": 320,
+    "current": 320,
+    "gained": [],
+    "lost": [],
+    "routes": {
+      "events": 320
+    }
+  },
+  "fresh": {
+    "ablate": {
+      "answered": 1,
+      "answered_correctly": 1,
+      "correct": 4,
+      "correct_abstentions": 3,
+      "count": 33,
+      "required_abstentions": 5
+    },
+    "before": {
+      "answered": 1,
+      "answered_correctly": 1,
+      "correct": 4,
+      "correct_abstentions": 3,
+      "count": 33,
+      "required_abstentions": 5
+    },
+    "current": {
+      "answered": 24,
+      "answered_correctly": 24,
+      "correct": 29,
+      "correct_abstentions": 5,
+      "count": 33,
+      "required_abstentions": 5
+    }
+  },
+  "misses": [
+    {
+      "answer": null,
+      "bounds": null,
+      "correct": false,
+      "domain": "reported speech",
+      "expected": 7,
+      "question": "How many kites did Mika say she saw?",
+      "reason": "No grounded interpretation.",
+      "route": "unknown"
+    },
+    {
+      "answer": null,
+      "bounds": null,
+      "correct": false,
+      "domain": "reported speech",
+      "expected": 3,
+      "question": "How many kites do I see?",
+      "reason": "No grounded interpretation.",
+      "route": "unknown"
+    },
+    {
+      "answer": null,
+      "bounds": null,
+      "correct": false,
+      "domain": "time",
+      "expected": 6,
+      "question": "How many foxes did I see yesterday?",
+      "reason": "Unresolved scope or qualifier.",
+      "route": "records"
+    },
+    {
+      "answer": null,
+      "bounds": null,
+      "correct": false,
+      "domain": "time",
+      "expected": 2,
+      "question": "How many foxes do I see today?",
+      "reason": "Unresolved scope or qualifier.",
+      "route": "records"
+    }
+  ],
+  "revisions": {
+    "ablate": "49bee78e755fd65e8d7873e307fbea1928bf4af7",
+    "before": "f1f85807bf7f2ac362f540682fd908c066b56c05",
+    "current": "49bee78e755fd65e8d7873e307fbea1928bf4af7"
+  }
+}

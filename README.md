@@ -6,6 +6,13 @@
 
 Cawl is a heuristic language system that learns grammars, tracks events, solves word problems and writes Python. The original **374 KB** figure covers the [frozen release files](benchmarks/core.sha256) only. The current system also includes the shared world, typed expressions, program search and other extensions.
 
+## Start here
+
+* [Agent guide](AGENTS.md) maps the runtime, tests and evaluation tools. The guides inside each directory cover local conventions.
+* [Install the CLI](docs/agent-cli.md) or pipe JSON Lines to `python3 -BS src/solve.py --trace-plan`. The installed `cawl` command uses the same interpreter.
+* [Audit learned rules](docs/rule-audit.md) to see which demonstrations taught a projection, why a competing reading failed and whether removing one rule changes the answer.
+* [LFM2-VL-3B scorecard](docs/lfm-scorecard.md) lists individual targets and records the public MMLU diagnostic. No paired win has been established.
+
 ## How Cawl works
 
 [![Input and the current world enter RuleLab. It produces ordered queries and mutations that lead to an answer and an updated world.](docs/assets/architecture.svg)](docs/assets/architecture.svg)
@@ -19,9 +26,31 @@ The [RuleLab interpreter](src/rulelab/interpreter.py) reads **the input and the 
 | Provide a function description and examples | Query and verify candidate programs → record synthesis evidence |
 | Teach a rewrite and try it | Stage the lesson → apply it if accepted |
 
-[Planning](src/rulelab/planner.py) happens within the operation. A table calculation and a Python request use the [same typed interpretation](src/rulelab/binding.py). The [grammar](src/relations/grammar.py) supplies meanings, [RuleLab](src/rulelab/composition.py) supplies learned operand order and [Flow](src/flow/binder.py) builds an expression. The [world](src/shared_world.py) evaluates it on observations. The [Python search](src/synthesis/planner.py) tests candidate programs on examples.
+[Planning](src/rulelab/planner.py) happens within the operation. The [interpreter](src/rulelab/binding.py) binds a table calculation or function request to typed inputs and a goal. The [RuleLab composer](src/rulelab/composition.py) orders learned operations and applies them to whole inputs, groups or individual values. The [same tree](src/rulelab/flow/expression.py) can evaluate a query or render Python.
+
+RuleLab first checks the expression supplied by the grammar. When it needs more candidates, the same planner calls [discovery rules](src/rulelab/discovery/proposals.py), including a [bounded beam search](src/rulelab/discovery/beam.py). [The migration guide](docs/rulelab-discovery.md) shows how to inspect a selected program, update old imports and reproduce the paired measurements.
+
+[Typed binding and vocabulary coverage](docs/typed-binding.md) shows how RuleLab reads operations over different input types, what changed on HumanEval+ and MBPP+, and how to inspect all senses of an English word or phrase. The [optional dictionary](docs/resources.md) covers 147,306 WordNet headwords.
+
+RuleLab can [test competing interpretations](docs/sense-trial.md) of a table or Python request. Inspect the predictions, label a distinguishing input and see how a phrase enters or leaves the session grammar.
+
+The [expression audit](docs/decomposition.md) follows 81 former single-primitive programs through RuleLab. It shows how to reuse intermediate results and which operations still rely on specialized code.
+
+For ordinary language questions, [RuleLab replays the derivation](docs/language-derivations.md) from the request and staged world before publishing an answer. Unsupported questions return `answer: null`. Removing the direct solvers and chat fallbacks reduced BBH from 198 to 137 correct out of 276. The other five original benchmark scores held steady.
+
+[Perspective in the shared world](docs/perspectives.md) shows how RuleLab distinguishes direct observations, beliefs and explicit counts. The subsequent BBH run scored 138/276 with all 137 previous successes retained. The [contrastive role experiment](docs/contrastive-roles.md) replaced single-word definitions and several hand-selected semantic rules with labeled demonstrations. BBH stayed at 138/276 and both versions scored 37/43 on new perspective questions.
+
+The [nested perspective trace](docs/recursive-scopes.md) shows how two additional demonstrations taught RuleLab to preserve the order in “Ken thinks Jae believes Zoe thinks…” The previous set rose to 39/43. On 41 new questions the score rose from 12 to 38.
+
+[The BBH recovery audit](docs/language-recovery.md) traces all 61 earlier losses. RuleLab recovered 38 and reached 192/276 on that sample. The [WordNet and learned rules trial](docs/wordnet-rules.md) then raised the full BBH development score from 4,203 to 4,358 correct out of 6,511. Wrong answers stayed at 64 and abstentions fell to 2,089.
+
+[Learning sense selection](docs/sense-policy.md) replaced three handwritten category decisions with predicates learned from contrasts. All 6,511 BBH answers stayed unchanged. Both versions passed 27 of 36 fresh probes, including only 3 of 8 deliberate ambiguities.
+
+[Composing noun phrases](docs/noun-grammar.md) shows how learned head and antecedent projections handle “field mice” and “pairs of sunglasses”. BBH rose to 4,363 correct, with 66 wrong and 2,082 abstentions. The follow-up probes exposed a partial participant match behind one correct answer.
 
 Use `python3 -BS tools/trace_request.py` to see the plan alongside the answer. [Inspect a conflict, a recovery and the paired benchmark results](docs/rulelab-plan.md).
+
+When a request leaves the grouping of positions or the order of operations open, RuleLab can [compare competing interpretations](docs/interpretations.md). It keeps each prediction in `synthesis_plans`. If several readings fit the examples, Cawl can propose an input that distinguishes them and use your answer in the same session.
 
 ### Teach one rule and use it twice
 
@@ -51,6 +80,8 @@ The chart shows the [original BBH, bAbI, SCAN, SICK, PAWS and HumanEval samples]
 [Inspect Cawl's Python synthesis plans and replay the HumanEval+ comparison](docs/humaneval-plus.md).
 
 [Check how the frozen planner transferred to MBPP+](docs/mbpp-plus.md).
+
+[Follow four Python game requests from lookup to play tests](benchmarks/game_generation/README.md) and [compare retrieval with full Wikipedia articles](benchmarks/wiki-games/README.md).
 
 [Teach Cawl how to rank Python operations and inspect the measured gains](docs/operator-learning.md).
 

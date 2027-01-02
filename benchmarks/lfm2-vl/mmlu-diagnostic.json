@@ -1,0 +1,191 @@
+{
+  "accuracy": 0.0002848597065945022,
+  "count": 14042,
+  "dataset_sha256": "74a41822ce7d3def56e1682f958469c04642a5336a5ce912fa375fdb90fb25d7",
+  "outcomes": {
+    "abstain": 14038,
+    "correct": 4
+  },
+  "predictions_sha256": "e369caae226b47034e50ae063ae512370a8efcd6ce8db0c23c8a582a8de43d4b",
+  "routes": {
+    "events": 88,
+    "flow": 7,
+    "incomplete": 72,
+    "records": 22,
+    "unknown": 13853
+  },
+  "subjects": {
+    "abstract_algebra": {
+      "abstain": 100
+    },
+    "anatomy": {
+      "abstain": 135
+    },
+    "astronomy": {
+      "abstain": 152
+    },
+    "business_ethics": {
+      "abstain": 100
+    },
+    "clinical_knowledge": {
+      "abstain": 265
+    },
+    "college_biology": {
+      "abstain": 144
+    },
+    "college_chemistry": {
+      "abstain": 100
+    },
+    "college_computer_science": {
+      "abstain": 100
+    },
+    "college_mathematics": {
+      "abstain": 100
+    },
+    "college_medicine": {
+      "abstain": 173
+    },
+    "college_physics": {
+      "abstain": 102
+    },
+    "computer_security": {
+      "abstain": 100
+    },
+    "conceptual_physics": {
+      "abstain": 235
+    },
+    "econometrics": {
+      "abstain": 114
+    },
+    "electrical_engineering": {
+      "abstain": 145
+    },
+    "elementary_mathematics": {
+      "abstain": 374,
+      "correct": 4
+    },
+    "formal_logic": {
+      "abstain": 126
+    },
+    "global_facts": {
+      "abstain": 100
+    },
+    "high_school_biology": {
+      "abstain": 310
+    },
+    "high_school_chemistry": {
+      "abstain": 203
+    },
+    "high_school_computer_science": {
+      "abstain": 100
+    },
+    "high_school_european_history": {
+      "abstain": 165
+    },
+    "high_school_geography": {
+      "abstain": 198
+    },
+    "high_school_government_and_politics": {
+      "abstain": 193
+    },
+    "high_school_macroeconomics": {
+      "abstain": 390
+    },
+    "high_school_mathematics": {
+      "abstain": 270
+    },
+    "high_school_microeconomics": {
+      "abstain": 238
+    },
+    "high_school_physics": {
+      "abstain": 151
+    },
+    "high_school_psychology": {
+      "abstain": 545
+    },
+    "high_school_statistics": {
+      "abstain": 216
+    },
+    "high_school_us_history": {
+      "abstain": 204
+    },
+    "high_school_world_history": {
+      "abstain": 237
+    },
+    "human_aging": {
+      "abstain": 223
+    },
+    "human_sexuality": {
+      "abstain": 131
+    },
+    "international_law": {
+      "abstain": 121
+    },
+    "jurisprudence": {
+      "abstain": 108
+    },
+    "logical_fallacies": {
+      "abstain": 163
+    },
+    "machine_learning": {
+      "abstain": 112
+    },
+    "management": {
+      "abstain": 103
+    },
+    "marketing": {
+      "abstain": 234
+    },
+    "medical_genetics": {
+      "abstain": 100
+    },
+    "miscellaneous": {
+      "abstain": 783
+    },
+    "moral_disputes": {
+      "abstain": 346
+    },
+    "moral_scenarios": {
+      "abstain": 895
+    },
+    "nutrition": {
+      "abstain": 306
+    },
+    "philosophy": {
+      "abstain": 311
+    },
+    "prehistory": {
+      "abstain": 324
+    },
+    "professional_accounting": {
+      "abstain": 282
+    },
+    "professional_law": {
+      "abstain": 1534
+    },
+    "professional_medicine": {
+      "abstain": 272
+    },
+    "professional_psychology": {
+      "abstain": 612
+    },
+    "public_relations": {
+      "abstain": 110
+    },
+    "security_studies": {
+      "abstain": 245
+    },
+    "sociology": {
+      "abstain": 201
+    },
+    "us_foreign_policy": {
+      "abstain": 100
+    },
+    "virology": {
+      "abstain": 166
+    },
+    "world_religions": {
+      "abstain": 171
+    }
+  }
+}

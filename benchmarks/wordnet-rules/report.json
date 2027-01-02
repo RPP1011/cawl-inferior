@@ -1,0 +1,265 @@
+{
+  "before": {
+    "archived": {
+      "abstain": 84,
+      "correct": 192
+    },
+    "overall": {
+      "abstain": 2244,
+      "correct": 4203,
+      "wrong": 64
+    },
+    "prior_probes": {
+      "abstain": 1,
+      "correct": 35
+    },
+    "revision": "5b580a2c984587b83694e8823ea02ef10a0e3d31"
+  },
+  "current": {
+    "ablations": {
+      "enabled": {
+        "hyperbaton": {
+          "abstain": 25,
+          "correct": 225
+        },
+        "missed": [
+          3,
+          6
+        ],
+        "object_counting": {
+          "abstain": 31,
+          "correct": 189,
+          "wrong": 30
+        },
+        "probes": {
+          "abstain": 2,
+          "correct": 23
+        },
+        "unstable": []
+      },
+      "no_links": {
+        "hyperbaton": {
+          "abstain": 59,
+          "correct": 191
+        },
+        "missed": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "object_counting": {
+          "abstain": 194,
+          "correct": 56
+        },
+        "probes": {
+          "abstain": 17,
+          "correct": 7,
+          "wrong": 1
+        },
+        "unstable": []
+      },
+      "no_order_examples": {
+        "hyperbaton": {
+          "abstain": 250
+        },
+        "missed": [
+          3,
+          6,
+          15,
+          16,
+          17,
+          18
+        ],
+        "object_counting": {
+          "abstain": 31,
+          "correct": 189,
+          "wrong": 30
+        },
+        "probes": {
+          "abstain": 6,
+          "correct": 19
+        },
+        "unstable": []
+      },
+      "no_unit_rules": {
+        "hyperbaton": {
+          "abstain": 25,
+          "correct": 225
+        },
+        "missed": [
+          3,
+          6,
+          11,
+          12,
+          13,
+          14
+        ],
+        "object_counting": {
+          "abstain": 83,
+          "correct": 165,
+          "wrong": 2
+        },
+        "probes": {
+          "abstain": 6,
+          "correct": 19
+        },
+        "unstable": []
+      }
+    },
+    "archived": {
+      "abstain": 84,
+      "correct": 192
+    },
+    "changed_answers": {
+      "hyperbaton abstain to correct": 34,
+      "object_counting abstain to correct": 133,
+      "object_counting abstain to wrong": 30
+    },
+    "overall": {
+      "abstain": 2047,
+      "correct": 4370,
+      "wrong": 94
+    },
+    "prior_probes": {
+      "abstain": 1,
+      "correct": 35
+    },
+    "revision": "88abd8e1a38d696bee406a454dabe6dc94a3de39"
+  },
+  "guarded": {
+    "ablations": {
+      "enabled": {
+        "hyperbaton": {
+          "abstain": 25,
+          "correct": 225
+        },
+        "missed": [
+          6,
+          14
+        ],
+        "object_counting": {
+          "abstain": 73,
+          "correct": 177
+        },
+        "probes": {
+          "abstain": 2,
+          "correct": 23
+        },
+        "unstable": []
+      },
+      "no_links": {
+        "hyperbaton": {
+          "abstain": 59,
+          "correct": 191
+        },
+        "missed": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "object_counting": {
+          "abstain": 194,
+          "correct": 56
+        },
+        "probes": {
+          "abstain": 17,
+          "correct": 7,
+          "wrong": 1
+        },
+        "unstable": []
+      },
+      "no_order_examples": {
+        "hyperbaton": {
+          "abstain": 250
+        },
+        "missed": [
+          6,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "object_counting": {
+          "abstain": 73,
+          "correct": 177
+        },
+        "probes": {
+          "abstain": 6,
+          "correct": 19
+        },
+        "unstable": []
+      },
+      "no_unit_rules": {
+        "hyperbaton": {
+          "abstain": 25,
+          "correct": 225
+        },
+        "missed": [
+          6,
+          11,
+          12,
+          13,
+          14
+        ],
+        "object_counting": {
+          "abstain": 91,
+          "correct": 159
+        },
+        "probes": {
+          "abstain": 5,
+          "correct": 20
+        },
+        "unstable": []
+      }
+    },
+    "archived": {
+      "abstain": 84,
+      "correct": 192
+    },
+    "changed_answers": {
+      "hyperbaton abstain to correct": 34,
+      "object_counting abstain to correct": 121
+    },
+    "overall": {
+      "abstain": 2089,
+      "correct": 4358,
+      "wrong": 64
+    },
+    "prior_probes": {
+      "abstain": 1,
+      "correct": 35
+    },
+    "revision": "4a76df081f6a84ab2241a1b31a8b9b16aed46290"
+  }
+}

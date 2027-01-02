@@ -1,36 +1,45 @@
 """Run interpreted queries against a staged world. Publish mutations after the final step."""
 from copy import copy, deepcopy
 
-import compositional_code
 import shared_world
 import world_data
-from rulelab import unified
+from rulelab.language import reading as language
 from rulelab.interpreter import Mutation, Query, describe
 from rulelab.planner import Planner
-from synthesis.planner import Planner as PythonSearch
 
 
 class Execution:
-    def __init__(self,session):
+    def __init__(self,session,*,audit=None):
+        self.audit = audit
         self.session = session
         self.world = session.world
         self.result = None
         self.pending = None
         self.turn = None
+        self.language = None
         self.plan_store = session.plan_store
-        self.planner = Planner()
 
     def query(self,op,args):
         world = self.world
+        if op=='reset':
+            return dict(reset=True)
+        if op=='explain':
+            from rulelab.rule_audit import explain
+            self.pending,response = explain(self.session,world,args)
+            return response
         if op=='relation':
-            return self.planner.relation(world,args)
+            planner = Planner(world)
+            response = planner.relation(args)
+            if planner.world is not world:
+                self.pending = planner.world
+            return response
         if op=='synthesize':
             original,text,parsed,config = args
-            backend = PythonSearch(world,ranking=self.session.ranking,**config)
-            answer = compositional_code.synth(text,planner=backend,parsed=parsed,policy=self.planner)
-            answer,source = self.session.chat.code_answer(text,answer,backend)
+            planner = Planner(world,ranking=self.session.ranking,**config)
+            answer = planner.solve_text(text,parsed)
+            answer,source = self.session.chat.code_answer(text,answer,planner)
             self.turn = original,answer,source
-            state,trace = backend.diagnostic or (backend.world,backend.trace)
+            state,trace = planner.diagnostic or (planner.world,planner.trace)
             response = dict(answer=answer,source=source)
             if trace:
                 self.pending = state
@@ -45,7 +54,7 @@ class Execution:
             return dict(response,grammar=grammar) if grammar else response
         if op=='unresolved':
             return args
-        if op=='question':
+        if op=='walk':
             # Spatial inference uses a scratch list of proof steps.
             command,grammar = args
             response = copy(world).respond(None,**command)
@@ -80,18 +89,40 @@ class Execution:
             if self.result['accepted']:
                 return dict(self.result,**world.notebook.predict(args))
             return self.result
-        if op=='understand':
-            return unified.solve(args) or dict(answer=None)
+        if op=='bind':
+            # An interpretation can introduce request-local facts, never session writes.
+            self.language = Planner(copy(world))
+            self.language.world.tables = world.tables.copy()
+            self.request = args
+            self.reading = self.language.interpret(args)
+            return None
+        if op=='resolve':
+            if self.language is None:
+                raise ValueError('Resolve requires an interpreted request.')
+            reading = self.reading
+            response = None
+            if args is not None and (reading.route=='unknown' or (
+                    reading.route=='flow' and reading.operation=='arithmetic')):
+                response = self.session._offer(args)
+            if response is not None:
+                if response.get('source') not in ('tool_call','clarify-tool') or (
+                        response['source']=='tool_call' and response.get('answer') is not None):
+                    raise ValueError('A tool offer cannot supply a language answer.')
+                self.language = None
+                return response
+            response = self.language.resolve(reading)
+            self.language = None
+            if self.audit is not None:
+                # Verify under the same omission, without counting the proof replay twice.
+                self.audit.record = False
+            language.verify(world,self.request,response)
+            self.session.chat.trace = [response.get('derivation',response.get('reason'))]
+            return response
         if op=='story':
-            return unified.compare(args['story'],args['question'],args.get('remove',[]))
+            return language.counterfactual(world,args['story'],args['question'],args.get('remove',[]))
         if op=='teach_action':
             import discover
             return discover.demo(args.get('observed'),args['teach_action'])
-        if op in ('chat','chat_if_unknown'):
-            if op=='chat_if_unknown' and self.result.get('answer') is not None:
-                return self.result
-            answer,source = self.session.chat.dialogue(args)
-            return dict(answer=answer,source=source)
         if op=='scene':
             import spatial
             return spatial.request(self.session,args)
@@ -113,14 +144,6 @@ class Execution:
             if model.invented and model.invented[0][1][0]=='number' and not model.primary:
                 out['formula']=formula(model.invented[0][1][1],[f'x{i+1}' for i in range(n)])
             return out
-        if op=='options':
-            import ranker,reason
-            d = args
-            q,v=d['question'],d['options']
-            if not isinstance(q,str) or not isinstance(v,list) or len(q)>10000 or not 2<=len(v)<=36 or any(not isinstance(t,str) or len(t)>2000 for t in v):raise ValueError('Check question and options')
-            scores,src,_=ranker.rank(q,v)
-            i=reason.predict(q,v,scores)
-            return dict(answer=v[i],index=i,source=src)
         raise ValueError('Unknown RuleLab query.')
 
     def mutate(self,op,args):
@@ -131,7 +154,7 @@ class Execution:
             if 'transitions' in args:
                 result['models'] = {k:v['status'] for k,v in self.world.models.items()}
             return result
-        if op in ('record_synthesis','remember'):
+        if op in ('record_synthesis','record_relation','record_rules','remember'):
             if self.pending is not None:
                 self.world,self.pending = self.pending,None
             return self.result
@@ -172,7 +195,7 @@ class Execution:
             from procedure_python import reproduce
             return reproduce(self,args)
         if op=='teach_operator':
-            from operator_policy import teach
+            from rulelab.discovery.ranking import teach
             return teach(self,args)
         if op=='experiment':
             from world_search import experiment
@@ -188,7 +211,33 @@ class Execution:
             return dict(source='repair',answer=patch or None,trace=trace)
         raise ValueError('Unknown RuleLab mutation.')
 
+    def host(self,step):
+        """Protocol effects own their transaction. Nested requests must interpret again."""
+        session, data = self.session, step.args
+        if step.op=='context':
+            from in_context import request
+            result = request(session,data)
+        elif step.op=='terminal':
+            import file_workflow
+            result = file_workflow.start(session,data['terminal'],discover=data.get('discover',False))
+        elif step.op=='receive':
+            result = session._receive(data)
+        else:
+            raise ValueError('Unsupported host operation.')
+        if not session.last_plan:
+            session.last_plan = describe((step,))
+        return result
+
     def run(self,steps):
+        steps = tuple(steps)
+        if len(steps)==1 and isinstance(steps[0],Mutation) and steps[0].op in (
+                'context','terminal','receive'):
+            return self.host(steps[0])
+        if any(s.op in ('bind','resolve') for s in steps):
+            if ([s.op for s in steps[-2:]]!=['bind','resolve']
+                    or any(not isinstance(s,Query) for s in steps[-2:])
+                    or any(s.op!='observe' for s in steps[:-2])):
+                raise ValueError('A language query requires one terminal bind and resolve pair.')
         for step in steps:
             if isinstance(step,Query):
                 self.result = self.query(step.op,step.args)
@@ -199,8 +248,16 @@ class Execution:
         if self.result is None or self.pending is not None:
             raise ValueError('Incomplete RuleLab plan.')
         if self.turn:
-            self.session.chat.trace = []
+            if self.result['source'] in ('code','clarify-code'):
+                self.session.chat.trace = []
             self.result['answer'],self.result['source'] = self.session.chat.record(*self.turn)
         self.session.world = self.world
         self.session.last_plan = describe(steps)
+        if hasattr(self,'reading'):
+            route = self.reading.route
+            if self.result.get('source') in ('tool_call','clarify-tool'):
+                route = 'offer'
+            self.session.last_plan[-1]['route'] = route
+            if route=='flow':
+                self.session.last_plan[-1]['operator'] = self.reading.operation
         return self.result

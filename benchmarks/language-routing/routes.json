@@ -1,0 +1,37 @@
+{
+  "revision": "8ceddcf3f6911397a4a7cb423ad6ed70fe5e5648",
+  "suites": {
+    "BBH": {
+      "count": 276,
+      "correct": 198,
+      "routes": {
+        "primitive": 164,
+        "options": 60,
+        "binary": 24,
+        "inference": 12,
+        "records": 16
+      }
+    },
+    "bAbI": {
+      "count": 320,
+      "correct": 320,
+      "routes": {
+        "understand": 320
+      }
+    },
+    "SICK": {
+      "count": 512,
+      "correct": 411,
+      "routes": {
+        "pair": 512
+      }
+    },
+    "PAWS": {
+      "count": 512,
+      "correct": 406,
+      "routes": {
+        "pair": 512
+      }
+    }
+  }
+}

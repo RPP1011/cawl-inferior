@@ -1,0 +1,592 @@
+{
+  "revisions": {
+    "before": "4b878123bbd5237e30bed758b6912afb33264ced",
+    "binder": "1c6e9c9cef35994f953e99eec4bc2eb92721fbce",
+    "phrases": "f56d5503cf9711ec3d2205ac55aa8cb9b7e8492b",
+    "dictionary": "f4d8def4d0ccf698eafa361f03d769106b82f1c1",
+    "refined": "e9a6b2eb99973cfb8e3dd79a0387b23562b387d6"
+  },
+  "image": "sha256:1c2d48de407bf4a3e092b22db0e407d29e43d27f5565a8e71c529ec344a4a539",
+  "human": {
+    "unique_pairs": 167,
+    "before": {
+      "count": 164,
+      "submitted": 119,
+      "base": 94,
+      "plus": 88,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "d609af6470216d115eb0c28d70ef47087a9a1081688fd087b83af3f59027a118",
+      "changed_predictions": [],
+      "plus_gains": [],
+      "plus_losses": [],
+      "routes": {
+        "unbound flow": 41,
+        "outside flow types": 104,
+        "matched flow": 6,
+        "contradicted flow": 1,
+        "no encoding": 11,
+        "relation": 1
+      },
+      "reviews": 153,
+      "limited_sense_views": 0,
+      "unknown": 1095,
+      "dictionary_only": 0,
+      "unknown_phrases": 1009,
+      "unique_unknown": 563,
+      "unique_dictionary_only": 0
+    },
+    "binder": {
+      "count": 164,
+      "submitted": 119,
+      "base": 94,
+      "plus": 88,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "2a58f31a32b3cdd882570e811b01709051c1400c6db222636928b208a6313c39",
+      "changed_predictions": [
+        "HumanEval/53",
+        "HumanEval/81"
+      ],
+      "plus_gains": [],
+      "plus_losses": [],
+      "routes": {
+        "unbound flow": 120,
+        "matched flow": 10,
+        "contradicted flow": 7,
+        "incomplete flow": 15,
+        "no encoding": 11,
+        "relation": 1
+      },
+      "reviews": 153,
+      "limited_sense_views": 0,
+      "unknown": 1095,
+      "dictionary_only": 0,
+      "unknown_phrases": 1009,
+      "unique_unknown": 563,
+      "unique_dictionary_only": 0
+    },
+    "phrases": {
+      "count": 164,
+      "submitted": 119,
+      "base": 95,
+      "plus": 89,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "259574c0ebaf95160888e9e2d25b4138ee441a01d768de0dc677afd32a316a09",
+      "changed_predictions": [
+        "HumanEval/53",
+        "HumanEval/81",
+        "HumanEval/94"
+      ],
+      "plus_gains": [
+        "HumanEval/94"
+      ],
+      "plus_losses": [],
+      "routes": {
+        "unbound flow": 110,
+        "matched flow": 12,
+        "contradicted flow": 11,
+        "incomplete flow": 19,
+        "no encoding": 11,
+        "relation": 1
+      },
+      "reviews": 153,
+      "limited_sense_views": 0,
+      "unknown": 1024,
+      "dictionary_only": 0,
+      "unknown_phrases": 994,
+      "unique_unknown": 548,
+      "unique_dictionary_only": 0
+    },
+    "dictionary": {
+      "count": 164,
+      "submitted": 119,
+      "base": 95,
+      "plus": 89,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "259574c0ebaf95160888e9e2d25b4138ee441a01d768de0dc677afd32a316a09",
+      "changed_predictions": [
+        "HumanEval/53",
+        "HumanEval/81",
+        "HumanEval/94"
+      ],
+      "plus_gains": [
+        "HumanEval/94"
+      ],
+      "plus_losses": [],
+      "routes": {
+        "unbound flow": 110,
+        "matched flow": 12,
+        "contradicted flow": 11,
+        "incomplete flow": 19,
+        "no encoding": 11,
+        "relation": 1
+      },
+      "reviews": 153,
+      "limited_sense_views": 5,
+      "unknown": 276,
+      "dictionary_only": 748,
+      "unknown_phrases": 994,
+      "unique_unknown": 174,
+      "unique_dictionary_only": 374
+    },
+    "refined": {
+      "count": 164,
+      "submitted": 119,
+      "base": 95,
+      "plus": 89,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "259574c0ebaf95160888e9e2d25b4138ee441a01d768de0dc677afd32a316a09",
+      "changed_predictions": [
+        "HumanEval/53",
+        "HumanEval/81",
+        "HumanEval/94"
+      ],
+      "plus_gains": [
+        "HumanEval/94"
+      ],
+      "plus_losses": [],
+      "routes": {
+        "unbound flow": 110,
+        "matched flow": 12,
+        "contradicted flow": 11,
+        "incomplete flow": 19,
+        "no encoding": 11,
+        "relation": 1
+      },
+      "reviews": 153,
+      "limited_sense_views": 12,
+      "unknown": 90,
+      "dictionary_only": 934,
+      "unknown_phrases": 994,
+      "unique_unknown": 65,
+      "unique_dictionary_only": 483,
+      "remaining_words": {
+        "them": 7,
+        "into": 4,
+        "these": 4,
+        "we": 4,
+        "whether": 4,
+        "their": 3,
+        "indicies": 2,
+        "fibbonacci": 2,
+        "sequnece": 2,
+        "len": 2,
+        "they": 2,
+        "those": 1,
+        "fallls": 1,
+        "dataset": 1,
+        "centerpoint": 1,
+        "until": 1,
+        "1s": 1,
+        "0s": 1,
+        "upto": 1,
+        "quater": 1,
+        "numberals": 1,
+        "incremented": 1,
+        "fib4": 1,
+        "modulo": 1,
+        "numerics": 1,
+        "without": 1,
+        "monotonically": 1,
+        "fibfib": 1,
+        "examble": 1,
+        "smalest": 1,
+        "itself": 1,
+        "ingeger": 1,
+        "x1": 1,
+        "y1": 1,
+        "x2": 1,
+        "y2": 1,
+        "hasn": 1,
+        "nums": 1,
+        "0th": 1,
+        "kata": 1,
+        "doesn": 1,
+        "didn": 1,
+        "collatz": 1,
+        "yyyy": 1,
+        "whitespaces": 1,
+        "ord": 1,
+        "cannot": 1,
+        "lst": 1,
+        "lexicographically": 1,
+        "everyone": 1,
+        "tribonacci": 1,
+        "alphapet": 1,
+        "txt": 1,
+        "exe": 1,
+        "dll": 1,
+        "shall": 1,
+        "our": 1,
+        "closerst": 1,
+        "classname": 1,
+        "strongestextensionname": 1,
+        "servingslices": 1,
+        "since": 1,
+        "num": 1,
+        "versa": 1,
+        "md5": 1
+      }
+    },
+    "replayed": 119
+  },
+  "mbpp": {
+    "unique_pairs": 391,
+    "before": {
+      "count": 378,
+      "submitted": 171,
+      "base": 123,
+      "plus": 96,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "3e8513248223b862037e08ad1ab8b95ef2ca3baf031f8a92cdd3450c3c915b8d",
+      "changed_predictions": [],
+      "plus_gains": [],
+      "plus_losses": [],
+      "routes": {
+        "no encoding": 25,
+        "outside flow types": 267,
+        "unbound flow": 71,
+        "matched flow": 8,
+        "relation": 6,
+        "contradicted flow": 1
+      },
+      "reviews": 353,
+      "limited_sense_views": 0,
+      "unknown": 1013,
+      "dictionary_only": 0,
+      "unknown_phrases": 867,
+      "unique_unknown": 391,
+      "unique_dictionary_only": 0
+    },
+    "binder": {
+      "count": 378,
+      "submitted": 170,
+      "base": 124,
+      "plus": 97,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "7441062aa92c85161857bc81a1398c7e66f7a58f82a397c318556ad9c1a2aa50",
+      "changed_predictions": [
+        "Mbpp/71",
+        "Mbpp/94",
+        "Mbpp/118",
+        "Mbpp/127",
+        "Mbpp/141",
+        "Mbpp/296",
+        "Mbpp/409",
+        "Mbpp/428",
+        "Mbpp/635",
+        "Mbpp/792",
+        "Mbpp/807"
+      ],
+      "plus_gains": [
+        "Mbpp/807"
+      ],
+      "plus_losses": [],
+      "routes": {
+        "no encoding": 25,
+        "unbound flow": 279,
+        "matched flow": 30,
+        "incomplete flow": 3,
+        "contradicted flow": 34,
+        "competing flows": 1,
+        "relation": 6
+      },
+      "reviews": 353,
+      "limited_sense_views": 0,
+      "unknown": 1013,
+      "dictionary_only": 0,
+      "unknown_phrases": 867,
+      "unique_unknown": 391,
+      "unique_dictionary_only": 0
+    },
+    "phrases": {
+      "count": 378,
+      "submitted": 170,
+      "base": 125,
+      "plus": 98,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "590a0cd1ec5d7a29451dcd1e820d2db9e9e0be869de68f307ce7c1d4a0876ef0",
+      "changed_predictions": [
+        "Mbpp/19",
+        "Mbpp/71",
+        "Mbpp/94",
+        "Mbpp/118",
+        "Mbpp/127",
+        "Mbpp/141",
+        "Mbpp/269",
+        "Mbpp/296",
+        "Mbpp/409",
+        "Mbpp/428",
+        "Mbpp/635",
+        "Mbpp/792",
+        "Mbpp/807"
+      ],
+      "plus_gains": [
+        "Mbpp/19",
+        "Mbpp/807"
+      ],
+      "plus_losses": [],
+      "routes": {
+        "no encoding": 25,
+        "contradicted flow": 39,
+        "unbound flow": 268,
+        "incomplete flow": 6,
+        "matched flow": 33,
+        "competing flows": 1,
+        "relation": 6
+      },
+      "reviews": 353,
+      "limited_sense_views": 0,
+      "unknown": 937,
+      "dictionary_only": 0,
+      "unknown_phrases": 857,
+      "unique_unknown": 372,
+      "unique_dictionary_only": 0
+    },
+    "dictionary": {
+      "count": 378,
+      "submitted": 170,
+      "base": 125,
+      "plus": 98,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "590a0cd1ec5d7a29451dcd1e820d2db9e9e0be869de68f307ce7c1d4a0876ef0",
+      "changed_predictions": [
+        "Mbpp/19",
+        "Mbpp/71",
+        "Mbpp/94",
+        "Mbpp/118",
+        "Mbpp/127",
+        "Mbpp/141",
+        "Mbpp/269",
+        "Mbpp/296",
+        "Mbpp/409",
+        "Mbpp/428",
+        "Mbpp/635",
+        "Mbpp/792",
+        "Mbpp/807"
+      ],
+      "plus_gains": [
+        "Mbpp/19",
+        "Mbpp/807"
+      ],
+      "plus_losses": [],
+      "routes": {
+        "no encoding": 25,
+        "contradicted flow": 39,
+        "unbound flow": 268,
+        "incomplete flow": 6,
+        "matched flow": 33,
+        "competing flows": 1,
+        "relation": 6
+      },
+      "reviews": 353,
+      "limited_sense_views": 1,
+      "unknown": 246,
+      "dictionary_only": 691,
+      "unknown_phrases": 857,
+      "unique_unknown": 114,
+      "unique_dictionary_only": 258
+    },
+    "refined": {
+      "count": 378,
+      "submitted": 170,
+      "base": 125,
+      "plus": 98,
+      "timeouts": [],
+      "errors": 0,
+      "predictions_sha256": "590a0cd1ec5d7a29451dcd1e820d2db9e9e0be869de68f307ce7c1d4a0876ef0",
+      "changed_predictions": [
+        "Mbpp/19",
+        "Mbpp/71",
+        "Mbpp/94",
+        "Mbpp/118",
+        "Mbpp/127",
+        "Mbpp/141",
+        "Mbpp/269",
+        "Mbpp/296",
+        "Mbpp/409",
+        "Mbpp/428",
+        "Mbpp/635",
+        "Mbpp/792",
+        "Mbpp/807"
+      ],
+      "plus_gains": [
+        "Mbpp/19",
+        "Mbpp/807"
+      ],
+      "plus_losses": [],
+      "routes": {
+        "no encoding": 25,
+        "contradicted flow": 39,
+        "unbound flow": 268,
+        "incomplete flow": 6,
+        "matched flow": 33,
+        "competing flows": 1,
+        "relation": 6
+      },
+      "reviews": 353,
+      "limited_sense_views": 1,
+      "unknown": 112,
+      "dictionary_only": 825,
+      "unknown_phrases": 857,
+      "unique_unknown": 51,
+      "unique_dictionary_only": 321,
+      "remaining_words": {
+        "whether": 34,
+        "sublist": 8,
+        "into": 8,
+        "sublists": 4,
+        "their": 3,
+        "kth": 3,
+        "whitespaces": 3,
+        "we": 3,
+        "until": 2,
+        "occurence": 2,
+        "modulo": 2,
+        "woodball": 1,
+        "tetrahedral": 1,
+        "conway": 1,
+        "eulerian": 1,
+        "0s": 1,
+        "1s": 1,
+        "bitonic": 1,
+        "occcurences": 1,
+        "decagonal": 1,
+        "itself": 1,
+        "ith": 1,
+        "unset": 1,
+        "delimiter": 1,
+        "yyyy": 1,
+        "elementwise": 1,
+        "directrix": 1,
+        "perrin": 1,
+        "subarray": 1,
+        "pairwise": 1,
+        "per": 1,
+        "them": 1,
+        "dataset": 1,
+        "eelment": 1,
+        "efficients": 1,
+        "seperated": 1,
+        "regex": 1,
+        "subtring": 1,
+        "nonagonal": 1,
+        "upto": 1,
+        "caluclate": 1,
+        "startnum": 1,
+        "endnum": 1,
+        "jacobsthal": 1,
+        "l1": 1,
+        "l2": 1,
+        "l3": 1,
+        "geeksforgeeks": 1,
+        "org": 1,
+        "funtion": 1,
+        "subarrays": 1
+      }
+    },
+    "replayed": 170
+  },
+  "expressions": {
+    "HumanEval/94": {
+      "before": "high(map(filter(arg1, let(item, if(>=(arg1, 2), not(any(map(range(2, +(isqrt(arg1), 1)), ==(%(arg1, item), 0)))), False))), let(item, sum(map(stringify(abs(arg1)), decimal(item))))))",
+      "refined": "sum(map(stringify(abs(high(filter(arg1, let(item, if(>=(arg1, 2), not(any(map(range(2, +(isqrt(arg1), 1)), ==(%(arg1, item), 0)))), False)))))), decimal(item)))"
+    },
+    "Mbpp/19": {
+      "before": "any(map(arg1, primitive x <= 0(item, arg1)))",
+      "refined": "not(distinct(arg1))"
+    },
+    "Mbpp/807": {
+      "before": "first(map(arg1, primitive x % 2(item)))",
+      "refined": "first(filter(arg1, odd(item)))"
+    }
+  },
+  "tables": {
+    "before": {
+      "total": 80,
+      "correct": 75,
+      "abstentions": 5,
+      "complete": 15
+    },
+    "binder": {
+      "total": 80,
+      "correct": 75,
+      "abstentions": 5,
+      "complete": 15
+    },
+    "phrases": {
+      "total": 80,
+      "correct": 75,
+      "abstentions": 5,
+      "complete": 15
+    },
+    "dictionary": {
+      "total": 80,
+      "correct": 75,
+      "abstentions": 5,
+      "complete": 15
+    },
+    "refined": {
+      "total": 80,
+      "correct": 75,
+      "abstentions": 5,
+      "complete": 15
+    }
+  },
+  "contrasts": {
+    "order": {
+      "total": 8,
+      "before": {
+        "solved": 8,
+        "submitted": 8
+      },
+      "binder": {
+        "solved": 8,
+        "submitted": 8
+      },
+      "phrases": {
+        "solved": 8,
+        "submitted": 8
+      },
+      "dictionary": {
+        "solved": 8,
+        "submitted": 8
+      },
+      "refined": {
+        "solved": 8,
+        "submitted": 8
+      }
+    },
+    "layout": {
+      "total": 18,
+      "before": {
+        "solved": 17,
+        "submitted": 18
+      },
+      "binder": {
+        "solved": 17,
+        "submitted": 18
+      },
+      "phrases": {
+        "solved": 17,
+        "submitted": 18
+      },
+      "dictionary": {
+        "solved": 17,
+        "submitted": 18
+      },
+      "refined": {
+        "solved": 17,
+        "submitted": 18
+      }
+    }
+  }
+}
