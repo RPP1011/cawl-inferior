@@ -31,7 +31,7 @@ The [expression audit](docs/decomposition.md) follows 81 former single-primitive
 
 For ordinary language questions, [RuleLab replays the derivation](docs/language-derivations.md) from the request and staged world before publishing an answer. Unsupported questions return `answer: null`. Removing the direct solvers and chat fallbacks reduced BBH from 198 to 137 correct out of 276. The other five original benchmark scores held steady.
 
-[Perspective in the shared world](docs/perspectives.md) shows how RuleLab distinguishes direct observations, beliefs and explicit counts. The subsequent BBH run scored 138/276 with all 137 previous successes retained.
+[Perspective in the shared world](docs/perspectives.md) shows how RuleLab distinguishes direct observations, beliefs and explicit counts. The subsequent BBH run scored 138/276 with all 137 previous successes retained. The [contrastive role experiment](docs/contrastive-roles.md) replaced single-word definitions and several hand-selected semantic rules with labeled demonstrations. BBH stayed at 138/276 and both versions scored 37/43 on new perspective questions.
 
 Use `python3 -BS tools/trace_request.py` to see the plan alongside the answer. [Inspect a conflict, a recovery and the paired benchmark results](docs/rulelab-plan.md).
 

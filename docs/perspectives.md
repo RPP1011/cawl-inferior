@@ -22,7 +22,9 @@ The first line creates a view of the reports in the session. An ordinary text qu
 
 The second line selects the listener's direct observation and returns 2. The third asks for the speaker's belief about the listener and returns 6. The fourth returns no answer. The union of the two direct observations contains at least 3 and at most 5 distinct apples. It could include shared apples, and it could omit apples neither observer saw. The final line supplies an explicit count of 4. It leaves the individual reports intact.
 
-## What RuleLab learns
+## What RuleLab learned in the first version
+
+The [follow-up experiment](contrastive-roles.md) describes the current learner. This section records the baseline at `f5e424e`.
 
 The existing [rewrite learner](../src/rulelab/rewrite.py) induces subject and predicate order from [short labeled examples](../src/rulelab/language/perspective.json). The same learned order accepts new subjects and verbs. The session notebook supports aliases for known roles. The existing relation grammar identifies quantity requests. For example, this temporary lesson binds a new verb and a new quantity request in one turn.
 
