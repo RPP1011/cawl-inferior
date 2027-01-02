@@ -27,7 +27,7 @@ class Session:
 
     def _reset(self):
         self.last_plan = []
-        self.chat = Chat()
+        self.chat = Chat(self)
         self.tools = ToolCalls()
         self.pending_table = None
         self.pending_experience = None

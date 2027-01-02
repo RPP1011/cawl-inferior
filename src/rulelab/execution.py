@@ -94,6 +94,13 @@ class Execution:
             if self.language is None:
                 raise ValueError('Resolve requires an interpreted request.')
             reading = self.reading
+            response = None
+            if args is not None and (reading.route=='open' or (
+                    reading.route=='primitive' and reading.programs[0][0]=='calc')):
+                response = self.session._offer(args)
+            if response is not None:
+                self.language = None
+                return response
             response = self.language.resolve(reading,self.session.chat)
             self.language = None
             if reading.route=='open':
@@ -204,9 +211,7 @@ class Execution:
         elif step.op=='receive':
             result = session._receive(data)
         else:
-            result = session._offer(data)
-            if result is None:
-                return session.submit({'text':data['text']})
+            raise ValueError('Unsupported host operation.')
         if not session.last_plan:
             session.last_plan = describe((step,))
         return result
@@ -214,7 +219,7 @@ class Execution:
     def run(self,steps):
         steps = tuple(steps)
         if len(steps)==1 and isinstance(steps[0],Mutation) and steps[0].op in (
-                'context','terminal','receive','offer'):
+                'context','terminal','receive'):
             return self.host(steps[0])
         if any(s.op in ('bind','resolve') for s in steps):
             if ([s.op for s in steps[-2:]]!=['bind','resolve']

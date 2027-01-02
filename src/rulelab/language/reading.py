@@ -51,6 +51,8 @@ class Bound:
 
 def bind(world,request):
     """One authority per request. An unknown result cannot switch authorities."""
+    if request.text.split(maxsplit=1)[:1]==['/call'] and request.mode=='text':
+        return Bound(request,'open')
     if request.mode in ('entailment','equivalence'):
         return Bound(request,'pair')
     from rulelab.language.records import ground
@@ -85,7 +87,10 @@ def classify(request):
     from concepts.relations import equivalent, infer
     right, = request.choices
     fn = infer if request.mode=='entailment' else equivalent
-    evidence = fn(request.stem,right,semantic_memory())
+    try:
+        evidence = fn(request.stem,right,semantic_memory())
+    except FileNotFoundError as exc:
+        raise ValueError('Install the semantic tables to compare text pairs.') from exc
     return dict(source='semantic',answer=evidence.pop('pred'),evidence=evidence)
 
 

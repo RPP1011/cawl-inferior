@@ -5,16 +5,17 @@ from answers import render
 import teach
 
 class Chat:
-    def __init__(self):
+    def __init__(self,session=None):
+        self._session = session
         self.learner=teach.Learner();self.history=[];self.travel=Travel();self.memo=Notebook();self.py={};self.trace=[]
     def answer(self,text):
         """The interactive console and JSONL interface share a single session."""
         from solve import Session
-        if not hasattr(self,'_session'):
+        if self._session is None:
             self._session = Session()
             self._session.chat = self
         result = self._session.submit({'text':text})
-        return result.get('answer'),result['source']
+        return result.get('answer'),result.get('source','world')
 
     def record(self,t,raw,src):
         if src not in ('code','logic','choice','numbers','arithmetic','data','recall','induction','understanding'):

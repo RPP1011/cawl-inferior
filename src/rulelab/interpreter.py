@@ -195,7 +195,11 @@ def interpret(world,data):
                 or type(data.get('discover',False)) is not bool
                 or ('remember' in data and data.get('discover'))):
             raise ValueError('Offer tools with a text request only.')
-        return (Mutation('offer',data),)
+        steps = text_steps(world,data)
+        if steps[0].op=='bind':
+            # An offered tool must compete with the very same grounded reading.
+            return steps[0],Query('resolve',data)
+        return steps
     # These existing requests are single operations. A named plan can also
     # be inspected without advancing it or requesting a new observation.
     for key in ('wiki','plan','procedure','reproduce','teach_operator','experiment','repair'):
