@@ -1,4 +1,5 @@
 """Plan from typed instructions. Observations and Python are consumers of the same reading."""
+from dataclasses import replace
 from itertools import islice
 
 from rulelab.binding import bind
@@ -145,12 +146,26 @@ class Planner:
             review.verify(search,reading.flow)
             review.encoding['route'] = ('contradicted flow' if '0' in review.checks
                                         else 'matched flow')
+        rejected = ()
         if reading.flow and review.complete:
             search.construction.complete_flow += 1
             result = reading.flow
         elif reading.requirements or reading.variable:
             # A grounded domain constrains every hypothesis, including shortcuts.
             result = self.relate(search,reading)
+            # When every proposed reading actually failed a label, no live
+            # ambiguity remains. An undefined reading or a tie still blocks.
+            rows = (self.trace or {}).get('interpretations',())
+            if (not result and rows and not reading.requirements and not reading.taught
+                    and all(r['status']=='contradicted' for r in rows)):
+                previous = self.world,self.trace
+                self.trace = None
+                alternative = replace(reading,variable='',branches=())
+                result = self.search(search,alternative)
+                if result:
+                    rejected = rows
+                else:
+                    self.world,self.trace = previous
         elif reading.taught:
             # A session instruction takes precedence over a coincidental example fit.
             # A taught Flow is already verified. Review will publish or reject it.
@@ -165,6 +180,9 @@ class Planner:
         trace = self.diagnostic[1] if self.diagnostic else self.trace
         if trace is not None:
             trace['rulelab'] = reading.describe()
+            if rejected:
+                trace['rejected_interpretations'] = rejected
+                trace['rulelab']['route'] = 'search'
             if reading.trials:
                 from rulelab.relational.induction import record
                 state = self.diagnostic[0] if self.diagnostic else self.world
