@@ -4,7 +4,7 @@ import re
 
 from logic import COLORS, num, nums
 from world_program import Plan
-from rulelab.language.perspective import Group, Scope, scope
+from rulelab.language.perspective import Group, scope
 from rulelab.language.reading import Bound
 from rulelab.language.roles import roles
 
@@ -100,10 +100,9 @@ def inventories(world,request,question):
         return
     candidates = [(i,r) for i,r in available if roles().accepts(requested,r.scope)]
     union = False
-    if not candidates and requested==Scope('exists'):
+    if not candidates and requested:
         # An observed union can be bounded even without an exhaustive census.
-        candidates = [(i,r) for i,r in available if r.scope.predicate=='observes'
-                      and not r.scope.believer]
+        candidates = [(i,r) for i,r in available if roles().can_bound(requested,r.scope)]
         union = True
     # Restrict by the requested subject before deciding whether several
     # reports compete. An unrelated earlier report is not a zero count.
@@ -139,7 +138,7 @@ def inventories(world,request,question):
                 selection += (('report','=',i),)
         plans.append(Plan('perspectives',selection+filters,'sum','qty'))
     if not requested and len(candidates)>1:
-        union = all(r.scope.predicate=='observes' for _,r in candidates)
+        union = all(roles().can_bound(requested,r.scope) for _,r in candidates)
     return Bound(request,'records',tuple(plans),operation='union' if union else '',
                  reports=ids,reason='Several reports match. Specify the perspective.' if len(plans)>1 else '')
 

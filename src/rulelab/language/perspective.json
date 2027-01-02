@@ -59,6 +59,14 @@
     ["", "there are", true],
     ["", "i think you see", false]
   ],
+  "bounded": [
+    ["are there", "i see", true],
+    ["there are", "you observe", true],
+    ["there are", "i own", false],
+    ["there are", "you think i see", false],
+    ["you see", "i see", false],
+    ["i believe there are", "i see", false]
+  ],
   "observed_union": [
     [[4, 2], [4, 6]],
     [[3, 7, 2], [7, 12]],

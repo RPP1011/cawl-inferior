@@ -68,6 +68,8 @@ class Roles:
             markers = tuple(w for w in words if w not in lex)
             self.support.setdefault(markers,set()).add(values[0])
         self.grammar = Grammar(orders,identity=lex)
+        if set(self.grammar.lex)!=set(lex):
+            raise ValueError('Need more contrasts to distinguish markers from arguments.')
         self.grammar.lex = lex
         self.markers = {m for markers in self.support for m in markers}
         self.width = max(map(len,self.grammar.programs))
@@ -82,10 +84,24 @@ class Roles:
                               if (p:=self.head(rest[i:])) and not p[1]])
             self.links.add((outer.predicate,tuple(rest[:i])))
             candidates.append(set(project(arguments(outer,inner),tuple(target))))
+        if not candidates:
+            raise ValueError('Missing composition examples.')
         self.compose = unique(set.intersection(*candidates))
+        for text,*target in data['heads']+data['forms']+data['joined']:
+            if self.read(text)!=Scope(*target):
+                raise ValueError('Scope does not reproduce its demonstration.')
         pairs = [(self.read(q),self.read(r),result) for q,r,result in data['support']]
         self.keys = {mode:evidence_key([(a or Scope(''),b,y) for a,b,y in pairs
                                         if bool(a)==mode]) for mode in (False,True)}
+        # A fallback may bound a set without directly answering the query.
+        # A contrast between observers identifies which fields may vary.
+        bounded = [(self.read(q),self.read(r),y) for q,r,y in data['bounded']]
+        self.fallback = unique({q for q,_,y in bounded if y})
+        self.prototype = next(r for _,r,y in bounded if y)
+        self.bound_key = evidence_key([(self.prototype,r,y) for q,r,y in bounded
+                                       if q==self.fallback])
+        if any(self.can_bound(q,r)!=y for q,r,y in bounded):
+            raise ValueError('Conflicting evidence for bounds.')
         counts,bounds = zip(*data['observed_union'])
         self.bounds = tuple(unique(Relations.identify(counts,ys)) for ys in zip(*bounds,strict=True))
 
@@ -109,7 +125,7 @@ class Roles:
                 continue
             predicate,actor = value
             supported = self.support[tuple(t for t in pattern if isinstance(t,str))]
-            if (predicate in self.slots and actor not in self.slots
+            if (predicate in self.slots and predicate not in variables and actor not in self.slots
                     and (len(supported)>1 or predicate in supported)):
                 return Scope(predicate,**{self.slots[predicate]:actor}),words[len(pattern):]
 
@@ -135,6 +151,9 @@ class Roles:
             if rest:
                 raise ValueError('Incomplete training scope.')
             return result
+
+    def can_bound(self,query,report):
+        return (query is None or query==self.fallback) and matches(self.prototype,report,self.bound_key)
 
     def accepts(self,query,report):
         return matches(query or Scope(''),report,self.keys[bool(query)])
