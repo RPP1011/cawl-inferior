@@ -387,6 +387,16 @@ def compile_flows(intent,inputs,result,params=(),*,audit=None,grammar=None):
         return ()
 
 
+def gaps(words,readings,grammar,params):
+    """Positions that need evidence before a lexical proposal can close a reading."""
+    covered = {i for r in readings for i in r.positions}
+    context = HEADS | CONTEXT | {'python'} | {p.casefold() for p in params}
+    for left,right in zip(readings,readings[1:]):
+        if left.stop<=right.start and words[left.stop:right.start] in grammar.connectors:
+            covered.update(range(left.stop,right.start))
+    return {i for i,w in enumerate(words) if i not in covered and w not in context and number(w) is None}
+
+
 def bind(intent,inputs,result,params,audit,grammar):
     if not inputs:
         return ()
@@ -409,15 +419,9 @@ def bind(intent,inputs,result,params,audit,grammar):
     # A span with several learned meanings contributes one at a time.
     # Never silently prefer the first meaning or apply all of them in turn.
     spans_of_readings = [tuple(group) for _,group in groupby(readings,key=lambda r:(r.start,r.stop))]
-    covered = {i for r in readings for i in r.positions}
-    context = HEADS | CONTEXT | {'python'} | {p.casefold() for p in params}
-    for left,right in zip(spans_of_readings,spans_of_readings[1:]):
-        start,end = left[0].stop,right[0].start
-        if words[start:end] in grammar.connectors:
-            covered.update(range(start,end))
-    gaps = [w for i,w in enumerate(words) if i not in covered and w not in context and number(w) is None]
+    missing = [words[i] for i in sorted(gaps(words,readings,grammar,params))]
     if audit is not None:
-        audit['unread'] = ' '.join(gaps[:16])[:192]
+        audit['unread'] = ' '.join(missing[:16])[:192]
     roots = []
     try:
         for i,choice in enumerate(product(*spans_of_readings)):
@@ -432,7 +436,7 @@ def bind(intent,inputs,result,params,audit,grammar):
             except ValueError:
                 continue
     except OrderLimit:
-        if not gaps:
+        if not missing:
             raise
         # A partial reading is insufficient to require the user to pick
         # an order. Preserve its spans and let bounded discovery continue.

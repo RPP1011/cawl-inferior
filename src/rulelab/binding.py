@@ -25,12 +25,19 @@ class Interpretation:
     encoding: dict
     variable: str = ''
     branches: tuple = ()
+    meanings: tuple = ()
+    trials: tuple = ()
+
+    def needs_examples(self):
+        return bool(self.meanings and not self.variable
+                    and all(not m.definition and len(m.anchors)<2 for m in self.meanings))
 
     def describe(self):
         route = 'relation' if self.requirements else 'flow' if self.flow or self.variable else 'search'
         return dict(route=route, inputs=list(map(str,self.inputs)), target=str(self.target),
                     **({'variable':self.variable,'choices':[c.binding for c in self.branches]}
                        if self.variable else {}),
+                    **({'meanings':list(self.trials)} if self.trials else {}),
                     taught=list(self.taught),
                     expression=self.flow.root.describe()[:512] if self.flow else None)
 
@@ -52,6 +59,7 @@ def bind(notebook,intent,inputs,target,*,params=(),constructions=None,allow_flow
     encoding = encode(intent,params,inputs,target,goal)
     flow = None
     variable,branches = '',()
+    meanings,trials = (),()
     if goal and goal.choices:
         variable = 'layout'
         branches = tuple(candidates(intent,inputs,target,grammar,requirements=goal,audit=True))
@@ -62,10 +70,17 @@ def bind(notebook,intent,inputs,target,*,params=(),constructions=None,allow_flow
             variable = 'order'
             encoding['route'] = 'order limit'
         else:
+            if not flows and encoding.get('unread') and encoding['route']=='unbound flow':
+                from rulelab.relational.lexical import resolve
+                candidates_by_sense,trials = resolve(intent,inputs,target,params,grammar)
+                if candidates_by_sense:
+                    flows,meanings,audits = zip(*candidates_by_sense)
+                    if len(flows)==1:
+                        encoding.update(audits[0])
             if len(flows)==1:
                 flow, = flows
             elif flows:
-                variable = 'order'
+                variable = 'meaning' if len(set(meanings))>1 else 'order'
                 encoding['route'] = 'competing flows'
                 branches = tuple(Candidate(f,1.,tuple(c.phrase for c in f.readings if c.phrase),
                                            (*inputs,f.root.type),binding=f.root.describe()[:512])
@@ -75,4 +90,4 @@ def bind(notebook,intent,inputs,target,*,params=(),constructions=None,allow_flow
         readings = flow.readings if flow else grammar.read(tokens(intent)[:160])
         taught = tuple(dict.fromkeys(r.phrase for r in readings
                                      if tuple(r.phrase.split()) in grammar.taught))
-    return Interpretation(intent,tuple(inputs),target,grammar,goal,flow,taught,encoding,variable,branches)
+    return Interpretation(intent,tuple(inputs),target,grammar,goal,flow,taught,encoding,variable,branches,meanings,tuple(trials))

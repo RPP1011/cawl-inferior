@@ -80,6 +80,8 @@ class Planner:
             if requirements.bindings:
                 response['grounding'] = requirements.trace()
         flow = interpretation.flow
+        if interpretation.needs_examples():
+            return dict(response,reason='The dictionary reading needs a labeled example.')
         if flow:
             chosen = dict(steps=' / '.join(flow.labels),phrases=[c.phrase for c in flow.clauses if c.phrase])
             if len(flow.clauses)==1 and len(flow.root.children)==1 and flow.root.children[0].op=='argument':
@@ -165,6 +167,8 @@ class Planner:
 
     def unobserved(self,search,reading):
         """An instruction without labels can ground a plan but cannot verify it."""
+        if reading.needs_examples():
+            return None
         result = reading.flow
         if not result and not (reading.variable or reading.taught or reading.requirements):
             result = self.discover(search)

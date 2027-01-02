@@ -96,37 +96,41 @@ def inspect(world,text,params=(),*,readings=(),flow=None,matched=False,path=()):
                 truncated=len(words)>160 or any(len(w)>96 for w in rows),rows=list(rows.values()))
 
 
+def dictionary_spans(text):
+    """Yield all attested ranges with the same offsets used in program review."""
+    from reason import senses
+    text = text.casefold()
+    tokens = list(WORD.finditer(text))[:160]
+    def spans():
+        # Include punctuation-bearing headwords as written, even at either edge.
+        if len(text)<=96:
+            yield 0,len(tokens),text
+        for i,token in enumerate(tokens):
+            for end in range(i+1,len(tokens)+1):
+                stop = tokens[end-1].end()
+                if stop-token.start()>71:
+                    break
+                yield i,end,text[token.start():stop]
+    for start,stop,raw in spans():
+        key = ' '.join(raw.replace('_',' ').split())
+        if matches:=senses(key):
+            yield start,stop,key,matches
+
+
 def definitions(report,text):
     """Project lexical evidence only after computing program and phrase gaps."""
-    from reason import dictionary_available, senses
+    from reason import dictionary_available
     report['dictionary_available'] = dictionary_available()
     if not report['dictionary_available']:
         return []
-    text = text.casefold()
-    tokens = list(WORD.finditer(text))[:160]
+    tokens = list(WORD.finditer(text.casefold()))[:160]
     forms = {}
     at = {}
-
-    def check(start,stop,raw):
-        key = ' '.join(raw.replace('_',' ').split())
-        matches = senses(key)
-        if matches:
-            forms.setdefault(key,(start,stop,matches))
-            for i in range(start,stop):
-                if len(key)>len(at.get(i,'')):
-                    at[i] = key
-
-    # Include punctuation-bearing headwords as written, even at either edge.
-    # Also keep overlapping phrases and the individual component words.
-    if len(text)<=96:
-        check(0,len(tokens),text)
-    for i,token in enumerate(tokens):
-        for end in range(i+1,len(tokens)+1):
-            stop = tokens[end-1].end()
-            if stop-token.start()>71:
-                break
-            check(i,end,text[token.start():stop])
-
+    for start,stop,key,matches in dictionary_spans(text):
+        forms.setdefault(key,(start,stop,matches))
+        for i in range(start,stop):
+            if len(key)>len(at.get(i,'')):
+                at[i] = key
     # A word covered inside a compound can still be unknown elsewhere.
     covered = {token[0]:at[i] for i,token in enumerate(tokens) if i in at}
     for i,token in enumerate(tokens):

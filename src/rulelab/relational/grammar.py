@@ -129,15 +129,21 @@ class Grammar:
         self.connectors = composition.learn(rows)
         self.order_examples = rows
 
-    def for_session(self,notebook):
-        """Ground the session's rewrites in existing meanings without editing trained data."""
-        if not notebook or not notebook.g:
-            return self
+    def overlay(self):
+        """Isolate new forms and definitions from the frozen grammar."""
         view = copy(self)
         view.lexicon = self.lexicon.copy()
         view.domains = self.domains.copy()
         view.evidence = self.evidence.copy()
+        view.definitions = self.definitions.copy()
         view.connectors = self.connectors.copy()
+        return view
+
+    def for_session(self,notebook):
+        """Ground the session's rewrites in existing meanings without editing trained data."""
+        if not notebook or not notebook.g:
+            return self
+        view = self.overlay()
         for token,output in notebook.g.lex.items():
             form = (token,)
             if (not token.isalpha() or token!=token.casefold() or form in self.lexicon
