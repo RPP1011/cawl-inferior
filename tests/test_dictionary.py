@@ -84,3 +84,28 @@ class DictionaryTests(unittest.TestCase):
             r = Session().submit({'world':{'vocabulary':'quorp'}})
             self.assertFalse(r['dictionary_available'])
             self.assertEqual(r['answer'],['quorp'])
+
+    def test_units_and_links_are_both_required(self):
+        from rulelab.language.categories import units
+        from rulelab.relational import ontology
+        s = Session()
+        query = dict(text='I see three sheets of wun. You see four too. How many quorps do I see?')
+        # Keep the synthetic category distinct from its child in this test.
+        reason.db().execute("delete from wordnet where part='noun' and offset='111' and entry in "
+                            "(select rowid from docs where title='quorp')")
+        r = s.submit(query)
+        self.assertEqual(r['answer'],3,r)
+        self.assertEqual(r['program']['op'],'sum')
+        row,other = r['derivation']['observations']
+        self.assertEqual(row['referent'],'wun')
+        self.assertEqual(row['synsets'],'noun:111 > noun:222')
+        self.assertNotIn('category',other)
+        self.assertNotIn('typed_inventory',s.world.tables)
+        with patch.dict(units().programs,{},clear=True):
+            self.assertIsNone(s.submit(query)['answer'])
+            self.assertEqual(s.submit(dict(text='I see three wun. How many quorps do I see?'))['answer'],3)
+        with patch.object(ontology,'available',return_value=False):
+            self.assertIsNone(s.submit(query)['answer'])
+            self.assertEqual(s.submit(dict(text='I see three wun. How many wun do I see?'))['answer'],3)
+        for phrase in ('three wun and two glorp','a picture of wun','a box of wun'):
+            self.assertIsNone(s.submit(dict(text=f'I see {phrase}. How many quorps do I see?'))['answer'])

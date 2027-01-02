@@ -49,3 +49,18 @@ def paths(db,start,relations=('kind','instance'),depth=24):
                 seen.add(node)
                 queue.append((*path,node))
     return tuple(result)
+
+
+def evidence(path):
+    return dict(synsets=' > '.join(path),
+                sense_path=' > '.join(labels(reason.db(),node)[0] for node in path))
+
+
+def classifications(nodes,targets):
+    """Keep the best witness per reading of the requested class."""
+    matches = {}
+    for rank,node in enumerate(nodes,1):
+        for path in paths(reason.db(),node):
+            if path[-1] in targets:
+                matches.setdefault(path[-1],(rank,path))
+    return matches

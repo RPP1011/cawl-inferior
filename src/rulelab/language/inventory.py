@@ -25,7 +25,7 @@ def groups(body):
         if len(words)<2 or not (words[0] in nums or words[0].isdigit() or words[0]=='no'):
             return ()
         count = words.pop(0)
-        color = words.pop(0) if words[0] in COLORS else ''
+        color = words.pop(0) if len(words)>1 and words[0] in COLORS else ''
         if not words or len(words)>5 or any(not re.fullmatch(r'[^\W\d_][\w-]*',w)
                 or w in ('but','except','or','not','if','then','with','in','on','at','from',
                          'more','less','than','only','to','each','is','are') for w in words):
@@ -107,11 +107,17 @@ def inventories(world,request,question):
     # Restrict by the requested subject before deciding whether several
     # reports compete. An unrelated earlier report is not a zero count.
     subjects = [v for field,relation,v in filters if field=='item' and relation=='=']
+    source = 'perspectives'
     if subjects and candidates:
-        candidates = [(i,r) for i,r in candidates
+        exact = [(i,r) for i,r in candidates
                       if all(any(g.item==s for g in r.groups) for s in subjects)]
-        if not candidates:
-            raise ValueError('Unresolved object type.')
+        if exact:
+            candidates = exact
+        else:
+            from rulelab.language.categories import classify
+            source,candidates = classify(world,candidates,subjects[0])
+            filters = tuple(('category' if k=='item' and op=='=' else k,op,v)
+                            for k,op,v in filters)
     ids = tuple(i for i,r in candidates)
     if not candidates:
         return Bound(request,'records',reason='No report for the requested perspective.')
@@ -136,7 +142,7 @@ def inventories(world,request,question):
             selection = tuple((k,'=',v) for k,v in asdict(r.scope).items())
             if sum(other.scope==r.scope for other in world.reports)>1:
                 selection += (('report','=',i),)
-        plans.append(Plan('perspectives',selection+filters,'sum','qty'))
+        plans.append(Plan(source,selection+filters,'sum','qty'))
     if not requested and len(candidates)>1:
         union = all(roles().can_bound(requested,r.scope) for _,r in candidates)
     return Bound(request,'records',tuple(plans),operation='union' if union else '',
