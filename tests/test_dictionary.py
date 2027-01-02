@@ -124,7 +124,12 @@ class DictionaryTests(unittest.TestCase):
         self.assertEqual(r['answer'],'small groovy bike',r)
         self.assertIn('groovy > old',[row.get('sense_path') for row in r['derivation']['observations']])
         original = ordering.precedence
-        with patch.object(ordering,'precedence',lambda c,e:original(c,[s for s in e if 'new' not in s and 'old' not in s])):
+        def age_first(classes,examples):
+            changed = ['lovely old little round','new tall rectangular blue',*examples[2:]]
+            return original(classes,changed)
+        with patch.object(ordering,'precedence',age_first):
+            self.assertEqual(Session().submit(query)['answer'],'groovy small bike')
+        with patch.object(ordering,'precedence',lambda c,e:original(c,[])):
             self.assertIsNone(Session().submit(query)['answer'])
         with patch('rulelab.relational.ontology.available',return_value=False):
             self.assertIsNone(Session().submit(query)['answer'])
