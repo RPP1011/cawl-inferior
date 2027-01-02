@@ -3,6 +3,7 @@ import re
 import unicodedata
 
 from rulelab.composition import item, literal
+from rulelab.language.features import common
 from rulelab.language.derivation import Inputs, every, op, some
 
 
@@ -38,10 +39,8 @@ def lexical_edit(original,choices):
                   op('==',substitutions(source,candidate),literal(1))]
         if len(differences)==1 and len(base)==len(terms):
             left,right = map(evidence,differences[0])
-            def overlap(xs,ys):
-                return op('any',op('map',xs,op('contains',ys,item(xs))))
             checks.extend([op('not',op('contains',left[0],literal('unattested'))),
-                           overlap(left[0],right[0]),op('not',overlap(left[1],right[1]))])
+                           common(left[0],right[0]),op('not',common(left[1],right[1]))])
         valid.append(every(*checks))
     return inputs.finish(op('flags',*valid),'unique')
 

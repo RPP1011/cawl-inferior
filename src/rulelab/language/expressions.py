@@ -112,6 +112,13 @@ def compile_request(request):
         from rulelab.language.paths import identify
         return 'boundary',identify(text)
     if request.choices and (m:=re.search(
+            r'\b(movie|film|book|album|song|novel) similar to (.+?)[:?]?$',text,re.I)):
+        from rulelab.language.features import similarity
+        return 'shared features',similarity(m[1].lower(),m[2],request.choices)
+    if 'plausible' in t and (m:=re.search('["“]([^"”]+)["”]',text)):
+        from rulelab.language.features import compatibility
+        return 'domain compatibility',compatibility(m[1])
+    if request.choices and (m:=re.search(
             r'\bsource:\s*(.+?)\s+(?:translation|revision|target):\s*(.+)',text,re.I|re.S)):
         from rulelab.language.contrasts import alignment
         return 'alignment',alignment(m[1],m[2],request.choices)

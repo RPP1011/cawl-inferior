@@ -92,3 +92,28 @@ class Coverage(unittest.TestCase):
         q = 'Which is a lexical edit of "summer street"?'
         self.check(q,'summer stream',['summer stream','summer streets','summer strxet'])
         self.check(q,None,['summer stream','summer road'])
+
+    def test_domain_evidence(self):
+        from unittest.mock import patch
+        def article(name):
+            return [(name,'Ava Finn is a tennis player.','Reference')] if name=='Ava Finn' else []
+        def senses(phrase):
+            if phrase in ('serve','dunk'):
+                domain = 'tennis' if phrase=='serve' else 'basketball'
+                return [(phrase,'noun','17',1,'a move in '+domain)]
+            return []
+        with patch('reason.lookup',article),patch('reason.senses',senses):
+            self.check('Is this plausible? "Ava Finn made a serve."', 'Yes')
+            self.check('Is this plausible? "Ava Finn made a dunk."', 'No')
+            self.check('Is this plausible? "Una Jay made a dunk."', None)
+            self.check('Is this plausible? "Ava Finn made a snerk."', None)
+
+    def test_comparison_requires_complete_coverage(self):
+        from unittest.mock import patch
+        docs = {'Leaf':'a book about winter birds', 'Sky':'a book about birds',
+                'Ocean':'a book about whales', 'Nest':'a book about birds'}
+        with patch('reason.lookup',lambda n:[(n,docs[n],'Reference')] if n in docs else []):
+            q = 'Find a book similar to Leaf:'
+            self.check(q,'Sky',['Sky','Ocean'])
+            self.check(q,None,['Sky','Void'])
+            self.check(q,None,['Sky','Nest'])
