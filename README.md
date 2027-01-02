@@ -11,7 +11,7 @@ Cawl is a heuristic language system that learns grammars, tracks events, solves 
 * [Agent guide](AGENTS.md) maps the runtime, tests and evaluation tools. The guides inside each directory cover local conventions.
 * [Install the CLI](docs/agent-cli.md) or pipe JSON Lines to `python3 -BS src/solve.py --trace-plan`. The installed `cawl` command uses the same interpreter.
 * [Audit learned rules](docs/rule-audit.md) to see which demonstrations taught a projection, why a competing reading failed and whether removing one rule changes the answer.
-* [LFM2-VL-3B scorecard](docs/lfm-scorecard.md) lists individual targets and records the public MMLU diagnostic. No paired win has been established.
+* [Cawl on 15 language and vision benchmarks](docs/lfm-results.md) reports scores and traces failures, with [published LFM2-VL-3B targets](docs/lfm-scorecard.md) for context.
 
 ## How Cawl works
 

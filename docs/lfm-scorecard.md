@@ -1,5 +1,7 @@
 # Comparing Cawl with LFM2-VL-3B
 
+See [Cawl’s results on 15 public benchmarks](lfm-results.md) for measured scores, abstentions and controls.
+
 The [manifest](../benchmarks/lfm2-vl/targets.json) tracks **33 individual targets** and two derived multilingual means for the [LiquidAI/LFM2-VL-3B checkpoint](https://huggingface.co/LiquidAI/LFM2-VL-3B). By default each check requires a strict improvement over both the published number and a matched run of that checkpoint. One lost language or a tie fails the gate. Missing scores stay missing. This is a comparison tool. It does not download models or run inference.
 
 From the checkout, list the targets, compare a result file, or use the exit status in automation.
