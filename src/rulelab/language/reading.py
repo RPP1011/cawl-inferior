@@ -71,6 +71,12 @@ def bind(world,request):
         return bound
     if request.mode=='world' or (request.mode!='understand' and (world.facts or world.scene)
                                 and len(request.stem)<=1200 and request.stem.endswith('?')):
+        if world.unread and (claimed:=claim(world,request)).route=='claims':
+            # The story answers first. Claims can only fill its silence.
+            from copy import copy
+            story = copy(world).respond(None,question=request.stem,options=request.choices)
+            if story['answer'] is None and 'unread' not in story:
+                return claimed
         return Bound(request,'world')
     if len(request.text)>(14000 if request.mode=='understand' else 10000) or len(request.choices)>36:
         return Bound(request,'unknown',reason='Request exceeds the interpretation budget.')
@@ -85,7 +91,16 @@ def bind(world,request):
             return Bound(request,'flow',(program,),operation='ledger')
     except (ValueError,KeyError,IndexError,TypeError,SyntaxError,ArithmeticError,StopIteration,AttributeError,RecursionError):
         return Bound(request,'incomplete',reason='Incomplete or unsupported operands.')
-    return Bound(request,'unknown',reason='No grounded interpretation.')
+    return claim(world,request)
+
+
+def claim(world,request):
+    """Consult word rules last. A question without an answer keeps the unknown route."""
+    from rulelab.language.claims import compile_question
+    question,reason = compile_question(world,request)
+    if question:
+        return Bound(request,'claims',(question,))
+    return Bound(request,'unknown',reason=reason or 'No grounded interpretation.')
 
 
 @lru_cache(maxsize=1)
@@ -171,11 +186,15 @@ def execute(world,bound):
                     result = choose(r,result.pop('answer'),**result)
         except (ValueError,KeyError,IndexError,ArithmeticError,RecursionError):
             return abstain('No supported result for the bound operations.')
+    elif bound.route=='claims':
+        from rulelab.language.claims import execute as fill
+        question, = bound.programs
+        result = fill(r,question)
     elif bound.route in ('unknown','incomplete'):
         return abstain(bound.reason or 'No grounded interpretation.')
     else:
         raise ValueError('Unknown language interpretation.')
-    if result['answer'] is not None and bound.route!='pair':
+    if result['answer'] is not None and bound.route not in ('pair','claims'):
         facts = result.get('evidence')
         if unread := world.unread_about(r.text,result['answer'],
                                         *(facts.values() if isinstance(facts,dict) else ())):
@@ -216,7 +235,7 @@ def verify(world,request,result):
     scratch.tables = world.tables.copy()
     reading = bind(scratch,request)
     expected_kind = {'flow':'flow','pair':'flow','world':'spatial','records':'records',
-                     'events':'events'}.get(reading.route)
+                     'events':'events','claims':'claims'}.get(reading.route)
     if not expected_kind or result.get('derivation',{}).get('kind')!=expected_kind:
         raise ValueError('Missing language derivation.')
     replay = execute(scratch,reading)

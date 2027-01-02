@@ -158,20 +158,25 @@ def view(world, name):
 
 
 def unread_view(world, name):
-    """Facts the story did not apply: the claims read from them, or their literal text."""
+    """Facts the story did not apply: every claim read from them, or their literal text."""
     from rulelab.language.observe import escape
+    from rulelab.language.word_rules import lexicon, show
     rows, proof = [], []
     for path, frames in world.unread:
-        fact = world.facts[int(path.rsplit("/", 1)[1])]
+        fact = world.fact(path)
         span = dict(fact=int(path.rsplit("/", 1)[1]), start=0, end=len(fact))
-        if name == "fact_residue" and not frames:
-            rows.append(dict(span, text=escape(fact)))
-            proof.append((path,))
-        elif name == "fact_claims":
-            for frame in frames:
-                first, second, detail = (*frame.args, None, None)[:3]
-                rows.append(dict(span, relation=frame.op, first=first, second=second, detail=detail))
+        programs = lexicon().read(fact)
+        if name == "fact_residue":
+            if not frames and not programs:
+                rows.append(dict(span, text=escape(fact)))
                 proof.append((path,))
+            continue
+        # Readings are rivals. Claims within one reading hold together.
+        found = [("events", i, f.render()) for i, f in enumerate(frames)]
+        found += [("words", i, show(c)) for i, p in enumerate(programs) for c in sorted(p.claims, key=show)]
+        for reader, reading, claim in found:
+            rows.append(dict(span, reader=reader, reading=reading, claim=claim))
+            proof.append((path,))
     if not rows:
         raise Unknown("Every observed fact was applied.")
     return Table("text", tuple(rows), tuple(proof))

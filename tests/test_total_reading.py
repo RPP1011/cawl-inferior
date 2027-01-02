@@ -56,13 +56,15 @@ class UnreadFacts(unittest.TestCase):
         return direct
 
     def test_rejected_facts_are_stored(self):
-        reply = self.world(facts='Paris is the capital of France. Ann is taller than Bob.')
-        self.assertEqual(reply['unread'],['/facts/0','/facts/1'])
+        reply = self.world(facts='Paris is the capital of France. Ann is taller than Bob. The moon might shine.')
+        self.assertEqual(reply['unread'],['/facts/0','/facts/1','/facts/2'])
         residue = self.world(collection='fact_residue')
-        self.assertEqual(residue['rows'],[dict(fact=0,start=0,end=30,text='Paris is the capital of France')])
+        self.assertEqual(residue['rows'],[dict(fact=2,start=0,end=20,text='The moon might shine')])
         claims = self.world(collection='fact_claims')
-        self.assertEqual(claims['rows'],[dict(fact=1,start=0,end=22,relation='gt',first='ann',second='bob',detail='height')])
-        self.assertEqual(claims['proof'],(('/facts/1',),))
+        self.assertEqual(claims['rows'],[
+            dict(fact=0,start=0,end=30,reader='words',reading=0,claim='same(capital[of franc], pari)'),
+            dict(fact=1,start=0,end=22,reader='events',reading=0,claim='gt(ann, bob, height)')])
+        self.assertEqual(claims['proof'],(('/facts/0',),('/facts/1',)))
 
     def test_applied_facts_leave_no_trace(self):
         self.assertNotIn('unread',self.world(facts='Tess went to the park.'))

@@ -159,11 +159,13 @@ class SharedWorld(Grounding):
                          proof=(path, self.objects[node]["path"]))])
         self.steps = []
 
+    def fact(self, path):
+        return self.facts[int(path.rsplit("/", 1)[1])]
+
     def unread_about(self, *texts):
         """Paths of unread facts that could bear on a conclusion about these texts."""
         from rulelab.language.observe import bears_on
-        return tuple(path for path, _ in self.unread
-                     if bears_on(self.facts[int(path.rsplit("/", 1)[1])], *texts))
+        return tuple(path for path, _ in self.unread if bears_on(self.fact(path), *texts))
 
     def bind(self, noun):
         """Follow movement and custody, then join the current place to its mark."""

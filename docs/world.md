@@ -44,16 +44,15 @@ A fact outside the event grammar is kept instead of rejected. The reply lists it
 ```jsonl
 {"reset":true,"world":{"facts":"Paris is the capital of France. Ann is taller than Bob. The book is in the kitchen."}}
 {"world":{"collection":"fact_claims"}}
+{"text":"What is the capital of France?"}
+{"world":{"facts":"The book might be lost."}}
 {"world":{"collection":"fact_residue"}}
-{"world":{"facts":"The book was teleported to Mars."}}
 {"world":{"question":"Where is the book?"}}
 ```
 
-`fact_claims` holds readings the story has no use for, such as `gt` for Ann and Bob. They come from the existing event patterns and can be wrong. `fact_residue` holds the literal text of facts with no reading, with non-ASCII characters and backslashes escaped. Offsets refer to the stored fact.
+`fact_claims` lists every reading of those facts, from the event patterns or from [word rules](word-rules.md). Rows with the same fact, reader and reading hold together. Different readings are rivals, and any of them can be wrong. `fact_residue` holds the literal text of facts with no reading, with non-ASCII characters and backslashes escaped. Offsets refer to the stored fact.
 
-The last question returns null. An unread fact blocks an answer when it shares a content word with the question, the answer or its evidence, or contains a word such as “it” or “everything”. A pronoun cannot refer back across an unread fact. This check compares words, so it can block a safe answer, and it can miss a relevant fact that shares no words. Programs over `events`, `entities`, `places` and `perspectives` still compute, and list all unread paths.
-
-Every language request also has a [literal reading](../src/rulelab/language/observe.py) whose spans rebuild the input exactly. No rule uses those spans yet.
+The last question returns null. An unread fact blocks a story answer when it shares a content word with the question, the answer or its evidence, or contains a word such as “it” or “everything”. A pronoun cannot refer back across an unread fact. This check compares words, so it can block a safe answer, and it can miss a relevant fact that shares no words. Programs over `events`, `entities`, `places` and `perspectives` still compute, and list all unread paths.
 
 ## Model and limits
 

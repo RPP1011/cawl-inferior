@@ -1,0 +1,1072 @@
+{
+ "unread": [
+  "about",
+  "above",
+  "after",
+  "again",
+  "against",
+  "ago",
+  "alleged",
+  "almost",
+  "alone",
+  "already",
+  "also",
+  "although",
+  "always",
+  "any",
+  "anything",
+  "as",
+  "barely",
+  "be",
+  "became",
+  "because",
+  "become",
+  "becomes",
+  "been",
+  "before",
+  "behind",
+  "being",
+  "below",
+  "between",
+  "but",
+  "can",
+  "cannot",
+  "could",
+  "during",
+  "each",
+  "earlier",
+  "either",
+  "else",
+  "even",
+  "every",
+  "everyone",
+  "everything",
+  "except",
+  "few",
+  "former",
+  "formerly",
+  "hardly",
+  "he",
+  "her",
+  "here",
+  "hers",
+  "him",
+  "his",
+  "how",
+  "i",
+  "if",
+  "instead",
+  "into",
+  "it",
+  "its",
+  "just",
+  "later",
+  "less",
+  "longer",
+  "many",
+  "may",
+  "maybe",
+  "me",
+  "might",
+  "mine",
+  "more",
+  "much",
+  "must",
+  "my",
+  "nearly",
+  "neither",
+  "never",
+  "no",
+  "nobody",
+  "none",
+  "nor",
+  "nothing",
+  "off",
+  "often",
+  "once",
+  "one",
+  "only",
+  "or",
+  "our",
+  "out",
+  "over",
+  "own",
+  "perhaps",
+  "previously",
+  "seldom",
+  "shall",
+  "she",
+  "should",
+  "since",
+  "so",
+  "someone",
+  "something",
+  "sometimes",
+  "soon",
+  "still",
+  "supposed",
+  "than",
+  "their",
+  "them",
+  "then",
+  "there",
+  "these",
+  "they",
+  "this",
+  "those",
+  "though",
+  "through",
+  "today",
+  "together",
+  "tomorrow",
+  "uncertain",
+  "unclear",
+  "under",
+  "unknown",
+  "unless",
+  "until",
+  "up",
+  "us",
+  "usually",
+  "we",
+  "when",
+  "where",
+  "while",
+  "whom",
+  "whose",
+  "why",
+  "will",
+  "without",
+  "would",
+  "would-be",
+  "yesterday",
+  "yet",
+  "you",
+  "your"
+ ],
+ "rules": [
+  {
+   "id": "article",
+   "words": [
+    "the",
+    "a",
+    "an"
+   ],
+   "category": "NP/N",
+   "args": [
+    "n"
+   ],
+   "meaning": "n",
+   "origin": "written",
+   "demos": [
+    {
+     "text": "The cat chased a dog",
+     "claims": [
+      "chas(agent=cat, object=dog)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "copula",
+   "words": [
+    "is",
+    "are"
+   ],
+   "category": "(S\\NP)/NP",
+   "args": [
+    "y",
+    "x"
+   ],
+   "meaning": [
+    "same",
+    "x",
+    "y"
+   ],
+   "origin": "written",
+   "demos": [
+    {
+     "text": "Paris is the capital",
+     "claims": [
+      "same(capital, pari)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "copula.past",
+   "words": [
+    "was",
+    "were"
+   ],
+   "category": "(S\\NP)/NP",
+   "args": [
+    "y",
+    "x"
+   ],
+   "meaning": [
+    "about",
+    [
+     "same",
+     "x",
+     "y"
+    ],
+    "past",
+    null
+   ],
+   "origin": "written",
+   "demos": [
+    {
+     "text": "Paris was the capital",
+     "claims": [
+      "same(capital, pari) @past"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "passive",
+   "words": [
+    "is",
+    "are",
+    "was",
+    "were"
+   ],
+   "category": "(S\\NP)/(PS\\NP)",
+   "args": [
+    "v"
+   ],
+   "meaning": "v",
+   "origin": "written",
+   "demos": [
+    {
+     "text": "The dog was chased by the cat",
+     "claims": [
+      "chas(agent=cat, object=dog)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "by",
+   "words": [
+    "by"
+   ],
+   "category": "BY/NP",
+   "args": [
+    "x"
+   ],
+   "meaning": "x",
+   "origin": "written",
+   "demos": [
+    {
+     "text": "The dog is chased by the cat",
+     "claims": [
+      "chas(agent=cat, object=dog)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "of",
+   "words": [
+    "of"
+   ],
+   "category": "(N\\N)/NP",
+   "args": [
+    "o",
+    "n"
+   ],
+   "meaning": [
+    "tag",
+    "n",
+    "of",
+    "o"
+   ],
+   "origin": "written",
+   "demos": [
+    {
+     "text": "Paris is the capital of France",
+     "claims": [
+      "same(capital[of franc], pari)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "of.amount",
+   "words": [
+    "of"
+   ],
+   "category": "OF/NP",
+   "args": [
+    "x"
+   ],
+   "meaning": "x",
+   "origin": "written",
+   "demos": [
+    {
+     "text": "The cat chased most of the dogs",
+     "claims": [
+      "chas(agent=cat, object=most(dog))"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "possessive",
+   "words": [
+    "'s"
+   ],
+   "category": "(NP/N)\\NP",
+   "args": [
+    "o",
+    "n"
+   ],
+   "meaning": [
+    "tag",
+    "n",
+    "of",
+    "o"
+   ],
+   "origin": "written",
+   "demos": [
+    {
+     "text": "The king's dog barked",
+     "claims": [
+      "bark(agent=dog[of king], object=-)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "amount",
+   "words": [
+    "most",
+    "all",
+    "some"
+   ],
+   "category": "NP/OF",
+   "args": [
+    "x"
+   ],
+   "meaning": [
+    "amount",
+    "$word",
+    "x"
+   ],
+   "origin": "written",
+   "demos": [
+    {
+     "text": "All of the dogs barked",
+     "claims": [
+      "bark(agent=all(dog), object=-)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "do.question",
+   "words": [
+    "does",
+    "do",
+    "did"
+   ],
+   "category": "(SQ/(BS\\NP))/NP",
+   "args": [
+    "s",
+    "v"
+   ],
+   "meaning": [
+    "call",
+    "v",
+    "s"
+   ],
+   "origin": "written",
+   "demos": [
+    {
+     "text": "What did the cat chase?",
+     "claims": [
+      "chas(agent=cat, object=?)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "do.support",
+   "words": [
+    "does",
+    "do",
+    "did"
+   ],
+   "category": "(S\\NP)/(BS\\NP)",
+   "args": [
+    "v"
+   ],
+   "meaning": "v",
+   "origin": "written",
+   "demos": [
+    {
+     "text": "The cat did not chase the dog",
+     "claims": [
+      "NOT chas(agent=cat, object=dog)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "not.verb",
+   "words": [
+    "not"
+   ],
+   "category": "(BS\\NP)/(BS\\NP)",
+   "args": [
+    "v",
+    "s"
+   ],
+   "meaning": [
+    "not",
+    [
+     "call",
+     "v",
+     "s"
+    ]
+   ],
+   "origin": "written",
+   "demos": [
+    {
+     "text": "The cat did not chase the dog",
+     "claims": [
+      "NOT chas(agent=cat, object=dog)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "not.copula",
+   "words": [
+    "not"
+   ],
+   "category": "((S\\NP)\\((S\\NP)/NP))/NP",
+   "args": [
+    "y",
+    "c",
+    "x"
+   ],
+   "meaning": [
+    "not",
+    [
+     "call",
+     "c",
+     "y",
+     "x"
+    ]
+   ],
+   "origin": "written",
+   "demos": [
+    {
+     "text": "Lyon is not the capital",
+     "claims": [
+      "NOT same(capital, lyon)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "not.passive",
+   "words": [
+    "not"
+   ],
+   "category": "(PS\\NP)/(PS\\NP)",
+   "args": [
+    "v",
+    "s"
+   ],
+   "meaning": [
+    "not",
+    [
+     "call",
+     "v",
+     "s"
+    ]
+   ],
+   "origin": "written",
+   "demos": [
+    {
+     "text": "The dog was not chased by the cat",
+     "claims": [
+      "NOT chas(agent=cat, object=dog)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ask.subject",
+   "words": [
+    "who",
+    "what"
+   ],
+   "category": "Q/(S\\NP)",
+   "args": [
+    "v"
+   ],
+   "meaning": [
+    "call",
+    "v",
+    [
+     "gap",
+     null
+    ]
+   ],
+   "origin": "written",
+   "demos": [
+    {
+     "text": "Who chased the dog?",
+     "claims": [
+      "chas(agent=?, object=dog)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ask.object",
+   "words": [
+    "who",
+    "what"
+   ],
+   "category": "Q/(SQ/NP)",
+   "args": [
+    "v"
+   ],
+   "meaning": [
+    "call",
+    "v",
+    [
+     "gap",
+     null
+    ]
+   ],
+   "origin": "written",
+   "demos": [
+    {
+     "text": "What did the cat chase?",
+     "claims": [
+      "chas(agent=cat, object=?)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ask.kind.subject",
+   "words": [
+    "which",
+    "what"
+   ],
+   "category": "(Q/(S\\NP))/N",
+   "args": [
+    "n",
+    "v"
+   ],
+   "meaning": [
+    "call",
+    "v",
+    [
+     "gap",
+     "n"
+    ]
+   ],
+   "origin": "written",
+   "demos": [
+    {
+     "text": "Which animal chased the dog?",
+     "claims": [
+      "chas(agent=?animal, object=dog)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ask.kind.object",
+   "words": [
+    "which",
+    "what"
+   ],
+   "category": "(Q/(SQ/NP))/N",
+   "args": [
+    "n",
+    "v"
+   ],
+   "meaning": [
+    "call",
+    "v",
+    [
+     "gap",
+     "n"
+    ]
+   ],
+   "origin": "written",
+   "demos": [
+    {
+     "text": "Which animal did the cat chase?",
+     "claims": [
+      "chas(agent=cat, object=?animal)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "relative",
+   "words": [
+    "which"
+   ],
+   "category": "(NP\\NP)/(S\\NP)",
+   "args": [
+    "v",
+    "x"
+   ],
+   "meaning": [
+    "with",
+    "x",
+    [
+     "call",
+     "v",
+     "x"
+    ]
+   ],
+   "origin": "written",
+   "demos": [
+    {
+     "text": "The cat, which slept, chased the dog",
+     "claims": [
+      "chas(agent=cat, object=dog)",
+      "slept(agent=cat, object=-)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "relative.that",
+   "words": [
+    "that"
+   ],
+   "category": "(NP\\NP)/(S\\NP)",
+   "args": [
+    "v",
+    "x"
+   ],
+   "meaning": [
+    "with",
+    "x",
+    [
+     "call",
+     "v",
+     "x"
+    ]
+   ],
+   "origin": "learned",
+   "demos": [
+    {
+     "text": "The cat that slept chased the dog",
+     "like": "The cat slept. The cat chased the dog."
+    },
+    {
+     "text": "The king met the nurse that sang",
+     "like": "The king met the nurse. The nurse sang."
+    }
+   ]
+  },
+  {
+   "id": "and.verbs",
+   "words": [
+    "and"
+   ],
+   "category": "((S\\NP)\\(S\\NP))/(S\\NP)",
+   "args": [
+    "q",
+    "p",
+    "x"
+   ],
+   "meaning": [
+    "with",
+    [
+     "call",
+     "p",
+     "x"
+    ],
+    [
+     "call",
+     "q",
+     "x"
+    ]
+   ],
+   "origin": "learned",
+   "demos": [
+    {
+     "text": "The cat chased the dog and slept",
+     "like": "The cat chased the dog. The cat slept."
+    },
+    {
+     "text": "The king slept and met the nurse",
+     "like": "The king slept. The king met the nurse."
+    }
+   ]
+  },
+  {
+   "id": "and.things",
+   "words": [
+    "and"
+   ],
+   "category": "(NP\\NP)/NP",
+   "args": [
+    "x",
+    "y"
+   ],
+   "meaning": [
+    "group",
+    "x",
+    "y"
+   ],
+   "origin": "learned",
+   "demos": [
+    {
+     "text": "The cat and the dog slept",
+     "like": "The cat slept. The dog slept."
+    },
+    {
+     "text": "The king met the nurse and the dog",
+     "like": "The king met the nurse. The king met the dog."
+    }
+   ]
+  },
+  {
+   "id": "has.helper",
+   "words": [
+    "has",
+    "have",
+    "had"
+   ],
+   "category": "(S\\NP)/(BS\\NP)",
+   "args": [
+    "v"
+   ],
+   "meaning": "v",
+   "origin": "learned",
+   "demos": [
+    {
+     "text": "The cat has chased the dog",
+     "like": "The cat chased the dog."
+    },
+    {
+     "text": "Who has chased the dog?",
+     "like": "Who chased the dog?"
+    }
+   ]
+  },
+  {
+   "id": "has.owns",
+   "words": [
+    "has",
+    "have",
+    "had"
+   ],
+   "category": "(S\\NP)/NP",
+   "args": [
+    "o",
+    "s"
+   ],
+   "meaning": [
+    "event",
+    "s",
+    "o"
+   ],
+   "origin": "written",
+   "demos": [
+    {
+     "text": "The cell has two membranes",
+     "claims": [
+      "has(agent=cell, object=membran[two])"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "place.event",
+   "words": [
+    "in",
+    "on",
+    "at",
+    "from",
+    "for",
+    "with",
+    "to"
+   ],
+   "category": "((S\\NP)\\(S\\NP))/NP",
+   "args": [
+    "o",
+    "v",
+    "s"
+   ],
+   "meaning": [
+    "about",
+    [
+     "call",
+     "v",
+     "s"
+    ],
+    "$word",
+    "o"
+   ],
+   "origin": "written",
+   "demos": [
+    {
+     "text": "The dog slept in the city",
+     "claims": [
+      "slept(agent=dog, object=-) @in city"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "place.thing",
+   "words": [
+    "in",
+    "on",
+    "at",
+    "from",
+    "for",
+    "with",
+    "to"
+   ],
+   "category": "(N\\N)/NP",
+   "args": [
+    "o",
+    "n"
+   ],
+   "meaning": [
+    "tag",
+    "n",
+    "$word",
+    "o"
+   ],
+   "origin": "written",
+   "demos": [
+    {
+     "text": "The dog in the city slept",
+     "claims": [
+      "slept(agent=dog[in city], object=-)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "open.noun",
+   "open": true,
+   "category": "N",
+   "args": [],
+   "meaning": [
+    "thing"
+   ],
+   "origin": "written",
+   "without": [
+    "ly"
+   ],
+   "demos": [
+    {
+     "text": "The cat slept",
+     "claims": [
+      "slept(agent=cat, object=-)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "open.modifier",
+   "open": true,
+   "category": "N/N",
+   "args": [
+    "n"
+   ],
+   "meaning": [
+    "tag",
+    "n",
+    null,
+    "$word"
+   ],
+   "origin": "written",
+   "uniform": true,
+   "without": [
+    "ly"
+   ],
+   "demos": [
+    {
+     "text": "The old cat slept",
+     "claims": [
+      "slept(agent=cat[old], object=-)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "open.verb",
+   "open": true,
+   "category": "(S\\NP)/NP",
+   "args": [
+    "o",
+    "s"
+   ],
+   "meaning": [
+    "event",
+    "s",
+    "o"
+   ],
+   "origin": "written",
+   "number": false,
+   "name": false,
+   "demos": [
+    {
+     "text": "The cat chased the dog",
+     "claims": [
+      "chas(agent=cat, object=dog)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "open.verb.alone",
+   "open": true,
+   "category": "S\\NP",
+   "args": [
+    "s"
+   ],
+   "meaning": [
+    "event",
+    "s",
+    null
+   ],
+   "origin": "written",
+   "number": false,
+   "name": false,
+   "demos": [
+    {
+     "text": "The cat slept",
+     "claims": [
+      "slept(agent=cat, object=-)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "open.bare",
+   "open": true,
+   "category": "(BS\\NP)/NP",
+   "args": [
+    "o",
+    "s"
+   ],
+   "meaning": [
+    "event",
+    "s",
+    "o"
+   ],
+   "origin": "written",
+   "number": false,
+   "name": false,
+   "demos": [
+    {
+     "text": "What did the cat chase?",
+     "claims": [
+      "chas(agent=cat, object=?)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "open.bare.alone",
+   "open": true,
+   "category": "BS\\NP",
+   "args": [
+    "s"
+   ],
+   "meaning": [
+    "event",
+    "s",
+    null
+   ],
+   "origin": "written",
+   "number": false,
+   "name": false,
+   "demos": [
+    {
+     "text": "The cat did not sleep",
+     "claims": [
+      "NOT sleep(agent=cat, object=-)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "open.participle",
+   "open": true,
+   "category": "(PS\\NP)/BY",
+   "args": [
+    "a",
+    "o"
+   ],
+   "meaning": [
+    "event",
+    "a",
+    "o"
+   ],
+   "origin": "written",
+   "number": false,
+   "name": false,
+   "suffix": [
+    "ed",
+    "en",
+    "n",
+    "t"
+   ],
+   "demos": [
+    {
+     "text": "The dog was chased by the cat",
+     "claims": [
+      "chas(agent=cat, object=dog)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "open.adverb",
+   "open": true,
+   "category": "(S\\NP)/(S\\NP)",
+   "args": [
+    "v",
+    "s"
+   ],
+   "meaning": [
+    "about",
+    [
+     "call",
+     "v",
+     "s"
+    ],
+    "$word",
+    null
+   ],
+   "origin": "written",
+   "number": false,
+   "name": false,
+   "suffix": [
+    "ly"
+   ],
+   "demos": [
+    {
+     "text": "The cat rarely chased the dog",
+     "claims": [
+      "chas(agent=cat, object=dog) @rarely"
+     ]
+    }
+   ]
+  }
+ ]
+}
