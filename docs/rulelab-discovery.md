@@ -2,6 +2,8 @@
 
 [Planner](../src/rulelab/planner.py) · [Verification](../src/rulelab/verification.py) · [Entry point tests](../tests/test_rulelab_programs.py) · [Paired results](../benchmarks/rulelab-discovery/results.json)
 
+Follow the [subsequent expression audit](decomposition.md) for the decomposition of the 81 single-primitive programs measured here.
+
 ## What moved
 
 The standalone Python planner, the `compositional_code` module and the top-level `synthesis`, `flow` and `relations` packages were deleted. There are no forwarding modules. The CLI and session protocol stay the same. Python callers that imported the old internal modules need to update their imports.

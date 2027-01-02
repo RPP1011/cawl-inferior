@@ -23,6 +23,8 @@ The [RuleLab interpreter](src/rulelab/interpreter.py) reads **the input and the 
 
 RuleLab first checks the expression supplied by the grammar. When it needs more candidates, the same planner calls [discovery rules](src/rulelab/discovery/proposals.py), including a [bounded beam search](src/rulelab/discovery/beam.py). [The migration guide](docs/rulelab-discovery.md) shows how to inspect a selected program, update old imports and reproduce the paired measurements.
 
+The [expression audit](docs/decomposition.md) follows 81 former single-primitive programs through RuleLab. It shows how to reuse intermediate results and which operations still rely on specialized code.
+
 Use `python3 -BS tools/trace_request.py` to see the plan alongside the answer. [Inspect a conflict, a recovery and the paired benchmark results](docs/rulelab-plan.md).
 
 When a request leaves the grouping of positions or the order of operations open, RuleLab can [compare competing interpretations](docs/interpretations.md). It keeps each prediction in `synthesis_plans`. If several readings fit the examples, Cawl can propose an input that distinguishes them and use your answer in the same session.
