@@ -1,0 +1,67 @@
+[
+  ["order", "Vera thinks Noel believes Anya sees six tents. Noel thinks Vera believes Anya sees nine tents. Anya sees two tents.", [
+    ["How many tents does Vera believe Noel thinks Anya sees?", 6],
+    ["How many tents does Noel believe Vera thinks Anya sees?", 9],
+    ["How many tents does Anya see?", 2],
+    ["How many tents does Vera believe Anya sees?", null]
+  ]],
+  ["middle only", "Ken thinks Jae believes Zoe thinks Hugo sees seven flags. Ken thinks Sal believes Zoe thinks Hugo sees four flags. Ken believes Zoe thinks Hugo sees two flags.", [
+    ["How many flags does Ken believe that Jae thinks Zoe believes Hugo sees?", 7],
+    ["How many flags does Ken think Sal thinks Zoe believes Hugo sees?", 4],
+    ["How many flags does Ken believe Zoe believes Hugo sees?", 2],
+    ["How many flags does Ken believe Jae thinks Hugo sees?", null]
+  ]],
+  ["repeated person", "Ari believes that Dex believes that Ari thinks you own eleven mugs. Ari thinks Dex believes you own three mugs. You own eight mugs.", [
+    ["How many mugs does Ari think Dex thinks Ari believes you own?", 11],
+    ["How many mugs does Ari think Dex thinks you have?", 3],
+    ["How many mugs do you own?", 8],
+    ["How many mugs does Ari believe you have?", null]
+  ]],
+  ["pronoun reversal", "I think you believe I see five trams. You think I believe I see twelve trams. I believe I see three trams.", [
+    ["How many trams do I believe you think I see?", 5],
+    ["How many trams do you believe I think I see?", 12],
+    ["How many trams do I think I see?", 3],
+    ["How many trams do I see?", null]
+  ]],
+  ["independent census", "Ola thinks Neal believes there are fourteen swans. Neal believes there are nine swans. Ola sees six swans. Neal sees eight swans.", [
+    ["How many swans does Ola believe Neal thinks there are?", 14],
+    ["How many swans does Neal believe there are?", 9],
+    ["How many swans are there?", null, [8,14]],
+    ["How many swans does Ola believe there are?", null]
+  ]],
+  ["locations", "Yas thinks Miro believes Sian thinks the flute is in the kitchen. Yas believes Sian thinks the flute is in the study. Sian thinks the flute is in the yard. The flute is in the car.", [
+    ["Where does Yas believe Miro thinks Sian believes the flute is?", "kitchen"],
+    ["Where does Yas think Sian believes the flute is?", "study"],
+    ["Where does Sian think the flute is?", "yard"],
+    ["Where is the flute?", "car"],
+    ["Where does Miro believe Sian thinks the flute is?", null]
+  ]],
+  ["four layers", "Gus thinks Pat believes Ida thinks Tao believes Rue owns one red kite and three blue kites. Gus thinks Pat believes Tao thinks Rue owns two red kites.", [
+    ["How many kites does Gus believe Pat thinks Ida believes Tao thinks Rue owns?", 4],
+    ["How many red kites does Gus think Pat thinks Ida believes Tao believes Rue owns?", 1],
+    ["How many red kites does Gus think Pat believes Tao thinks Rue owns?", 2],
+    ["How many kites does Gus think Pat believes Tao thinks Ida thinks Rue owns?", null]
+  ]],
+  ["relative position", "You think I believe Ena sees a red apple, a blue bowl and a green book. I think you believe Ena sees a blue bowl, a red apple and a green book.", [
+    ["How many things do you believe I think Ena sees to the left of the bowl?", "1"],
+    ["How many things do I believe you think Ena sees to the left of the bowl?", "0"]
+  ]],
+  ["new verbs", "I reckon you suppose I notice five wagons. You suppose I reckon I notice seven wagons.", [
+    ["How many wagons do I suppose you reckon I notice?", 5],
+    ["How many wagons do you reckon I suppose I notice?", 7],
+    ["How many wagons do you suppose I notice?", null]
+  ], [["suppose","believe"],["reckon","think"],["notice","see"]]],
+  ["ordinary control", "I see two ropes. You have four ropes. I think you own six ropes.", [
+    ["How many ropes do I see?", 2],
+    ["How many ropes do you own?", 4],
+    ["How many ropes do I believe you own?", 6]
+  ]],
+  ["indirect pronouns", "Lia thinks Bram believes she owns five harps. Lia owns two harps.", [
+    ["How many harps does Lia think Bram believes Lia owns?", 5],
+    ["How many harps does Lia own?", 2]
+  ]],
+  ["negative belief", "Tor does not think Liv believes there are eight clocks. Liv believes there are three clocks.", [
+    ["How many clocks does Tor think Liv believes there are?", null],
+    ["How many clocks does Liv believe there are?", 3]
+  ]]
+]
