@@ -53,25 +53,15 @@ def excluded(a,b):
         g=set(group.split())
         if len(g&x)==len(g&y)==1 and g&x!=g&y:return True
     return False
+
+def _compare(a,b,m,relation):
+    from rulelab.language.comparison import compare
+    from shared_world import SharedWorld
+    result = compare(SharedWorld(),a,b,m,relation)
+    return dict(pred=result['answer'],derivation=result['derivation'],**result['evidence'])
+
 def infer(a,b,m):
-    r=measure(a,b,m);cov=r['coverage'];ratio=r['balance']
-    if excluded(a,b):pred=1
-    elif r['negation']:pred=2 if (cov>=.65 and ratio>=.55 or ratio>=.71) else 1
-    elif (r['switched'] or r['reverse']>=1.2 and not r['passive_change']):pred=1
-    elif r['passive_change'] and cov>=.62 and ratio>.6:pred=0
-    elif cov>=.84 or cov>=.75 and ratio>=.765:pred=0
-    else:pred=1
-    return dict(pred=pred,**r)
+    return _compare(a,b,m,'entailment')
+
 def equivalent(a,b,m):
-    r=measure(a,b,m)
-    diff=r['reverse']
-    if r['switched']:diff+=1.
-    if r['passive_change'] and 'by' in words(a+' '+b):diff*=.55
-    # Detect an individual reassignment while preserving most of the surrounding clause.
-    anchors={stem(t) for t in re.findall(r'\b(?:[A-Z][\w]+|\d+)\b',a) if t.lower() not in OMIT}
-    x=[w for w in sig(a) if w in anchors];y=[w for w in sig(b) if w in anchors]
-    if x!=y and len(set(x)&set(y))>=2 and set(x)==set(y) and diff>.12:diff+=.35
-    if len(x)>=2 and set(x)!=set(y) and (set(x)-set(y)) and set(y)-set(x):diff+=.46
-    if contrast(a,b):diff+=2
-    score=r['balance']-.30*diff
-    return dict(pred=int(score>=.765),score=round(score,5),risk=diff,**r)
+    return _compare(a,b,m,'equivalence')
