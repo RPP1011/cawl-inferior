@@ -111,6 +111,14 @@ def compile_request(request):
     if '<path' in text and re.search(r'\b(?:shape|figure|draws|depicts|polygon)\b',t):
         from rulelab.language.paths import identify
         return 'boundary',identify(text)
+    if request.choices and (m:=re.search(
+            r'\bsource:\s*(.+?)\s+(?:translation|revision|target):\s*(.+)',text,re.I|re.S)):
+        from rulelab.language.contrasts import alignment
+        return 'alignment',alignment(m[1],m[2],request.choices)
+    if request.choices and re.search(r'\b(?:wordplay|pun|humorous edit|lexical edit)\b',t):
+        from rulelab.language.contrasts import lexical_edit
+        phrase, = re.findall(r"""['"“](.+)['"”]\s*[?.!]*$""",text)
+        return 'lexical contrast',lexical_edit(phrase,request.choices)
     if request.choices and 'pronoun' in t and 'sentence:' in t:
         from rulelab.language.references import references
         return 'reference',references(t.rsplit('sentence:',1)[1],request.choices)

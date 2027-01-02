@@ -76,3 +76,19 @@ class Coverage(unittest.TestCase):
         self.check(q+'The artist helped the sailor and lent him a brush.','the sailor',choices)
         self.check(q+'The artist mentioned the sailor because she was late.',None,choices)
         self.check(q+'The artist and the sailor compared her sketches.',None,['a pilot','Ambiguous'])
+
+    def test_alignment(self):
+        q = 'What changed? Source: Hanna met Nina in Bremen. Revision: '
+        options = ['Names','Numbers','Punctuation']
+        self.check(q+'Hanna met Lina in Bremen.', 'Names',options)
+        self.check(q+'Hanna met Nina in Bremen!',None,options)
+        self.check('Source: We counted 27. Target: We counted 21.','Numbers',options)
+        self.check('Source: Ágata and Carmen. Target: Agata and Carmen.',None,options)
+
+    def test_lexical_alternatives(self):
+        from reason import dictionary_available
+        if not dictionary_available():
+            self.skipTest('Optional dictionary unavailable')
+        q = 'Which is a lexical edit of "summer street"?'
+        self.check(q,'summer stream',['summer stream','summer streets','summer strxet'])
+        self.check(q,None,['summer stream','summer road'])
