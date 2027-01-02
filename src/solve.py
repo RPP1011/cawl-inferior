@@ -135,8 +135,17 @@ if __name__=='__main__':
     import argparse
     parser=argparse.ArgumentParser(description="Run a Cawl JSON Lines session.")
     parser.add_argument("--plans",help="Dedicated local SQLite file for named plans across sessions.")
-    session=Session(plan_db=parser.parse_args().plans)
+    parser.add_argument("--trace-plan", action="store_true",
+                        help="Wrap each reply with the ordered RuleLab operations for that request.")
+    args = parser.parse_args()
+    session = Session(plan_db=args.plans)
     for line in sys.stdin:
-        try:output=session.submit(json.loads(line))
-        except (ValueError,KeyError,AttributeError,TypeError,IndexError,ArithmeticError,RecursionError) as e:output=dict(error=str(e))
+        try:
+            output = session.submit(json.loads(line))
+            if args.trace_plan:
+                output = dict(plan=session.last_plan, response=output)
+        except (ValueError,KeyError,AttributeError,TypeError,IndexError,ArithmeticError,RecursionError) as e:
+            output = dict(error=str(e))
+            if args.trace_plan:
+                output = dict(plan=[], response=output)
         print(json.dumps(output,ensure_ascii=False,allow_nan=False),flush=True)
