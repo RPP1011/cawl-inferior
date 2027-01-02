@@ -1,0 +1,104 @@
+{
+  "dataset": "openai/MMMLU",
+  "revision": "325a01dc3e173cac1578df94120499aaca2e2504",
+  "languages": {
+    "AR-XY": {
+      "dataset_sha256": "3c60bb57926cc33dc58d57f70884c8199142944b971659753edfab54b90e51d4",
+      "predictions_sha256": "080926cb8cca245a532eb459c86a7e9708c62e20a62091e84aece3c3e65411c0",
+      "count": 14042,
+      "outcomes": {
+        "abstain": 14042
+      },
+      "accuracy": 0.0,
+      "routes": {
+        "unknown": 14040,
+        "flow": 2
+      }
+    },
+    "DE-DE": {
+      "dataset_sha256": "819cb422a3bcae4fabc302d3a938f1fd17be368770c8cb1d6cd299784a0f80c1",
+      "predictions_sha256": "22f4d349c7fb1e4c5fcb3dd1c92badf71443ec0fa2dee0756b04c3c1b0b00ed8",
+      "count": 14042,
+      "outcomes": {
+        "abstain": 14041,
+        "correct": 1
+      },
+      "accuracy": 7.121492664862555e-05,
+      "routes": {
+        "unknown": 14041,
+        "flow": 1
+      }
+    },
+    "ES-LA": {
+      "dataset_sha256": "7026c2120f3a4b68641f725818e47f35529f61c094f280c52fa019fadb060071",
+      "predictions_sha256": "b1ae8fc62f4e4b0df3cfe14bc4d6ca30300d02edd3e24355c20b2112c12bd4c4",
+      "count": 14042,
+      "outcomes": {
+        "abstain": 14040,
+        "correct": 2
+      },
+      "accuracy": 0.0001424298532972511,
+      "routes": {
+        "unknown": 14040,
+        "flow": 2
+      }
+    },
+    "FR-FR": {
+      "dataset_sha256": "9e306e122e61513f2f0cdfae7eaceaaebac86e5bfa1ddbe63ec4e8562729ca50",
+      "predictions_sha256": "376e4beb21b82c5dadd324b1176adebcb3d832d9b788f12750260ae2decb8cac",
+      "count": 14042,
+      "outcomes": {
+        "abstain": 14042
+      },
+      "accuracy": 0.0,
+      "routes": {
+        "unknown": 14037,
+        "flow": 2,
+        "records": 3
+      }
+    },
+    "JA-JP": {
+      "dataset_sha256": "b2daf62034489b88411af91ad955e8ec513bd7d3129c9eb0319036160bd18032",
+      "predictions_sha256": "5bce5a6ad335c598a60d7a9ad0126738cab86c0d5a247def78aec96ff0972e62",
+      "count": 14042,
+      "outcomes": {
+        "abstain": 14041,
+        "correct": 1
+      },
+      "accuracy": 7.121492664862555e-05,
+      "routes": {
+        "unknown": 14040,
+        "flow": 2
+      }
+    },
+    "KO-KR": {
+      "dataset_sha256": "432e06531c26ca68374ba3fc460e5889e5add58341d179bc19ea6cb46b14aaa5",
+      "predictions_sha256": "5bce5a6ad335c598a60d7a9ad0126738cab86c0d5a247def78aec96ff0972e62",
+      "count": 14042,
+      "outcomes": {
+        "abstain": 14041,
+        "correct": 1
+      },
+      "accuracy": 7.121492664862555e-05,
+      "routes": {
+        "unknown": 14040,
+        "flow": 2
+      }
+    },
+    "ZH-CN": {
+      "dataset_sha256": "cb4354776463e0414597a4685588d72eb5cb6a1d79caf3efa0c9e0c2764786f1",
+      "predictions_sha256": "df49ed2defd61b5da5cf7c7e6cf53ecd2d61022d1e2c1cb2ca6d11cc0290e3b7",
+      "count": 14042,
+      "outcomes": {
+        "abstain": 14039,
+        "correct": 3
+      },
+      "accuracy": 0.00021364477994587666,
+      "routes": {
+        "unknown": 14038,
+        "flow": 4
+      }
+    }
+  },
+  "accuracy": 8.13884875984292e-05
+}

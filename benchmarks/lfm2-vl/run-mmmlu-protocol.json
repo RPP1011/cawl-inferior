@@ -1,0 +1,18 @@
+{
+  "dataset": "openai/MMMLU",
+  "revision": "325a01dc3e173cac1578df94120499aaca2e2504",
+  "sha256": {
+    "AR-XY": "3c60bb57926cc33dc58d57f70884c8199142944b971659753edfab54b90e51d4",
+    "DE-DE": "819cb422a3bcae4fabc302d3a938f1fd17be368770c8cb1d6cd299784a0f80c1",
+    "ES-LA": "7026c2120f3a4b68641f725818e47f35529f61c094f280c52fa019fadb060071",
+    "FR-FR": "9e306e122e61513f2f0cdfae7eaceaaebac86e5bfa1ddbe63ec4e8562729ca50",
+    "JA-JP": "b2daf62034489b88411af91ad955e8ec513bd7d3129c9eb0319036160bd18032",
+    "KO-KR": "432e06531c26ca68374ba3fc460e5889e5add58341d179bc19ea6cb46b14aaa5",
+    "ZH-CN": "cb4354776463e0414597a4685588d72eb5cb6a1d79caf3efa0c9e0c2764786f1"
+  },
+  "files": "test/mmlu_LOCALE.csv in each listed locale",
+  "order": "all 14042 test rows per locale in file order",
+  "prompt": "verbatim question and ordered choices A through D, no demonstrations or session carryover, no subject or locale",
+  "tools": "none",
+  "metric": "mean of seven language accuracies times 100. Require both index and answer text to match. Count invalid answers, errors and abstentions as misses."
+}

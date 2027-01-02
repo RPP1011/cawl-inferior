@@ -1,6 +1,6 @@
 # Comparing Cawl with LFM2-VL-3B
 
-The [manifest](../benchmarks/lfm2-vl/targets.json) tracks **33 individual targets** and two derived multilingual means for the [LiquidAI/LFM2-VL-3B checkpoint](https://huggingface.co/LiquidAI/LFM2-VL-3B). Each check requires a strict improvement over both the published number and a matched run of that checkpoint. One lost language or a tie fails the gate. Missing scores stay missing. This is a comparison tool. It does not download models or run inference.
+The [manifest](../benchmarks/lfm2-vl/targets.json) tracks **33 individual targets** and two derived multilingual means for the [LiquidAI/LFM2-VL-3B checkpoint](https://huggingface.co/LiquidAI/LFM2-VL-3B). By default each check requires a strict improvement over both the published number and a matched run of that checkpoint. One lost language or a tie fails the gate. Missing scores stay missing. This is a comparison tool. It does not download models or run inference.
 
 From the checkout, list the targets, compare a result file, or use the exit status in automation.
 
@@ -11,6 +11,16 @@ python3 -BS tools/lfm_scorecard.py results.json --require-all
 ```
 
 Without `--require-all`, a valid comparison exits 0 even with gaps. With it, an incomplete or losing suite exits 1. Invalid inputs exit 2. Scores retain their original units, with points for OCRBench and MME. JSON includes separate `over_published` and `over_paired` fields where comparisons are available.
+
+## Comparing against published scores alone
+
+Use `--published-only` for Cawl measurements with no local baseline run. Supply `baseline`, `cawl_revision` and `results`. Omit `lfm_revision` and each `lfm` block. In this mode the tool ignores local LFM data. A full split can win only when the result explicitly declares `"matches_published": true` and its Cawl score strictly exceeds the published target. Check dataset, split, prompt, scoring and access conditions before making that declaration. The tool can check the submitted metadata but cannot independently verify this claim.
+
+A complete measurement with different or unverified conditions is `diagnostic`. A sampled run is `partial`. Neither counts as a win. See [Cawl's language measurements](lfm-run-language.md) for an example without a local LFM run.
+
+```sh
+python3 -BS tools/lfm_scorecard.py --published-only benchmarks/lfm2-vl/run-language.json
+```
 
 ## Coverage and limits
 
@@ -41,7 +51,7 @@ Example with **invented values** for the schema only. Replace both revisions, ev
 
 Set `expected` to the full split size and `scored` to the number graded, including misses. Compute each SHA-256 from the same canonical protocol file, including ordered item IDs, dataset revision, prompts, tool policy and scoring settings. Keep model outputs and revision IDs outside this shared hash. Use `points` for the two raw point scales and `percent` otherwise. Preserve the official metric, including any normalization or F1 calculation.
 
-The tool compares supplied metadata. It cannot authenticate files, reproduce hidden translations or detect a falsely declared full split. Different protocol hashes or an incorrect known split yield `unmatched`. Partial runs and unpaired scores cannot win. Keep the input JSON, protocols and item-level evidence alongside the report for review.
+The tool compares supplied metadata. It cannot authenticate files, reproduce hidden translations or detect a falsely declared full split. Different protocol hashes or an incorrect known split yield `unmatched`. Partial runs cannot win. Paired mode also excludes unpaired scores. Keep the input JSON, protocols and item-level evidence alongside the report for review.
 
 ## Cawl's first diagnostic
 

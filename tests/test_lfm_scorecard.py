@@ -1,4 +1,6 @@
 """Synthetic scores exercise the comparison gate without claiming model results."""
+import hashlib
+import json
 from pathlib import Path
 import sys
 import unittest
@@ -70,3 +72,60 @@ class ScorecardTests(unittest.TestCase):
             data['results'].append(dict(data['results'][0], id=name))
             with self.assertRaises(ValueError):
                 scorecard(data)
+
+    def test_published_only_keeps_strict_default_and_no_fake_revision(self):
+        data = fixture()
+        del data['lfm_revision']
+        for row in data['results']:
+            del row['lfm']
+            row['matches_published'] = True
+        with self.assertRaises(ValueError):
+            scorecard(data)
+        summary = scorecard(data, published_only=True)
+        self.assertIsNone(summary['lfm_revision'])
+        self.assertTrue(summary['passed'])
+        self.assertNotIn('over_paired', summary['rows']['mmstar'])
+        data['results'][0]['cawl']['score'] = 57.73
+        self.assertFalse(scorecard(data, published_only=True)['passed'])
+
+    def test_published_only_rejects_protocol_gaps_and_omitted_languages(self):
+        data = fixture()
+        report = scorecard(data, published_only=True)
+        self.assertEqual(report['wins'], 0)
+        self.assertEqual(report['rows']['mmlu']['status'], 'diagnostic')
+        for row in data['results']:
+            row['matches_published'] = True
+        data['results'][1]['split'] = 'test'
+        data['results'][2]['full_split'] = False
+        data['results'][-1].pop('matches_published')
+        report = scorecard(data, published_only=True)
+        self.assertEqual(report['wins'], 31)
+        self.assertEqual(report['rows']['mmmb_mean']['status'], 'incomplete')
+
+    def test_recorded_language_denominators_and_protocols(self):
+        root = Path(__file__).resolve().parents[1]
+        base = root/'benchmarks/lfm2-vl'
+        data = json.loads((base/'run-language.json').read_text())
+        report = scorecard(data, published_only=True)
+        self.assertEqual(report['wins'], 0)
+        for entry in data['results']:
+            key, run = entry['id'], entry['cawl']
+            name = 'mmlu-protocol.json' if key=='mmlu' else f'run-{key}-protocol.json'
+            protocol = (base/name).read_bytes()
+            self.assertEqual(hashlib.sha256(protocol).hexdigest(), run['protocol_sha256'])
+            record = json.loads((root/run['evidence']).read_text())
+            self.assertAlmostEqual(run['score'], 100*record['accuracy'])
+            self.assertEqual(report['rows'][key]['status'], 'diagnostic')
+            if key=='mmmlu':
+                rows = record['languages']
+                self.assertEqual(len(rows), 7)
+                self.assertEqual({k:v['dataset_sha256'] for k,v in rows.items()}, json.loads(protocol)['sha256'])
+                parts = list(rows.values())
+            else:
+                self.assertEqual(json.loads(protocol)['sha256'], record['dataset_sha256'])
+                parts = [record]
+            self.assertEqual(sum(r['count'] for r in parts), run['scored'])
+            for part in parts:
+                self.assertEqual(sum(part['outcomes'].values()), part['count'])
+                self.assertEqual(sum(part['routes'].values()), part['count'])
+                self.assertAlmostEqual(part['accuracy'], part['outcomes'].get('correct', 0)/part['count'])

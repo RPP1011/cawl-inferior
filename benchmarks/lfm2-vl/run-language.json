@@ -1,0 +1,48 @@
+{
+  "baseline": "LiquidAI/LFM2-VL-3B",
+  "cawl_revision": "d932bfb7c29e836a03c1e16220f62d9e0bd64b50",
+  "results": [
+    {
+      "id": "mmlu",
+      "split": "test",
+      "unit": "percent",
+      "full_split": true,
+      "expected": 14042,
+      "cawl": {
+        "score": 0.02848597065945022,
+        "scored": 14042,
+        "evidence": "benchmarks/lfm2-vl/mmlu-diagnostic.json",
+        "protocol_sha256": "b407b456c297a7465ba019659cf8363303f6e54cace648a96135ecf5a586e25b"
+      },
+      "matches_published": false
+    },
+    {
+      "id": "mmmlu",
+      "split": "test",
+      "unit": "percent",
+      "expected": 98294,
+      "full_split": true,
+      "matches_published": false,
+      "cawl": {
+        "score": 0.00813884875984292,
+        "scored": 98294,
+        "evidence": "benchmarks/lfm2-vl/run-mmmlu.json",
+        "protocol_sha256": "30c198c32d6bd03f02695c1d4cd9e43f3a3935023d7ff720fe65b9eab8b921fe"
+      }
+    },
+    {
+      "id": "gpqa",
+      "split": "diamond",
+      "unit": "percent",
+      "expected": 1980,
+      "full_split": true,
+      "matches_published": false,
+      "cawl": {
+        "score": 0.0,
+        "scored": 1980,
+        "evidence": "benchmarks/lfm2-vl/run-gpqa.json",
+        "protocol_sha256": "5509d81f20a9ca4444de321f1414e184666f6fb25019294a7c5ce4342690b5ad"
+      }
+    }
+  ]
+}

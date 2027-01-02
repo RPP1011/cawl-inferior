@@ -1,0 +1,15 @@
+{
+  "dataset_sha256": "461ae7329f15a3e35f8184d2dac24b990f34fdf12f366ca4062d8e6638cd08dc",
+  "items": 86,
+  "predictions_sha256": "6234731f95c47b9360a9ebbfac3d2de620d3ba94389c4d36ba0a37b5d4160c7f",
+  "count": 860,
+  "outcomes": {
+    "abstain": 860
+  },
+  "accuracy": 0.0,
+  "routes": {
+    "unknown": 840,
+    "incomplete": 10,
+    "records": 10
+  }
+}
