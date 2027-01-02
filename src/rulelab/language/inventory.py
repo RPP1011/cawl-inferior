@@ -109,13 +109,10 @@ def inventories(world,request,question):
     subjects = [v for field,relation,v in filters if field=='item' and relation=='=']
     source = 'perspectives'
     if subjects and candidates:
-        exact = [(i,r) for i,r in candidates
-                      if all(any(g.item==s for g in r.groups) for s in subjects)]
-        if exact:
-            candidates = exact
-        else:
-            from rulelab.language.categories import classify
-            source,candidates = classify(world,candidates,subjects[0])
+        from rulelab.language.categories import classify
+        subject, = subjects
+        source,candidates = classify(world,candidates,subject)
+        if source!='perspectives':
             filters = tuple(('category' if k=='item' and op=='=' else k,op,v)
                             for k,op,v in filters)
     ids = tuple(i for i,r in candidates)

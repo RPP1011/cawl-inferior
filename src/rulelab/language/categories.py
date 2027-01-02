@@ -31,20 +31,30 @@ def referent(group):
                     readings[noun] = nodes
     if len(readings)==1:
         return next(iter(readings.items()))
-    raise ValueError('Unknown or ambiguous inventory noun.')
+    return group.item,()
 
 
 def classify(world,candidates,target):
     """Materialize evidence only. The ordinary record plan filters and sums it."""
     from rulelab.language.perspective import collection
-    if not ontology.available() or not (targets:=ontology.senses(target)):
-        raise ValueError('Unresolved object type.')
+    targets = ontology.senses(target) if ontology.available() else ()
     facts = {}
     selected = []
+    inferred = incomplete = False
     for i,report in candidates:
         readings = set()
+        literal = False
         for group in report.groups:
+            if group.item==target:
+                facts[i,group.item] = dict(category=target)
+                literal = True
+                continue
+            if not targets:
+                continue
             noun,nodes = referent(group)
+            if not nodes:
+                incomplete = True
+                continue
             matches = ontology.classifications(nodes,targets)
             fact = dict(referent=noun,category='')
             if matches:
@@ -54,15 +64,20 @@ def classify(world,candidates,target):
                 # A distant ancestor of a secondary sense is weak evidence.
                 if rank>1 and len(path)>4:
                     raise ValueError('Ambiguous inventory noun.')
+                inferred = True
                 readings.add(sense)
                 fact.update(category=target,sense_rank=rank,**ontology.evidence(path))
             facts[i,group.item] = fact
         if len(readings)>1:
             raise ValueError('Conflicting category senses.')
-        if readings:
+        if literal or readings:
             selected.append((i,report))
     if not selected:
         raise ValueError('Unresolved object type.')
+    if not inferred:
+        return 'perspectives',selected
+    if incomplete:
+        raise ValueError('Unknown or ambiguous inventory noun.')
     name = 'typed_inventory'
     while name in world.tables:
         name += '_'

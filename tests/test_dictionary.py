@@ -101,6 +101,8 @@ class DictionaryTests(unittest.TestCase):
         self.assertEqual(row['synsets'],'noun:111 > noun:222')
         self.assertNotIn('category',other)
         self.assertNotIn('typed_inventory',s.world.tables)
+        mixed = dict(text='I see a quorp and three wun. How many quorps do I see?')
+        self.assertEqual(s.submit(mixed)['answer'],4)
         with patch.dict(units().programs,{},clear=True):
             self.assertIsNone(s.submit(query)['answer'])
             self.assertEqual(s.submit(dict(text='I see three wun. How many quorps do I see?'))['answer'],3)
