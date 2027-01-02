@@ -1,7 +1,7 @@
 """Multiple operand productions."""
 import math
 from rulelab.composition import apply, bind_value, compose, fold, item, literal, pipeline
-from rulelab.discovery.numeric import increment, prime_test
+from rulelab.flow.definitions import increment, prime_test
 from rulelab.discovery.support import limited
 from rulelab.flow.expression import Expr
 

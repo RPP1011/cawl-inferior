@@ -111,7 +111,7 @@ class Binding:
     phrase: str
     span: tuple = ()
     evidence: str = ''
-    program: Program | Scan | None = None
+    program: 'Program | Scan | Flow | None' = None
     links: tuple = ()
 
 

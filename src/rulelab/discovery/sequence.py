@@ -7,7 +7,7 @@ import math
 import re
 
 from rulelab.discovery.support import Op, fallback_type
-from rulelab.discovery.numeric import decimal_digits, prime_test, square_test
+from rulelab.flow.definitions import decimal_digits, prime_test, square_test
 from rulelab.flow.expression import Expr, Flow, OPS_FLOW
 from rulelab.relational.algebra import FLAG, NUMBER, TEXT, UNKNOWN, seq
 from rulelab.relational.domains import Grouping

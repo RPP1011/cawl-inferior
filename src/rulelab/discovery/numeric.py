@@ -4,32 +4,13 @@ import re
 from rulelab.discovery.support import limited
 from rulelab.composition import apply, bind_value, compose, item, literal, pipeline
 from rulelab.flow.expression import Expr, Flow
-
-
-def increment(a):
-    return Expr('+',(a,literal(1)))
-
-
-def decimal_digits(a):
-    return apply(compose(a,('abs','stringify')),'decimal','map')
+from rulelab.flow.definitions import decimal_digits, increment, prime_test, square_test
 
 
 def divisors(a,stop):
     candidates = Expr('range',(literal(1),stop))
     divisible = Expr('==',(Expr('%',(a,item(candidates))),literal(0)))
     return apply(candidates,divisible,'keep')
-
-
-def prime_test(a):
-    candidates = Expr('range',(literal(2),increment(apply(a,'isqrt'))))
-    divisible = Expr('==',(Expr('%',(a,item(candidates))),literal(0)))
-    no_factors = apply(pipeline(candidates,predicate=divisible,finish='any'),'not')
-    return Expr('if',(Expr('>=',(a,literal(2))),no_factors,Expr('boolean',value=False)))
-
-
-def square_test(a):
-    exact = Expr('==',(compose(a,('isqrt','square')),a))
-    return Expr('if',(Expr('>=',(a,literal(0))),exact,Expr('boolean',value=False)))
 
 
 def numeric(problem):

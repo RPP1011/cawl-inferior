@@ -10,7 +10,7 @@ import math
 import re
 
 from rulelab.verification import equal
-from rulelab.discovery.numeric import prime_test
+from rulelab.flow.definitions import prime_test
 from rulelab.discovery.views import filters
 from rulelab.flow.expression import Expr, Flow
 from rulelab.relational.algebra import FLAG, NUMBER, TEXT

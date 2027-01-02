@@ -74,6 +74,8 @@
     ["sum of square", [6,2,1], 41],
     ["reverse then first", [9,2,7], 7],
     ["square after sum", [5,8], 169],
+    ["reverse and return first", [2,4,6], 6],
+    ["square and take mean", [2,4], 10],
     ["square followed by total", [3,8], 73]
   ]
 }

@@ -9,7 +9,8 @@ import re
 
 from rulelab.flow.expression import (BOUNDS, FILTERS, MAPS, OPS_FLOW, REDUCE, SCANS,
                              Binding, Expr, Flow, Scan)
-from rulelab.relational.algebra import FLAG, NUMBER, UNKNOWN, ROWS, SERIES, Program, element, seq
+from rulelab.flow.definitions import teach
+from rulelab.relational.algebra import FLAG, NUMBER, ROWS, Program, element, seq
 from rulelab.relational.grammar import CONTEXT, HEADS, trained
 from rulelab.composition import apply, arguments, compose, item, compositions, connector, OrderLimit
 
@@ -23,6 +24,7 @@ def vocabulary(*,stock=False):
     for xs,ys,words in lessons['operations']:
         grammar.teach(xs,ys,words,operators=OPS_FLOW)
     learn_order(grammar,lessons['order'])
+    teach(grammar,lessons['expressions'])
     if not stock:
         from rulelab.relational.induction import restore
         grammar.retrieval = json.loads(Path(__file__).with_name('retrieved_lessons.json').read_text())
@@ -60,6 +62,10 @@ def comparison_start(words,offsets,text,reading):
     return j
 
 
+def is_predicate(name,definition):
+    return name in FILTERS or isinstance(definition,Flow) and definition.root.type==FLAG
+
+
 def argument(index,t):
     return Expr('argument',declared=t,value=index)
 
@@ -75,13 +81,13 @@ class Term:
     limit: int | None = None
     slice_input: bool = False
     lift: bool = False
-    program: Program | Scan | None = None
+    program: Program | Scan | Flow | None = None
     evidence: str = ''
     links: tuple = ()
 
     @property
     def predicate(self):
-        return self.op in FILTERS or bool(self.bound)
+        return bool(self.bound) or is_predicate(self.op,self.program)
 
     @property
     def label(self):
@@ -114,6 +120,8 @@ class Term:
                         binding=self.note('scope '+self.op))
         if self.op in ('low','high') and x.type.kind in ROWS and element(x.type).kind in ROWS:
             raise ValueError('A collection of rows needs a comparison key or projection')
+        if isinstance(self.program,Flow):
+            return self.expand(x)
         if self.predicate:
             if x.type.kind not in ROWS:
                 return replace(self.test(x),binding=self.note(self.label))
@@ -135,6 +143,30 @@ class Term:
                  'reduce' if x.type.kind in ROWS else 'apply')
         return replace(y,binding=self.note(label+' '+self.op))
 
+    def expand(self,x):
+        template = self.program
+        root = apply(template.root,'not') if self.negate else template.root
+        if len(template.inputs)>1:
+            if x.op!='record' or len(x.children)!=len(template.inputs):
+                raise ValueError('Expected an argument list')
+            y = root
+            for i,arg in enumerate(x.children):
+                if arg.op!='argument' or arg.value!=i:
+                    raise ValueError('Expected original operands')
+                y = y.substitute(i,arg)
+        elif template.inputs[0].accepts(x.type):
+            y = root.substitute(0,x)
+        else:
+            # A fresh scope keeps a nested loop's item distinct from its row.
+            if x.type.kind not in ROWS:
+                raise ValueError('Incompatible expression domain')
+            row = item(x)
+            local = argument(0,row.type)
+            body = Expr('let',(row,root.substitute(0,local)))
+            mode = 'keep' if self.predicate else 'map'
+            return apply(x,body,mode,binding=self.note(self.label if self.predicate else 'map '+self.op))
+        return replace(y,binding=self.note(self.label if self.predicate else 'apply '+self.op))
+
     def signature(self,source):
         """Only compare learned precedence for compatible signatures."""
         if self.op in ('any','all'):
@@ -145,6 +177,8 @@ class Term:
             return None
         if expr.op in ('map','filter'):
             return element(source),expr.children[1].type
+        if isinstance(self.program,Flow):
+            return (*self.program.inputs,expr.type)
         return tuple(c.type for c in expr.children)+(expr.type,)
 
 
@@ -240,7 +274,7 @@ def whole_check(words,offsets,text,rows,end,source,params,grammar,*,scalar=1):
         plain = plain | {params[0].casefold()}
     def measure(group,begin,stop):
         if not group or any(r.name not in REDUCE|MAPS|FILTERS|set(SCANS)
-                            and not isinstance(grammar.definitions.get(r.name),(Program,Scan)) for r in group):
+                            and not isinstance(grammar.definitions.get(r.name),(Program,Scan,Flow)) for r in group):
             return None
         # Check the words before attempting a scalar interpretation. The clause
         # may instead quantify over individual items, which bind() tries next.
@@ -365,9 +399,11 @@ def bind(intent,inputs,result,params,audit,grammar):
         audit['route'] = 'unbound flow'
         audit['readings'] = list(spans(words,readings))
     # A comparator may itself contain a superlative or a quantifier.
-    used = {i for r in readings if r.name=='digits' and (test:=measured(words,r))
-            for i in range(r.start-1-len(test.bound),r.start)}
-    readings = [r for r in readings if not r.positions & used]
+    measures = {(r.start,r.stop):test for r in readings if r.name=='digits'
+                and (test:=measured(words,r))}
+    used = {i for (start,_),test in measures.items() for i in range(test.span[0],start)}
+    readings = [r for r in readings if not r.positions & used
+                and ((r.start,r.stop) not in measures or r.name=='digits')]
     if len(words)==160 or len(readings)>32 or missing_operand(words,readings,grammar,used):
         return None
     # A span with several learned meanings contributes one at a time.
@@ -420,7 +456,7 @@ def bind_readings(words,offsets,normalized,readings,inputs,result,params,grammar
                 n.op=='argument' and n.value==1 for n in whole.walk(free_only=True))):
             return (whole,)
     if any(w in ('not','never','neither','nor','without') and not any(
-            r.name in FILTERS and r.start==i+1 and w=='not' or i in r.positions
+            is_predicate(r.name,grammar.definitions.get(r.name)) and r.start==i+1 and w=='not' or i in r.positions
             for r in readings) for i,w in enumerate(words)):
         return None
     # A shorter reading must not silently absorb a rejected qualifier.
@@ -460,16 +496,15 @@ def bind_readings(words,offsets,normalized,readings,inputs,result,params,grammar
                 term = Term(op,r.phrase+' '+arg,(r.start,r.stop+1),limit=n,slice_input=True)
             else:
                 term = as_term(r,grammar)
-        elif op in FILTERS:
+        elif is_predicate(op,definition):
             local_not = r.start>0 and words[r.start-1]=='not'
             if op=='integer' and len(readings)>1 and r.start<exclude and not local_not:
                 continue
-            term = Term(op,r.phrase,(r.start-local_not,r.stop),negate=(r.start>exclude)!=local_not)
+            term = replace(as_term(r,grammar),span=(r.start-local_not,r.stop),
+                           negate=(r.start>exclude)!=local_not)
         elif op=='digits':
-            term = measured(words,r)
-            if not term:
-                return None
-        elif op in OPS_FLOW or isinstance(definition,(Program,Scan)):
+            term = measured(words,r) or as_term(r,grammar)
+        elif op in OPS_FLOW or isinstance(definition,(Program,Scan,Flow)):
             if op=='sum' and r.phrase in ('number of','how many','count','number'):
                 continue
             if op in ('any','all') and result!=FLAG:
@@ -488,6 +523,8 @@ def bind_readings(words,offsets,normalized,readings,inputs,result,params,grammar
     if dynamic:
         if tuple(inputs[1:])!=(NUMBER,):
             return None
+    elif len(args)>1 and any(isinstance(t.program,Flow) and len(t.program.inputs)>1 for t in terms):
+        source = Expr('record',args)
     elif len(args)>1:
         # Only aggregate homogeneous operands. An unrelated extra parameter
         # cannot be made relevant by packing it and taking the first element.
