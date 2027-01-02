@@ -9,7 +9,8 @@ from rulelab.planner import Planner
 
 
 class Execution:
-    def __init__(self,session):
+    def __init__(self,session,*,audit=None):
+        self.audit = audit
         self.session = session
         self.world = session.world
         self.result = None
@@ -22,6 +23,10 @@ class Execution:
         world = self.world
         if op=='reset':
             return dict(reset=True)
+        if op=='explain':
+            from rulelab.rule_audit import explain
+            self.pending,response = explain(self.session,world,args)
+            return response
         if op=='relation':
             planner = Planner(world)
             response = planner.relation(args)
@@ -107,6 +112,9 @@ class Execution:
                 return response
             response = self.language.resolve(reading)
             self.language = None
+            if self.audit is not None:
+                # Verify under the same omission, without counting the proof replay twice.
+                self.audit.record = False
             language.verify(world,self.request,response)
             self.session.chat.trace = [response.get('derivation',response.get('reason'))]
             return response
@@ -146,7 +154,7 @@ class Execution:
             if 'transitions' in args:
                 result['models'] = {k:v['status'] for k,v in self.world.models.items()}
             return result
-        if op in ('record_synthesis','record_relation','remember'):
+        if op in ('record_synthesis','record_relation','record_rules','remember'):
             if self.pending is not None:
                 self.world,self.pending = self.pending,None
             return self.result

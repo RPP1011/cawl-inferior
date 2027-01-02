@@ -40,6 +40,8 @@ class SharedWorld(Grounding):
         self.legend = {}
         self.revision = 0
         self.tables = {}
+        # Explicit diagnostic views stay out of implicit collection selection.
+        self.rule_audit = {}
         self.programs = {}
         self.searches = {}
         self.last = None
@@ -62,6 +64,7 @@ class SharedWorld(Grounding):
                  SharedWorld(self.scene if scene is None else scene,
                              self.facts if facts is None else facts, notebook=self.notebook))
         state.steps = []
+        state.rule_audit = {}
         state.revision = self.revision + 1
         state.programs = self.programs.copy()
         state.searches = self.searches.copy()

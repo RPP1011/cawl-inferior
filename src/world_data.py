@@ -12,7 +12,8 @@ TRIAL = {"cases", "contracts", "executions", "checks", "branches"}
 PROCEDURE = {"procedure_steps", "procedure_links", "procedure_inputs"}
 LIBRARY = {"libraries", "imports", "apis", "api_calls", "dependencies"}
 REPAIR = {"repair_frames","repair_cases","repair_links","repair_hypotheses","repair_checks","array_operations"}
-RESERVED = {*VIEWS, *TRIAL, *PROCEDURE, *LIBRARY, *REPAIR, "broadcasts", "action_rules","action_models","action_evidence",
+RULE_AUDIT = ("rule_cases", "rule_catalog", "rule_examples", "rule_applications", "rule_effects")
+RESERVED = {*VIEWS, *RULE_AUDIT, *TRIAL, *PROCEDURE, *LIBRARY, *REPAIR, "broadcasts", "action_rules","action_models","action_evidence",
             "synthesis_examples", "synthesis_plans", "synthesis_goals", "operator_history",
             "comparison_evidence", "comparison_rules", "grammar_evidence", "grammar_bindings",
             "synthesis_hypotheses", "synthesis_disagreements",
@@ -88,6 +89,10 @@ def view(world, name):
     if name in PROGRESS:
         from plan_progress import projection
         return projection(world,name)
+    if name in RULE_AUDIT:
+        if name not in world.rule_audit:
+            raise Unknown("No explained questions in this revision.")
+        return world.rule_audit[name]
     if name in world.tables:
         return world.tables[name]
     if name in ('grammar_evidence','grammar_bindings'):
@@ -150,7 +155,7 @@ def view(world, name):
 
 def collections(world):
     tables = {name: table.describe() for name, table in world.tables.items()}
-    for name in VIEWS:
+    for name in (*VIEWS, *world.rule_audit):
         try:
             tables[name] = view(world, name).describe()
         except Unknown:

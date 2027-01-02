@@ -33,7 +33,7 @@ def world_steps(world,data):
             "clear", "scene", "facts", "question", "run", "start", "inspect", "options",
             "observe", "collection", "program", "save", "expect", "python", "learn", "source", "knowledge", "library",
             "actions","transitions","action_model","action_scope","hypotheses","predict_action","watch","raw",
-            "interventions","broadcasts","relation","contrasts","html","vocabulary","phrases"}:
+            "interventions","broadcasts","relation","contrasts","html","vocabulary","phrases","explain"}:
         raise ValueError("Unsupported world request.")
     if ("run" in data and "question" in data) or ("start" in data and "run" not in data):
         raise ValueError("Use a question or a learned command with an optional start.")
@@ -50,7 +50,7 @@ def world_steps(world,data):
         command["options"] = tuple(_name(o) for o in options)
     if sum((bool(command), "inspect" in data, "collection" in data, "program" in data, "relation" in data,
             "learn" in data, "action_model" in data, "action_scope" in data, "vocabulary" in data,
-            "phrases" in data,
+            "phrases" in data, "explain" in data,
             "hypotheses" in data, "predict_action" in data)) > 1:
         raise ValueError("Use one world query at a time.")
     controls = {k: data[k] for k in ("save", "expect", "python") if k in data}
@@ -88,6 +88,15 @@ def world_steps(world,data):
             steps.append(Query('walk',(command,grammar)))
         else:
             steps.extend(language_steps(read(command['question'],'world',command.get('options',()),grammar)))
+    elif 'explain' in data:
+        spec = data['explain']
+        if (not isinstance(spec,dict) or spec.keys()-{'text','options'}
+                or not isinstance(spec.get('text'),str) or not spec['text'].strip()
+                or len(spec['text'])>512):
+            raise ValueError('Explain a short language question with optional choices.')
+        request = (dict(question=spec['text'],options=spec['options']) if 'options' in spec
+                   else dict(text=spec['text']))
+        steps.extend((Query('explain',request),Mutation('record_rules')))
     elif 'program' in data:
         steps.extend(program_steps(data['program'],controls))
     elif 'learn' in data:
