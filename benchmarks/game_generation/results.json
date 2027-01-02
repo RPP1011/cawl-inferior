@@ -377,6 +377,23 @@
           ]
         }
       },
+      "typed_paraphrase": {
+        "source": "clarify-code",
+        "answer": "I could not verify an implementation against the examples. Could you give one more input and its expected output?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "synthesize"
+          },
+          {
+            "kind": "mutation",
+            "op": "record_synthesis"
+          }
+        ],
+        "route": null,
+        "examples": null,
+        "chosen": null
+      },
       "typed_examples": {
         "source": "clarify-code",
         "answer": "I could not identify a unique plan that fits the examples. Can you give another input and expected output?",
@@ -692,6 +709,23 @@
             }
           ]
         }
+      },
+      "typed_paraphrase": {
+        "source": "clarify-code",
+        "answer": "I could not verify an implementation against the examples. Could you give one more input and its expected output?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "synthesize"
+          },
+          {
+            "kind": "mutation",
+            "op": "record_synthesis"
+          }
+        ],
+        "route": null,
+        "examples": null,
+        "chosen": null
       },
       "typed_examples": {
         "source": "clarify-code",
@@ -1072,6 +1106,23 @@
           ]
         }
       },
+      "typed_paraphrase": {
+        "source": "clarify-code",
+        "answer": "I could not verify an implementation against the examples. Could you give one more input and its expected output?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "synthesize"
+          },
+          {
+            "kind": "mutation",
+            "op": "record_synthesis"
+          }
+        ],
+        "route": null,
+        "examples": null,
+        "chosen": null
+      },
       "typed_examples": {
         "source": "clarify-code",
         "answer": "I could not identify a unique plan that fits the examples. Can you give another input and expected output?",
@@ -1218,6 +1269,23 @@
         "chosen": null
       },
       "typed_remapped": {
+        "source": "clarify-code",
+        "answer": "I could not verify an implementation against the examples. Could you give one more input and its expected output?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "synthesize"
+          },
+          {
+            "kind": "mutation",
+            "op": "record_synthesis"
+          }
+        ],
+        "route": null,
+        "examples": null,
+        "chosen": null
+      },
+      "typed_paraphrase": {
         "source": "clarify-code",
         "answer": "I could not verify an implementation against the examples. Could you give one more input and its expected output?",
         "plan": [

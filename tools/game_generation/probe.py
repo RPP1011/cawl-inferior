@@ -131,10 +131,17 @@ def probe(title, case, articles, sandbox):
 
     tests = list(case['tests'].items())
     changed = swap_keys(body, case['swap'])
+    if not case['changes'].keys() <= case['tests'].keys() or case['tests'].keys() & case['examples'].keys():
+        raise ValueError('Changes must target tests. Tests must be disjoint from examples.')
     remapped = list((case['tests'] | case['changes']).items())
+    before, after = case['paraphrase']
+    if body.count(before) != 1:
+        raise ValueError('Expected one paraphrase target.')
+    paraphrased = body.replace(before, after)
     results['typed_after_lookup'] = synthesis(session, typed(title), sandbox, tests)
     results['typed_article'] = synthesis(Session(), typed(title, body), sandbox, tests)
     results['typed_remapped'] = synthesis(Session(), typed(title, changed), sandbox, remapped)
+    results['typed_paraphrase'] = synthesis(Session(), typed(title, paraphrased), sandbox, tests)
     results['typed_examples'] = synthesis(Session(), typed(title, body, case['examples']), sandbox, tests)
     return results
 
