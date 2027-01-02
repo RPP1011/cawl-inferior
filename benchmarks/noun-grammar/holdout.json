@@ -1,0 +1,18 @@
+[
+  ["compound","I saw two mountain goats and one mountain goat. How many mountain goats did I see?",[],3],
+  ["compound","I own a camping knife and four camping knives. How many camping knives do I own?",[],5],
+  ["compound","I see a barn owl and two barn owls. How many barn owls do I see?",[],3],
+  ["unit","I have one roll of coins and five rolls of coins. How many rolls of coins do I have?",[],6],
+  ["unit","I see one crate of glass jars and three crates of glass jars. How many crates of glass jars do I see?",[],4],
+  ["unit","I have four crates of glass jars. How many jars do I have?",[],null],
+  ["scope","I see three boxes of crayons. You see a box of crayons. How many boxes of crayons do you see?",[],1],
+  ["scope","I think you have a pair of gloves. You have four pairs of gloves. How many pairs of gloves do I think you have?",[],1],
+  ["reference","An airline pilot thanked a hotel manager and sent her a postcard.",["the hotel manager","the airline pilot","Ambiguous"],"the hotel manager"],
+  ["reference","A hotel manager thanked an airline pilot and sent him a postcard.",["the hotel manager","the airline pilot","Ambiguous"],"the airline pilot"],
+  ["reference","A violin teacher and a piano teacher reviewed their lesson plans.",["the violin teacher","the piano teacher","Ambiguous"],"Ambiguous"],
+  ["reference","A bicycle mechanic greeted the museum curator and gave them a receipt.",["the museum curator","the bicycle mechanic","Ambiguous"],"the museum curator"],
+  ["reference","The museum curator and a bicycle mechanic discussed her calendar.",["the bicycle mechanic","the museum curator","Ambiguous"],"Ambiguous"],
+  ["reference","A shop assistant greeted an opera singer and offered her a seat.",["the shop assistant","the opera singer","Ambiguous"],"the opera singer"],
+  ["reference","A forest ranger greeted the piano teacher because he was early.",["the forest ranger","the piano teacher","Ambiguous"],null],
+  ["reference","An actor and a stage manager compared their notes.",["the actor","the usher","Ambiguous"],null]
+]
