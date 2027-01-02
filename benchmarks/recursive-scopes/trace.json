@@ -1,0 +1,158 @@
+{
+  "facts": "Ken thinks Jae believes Zoe thinks Hugo sees seven flags. Ken thinks Sal believes Zoe thinks Hugo sees four flags. Ken believes Zoe thinks Hugo sees two flags.",
+  "projection": {
+    "predicate": [
+      "inner.predicate"
+    ],
+    "agent": [
+      "inner.agent"
+    ],
+    "believer": [
+      "outer.believer",
+      "inner.believer"
+    ]
+  },
+  "questions": [
+    {
+      "question": "How many flags does Ken believe that Jae thinks Zoe believes Hugo sees?",
+      "answer": 7,
+      "program": {
+        "from": "perspectives",
+        "where": [
+          [
+            "predicate",
+            "=",
+            "observes"
+          ],
+          [
+            "agent",
+            "=",
+            "hugo"
+          ],
+          [
+            "believer",
+            "=",
+            "ken > jae > zoe"
+          ],
+          [
+            "item",
+            "=",
+            "flag"
+          ]
+        ],
+        "op": "sum",
+        "field": "qty"
+      },
+      "selected": [
+        0
+      ],
+      "reason": null
+    },
+    {
+      "question": "How many flags does Ken think Sal thinks Zoe believes Hugo sees?",
+      "answer": 4,
+      "program": {
+        "from": "perspectives",
+        "where": [
+          [
+            "predicate",
+            "=",
+            "observes"
+          ],
+          [
+            "agent",
+            "=",
+            "hugo"
+          ],
+          [
+            "believer",
+            "=",
+            "ken > sal > zoe"
+          ],
+          [
+            "item",
+            "=",
+            "flag"
+          ]
+        ],
+        "op": "sum",
+        "field": "qty"
+      },
+      "selected": [
+        1
+      ],
+      "reason": null
+    },
+    {
+      "question": "How many flags does Ken believe Zoe believes Hugo sees?",
+      "answer": 2,
+      "program": {
+        "from": "perspectives",
+        "where": [
+          [
+            "predicate",
+            "=",
+            "observes"
+          ],
+          [
+            "agent",
+            "=",
+            "hugo"
+          ],
+          [
+            "believer",
+            "=",
+            "ken > zoe"
+          ],
+          [
+            "item",
+            "=",
+            "flag"
+          ]
+        ],
+        "op": "sum",
+        "field": "qty"
+      },
+      "selected": [
+        2
+      ],
+      "reason": null
+    },
+    {
+      "question": "How many flags does Ken believe Jae thinks Hugo sees?",
+      "answer": null,
+      "program": null,
+      "selected": [],
+      "reason": "No report for the requested perspective."
+    }
+  ],
+  "observations": [
+    {
+      "report": 0,
+      "predicate": "observes",
+      "agent": "hugo",
+      "believer": "ken > jae > zoe",
+      "qty": 7,
+      "color": "",
+      "item": "flag"
+    },
+    {
+      "report": 1,
+      "predicate": "observes",
+      "agent": "hugo",
+      "believer": "ken > sal > zoe",
+      "qty": 4,
+      "color": "",
+      "item": "flag"
+    },
+    {
+      "report": 2,
+      "predicate": "observes",
+      "agent": "hugo",
+      "believer": "ken > zoe",
+      "qty": 2,
+      "color": "",
+      "item": "flag"
+    }
+  ]
+}
