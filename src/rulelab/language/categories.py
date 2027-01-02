@@ -3,7 +3,7 @@ from functools import lru_cache
 import json
 from pathlib import Path
 
-from rulelab.relational import ontology
+from rulelab.relational import ontology, senses
 from rulelab.rewrite import Grammar
 from world_data import Table
 
@@ -59,28 +59,18 @@ def classify(world,candidates,target):
             matches = ontology.classifications(nodes,targets)
             fact = dict(referent=noun,category='')
             if matches:
-                if len(matches)>1:
-                    # Prefer a reading only if both nouns agree in their first sense.
-                    if targets[0] not in matches or matches[targets[0]][0]!=1:
-                        raise ValueError('Ambiguous category sense.')
-                    matches = {targets[0]:matches[targets[0]]}
-                sense,(rank,path) = next(iter(matches.items()))
-                # A distant ancestor of a secondary sense is weak evidence.
-                if rank>1 and len(path)>4:
-                    raise ValueError('Ambiguous inventory noun.')
+                readings.add(senses.select(matches,targets,fact))
                 inferred = True
-                readings.add(sense)
-                fact.update(category=target,sense_rank=rank,**ontology.evidence(path))
+                fact.update(category=target)
             else:
-                excluded.append(noun)
+                excluded.append(fact)
             facts[i,group.item] = fact
         if len(readings)>1:
             raise ValueError('Conflicting category senses.')
         if readings:
             sense, = readings
-            for noun in excluded:
-                if term:=ontology.definition_overlap(noun,target,sense):
-                    raise ValueError(f'Cannot exclude {noun}. Definitions share {term}.')
+            for fact in excluded:
+                senses.exclude(fact['referent'],target,sense,fact)
         if literal or readings:
             selected.append((i,report))
     if not selected:

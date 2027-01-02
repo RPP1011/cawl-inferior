@@ -1,0 +1,59 @@
+{
+  "select": {
+    "examples": [
+      ["mouse", "device", 1, [[4, 1, 2]]],
+      ["mouse", "artifact", null, [[4, 1, 4]]],
+      ["mouse", "animal", 1, [[1, 1, 6]]],
+      ["bat", "implement", 1, [[3, 1, 3]]],
+      ["bat", "animal", 1, [[1, 1, 5]]],
+      ["walnut", "tree", 1, [[3, 1, 3]]],
+      ["boxer", "dog", 1, [[4, 1, 2]]],
+      ["boxer", "animal", null, [[4, 1, 4]]],
+      ["spring", "season", 2, [[1, 2, 1]]],
+      ["rose", "plant", 2, [[1, 2, 4]]],
+      ["bassoon", "instrument", 6, [[1, 6, 5]]],
+      ["file", "group", null, [[2, 1, 4]]],
+      ["pitcher", "vessel", 3, [[2, 3, 1]]],
+      ["bass", "instrument", 6, [[7, 6, 1]]],
+      ["cod", "food", 2, [[2, 2, 3]]],
+      ["salmon", "fish", 1, [[1, 1, 2], [3, 2, 1]]],
+      ["pipe", "tube", 1, [[1, 1, 1], [3, 3, 0]]],
+      ["seal", "device", 1, [[1, 1, 3], [2, 4, 1]]],
+      ["chicken", "poultry", null, [[1, 2, 1], [2, 1, 1]]],
+      ["chicken", "bird", null, [[1, 2, 2], [2, 1, 3]]],
+      ["bass", "voice", null, [[2, 11, 1], [6, 2, 2]]],
+      ["triangle", "instrument", null, [[4, 1, 2], [5, 6, 2]]],
+      ["chip", "part", null, [[1, 3, 2], [3, 1, 7]]],
+      ["mole", "unit", 1, [[1, 1, 3], [2, 6, 10]]],
+      ["calf", "body part", null, [[2, 1, 5]]],
+      ["mint", "plant", null, [[2, 2, 3], [6, 1, 1]]],
+      ["goose", "bird", 1, [[1, 1, 4], [3, 2, 2]]],
+      ["palm", "plant", null, [[3, 2, 4]]]
+    ],
+    "checks": [
+      ["python", "animal", 1, [[1, 1, 8]]],
+      ["turtle", "animal", null, [[2, 1, 6]]],
+      ["ram", "sheep", 1, [[5, 1, 1]]]
+    ]
+  },
+  "exclude": {
+    "examples": [
+      ["book", "tool", true, [11, 4, 0]],
+      ["jar", "tool", true, [3, 4, 0]],
+      ["pencil", "tool", false, [4, 4, 1]],
+      ["brush", "tool", false, [9, 4, 1]],
+      ["shrub", "tree", false, [1, 3, 1]],
+      ["bamboo", "tree", false, [2, 3, 1]],
+      ["shoe", "vehicle", true, [4, 4, 0]],
+      ["tower", "building", false, [3, 4, 1]],
+      ["cave", "building", true, [1, 4, 0]],
+      ["tunnel", "building", true, [2, 4, 0]],
+      ["axe", "weapon", false, [1, 2, 1]],
+      ["brick", "weapon", true, [2, 2, 0]]
+    ],
+    "checks": [
+      ["log", "tree", false, [5, 3, 1]],
+      ["shield", "weapon", true, [3, 2, 0]]
+    ]
+  }
+}
