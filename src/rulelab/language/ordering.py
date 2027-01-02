@@ -35,7 +35,7 @@ def exchanges(text):
 
 
 def constraint(text,names):
-    phrase = normalize(text)
+    phrase = text.lower().strip()
     mentions = sorted((m.start(),n) for n in names
                       if (m:=re.search(r'\b'+re.escape(n)+r'\b',phrase)))
     if not 1<=len(mentions)<=2 or re.search(r'\b(not|except|or|neither)\b',phrase):

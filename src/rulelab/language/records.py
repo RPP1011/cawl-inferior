@@ -310,12 +310,17 @@ def ground(world,request):
 def decide(world,bound):
     """Evaluate rival plans independently. Coincident answers cannot resolve a tie."""
     request = bound.request
+    if any(type(p) is not Plan and not (type(p) is Extreme and type(p.measure) is Plan)
+           for p in bound.programs):
+        raise ValueError('Expected a record plan.')
     trials = [plan.run(world) if isinstance(plan,Extreme) else world.compute(plan)
               for plan in bound.programs]
     if len(trials)!=1:
         return dict(source='world',answer=None,status='ambiguous' if trials else 'unknown',
                     reason=bound.reason or 'Specify the collection or field.',interpretations=trials)
     result, = trials
+    if result['status']=='computed':
+        result['derivation'] = dict(kind='records',collection=result['program']['from'])
     if bound.changes:
         result['changes'] = list(bound.changes)
     if result['status']!='computed' or not request.choices:

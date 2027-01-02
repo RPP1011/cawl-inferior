@@ -48,7 +48,7 @@ class LanguageGate(unittest.TestCase):
 
     def test_live_data_owns_the_answer_across_interfaces(self):
         with patch('ranker.rank',side_effect=AssertionError('rank bypass')), \
-             patch('rulelab.language.proposals.propose',side_effect=AssertionError('chat bypass')):
+             patch('rulelab.unified.solve',side_effect=AssertionError('solver bypass')):
             for msg in [{'text':ASK},{'understand':ASK},{'world':{'question':ASK}},
                         {'text':ASK,'tools':[TOOL]}]:
                 result = self.s.submit(msg)
@@ -102,10 +102,14 @@ class LanguageGate(unittest.TestCase):
             self.assertEqual(len(answer['program']['where']),2)
 
     def test_pairs_use_the_public_route(self):
-        with patch('concepts.relations.infer',return_value=dict(pred=2,negation=1)):
+        with patch('concepts.relations.infer',side_effect=AssertionError('direct label')), \
+             patch('rulelab.language.reading.semantic_memory') as memory:
+            memory.return_value.align.return_value = [(0,0,1.),(1,1,1.)]
             msg = {'compare':dict(left='A bird flies.',right='No bird flies.',relation='entailment')}
             answer = self.s.submit(msg)
-            self.assertEqual(answer,dict(source='semantic',answer=2,evidence=dict(negation=1)))
+            self.assertEqual(answer['answer'],2)
+            self.assertEqual(answer['evidence']['negation'],1)
+            self.assertEqual(answer['derivation']['kind'],'flow')
             self.assertEqual(self.s.last_plan[-1]['route'],'pair')
         tree = ast.parse((ROOT/'tools/replay.py').read_text())
         self.assertFalse(any(isinstance(n,ast.ImportFrom) and n.module=='concepts.relations'

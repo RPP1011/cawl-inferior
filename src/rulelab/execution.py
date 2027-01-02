@@ -3,7 +3,7 @@ from copy import copy, deepcopy
 
 import shared_world
 import world_data
-from rulelab import unified
+from rulelab.language import reading as language
 from rulelab.interpreter import Mutation, Query, describe
 from rulelab.planner import Planner
 
@@ -88,6 +88,7 @@ class Execution:
             # An interpretation can introduce request-local facts, never session writes.
             self.language = Planner(copy(world))
             self.language.world.tables = world.tables.copy()
+            self.request = args
             self.reading = self.language.interpret(args)
             return None
         if op=='resolve':
@@ -95,19 +96,19 @@ class Execution:
                 raise ValueError('Resolve requires an interpreted request.')
             reading = self.reading
             response = None
-            if args is not None and (reading.route=='open' or (
-                    reading.route=='primitive' and reading.programs[0][0]=='calc')):
+            if args is not None and (reading.route=='unknown' or (
+                    reading.route=='flow' and reading.operation=='arithmetic')):
                 response = self.session._offer(args)
             if response is not None:
                 self.language = None
                 return response
-            response = self.language.resolve(reading,self.session.chat)
+            response = language.resolve(self.language.world,reading)
             self.language = None
-            if reading.route=='open':
-                self.turn = reading.request.text,response['answer'],response['source']
+            language.verify(world,self.request,response)
+            self.session.chat.trace = [response.get('derivation',response.get('reason'))]
             return response
         if op=='story':
-            return unified.compare(args['story'],args['question'],args.get('remove',[]))
+            return language.counterfactual(world,args['story'],args['question'],args.get('remove',[]))
         if op=='teach_action':
             import discover
             return discover.demo(args.get('observed'),args['teach_action'])
@@ -246,6 +247,6 @@ class Execution:
             if self.result.get('source') in ('tool_call','clarify-tool'):
                 route = 'offer'
             self.session.last_plan[-1]['route'] = route
-            if route=='primitive':
-                self.session.last_plan[-1]['operator'] = self.reading.programs[0][0]
+            if route=='flow':
+                self.session.last_plan[-1]['operator'] = self.reading.operation
         return self.result
