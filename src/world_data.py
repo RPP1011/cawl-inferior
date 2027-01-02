@@ -7,7 +7,9 @@ import re
 
 NAME = re.compile(r"[a-z][a-z0-9_]{0,47}")
 PROGRESS = ("plans", "plan_steps", "plan_events", "plan_dependencies", "plan_questions", "plan_rules")
-VIEWS = ("perspectives", "objects", "events", "entities", "places", "rules", "feedback", *PROGRESS)
+NARRATIVE = ("perspectives", "events", "entities", "places")
+UNREAD = ("fact_claims", "fact_residue")
+VIEWS = (*NARRATIVE, "objects", "rules", "feedback", *UNREAD, *PROGRESS)
 TRIAL = {"cases", "contracts", "executions", "checks", "branches"}
 PROCEDURE = {"procedure_steps", "procedure_links", "procedure_inputs"}
 LIBRARY = {"libraries", "imports", "apis", "api_calls", "dependencies"}
@@ -86,6 +88,8 @@ def view(world, name):
         if not world.reports:
             raise Unknown("No scoped observations.")
         return collection(world.reports)
+    if name in UNREAD:
+        return unread_view(world,name)
     if name in PROGRESS:
         from plan_progress import projection
         return projection(world,name)
@@ -151,6 +155,26 @@ def view(world, name):
             proof.append(tuple(sorted({path} | {p for step in steps for p in step["proof"]})))
     return Table("vision" if name == "objects" else "grounding" if name == "places" else "text",
                  tuple(rows), tuple(proof))
+
+
+def unread_view(world, name):
+    """Facts the story did not apply: the claims read from them, or their literal text."""
+    from rulelab.language.observe import escape
+    rows, proof = [], []
+    for path, frames in world.unread:
+        fact = world.facts[int(path.rsplit("/", 1)[1])]
+        span = dict(fact=int(path.rsplit("/", 1)[1]), start=0, end=len(fact))
+        if name == "fact_residue" and not frames:
+            rows.append(dict(span, text=escape(fact)))
+            proof.append((path,))
+        elif name == "fact_claims":
+            for frame in frames:
+                first, second, detail = (*frame.args, None, None)[:3]
+                rows.append(dict(span, relation=frame.op, first=first, second=second, detail=detail))
+                proof.append((path,))
+    if not rows:
+        raise Unknown("Every observed fact was applied.")
+    return Table("text", tuple(rows), tuple(proof))
 
 
 def collections(world):

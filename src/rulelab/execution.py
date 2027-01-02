@@ -151,6 +151,8 @@ class Execution:
             self.world = shared_world.observe(self.world,args)
             result = dict(source='world',updated=True,facts=len(self.world.facts),
                           objects=len(self.world.objects),revision=self.world.revision)
+            if 'facts' in args and self.world.unread:
+                result['unread'] = [path for path,_ in self.world.unread]
             if 'transitions' in args:
                 result['models'] = {k:v['status'] for k,v in self.world.models.items()}
             return result

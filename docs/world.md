@@ -37,6 +37,24 @@ To try a local image, install the [optional CPU dependencies](spatial.md). The `
 
 In that session, send the legend, facts and question as JSON Lines. The image is already loaded. For an asset service, send `{"world":{"scene":"frame7"}}` to `src/solve.py` instead. Resolve the opaque ID using a trusted host and return the image reader's JSON with the [matching tool call ID](tools.md). Only the host sees the image file. Failed or malformed tool results leave the previous world intact.
 
+## Facts the story cannot apply
+
+A fact outside the event grammar is kept instead of rejected. The reply lists its path under `unread`.
+
+```jsonl
+{"reset":true,"world":{"facts":"Paris is the capital of France. Ann is taller than Bob. The book is in the kitchen."}}
+{"world":{"collection":"fact_claims"}}
+{"world":{"collection":"fact_residue"}}
+{"world":{"facts":"The book was teleported to Mars."}}
+{"world":{"question":"Where is the book?"}}
+```
+
+`fact_claims` holds readings the story has no use for, such as `gt` for Ann and Bob. They come from the existing event patterns and can be wrong. `fact_residue` holds the literal text of facts with no reading, with non-ASCII characters and backslashes escaped. Offsets refer to the stored fact.
+
+The last question returns null. An unread fact blocks an answer when it shares a content word with the question, the answer or its evidence, or contains a word such as “it” or “everything”. A pronoun cannot refer back across an unread fact. This check compares words, so it can block a safe answer, and it can miss a relevant fact that shares no words. Programs over `events`, `entities`, `places` and `perspectives` still compute, and list all unread paths.
+
+Every language request also has a [literal reading](../src/rulelab/language/observe.py) whose spans rebuild the input exactly. No rule uses those spans yet.
+
 ## Model and limits
 
 * [SharedWorld](../src/shared_world.py) extends the existing visual grounding. It keeps up to 128 short text clauses and one scene of up to 64 objects. An update reconstructs the event model using [language.parse](../src/language.py) and [World.apply](../src/scene.py). It accepts location, pickup, handoff, containment and placement events, plus explicit landmark bindings. Use simple declarative sentences in chronological order.

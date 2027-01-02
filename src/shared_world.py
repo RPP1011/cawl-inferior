@@ -13,6 +13,7 @@ from spatial import Grounding, _name
 LEGEND = re.compile(r"(.+?) (?:represents|marks|stands for|denotes) (.+)")
 TRAVEL = re.compile(r"(?:in )?(?:which|what) direction should (.+?) "
                     r"(?:travel|move|go|head) (?:to reach|to get to|towards?|to) (.+)")
+STORY = frozenset(("at", "take", "give", "inside", "put"))
 FROM = re.compile(r"(?:in )?(?:which|what) direction is (.+?) (?:from|relative to) (.+)")
 
 
@@ -130,11 +131,17 @@ class SharedWorld(Grounding):
             world_data.view(self,'perspectives')  # enforce the ordinary table budget
         # Remap the parser's one-based line numbers after removing the legend.
         events, missed = language.parse(lines)
-        if missed:
-            raise ValueError(f"Unrecognized world fact at {paths[missed[0]-1]}.")
+        # A fact the story cannot apply is kept whole, never applied in part. A
+        # pronoun cannot reach back across it, because it may be the antecedent.
+        unread = set(missed) | {e.line for e in events if e.op not in STORY}
         for event in events:
-            if event.op not in {"at", "take", "give", "inside", "put"}:
-                raise ValueError(f"Unsupported world event at {paths[event.line-1]}.")
+            if any(event.origins[0]<n<event.line for n in unread):
+                unread.add(event.line)
+        self.unread = tuple((paths[n-1],tuple(e for e in events if e.line==n and e.op not in STORY))
+                            for n in sorted(unread))
+        for event in events:
+            if event.line in unread:
+                continue
             proof = tuple(paths[i-1] for i in event.origins)
             self.story.apply(Frame(event.line, event.op, event.args, proof))
         if self.legend.keys() & self.story.parent.keys():
@@ -151,6 +158,12 @@ class SharedWorld(Grounding):
                     dict(query=("represents", marker, place), answer=node,
                          proof=(path, self.objects[node]["path"]))])
         self.steps = []
+
+    def unread_about(self, *texts):
+        """Paths of unread facts that could bear on a conclusion about these texts."""
+        from rulelab.language.observe import bears_on
+        return tuple(path for path, _ in self.unread
+                     if bears_on(self.facts[int(path.rsplit("/", 1)[1])], *texts))
 
     def bind(self, noun):
         """Follow movement and custody, then join the current place to its mark."""
@@ -254,6 +267,8 @@ class SharedWorld(Grounding):
                                    or plan.op == "select"):
             raise ValueError("Use a numeric constraint on a numeric result.")
         response = Execution(self, plan).result(expected=expect)
+        if self.unread and plan.source in world_data.NARRATIVE:
+            response["unread"] = [path for path, _ in self.unread]
         if python:
             response["python"] = render(plan)
         if save is not None:
@@ -308,12 +323,18 @@ class SharedWorld(Grounding):
         if html := self.tables.get("html_nodes"):
             evidence.update({paths[0]:dict(row) for row,paths in zip(html.rows,html.proof)
                              if paths[0] in used})
+        unread = () if value is None else self.unread_about(
+            question or "", start or "", value, *(str(v) for v in evidence.values()))
+        if unread:
+            value = None
         result = dict(source="world", origin=self.origin, answer=value,
                       steps=deepcopy(self.steps), evidence=deepcopy(evidence))
         if grammar:
             result["grammar"] = grammar
         if value is None:
             result["reason"] = "Unsupported question, ambiguous reference or missing evidence."
+        if unread:
+            result.update(reason="An unread fact may change this answer.", unread=list(unread))
         return result
 
     def snapshot(self):

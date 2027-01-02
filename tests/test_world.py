@@ -60,9 +60,15 @@ class SharedWorldTests(unittest.TestCase):
         self.assertEqual(w.respond(None, question="What is left of the hospital?")["answer"], "warehouse")
 
     def test_invalid_updates(self):
-        for bad in ["The moon shines.", "The blue square marks a warehouse.", "The station went to Rome."]:
+        for bad in ["The blue square marks a warehouse.", "The station went to Rome."]:
             with self.assertRaises(ValueError):
                 SharedWorld(MAP, clauses(KEY + " " + bad))
+
+    def test_unrecognized_fact_is_kept_without_changing_the_map(self):
+        w = SharedWorld(MAP, clauses(KEY + " " + START + " The moon shines."))
+        self.assertEqual(w.respond(None, question=ROUTE)["answer"],
+                         SharedWorld(MAP, clauses(KEY + " " + START)).respond(None, question=ROUTE)["answer"])
+        self.assertEqual([w.facts[int(path.rsplit("/", 1)[1])] for path, _ in w.unread], ["The moon shines"])
 
 
 class WorldSessionTests(unittest.TestCase):

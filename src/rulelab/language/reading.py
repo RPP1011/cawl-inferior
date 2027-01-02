@@ -3,6 +3,8 @@ from dataclasses import dataclass
 from functools import lru_cache
 import re
 
+from rulelab.language.observe import observe
+
 
 @dataclass(frozen=True)
 class Request:
@@ -48,6 +50,11 @@ class Bound:
     changes: tuple = ()
     operation: str = ''
     reports: tuple = ()
+
+    @property
+    def reading(self):
+        """Every request has one, including those no compiler recognizes."""
+        return observe(self.request.text)
 
 
 def bind(world,request):
@@ -168,6 +175,11 @@ def execute(world,bound):
         return abstain(bound.reason or 'No grounded interpretation.')
     else:
         raise ValueError('Unknown language interpretation.')
+    if result['answer'] is not None and bound.route!='pair':
+        facts = result.get('evidence')
+        if unread := world.unread_about(r.text,result['answer'],
+                                        *(facts.values() if isinstance(facts,dict) else ())):
+            return dict(abstain('An unread fact may change this answer.'),unread=list(unread))
     if bound.reports or (bound.route=='records' and bound.reason and world.reports):
         result['perspective'] = dict(selected=list(bound.reports),
                                      reports=[r.describe() for r in world.reports])
