@@ -45,6 +45,8 @@ class DictionaryTests(unittest.TestCase):
     def test_lookup_includes_all_names_senses_and_inflections(self):
         self.assertEqual([row[2] for row in reason.senses('QUORP')],['222','111'])
         self.assertEqual(reason.senses('quorpi'),reason.senses('quorp'))
+        self.assertEqual(reason.senses('quorps'),reason.senses('quorp'))
+        self.assertFalse(reason.senses('quorping'))  # quorp is only a noun
         self.assertEqual(reason.senses('groovy')[0][1],'adj')
         self.assertFalse(reason.senses('groovy(p)'))
         s = Session()

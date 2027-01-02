@@ -38,6 +38,17 @@ def dictionary_available():
     return bool(db().execute("select 1 from sqlite_master where type='table' and name='wordnet'").fetchone())
 
 
+# WordNet's suffix substitutions propose *possible* lemmas. Only accept a
+# headword in the relevant part of speech, after exact and exception lookup.
+INFLECTIONS = {
+    'noun': (('s',''),('ses','s'),('xes','x'),('zes','z'),('ches','ch'),
+             ('shes','sh'),('men','man'),('ies','y')),
+    'verb': (('s',''),('ies','y'),('es','e'),('es',''),('ed','e'),
+             ('ed',''),('ing','e'),('ing','')),
+    'adj': (('er',''),('est',''),('er','e'),('est','e')),
+}
+
+
 @functools.lru_cache(maxsize=16384)
 def senses(term):
     """Read all dictionary senses, preserving source IDs and within-part ordering."""
@@ -52,9 +63,18 @@ def senses(term):
     exact = tuple(db().execute(fields+"where d.title=?"+order,(key,)))
     if exact:
         return exact
-    # Only inflections attested in the archive can introduce an alias.
-    return tuple(db().execute(fields+"""join inflections i on d.title=i.lemma
+    exceptions = tuple(db().execute(fields+"""join inflections i on d.title=i.lemma
         and w.part=i.part where i.form=?"""+order,(key,)))
+    if exceptions or not key.isalpha():
+        return exceptions
+    rows = {}
+    for part,rules in INFLECTIONS.items():
+        for suffix,ending in rules:
+            if len(key)>len(suffix) and key.endswith(suffix):
+                base = key[:-len(suffix)]+ending
+                for row in db().execute(fields+"where d.title=? and w.part=?"+order,(base,part)):
+                    rows[row] = None
+    return tuple(sorted(rows,key=lambda r:(r[3],r[1],r[0])))
 
 
 def entries(s):
