@@ -19,8 +19,9 @@ TYPES = frozenset("""list tuple dict str int float bool sequence iterable record
 CONTEXT = frozenset("""a an the of from in for to with by at on as is its are was were be
     this that it what which you your has have given write function input output
     return returns should must will would can if then otherwise and or but s re ve ll
+    find calculate compute determine show
     true false none do does there when where whose each""".split())
-NOUNS = TYPES | {'item','element','entry','value'}
+NOUNS = TYPES | {'item','element','entry','value','row','column','measurement','observation','reading'}
 HEADS = NOUNS | {w+'s' for w in NOUNS if not w.endswith('y')} | {'entries','dictionaries'}
 
 

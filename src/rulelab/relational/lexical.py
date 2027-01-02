@@ -100,12 +100,12 @@ def proposals(text,params,grammar,inputs):
     words = tuple(WORD.findall(text.casefold()))
     readings = list(grammar.read(words))
     missing = binder.gaps(words,readings,grammar,params)
-    occupied = {i for r in readings for i in r.positions}
+    occupied = set()
     protected = grammar.unresolved | grammar.connectors.keys()
     slots = {}
     for i,j,phrase,matches in dictionary_spans(text):
         form = words[i:j]
-        if (missing.intersection(range(i,j)) and not occupied.intersection(range(i,j))
+        if (missing.intersection(range(i,j))
                 and j-i<=6 and form==tokens(phrase) and phrase==' '.join(form)
                 and form not in protected and not set(form).intersection(params)):
             slots[i,j] = phrase,matches
@@ -114,12 +114,19 @@ def proposals(text,params,grammar,inputs):
     for i,j in sorted(slots,key=lambda pair:(pair[0]-pair[1],pair[0])):
         if occupied.intersection(range(i,j)):
             continue
-        occupied.update(range(i,j))
         phrase,matches = slots[i,j]
+        overlap = [r for r in readings if r.start<j and i<r.stop]
+        # An attested compound may extend a known head only when the head
+        # itself supports the same operation in that sense.
+        if len(overlap)>1 or any(r.start<i or r.stop>j or
+                tokens(r.phrase) in grammar.taught for r in overlap):
+            continue
+        occupied.update(range(i,j))
         if len(matches)>12:
             continue
         if phrase not in groups:
-            groups[phrase] = tuple(meanings(phrase,matches,inputs,grammar,index))
+            groups[phrase] = tuple(m for m in meanings(phrase,matches,inputs,grammar,index)
+                                   if all(r.name==m.operation and r.phrase in m.anchors for r in overlap))
         if groups[phrase]:
             missing.difference_update(range(i,j))
     return [group for group in groups.values() if group],not missing

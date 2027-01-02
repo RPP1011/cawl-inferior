@@ -34,7 +34,9 @@ class Interpretation:
 
     def needs_examples(self):
         return bool(self.meanings and not self.variable and not self.confirmed
-                    and any(m.source=='synonym' and len(m.anchors)<2 for m in self.meanings[0]))
+                    and any(m.source=='synonym' and len(m.anchors)<2
+                            and not any(a in m.phrase.split() for a in m.anchors)
+                            for m in self.meanings[0]))
 
     @property
     def confirmed(self):
@@ -79,9 +81,12 @@ def bind(notebook,intent,inputs,target,*,params=(),constructions=None,allow_flow
             variable = 'order'
             encoding['route'] = 'order limit'
         else:
-            if not flows and encoding.get('unread') and encoding['route']=='unbound flow':
+            if len(flows)<=1 and encoding.get('unread') and encoding['route']=='unbound flow':
                 from rulelab.relational.lexical import resolve
                 candidates_by_sense,trials = resolve(intent,inputs,target,params,grammar)
+                if flows:
+                    candidates_by_sense = [r for r in candidates_by_sense
+                                           if r[0].root.describe()==flows[0].root.describe()]
                 if candidates_by_sense:
                     flows,meanings,audits = zip(*candidates_by_sense)
                     if len(flows)==1:
