@@ -111,6 +111,9 @@ def compile_request(request):
     if '<path' in text and re.search(r'\b(?:shape|figure|draws|depicts|polygon)\b',t):
         from rulelab.language.paths import identify
         return 'boundary',identify(text)
+    if request.choices and 'pronoun' in t and 'sentence:' in t:
+        from rulelab.language.references import references
+        return 'reference',references(t.rsplit('sentence:',1)[1],request.choices)
     if 'valid or invalid' in t and 'argument' in t:
         from rulelab.language.implication import entailment
         return 'entailment',entailment(t)

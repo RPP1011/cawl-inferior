@@ -67,3 +67,12 @@ class Coverage(unittest.TestCase):
         q = 'Which is in adjective order?'
         self.check(q,'white italian silver ring',['white italian silver ring','italian white silver ring'])
         self.check(q,None,['silver italian ring','italian silver ring'])
+
+    def test_pronoun_domains(self):
+        q = 'Which person does the pronoun refer to? Sentence: '
+        choices = ['the sailor','the artist','Ambiguous']
+        self.check(q+'The sailor and the artist compared her sketches.','Ambiguous',choices)
+        self.check(q+'The sailor helped the artist and lent him a brush.','the artist',choices)
+        self.check(q+'The artist helped the sailor and lent him a brush.','the sailor',choices)
+        self.check(q+'The artist mentioned the sailor because she was late.',None,choices)
+        self.check(q+'The artist and the sailor compared her sketches.',None,['a pilot','Ambiguous'])
