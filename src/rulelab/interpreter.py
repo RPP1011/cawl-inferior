@@ -76,7 +76,10 @@ def world_steps(world,data):
                 return (*steps,Query('unresolved',grammar))
             command['question'] = grammar['answer']
         if not command.keys() & {'start','options'}:
-            program = parse_question(command['question'])
+            try:
+                program = parse_question(command['question'])
+            except ValueError:
+                program = None
             if program and (program.source in RESERVED or
                     not data.get('clear') and program.source in world.tables or
                     isinstance(data.get('observe'),dict) and program.source in data['observe']):

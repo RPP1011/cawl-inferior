@@ -1,12 +1,17 @@
 """Bind record questions against the observed schema, never against answer choices."""
+from functools import lru_cache
 from itertools import product
+from dataclasses import dataclass
+from pathlib import Path
+import json
 from math import prod
 import re
 
 from logic import NUM
+from rulelab.relational.grammar import Grammar, tokens
 from rulelab.flow.expression import BOUNDS
 from rulelab.language.reading import Bound
-from world_data import Table, scalar, view, Unknown
+from world_data import Table, scalar, view
 from world_program import Plan, parse_question
 
 
@@ -25,7 +30,7 @@ LINKS = set('that which are is were was have has having with whose of the a an t
 GENERIC = set('rows records items entries observations'.split())
 
 
-def inline(stem):
+def inline(stem,source):
     """Read a delimited header and repeated label + numeric columns, even if lines collapsed."""
     if stem.count(',')<2:
         return
@@ -54,16 +59,48 @@ def inline(stem):
     # Illustrations of the fields are not additional observations.
     if tail.lower().startswith(('for example:', 'for instance:')):
         tail = tail.partition('. ')[2].strip()
-    return Table.observe(LOCAL,rows,'inline'),tail
+    # Apply explicit row insertions in this request's private snapshot.
+    # A partial update is never treated as if it had succeeded.
+    from rulelab.relations import SYN
+    edits = []
+    while ':' in tail:
+        statement,_,data = tail.partition(':')
+        verbs = {SYN.get(w,w) for w in tokens(statement)}
+        if not verbs.intersection({'add','insert','append'}) or len(statement)>160:
+            break
+        data = data.lstrip()
+        row = pattern.match(data)
+        if not row:
+            raise ValueError('Incomplete inserted row.')
+        values = [float(x) if '.' in x else int(x) for x in row.groups()[1:]]
+        entry = dict(zip(names,[row[1],*values]))
+        rows.append(entry)
+        edits.append(dict(op='insert',row=entry))
+        tail = data[row.end():].lstrip(' .\n')
+    prefix = stem[:match.start()].rstrip()
+    subject = tokens(prefix[:len(prefix)-len(header)].rstrip(' :\n'))
+    return Table.observe(source,rows,'inline'),tail,subject[-1] if subject else '',edits
 
 
 def schema(table):
     return sorted({k for row in table.rows for k in row})
 
 
+@lru_cache(maxsize=1)
+def measurements():
+    from rulelab.relational.induction import hypotheses
+    comparisons = {name:h.operator for name,h in hypotheses().items() if name.startswith('compare ')}
+    examples = json.loads(Path(__file__).with_name('measurements.json').read_text())
+    grammar = Grammar()
+    for pairs,truth,phrases in examples:
+        grammar.teach([tuple(pair) for pair in pairs],truth,phrases,operators=comparisons)
+    return {form:next(iter(names)).split()[1] for form,names in grammar.lexicon.items()}
+
+
 def operators(grammar):
     """The same learned comparisons and numerical bounds used to bind Flow."""
     known = {k:v[0] for k,v in BOUNDS.items()}
+    known.update(measurements())
     for form,names in grammar.lexicon.items():
         for name in names:
             if name.startswith('compare '):
@@ -108,18 +145,74 @@ def condition(words,columns,ops):
     raise ValueError('Unresolved condition in '+ ' '.join(words))
 
 
-def programs(world,source,table,question,*,local=False):
+@dataclass(frozen=True)
+class Extreme:
+    measure: Plan
+    identity: str
+
+    def run(self,world):
+        first = world.compute(self.measure)
+        if first['status']!='computed':
+            return first
+        select = Plan(self.measure.source,((self.measure.column,'=',first['answer']),),
+                      'select',self.identity)
+        result = world.compute(select)
+        result['measurement'] = first
+        if result['status']=='computed':
+            values = result['answer']
+            if len(values)!=1:
+                return dict(result,answer=None,status='ambiguous',reason='No unique extremum.')
+            result['answer'] = values[0]
+        return result
+
+
+# Adjective forms connect a measurement to an ordinary min or max query.
+SCALES = {
+    'age':('youngest','oldest'), 'height':('shortest','tallest'),
+    'weight':('lightest','heaviest'), 'price':('cheapest','priciest'),
+    'temperature':('coldest','hottest'), 'speed':('slowest','fastest'),
+    'width':('narrowest','widest'), 'length':('shortest','longest')
+}
+
+
+def extrema(source,table,words,subject,grammar):
+    if words[:1] not in (['which'],['who'],['what']):
+        return ()
+    identity = [c for c in schema(table) if all(isinstance(r.get(c),str) for r in table.rows)]
+    if len(identity)!=1:
+        return ()
+    from rulelab.language.inventory import singular
+    cues = [w for w in words[1:] if w not in LINKS and w not in GENERIC
+            and w!=identity[0] and singular(w)!=singular(subject)]
+    plans = []
+    for c in schema(table):
+        base = c.split('_')[0]
+        if c in identity:
+            continue
+        for i,op in enumerate(('min','max')):
+            forms = SCALES.get(base)
+            reducer = ('low','high')[i]
+            if ((forms and cues==[forms[i]]) or (len(cues)==2 and cues[1] in (base,c)
+                    and reducer in grammar.lexicon.get((cues[0],),()))):
+                plans.append(Extreme(Plan(source,(),op,c),identity[0]))
+    return tuple(plans)
+
+
+def programs(world,source,table,question,*,local=False,subject=None):
     grammar = world.relation_grammar()
     words = WORD.findall(question.casefold().strip(' .?!'))
     if len(words)>120:
         raise ValueError('Question exceeds the binding budget.')
     readings = [r for r in grammar.read(tuple(words)) if r.start==0 and r.name=='size']
     if not readings:
+        choices = extrema(source,table,words,subject or source,grammar)
+        if choices:
+            return choices
         raise ValueError('Missing or unsupported aggregation.')
     words = words[readings[0].stop:]
     if words[:1]==['the']:
         words = words[1:]
-    if not words or (not local and words[0]!=source and words[0] not in GENERIC):
+    if not words or words[0] in LINKS or (not local and words[0]!=source and words[0] not in GENERIC):
         raise ValueError('Unresolved collection.')
     words = words[1:]
     if words[:1]==['in'] and words[1:2]==[source]:
@@ -127,7 +220,11 @@ def programs(world,source,table,question,*,local=False):
     columns = [k for k in schema(table) if any(type(r.get(k)) in (int,float) for r in table.rows)]
     ops = operators(grammar)
     filters = []
+    if words[-3:] in (['in','the','table'],['in','the','collection']):
+        words = words[:-3]
     if words and words!=['are','there']:
+        if words[0]=='and' or words[-1]=='and' or 'or' in words:
+            raise ValueError('Incomplete or unsupported conjunction.')
         for group in ' '.join(words).split(' and '):
             filters.append(condition(group.split(),columns,ops))
     if len(filters)>8 or prod(map(len,filters))>8:
@@ -141,16 +238,41 @@ def ground(world,request):
     if len(stem)>10000:
         return
     try:
-        observation = inline(stem)
-        if observation:
-            table,question = observation
-            world.tables[LOCAL] = table
-            return Bound(request,'records',programs(world,LOCAL,table,question,local=True))
+        from rulelab.language.inventory import singular
+        sources = {}
+        changes = []
+        question = stem
+        while observation:=inline(question,LOCAL+str(len(sources))):
+            if len(sources)>=8:
+                raise ValueError('Too many input tables.')
+            name = LOCAL+str(len(sources))
+            table,question,subject,edits = observation
+            changes.extend(dict(edit,collection=name) for edit in edits)
+            world.tables[name] = table
+            sources[name] = subject
+        if sources:
+            nouns = {singular(w) for w in tokens(question)}
+            selected = [k for k,v in sources.items() if singular(v) in nouns]
+            if len(sources)>1 and len(selected)!=1:
+                raise ValueError('Specify one input table.')
+            source = selected[0] if selected else next(iter(sources))
+            plans = programs(world,source,world.tables[source],question,local=True,subject=sources[source])
+            return Bound(request,'records',plans,changes=tuple(changes))
+        from rulelab.language.inventory import inventory
+        groups = inventory(stem,LOCAL)
+        if groups:
+            world.tables[LOCAL],plan = groups
+            return Bound(request,'records',(plan,))
         names = set(world.tables)
         words = WORD.findall(stem.casefold())
         named = names.intersection(words)
         if len(words)>=2 and (named or words[0] in ('select','sum','min','max','count')):
-            plan = parse_question(stem)
+            try:
+                plan = parse_question(stem)
+            except ValueError:
+                if not named:
+                    raise
+                plan = None
             if plan and (plan.source in names or words[0]=='select' or 'where' in words
                          or 'from' in words or 'in' in words):
                 return Bound(request,'records',(plan,))
@@ -158,9 +280,9 @@ def ground(world,request):
             return
         if not named and not GENERIC.intersection(words):
             return
-        grammar = world.relation_grammar()
-        if not any(r.start==0 and r.name=='size' for r in grammar.read(tuple(words))):
-            return
+        if named and words[0] not in ('how','which','who','what','count','select','sum','min','max'):
+            if not any(r.start==0 for r in world.relation_grammar().read(tuple(words))):
+                return
         sources = sorted(named or names)
         if len(sources)>8:
             raise ValueError('Specify a collection.')
@@ -170,18 +292,21 @@ def ground(world,request):
         if len(plans)>8:
             raise ValueError('Too many interpretations.')
         return Bound(request,'records',tuple(plans))
-    except (Unknown,ValueError) as exc:
+    except ValueError as exc:
         return Bound(request,'records',reason=str(exc))
 
 
 def decide(world,bound):
     """Evaluate rival plans independently. Coincident answers cannot resolve a tie."""
     request = bound.request
-    trials = [world.compute(plan) for plan in bound.programs]
+    trials = [plan.run(world) if isinstance(plan,Extreme) else world.compute(plan)
+              for plan in bound.programs]
     if len(trials)!=1:
         return dict(source='world',answer=None,status='ambiguous' if trials else 'unknown',
                     reason=bound.reason or 'Specify the collection or field.',interpretations=trials)
     result, = trials
+    if bound.changes:
+        result['changes'] = list(bound.changes)
     if result['status']!='computed' or not request.choices:
         return result
     from rulelab.language.reading import choose

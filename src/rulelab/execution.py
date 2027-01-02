@@ -242,5 +242,10 @@ class Execution:
         self.session.world = self.world
         self.session.last_plan = describe(steps)
         if hasattr(self,'reading'):
-            self.session.last_plan[-1]['route'] = self.reading.route
+            route = self.reading.route
+            if self.result.get('source') in ('tool_call','clarify-tool'):
+                route = 'offer'
+            self.session.last_plan[-1]['route'] = route
+            if route=='primitive':
+                self.session.last_plan[-1]['operator'] = self.reading.programs[0][0]
         return self.result

@@ -97,12 +97,8 @@ def count_inventory(t):
 COLORS='red pink orange yellow brown grey gray white black silver gold burgundy fuchsia mauve magenta turquoise green blue purple teal violet tan cyan maroon beige navy'.split()
 def colored(t):
     part,ask=t.lower().split('.',1)
-    items=[]
-    for x in re.split(', | and ',part):
-        ws=x.split()
-        for i,w in enumerate(ws):
-            if w in COLORS:
-                items.append((num(ws[i-1]),w,' '.join(ws[i+1:])));break
+    from rulelab.language.inventory import groups
+    items=list(groups(part))
     if not items:return
     if 'remove' in ask:
         discard=ask.split('remove',1)[-1].split(' from ')[0]
