@@ -1,0 +1,12 @@
+Drift Orchard is a game about a spacecraft dodging asteroids in three lanes.
+The lanes are numbered 1 through 3 from left to right.
+The spacecraft begins in lane 2.
+A moves left.
+D moves right.
+S holds position.
+A move changes the lane by one unless the spacecraft holds position.
+Leaving the lanes immediately loses the game.
+After every command one asteroid crosses a lane.
+The four asteroids cross lanes 2, 1, 3 and 2 in that order.
+Occupying the crossing lane when an asteroid passes loses the game.
+Surviving all four crossings wins the game.

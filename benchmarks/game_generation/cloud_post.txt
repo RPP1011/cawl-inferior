@@ -1,0 +1,7 @@
+Cloud Post is a delivery game on a line of five stations numbered 0 through 4.
+The courier starts at station 2 carrying a parcel.
+A moves left.
+D moves right.
+Each move shifts the courier one station.
+Stepping outside the line loses the parcel and ends the game.
+Reaching station 4 delivers the parcel and wins the game.

@@ -1,0 +1,13 @@
+Cinder Ribbon is a turn-based trail game on a five by five grid.
+Cells have coordinates (column, row) starting at (0, 0) in the upper left.
+A ribbon starts at (1, 2) with its tail at (0, 2).
+Three glowing coals sit at (2, 2), (2, 1) and (3, 1).
+W moves north.
+A moves west.
+S moves south.
+D moves east.
+Each move adds a head one cell away.
+On a coal, the ribbon consumes it and gains one point.
+On any other safe cell, the last segment drops away.
+Entering a wall outside the grid or any occupied ribbon cell ends the game in a loss.
+Collecting all three coals wins the game.
