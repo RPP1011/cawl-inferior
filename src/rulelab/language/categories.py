@@ -26,11 +26,11 @@ def referent(group):
     readings = {}
     for i in range(1,len(words)):
         left,right = ' '.join(words[:i]),' '.join(words[i:])
+        phrase = [qty,left,right]
+        grammar = units()
         for noun in (left,right):
-            words = [qty,left,right]
-            grammar = units()
-            slots = grammar.pieces(words,(qty,noun))
-            if inspection.reduce('unit',grammar,slots,words)==(qty,noun):
+            slots = grammar.pieces(phrase,(qty,noun))
+            if inspection.reduce('unit',grammar,slots,phrase)==(qty,noun):
                 if nodes:=ontology.senses(noun):
                     readings[noun] = nodes
     if len(readings)==1:
