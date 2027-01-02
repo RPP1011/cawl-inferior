@@ -118,3 +118,8 @@ def compile_request(request):
         return 'assertions',testimony(text)
     if 'closed after' in t and 'woke up' in t and request.choices:
         return 'availability',intervals(t,request.choices)
+    from rulelab.language.ordering import arrangement, exchanges
+    if re.search(r'\b(?:swap|trade|switch|exchange)\b',t) and ':' in text:
+        return 'assignment',exchanges(text)
+    if 'arranged' in t and 'fixed order' in t and ':' in text and request.choices:
+        return 'constraints',arrangement(text,request.choices)
