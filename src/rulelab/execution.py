@@ -20,7 +20,11 @@ class Execution:
     def query(self,op,args):
         world = self.world
         if op=='relation':
-            return Planner(world).relation(args)
+            planner = Planner(world)
+            response = planner.relation(args)
+            if planner.world is not world:
+                self.pending = planner.world
+            return response
         if op=='synthesize':
             original,text,parsed,config = args
             planner = Planner(world,ranking=self.session.ranking,**config)
@@ -128,7 +132,7 @@ class Execution:
             if 'transitions' in args:
                 result['models'] = {k:v['status'] for k,v in self.world.models.items()}
             return result
-        if op in ('record_synthesis','remember'):
+        if op in ('record_synthesis','record_relation','remember'):
             if self.pending is not None:
                 self.world,self.pending = self.pending,None
             return self.result

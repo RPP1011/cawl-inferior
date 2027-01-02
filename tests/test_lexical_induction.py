@@ -42,7 +42,7 @@ def example(session,phrase,*cases):
     return session.submit({'text':text})
 
 
-class DictionaryBinding(unittest.TestCase):
+class Fixture(unittest.TestCase):
     def setUp(self):
         self.session = Session()
         for name,kwargs in [('dictionary_available',dict(return_value=True)),
@@ -52,6 +52,8 @@ class DictionaryBinding(unittest.TestCase):
             self.addCleanup(p.stop)
         self.addCleanup(anchors.cache_clear)
 
+
+class DictionaryBinding(Fixture):
     def test_observed_types_choose_a_candidate_without_installing_it(self):
         r = table(self.session,'Cast up the positive values')
         self.assertEqual(r['answer'],11)
@@ -134,3 +136,72 @@ class DictionaryBinding(unittest.TestCase):
             self.assertEqual(table(self.session,'Maximum minus minimum')['answer'],10)
         with self.assertRaises(ValueError):
             self.session.submit({'world':{'observe':{'synthesis_meanings':[{'phrase':'xyz'}]}}})
+
+
+class TableExperiments(Fixture):
+    """Labeled examples are columns, never labels for the user's observed table."""
+
+    def request(self,intent='Itemize the values',goal='number',cases=None,values=(4,-3,7,0)):
+        spec = {'from':'data','fields':['v'],'intent':intent,'goal':goal}
+        if cases is not None:
+            spec['examples'] = [{'args':[x],'expected':y} for x,y in cases]
+        return self.session.submit({'world':{'observe':{'data':[{'v':x} for x in values]},
+                                            'relation':spec}})
+
+    def test_probe_only_counts_after_labeling(self):
+        reply = self.request(cases=[([1,1],2)])
+        self.assertIsNone(reply['answer'])
+        self.assertEqual(reply['finalists'],[0,1])
+        self.assertEqual([r['observed'] for r in reply['trace']],['4','8'])
+        probe = reply['probe']
+        self.assertFalse(probe['labeled'])
+        self.assertEqual(len({p['prediction'] for p in probe['predictions']}),2)
+        self.assertEqual(reply['rulelab']['lesson']['examples'],1)
+        args, = probe['args']
+        for expected,answer in [(sum(args),8),(len(args),4)]:
+            self.session = Session()
+            result = self.request(cases=[([1,1],2),(args,expected)])
+            self.assertEqual(result['answer'],answer)
+            self.assertEqual(result['chosen']['checks'],'11')
+            self.assertIn('contradicted',[r['status'] for r in result['trace']])
+
+    def test_cross_domain_promotion(self):
+        r = self.request(cases=[([3],1),([2,7],2),([9,2,1],3)])
+        self.assertEqual(r['answer'],4)
+        self.assertEqual(r['rulelab']['lesson']['status'],'verified')
+        self.assertEqual(self.session.last_plan[-1]['op'],'record_relation')
+        r = example(self.session,'Itemize the values.',([1,1],2))
+        self.assertEqual(r['trace']['rulelab']['meanings'][0]['status'],'confirmed')
+        self.assertEqual(r['trace']['rulelab']['expression'],'size(arg1)')
+
+    def test_layout_and_order_use_the_same_comparison(self):
+        intent = 'Count pairs whose product is negative.'
+        r = self.request(intent,values=[3,-1,2,6])
+        self.assertEqual([p['observed'] for p in r['trace']],['3','6','2'])
+        self.assertIsNone(r['answer'])
+        r = self.request(intent,cases=[([1,-1,1],4)],values=[3,-1,2,6])
+        self.assertEqual(r['answer'],6)
+        self.assertEqual(r['chosen']['binding'],'permutations')
+        p = 'Running maximum running sum.'
+        self.assertEqual(self.request(p,'sequence',[([3,-1],[3,6])],[3,-1,2])['answer'],[3,6,9])
+        self.assertEqual(self.request(p,'sequence',[([3,-1],[3,3])],[3,-1,2])['answer'],[3,3,4])
+
+    def test_bad_evidence_cannot_commit_or_elect_a_winner(self):
+        for bad in ([],[([1],True)],[('abc',1)],[([1,2],'x')]):
+            original = self.session.world
+            with self.assertRaises(ValueError):
+                self.request(cases=bad)
+            self.assertIs(original,self.session.world)
+        self.assertIsNone(self.request(cases=[([7,8],11)])['answer'])
+        self.assertIsNone(self.request('Sum',cases=[([7,8],11)])['answer'])
+        ambiguous = self.request('Running sum running maximum','sequence',[([],[])])
+        self.assertIsNone(ambiguous['answer'])
+        self.assertEqual(ambiguous['finalists'],[0,1])
+
+    def test_fallback_after_all_readings_fail(self):
+        r = example(self.session,'Itemize the values.',([2,4,6],6),([9,1],9))
+        rejected = r['trace']['rejected_interpretations']
+        self.assertEqual(len(rejected),2)
+        self.assertTrue(all(row['status']=='contradicted' for row in rejected))
+        self.assertEqual(r['trace']['rulelab']['route'],'search')
+        self.assertNotIn(('itemize',),self.session.world.relation_grammar().lexicon)

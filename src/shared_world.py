@@ -255,7 +255,7 @@ class SharedWorld(Grounding):
 
     def relation_inputs(self,spec):
         """Read a validated projection without interpreting the instruction."""
-        if (not isinstance(spec,dict) or set(spec)-{'render'}!={'from','fields','intent','goal'}
+        if (not isinstance(spec,dict) or set(spec)-{'render','examples'}!={'from','fields','intent','goal'}
                 or spec.get('render','python') not in ('python','javascript')
                 or not isinstance(spec['intent'],str) or not 1<=len(spec['intent'])<=1200
                 or spec['goal'] not in ('number','flag','text','sequence','mapping','record','unknown')):

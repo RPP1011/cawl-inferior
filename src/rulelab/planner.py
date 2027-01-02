@@ -69,12 +69,14 @@ class Planner:
         reading = self.bind(spec['intent'],tuple(map(shape,columns)),Type(spec['goal']))
         return self.evaluate_relation(spec,columns,response,reading)
 
-    @staticmethod
-    def evaluate_relation(spec,columns,response,interpretation):
+    def evaluate_relation(self,spec,columns,response,interpretation):
         """Execute the already bound operation on the observed columns."""
         import json
+        from rulelab.verification import compare, table_cases
+        from rulelab.relational.search import Candidate
         requirements = interpretation.requirements
         target = interpretation.target
+        cases = table_cases(spec['examples'],interpretation.inputs,target) if 'examples' in spec else []
         response['rulelab'] = interpretation.describe()
         if requirements:
             response['requirements'] = requirements.describe()
@@ -90,26 +92,40 @@ class Planner:
             if missing:
                 response['rulelab']['unresolved'] = sorted(missing)
                 return dict(response,reason='Incomplete interpretation of the request.')
-        if interpretation.needs_examples():
+        if interpretation.needs_examples() and not cases:
             return dict(response,reason='The dictionary reading needs a labeled example.')
         if flow:
-            chosen = dict(steps=' / '.join(flow.labels),phrases=[c.phrase for c in flow.clauses if c.phrase])
+            options = [Candidate(flow,1.,tuple(c.phrase for c in flow.clauses if c.phrase),
+                                 (*interpretation.inputs,flow.root.type),binding=flow.root.describe()[:512])]
+        else:
+            options = interpretation.alternatives()
+        variable = interpretation.variable
+        valid = [c for c in options if not c.missing]
+        if not variable and not cases and len(valid)>1 and valid[0].support==valid[1].support:
+            variable = 'interpretation'
+            options = [c for c in valid if c.support==valid[0].support]
+        if cases or variable:
+            index,details = compare(options,columns,cases,variable or 'interpretation')
+            response.update(details)
+            flow = options[index].program if index is not None else None
+            if cases and interpretation.trials:
+                from rulelab.relational.induction import record
+                self.world = record(self.world,interpretation,cases,flow,response,relation=True)
+            if flow is None:
+                reason = ('No interpretation fits the examples.' if cases and not details['finalists']
+                          else 'Unresolved '+(variable or 'interpretation')+'.')
+                return dict(response,reason=reason)
+            chosen = response['trace'][index]
+        elif flow:
+            chosen = dict(steps=' / '.join(flow.labels),phrases=list(options[0].evidence))
             if len(flow.clauses)==1 and len(flow.root.children)==1 and flow.root.children[0].op=='argument':
                 chosen['steps'] = 'input / '+flow.root.op
             response['trace'] = [chosen]
         else:
-            options = interpretation.alternatives()
             response['trace'] = [c.describe() for c in options]
-            if interpretation.variable:
-                from rulelab.verification import assess, UNLABELED
-                for row,branch in zip(response['trace'],options):
-                    row.update(assess(branch.program.run,[(columns,UNLABELED)],
-                                      variable=interpretation.variable,branch=branch))
-                return dict(response,reason='Unresolved '+interpretation.variable+'.')
-            options = [c for c in options if not c.missing]
-            if not options or (len(options)>1 and options[0].support==options[1].support):
+            if not valid:
                 return dict(response,reason='No unique interpretation.')
-            flow,chosen = options[0].program,options[0].describe()
+            flow,chosen = valid[0].program,valid[0].describe()
         response['rulelab']['expression'] = flow.root.describe()[:512]
         states = []
         response.update(obligations=flow.obligations(),states=states)

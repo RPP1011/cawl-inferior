@@ -89,6 +89,8 @@ def world_steps(world,data):
         for name in ('relation','inspect','collection','hypotheses','predict_action','action_scope','action_model'):
             if name in data:
                 steps.append(Query(name,data[name]))
+                if name=='relation' and isinstance(data[name],dict) and 'examples' in data[name]:
+                    steps.append(Mutation('record_relation'))
         for name in ('phrases','vocabulary'):
             if name in data:
                 steps.append(Mutation(name,data[name]))

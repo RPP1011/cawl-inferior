@@ -89,8 +89,14 @@ def bind(notebook,intent,inputs,target,*,params=(),constructions=None,allow_flow
                                            if r[0].root.describe()==flows[0].root.describe()]
                 if candidates_by_sense:
                     flows,meanings,audits = zip(*candidates_by_sense)
-                    if len(flows)==1:
-                        encoding.update(audits[0])
+                    encoding.update(audits[0])
+                    if len(flows)>1:
+                        readings = encoding['readings']
+                        for other in audits[1:]:
+                            for row in other['readings']:
+                                if row not in readings:
+                                    readings.append(row)
+                        readings.sort(key=lambda row:row['start'])
             if len(flows)==1:
                 flow, = flows
             elif flows:

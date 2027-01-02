@@ -260,7 +260,7 @@ def accumulate(old,options,cases,selected):
     return Lesson(paths,samples,status)
 
 
-def record(world,reading,cases,result,trace):
+def record(world,reading,cases,result,trace,*,relation=False):
     """Stage lexical observations with the pending synthesis record, scoped to this session."""
     from dataclasses import replace
     from rulelab.verification import assess
@@ -294,8 +294,11 @@ def record(world,reading,cases,result,trace):
         if key in lessons:
             trace['rulelab']['lesson'] = lessons[key].summary(*key)
     trace['rulelab']['meanings'] = trials
-    table = Table.observe('synthesis_meanings',trials,'dictionary interpretation')
-    state = world.stage(tables={'synthesis_meanings':table})
+    if relation:
+        state = world.stage()
+    else:
+        table = Table.observe('synthesis_meanings',trials,'dictionary interpretation')
+        state = world.stage(tables={'synthesis_meanings':table})
     state.word_lessons = lessons
     trace['revision'] = state.revision
     return state

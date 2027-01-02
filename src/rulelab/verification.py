@@ -47,3 +47,43 @@ def assess(evaluate,cases,*,variable='',branch=None,history=None,prune=False):
         status = 'supported'
     return dict(evidence,variable=variable,binding=branch.binding,status=status,
                 predictions=' | '.join(predictions)[:512])
+
+
+def table_cases(examples,inputs,target):
+    """Validate independent labels against the existing signature after binding."""
+    from rulelab.relational.algebra import shape, bounded
+    if not isinstance(examples,list) or not 1<=len(examples)<=12 or len(repr(examples))>10000:
+        raise ValueError('Provide one to twelve small labeled examples.')
+    cases = []
+    for row in examples:
+        if (not isinstance(row,dict) or set(row)!={'args','expected'}
+                or not isinstance(row['args'],list) or len(row['args'])!=len(inputs)):
+            raise ValueError('Supply one example column per input field and an expected output.')
+        args,y = tuple(row['args']),row['expected']
+        if (not bounded(args) or not bounded(y) or not target.accepts(shape(y))
+                or y is None or any(not isinstance(x,list) or not t.accepts(shape(x))
+                                     for t,x in zip(inputs,args))):
+            raise ValueError('Example types must match the observed columns and requested result.')
+        cases.append((args,y))
+    return cases
+
+
+def compare(branches,columns,cases,variable):
+    """Only a unique supported interpretation may answer a labeled query."""
+    from rulelab.discovery.review import table_probe
+    rows,active = [],[]
+    for i,c in enumerate(branches):
+        observation = assess(c.program.run,[(columns,UNLABELED)],variable=variable,branch=c)
+        evidence = assess(c.program.run,cases,variable=variable,branch=c) if cases else observation
+        row = dict(c.describe(),candidate=i,observed=observation['predictions'],**evidence)
+        rows.append(row)
+        if row['status'] not in ('incomplete','contradicted'):
+            active.append(i)
+    response = dict(trace=rows,finalists=active)
+    if len(active)==1 and rows[active[0]]['status']=='supported':
+        return active[0],response
+    if 1<len(active)<=16:
+        probe = table_probe(columns,cases,branches,active)
+        if probe:
+            response['probe'] = probe
+    return None,response

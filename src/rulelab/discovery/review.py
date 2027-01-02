@@ -150,26 +150,7 @@ class Review:
             del self.items[drop]
 
     def distinguish(self,items,active=None):
-        best = None
-        for index,args in enumerate(self.probes):
-            # Undefined calls never count as opposing votes.
-            votes = [(i,item.predictions[index]) for i,item in enumerate(items)
-                     if (active is None or i in active) and item.predictions[index] is not UNKNOWN]
-            if len(votes)<2 or votes[0][0]!=0:
-                continue
-            split = sum(not equal(a,b) for j,(_,a) in enumerate(votes) for _,b in votes[j+1:])
-            rivals = [i for i,v in votes if not equal(v,votes[0][1])]
-            if rivals:
-                rival = min(rivals)
-                utility = (-rival,split)
-                if best is None or utility>best[0]:
-                    best = utility,args,votes
-        if not best:
-            return []
-        _,args,votes = best
-        return [dict(candidate=i,inputs=repr(args)[:450],prediction=repr(v),labeled=False,
-                     **({'binding':items[i].binding} if items[i].binding else {}))
-                for i,v in votes]
+        return distinction(self.probes,items,active)[1]
 
     def coverage(self,planner,search,path=()):
         from world_vocabulary import definitions, inspect
@@ -315,3 +296,39 @@ class Review:
         else:
             planner.world,planner.trace = world,trace
         return answer
+
+
+def distinction(probes,items,active=None):
+    """Choose an unlabeled witness for disagreement, shared by code and tables."""
+    best = None
+    for index,args in enumerate(probes):
+        # Undefined calls never count as opposing votes.
+        votes = [(i,item.predictions[index]) for i,item in enumerate(items)
+                 if (active is None or i in active) and item.predictions[index] is not UNKNOWN]
+        if len(votes)<2 or (active is None and votes[0][0]!=0):
+            continue
+        split = sum(not equal(a,b) for j,(_,a) in enumerate(votes) for _,b in votes[j+1:])
+        rivals = [i for i,v in votes if not equal(v,votes[0][1])]
+        if rivals:
+            rival = min(rivals)
+            utility = (-rival,split)
+            if best is None or utility>best[0]:
+                best = utility,args,votes
+    if not best:
+        return None,[]
+    _,args,votes = best
+    return args,[dict(candidate=i,inputs=repr(args)[:450],prediction=repr(v),labeled=False,
+                 **({'binding':items[i].binding} if items[i].binding else {}))
+            for i,v in votes]
+
+
+def table_probe(columns,cases,branches,active):
+    """Test live interpretations on the same bounded variations of the given columns."""
+    probes = questions([tuple(columns),*(tuple(args) for args,_ in cases)])
+    items = []
+    for i,c in enumerate(branches):
+        predictions = tuple(predict(c.program.run,x) for x in probes) if i in active else ()
+        items.append(Hypothesis(c.program,'relations',c.support,predictions,c.binding))
+    args,votes = distinction(probes,items,active)
+    if votes:
+        return dict(args=list(args),labeled=False,predictions=votes)
