@@ -31,6 +31,8 @@ The [expression audit](docs/decomposition.md) follows 81 former single-primitive
 
 For ordinary language questions, [RuleLab replays the derivation](docs/language-derivations.md) from the request and staged world before publishing an answer. Unsupported questions return `answer: null`. Removing the direct solvers and chat fallbacks reduced BBH from 198 to 137 correct out of 276. The other five original benchmark scores held steady.
 
+[Perspective in the shared world](docs/perspectives.md) shows how RuleLab distinguishes direct observations, beliefs and explicit counts. The subsequent BBH run scored 138/276 with all 137 previous successes retained.
+
 Use `python3 -BS tools/trace_request.py` to see the plan alongside the answer. [Inspect a conflict, a recovery and the paired benchmark results](docs/rulelab-plan.md).
 
 When a request leaves the grouping of positions or the order of operations open, RuleLab can [compare competing interpretations](docs/interpretations.md). It keeps each prediction in `synthesis_plans`. If several readings fit the examples, Cawl can propose an input that distinguishes them and use your answer in the same session.
