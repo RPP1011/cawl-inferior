@@ -4,7 +4,7 @@ from pathlib import Path
 from context import numeric
 from answers import has,cn,card,retrieve,format_request
 from rulelab import unified
-import everyday, special, logic, reason, workbench, storymath
+import everyday, reason, workbench, storymath
 HERE=Path(__file__).resolve().parents[2]
 PYBOT = HERE.parent / 'vendor' / 'pybot'
 HAS_PYBOT = (PYBOT / 'bot' / 'runtime.py').is_file()
@@ -12,12 +12,6 @@ if HAS_PYBOT:
     sys.path.insert(0, str(PYBOT))
 re._MAXCACHE=131072
 re._MAXCACHE2=32768
-def multiple(q,opts):
-    if len(opts)>36:return None
-    if v:=special.decide(q,opts):return opts.index(v)
-    from ranker import rank
-    v,_,_=rank(q,opts)
-    return reason.predict(q,opts,v)
 def gist(t):
     if not has('summarize|summary|key points|概括|总结|提炼',t) or len(t)<90:return
     body=re.split(r'[：:]|\n',t,maxsplit=1)[-1].strip()
@@ -67,28 +61,6 @@ def propose(chat,request):
             choices=next((e.get('possible',[]) for e in interpreted.get('choices',[]) if len(e.get('possible',[]))!=1),[])
             if choices:return ('你说的是'+'还是'.join(choices)+'？' if cn(t) else 'Which did you mean, '+' or '.join(choices)+'?'),'understanding'
         if force:return ('请补充对象和动作，或再给我一条示范。' if cn(t) else 'Could you give me the missing event or an example?'),'understanding'
-    try:
-        value = logic.dispatch(request.stem,list(request.choices))
-    except (ValueError,KeyError,IndexError,TypeError,SyntaxError,ArithmeticError,StopIteration,AttributeError,RecursionError):
-        value = None
-    if value is not None:
-        raw = str(value)
-        if not re.fullmatch(r'\([A-Z]\)',raw):
-            raw = logic.match(value,request.choices) or raw
-        return raw,'logic'
-    if request.choices:
-        q,opts=request.stem,list(request.choices)
-        i=multiple(q,opts)
-        if i is not None:
-            pick='('+chr(i+65)+')'
-            return pick if has('only the final|only the letter',t) else pick+' '+opts[i],'choice'
-    if 'plausible' in t and (a:=special.sport(t)):return a,'sport'
-    if 'valid or invalid' in t and (a:=special.syllogism(t)):return a,'inference'
-    if has(r'Give only the final answer',t):
-        query=t.split('\nGive only')[0]
-        if has(r'\n- (?:yes|no)|plausible|typically|typical person',query):
-            return ('No' if reason.polarity(query)<0 else 'Yes'),'binary'
-        if has('valid or invalid',query):return 'invalid' if reason.polarity(query)<0 else 'valid','binary'
     for name,f in [('recall',chat.memo.turn),('travel',chat.travel.turn),('numbers',numeric),('summary',gist),('data',lambda q:workbench.solve(q,chat.history)),('arithmetic',storymath.solve),('conversation',compact)]:
         try:
             if answer:=f(t):return str(answer),name

@@ -159,63 +159,46 @@ def dates(t):
     base+=timedelta(days=delta(ask)-delta(before.split(' was ')[0].split(' is ')[0].split(' will be ')[0]) if re.search('tomorrow|yesterday',before) else delta(ask))
     if 'year' in ask:base=base.replace(year=base.year+1) if 'year from' in ask else base.replace(year=base.year-1)
     return base.strftime('%m/%d/%Y')
-def table(t):
-    rows=[(s,int(a),int(h),int(w)) for s,a,h,w in re.findall(r'(\w+), (\d+), (\d+), (\d+)',t)]
-    question=re.split(r'(?:\n|\. )',t)[-1].lower().strip()
-    for name in re.findall(r'(?:delete|remove) (\w+)',t):rows=[r for r in rows if r[0]!=name]
-    if 'penguin' in question:rows=[r for r in rows if r[2]<200]
-    if 'giraffe' in question:rows=[r for r in rows if r[2]>=200]
-    if 'species' in question:return len({r[2]>=200 for r in rows})
-    i=2 if re.search('height|tall|short| cm',question) else 3 if re.search('weight|heavy|heaviest|light|kg',question) else 1
-    if a:=re.search(r'(less|more|older|younger|greater|heavier|taller) than (\d+)',question):
-        test=op.lt if a[1] in ('less','younger') else op.gt
-        rows=[r for r in rows if test(r[i],int(a[2]))]
-    if 'how many' in question:return len(rows)
-    if 'average' in question:return '%g'%(sum(r[i] for r in rows)/len(rows))
-    if 'est' in question:return (min if re.search('shortest|lightest|youngest|smallest',question) else max)(rows,key=lambda r:r[i])[0]
-def dispatch(q,opts):
-    t=q.lower()
-    expr=re.sub(r'^(?:what is |calculate |compute |solve |计算|请计算|求值|多少是)','',q,flags=re.I).strip(' =?？。').removesuffix(' is').strip()
-    if re.fullmatch(r'[\d., +\-*/×÷−%^()]+',expr) and re.search(r'[\d()]',expr):return calc(expr.replace(',',''))
-    if re.fullmatch(r'(?:True|False|and|or|not|\s|[()])+',expr):return calc(expr)
-    if 'alphabetical' in t and ':' in t:return ' '.join(sorted(q.split(':')[-1].replace(',',' ').split(),key=str.casefold))
-    if re.search('close|bracket|parenthe',t) and (m:=re.search(r'([({<\[\]}> )]{2,})$',t)):
-        z=[];pairs=dict(zip('([{<',')]}>' ))
-        for c in m[1].replace(' ',''):
-            if c in pairs:z.append(pairs[c])
-            elif z.pop()!=c:return
-        return (' ' if ' ' in m[1].strip() else '').join(reversed(z))
-    if 'return to' in t and 'step' in t:return movement(q)
-    if 'tells the truth' in t or ' lies.' in t:
-        beliefs={}
-        for a,b,v in re.findall(r'(?:(\w+) says )?(\w+) (lies|tells the truth)',q):
-            beliefs[a or b]=(v!='lies')==beliefs.get(b,True)
-        return 'Yes' if beliefs[re.search(r'Does (\w+)',q)[1]] else 'No'
-    if re.search(r'\b(?:swap|trade|switch|exchange)\b',t) and ':' in q and opts:return swaps(q,opts)
-    if 'arranged' in t and ':' in q and opts and 'fixed order' in t:return arrange(q,opts)
-    if 'closed after' in t and 'woke up' in t:return timeline(q,opts)
-    if '<path' in t:
-        path=q.split('d="')[-1].split('"')[0]
-        n=path.count('L')+int(path.lower().endswith('z'))
-        if re.search('[AaCc]',path):return 'sector' if n else 'circle'
-        if n==4:
-            pts=[(float(a),float(b)) for a,b in re.findall(r'(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)',path)]
-            if len(pts)>3:
-                p,b,c,d=list(dict.fromkeys(pts))[:4]
-                return 'rectangle' if abs(math.dist(p,c)-math.dist(b,d))<.2 else 'kite'
-        return {1:'line',3:'triangle',4:'rectangle',5:'pentagon',6:'hexagon',7:'heptagon',8:'octagon'}.get(n)
-    if 'what is the date' in t:return dates(q)
-    if 'age, height' in t:return table(q)
-    if ('color' in t or 'colour' in t or len(set(re.findall(r'\w+',t))&set(COLORS))>=2) and ('there is' in t or ' see ' in t or 'arranged' in t):return colored(q)
-    if re.search('how many',t) and ',' in t and ('i have ' in t or 'there are ' in t):return count_inventory(q)
-    if 'adjective order' in t:
-        levels=['nice good bad horrible lovely terrible beautiful amazing wonderful odd funny ugly ridiculous cute horrible delicious disgusting awesome silly fantastic awful pretty ugly great weird gorgeous fabulous ridiculous interesting unusual cozy cool terrible silly adorable',
-        'huge large tiny small midsize big tall short giant long little enormous gigantic medium massive petite narrow broad heavy thin fat skinny gigantic',
-        'new old modern young ancient antique teenage recent middle-aged elderly youthful early late',
-        'round square oval rectangular triangular flat wide curved straight spherical oblong crooked circular',
-        ' '.join(COLORS),'american italian french chinese brazilian indian german japanese spanish turkish english russian greek mexican australian korean african irish dutch swedish swiss polish british',
-        'wooden plastic cotton silk wool woolen steel gold silver metal leather glass paper rubber stone linen woollen silver iron copper ceramic silk denim']
-        order={s:i for i,r in enumerate(levels) for s in r.split()}
-        def err(o):
-            a=[order[w] for w in o.lower().split() if w in order];return sum(x>y for x,y in itertools.combinations(a,2))
-        return min(opts,key=err)
+
+def alphabetical(q):
+    return ' '.join(sorted(q.split(':')[-1].replace(',',' ').split(),key=str.casefold))
+
+
+def close(chars):
+    z=[];pairs=dict(zip('([{<',')]}>' ))
+    for c in chars.replace(' ',''):
+        if c in pairs:z.append(pairs[c])
+        elif z.pop()!=c:return
+    return (' ' if ' ' in chars.strip() else '').join(reversed(z))
+
+
+def beliefs(q):
+    beliefs={}
+    for a,b,v in re.findall(r'(?:(\w+) says )?(\w+) (lies|tells the truth)',q):
+        beliefs[a or b]=(v!='lies')==beliefs.get(b,True)
+    return 'Yes' if beliefs[re.search(r'Does (\w+)',q)[1]] else 'No'
+
+
+def geometry(q):
+    path=q.split('d="')[-1].split('"')[0]
+    n=path.count('L')+int(path.lower().endswith('z'))
+    if re.search('[AaCc]',path):return 'sector' if n else 'circle'
+    if n==4:
+        pts=[(float(a),float(b)) for a,b in re.findall(r'(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)',path)]
+        if len(pts)>3:
+            p,b,c,d=list(dict.fromkeys(pts))[:4]
+            return 'rectangle' if abs(math.dist(p,c)-math.dist(b,d))<.2 else 'kite'
+    return {1:'line',3:'triangle',4:'rectangle',5:'pentagon',6:'hexagon',7:'heptagon',8:'octagon'}.get(n)
+
+
+def adjective_order(opts):
+    levels=['nice good bad horrible lovely terrible beautiful amazing wonderful odd funny ugly ridiculous cute horrible delicious disgusting awesome silly fantastic awful pretty ugly great weird gorgeous fabulous ridiculous interesting unusual cozy cool terrible silly adorable',
+    'huge large tiny small midsize big tall short giant long little enormous gigantic medium massive petite narrow broad heavy thin fat skinny gigantic',
+    'new old modern young ancient antique teenage recent middle-aged elderly youthful early late',
+    'round square oval rectangular triangular flat wide curved straight spherical oblong crooked circular',
+    ' '.join(COLORS),'american italian french chinese brazilian indian german japanese spanish turkish english russian greek mexican australian korean african irish dutch swedish swiss polish british',
+    'wooden plastic cotton silk wool woolen steel gold silver metal leather glass paper rubber stone linen woollen silver iron copper ceramic silk denim']
+    order={s:i for i,r in enumerate(levels) for s in r.split()}
+    def err(o):
+        a=[order[w] for w in o.lower().split() if w in order];return sum(x>y for x,y in itertools.combinations(a,2))
+    return min(opts,key=err)

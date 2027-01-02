@@ -3,6 +3,8 @@ from dataclasses import dataclass
 from functools import lru_cache
 import re
 
+from rulelab.language import primitives
+
 
 @dataclass(frozen=True)
 class Request:
@@ -51,13 +53,25 @@ def bind(world,request):
     """One authority per request. An unknown result cannot switch authorities."""
     if request.mode in ('entailment','equivalence'):
         return Bound(request,'pair')
+    from rulelab.language.records import ground
+    bound = ground(world,request)
+    if bound is not None:
+        return bound
     if request.mode=='understand':
         return Bound(request,'understand')
     if request.mode=='world' or ((world.facts or world.scene)
                                 and len(request.stem)<=1200 and request.stem.endswith('?')):
         return Bound(request,'world')
-    if request.mode=='options':
-        return Bound(request,'options')
+    if len(request.text)<=10000:
+        operator = primitives.primitive(request.stem,request.choices)
+        if operator:
+            return Bound(request,'primitive',(operator,))
+        if request.choices:
+            return Bound(request,'options')
+        if 'valid or invalid' in request.stem:
+            return Bound(request,'inference')
+        if 'plausible' in request.stem or re.search(r'\n- (?:yes|no)',request.stem,re.I):
+            return Bound(request,'binary')
     return Bound(request,'open')
 
 
@@ -79,19 +93,50 @@ def resolve(world,bound,chat):
     """Execute the bound query once, keeping the supporting readings visible."""
     from rulelab import unified
     from rulelab.language import proposals
+    import special, reason
     r = bound.request
-    if bound.route=="pair":
+    if bound.route=="records":
+        from rulelab.language.records import decide
+        result = decide(world,bound)
+    elif bound.route=="pair":
         result = classify(r)
     elif bound.route=='understand':
         result = unified.solve(r.text) or dict(answer=None)
     elif bound.route=='world':
         result = world.respond(None,question=r.stem,options=r.choices)
+    elif bound.route=='primitive':
+        operator, = bound.programs
+        value = primitives.evaluate(operator)
+        if value is None:
+            return dict(answer=None,source='logic',status='unknown',operator=operator[0])
+        if r.choices:
+            return choose(r,value,'logic',operator=operator[0])
+        result = dict(answer=str(value),source='logic',operator=operator[0])
     elif bound.route=='options':
-        import ranker, reason
+        import ranker
         choices = list(r.choices)
-        scores,source,_ = ranker.rank(r.stem,choices)
-        i = reason.predict(r.stem,choices,scores)
-        result = dict(answer=choices[i],source=source,index=i)
+        if len(choices)>36:
+            return dict(answer=None,source='choice',status='unknown')
+        if selection:=special.decide(r.stem,choices):
+            i,source = choices.index(selection),'choice'
+        else:
+            scores,source,_ = ranker.rank(r.stem,choices)
+            i = reason.predict(r.stem,choices,scores)
+        answer = choices[i]
+        if r.mode=='text':
+            source = 'choice'
+            label = '('+chr(i+65)+')'
+            answer = label if 'only the final' in r.text.lower() or 'only the letter' in r.text.lower() else label+' '+answer
+        result = dict(answer=answer,source=source,index=i)
+    elif bound.route=='inference':
+        value = special.syllogism(r.stem)
+        result = dict(answer=value,source='inference')
+    elif bound.route=='binary':
+        value = special.sport(r.stem) if 'plausible' in r.stem else None
+        if value:
+            result = dict(answer=value,source='sport')
+        else:
+            result = dict(answer='No' if reason.polarity(r.stem)<0 else 'Yes',source='binary')
     elif bound.route=='open':
         chat.trace = []
         answer,source = proposals.propose(chat,r)
@@ -101,3 +146,21 @@ def resolve(world,bound,chat):
     if r.grammar:
         result = dict(result,grammar=r.grammar)
     return result
+
+
+def choose(request,value,source,**evidence):
+    """Bind a computed answer to one choice, without letting the options alter the computation."""
+    from logic import NUM, normalize
+    raw = str(value)
+    forms = {normalize(raw)}
+    if type(value)==int and 0<=value<len(NUM):
+        forms.add(NUM[value])
+    if re.fullmatch(r'\([A-Z]\)',raw):
+        matches = [i for i in range(len(request.choices)) if i==ord(raw[1])-65]
+    else:
+        matches = [i for i,v in enumerate(request.choices) if normalize(v) in forms]
+    result = dict(evidence,source=source,answer=None,value=value)
+    if len(matches)!=1:
+        return dict(result,status='unknown',reason='No unique choice matches the computed answer.')
+    i, = matches
+    return dict(result,index=i,answer=('('+chr(65+i)+')' if request.mode=='text' else request.choices[i]))

@@ -37,7 +37,7 @@ def bbh(path, ids):
         )
         random.seed("1234" + key)
         answer = Session().submit({"text": text})["answer"]
-        yield key, grade(answer, row["target"])
+        yield key, answer is not None and grade(answer, row["target"])
 
 
 def babi(path, ids):
