@@ -55,21 +55,33 @@ class Nouns:
             return result[0]
 
     def mentions(self,words):
-        """Bind complete, attested compounds before their single-word prefixes."""
+        """Prefer a complete lexical entry. Otherwise compose typed noun spans."""
         from reason import senses
         for i,word in enumerate(words[:-1]):
             if word not in self.heads.silent:
                 continue
+            composed = None
             for end in range(min(i+6,len(words)),i+1,-1):
                 phrase = words[i+1:end]
                 if any(t in self.heads.silent for t in phrase):
                     continue
-                name = ' '.join(phrase)
-                if len(phrase)>1 and not any(r[1]=='noun' for r in senses(name)):
+                head = self.head(words[i:end])
+                if head is None or head==0:
                     continue
-                if self.head(words[i:end]) is not None:
-                    yield i,end,name
-                break
+                name = ' '.join(phrase)
+                if len(phrase)>1 and any(r[1]=='noun' for r in senses(name)):
+                    composed = i,end,name
+                    break
+                if composed is not None:
+                    continue
+                # A syntactic span can name a participant even if WordNet has
+                # no entry for the whole phrase. This never adds a taxonomy edge.
+                tags = [{r[1] for r in senses(t)} for t in phrase]
+                if len(phrase)==1 or ('noun' in tags[head-1] and 'verb' not in tags[head-1]
+                        and all(t & {'noun','adj'} for t in tags)):
+                    composed = i,end,name
+            if composed:
+                yield composed
 
     def fallback(self,word):
         if word in self.forms.lex:

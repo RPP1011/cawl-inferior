@@ -100,3 +100,13 @@ class NounGrammarTests(unittest.TestCase):
                          (pair,'and sent',(1,)))
         with self.assertRaises(ValueError):
             participants('The police officer greeted a bus driver because she was early.')
+
+    def test_composed_name_does_not_create_dictionary_evidence(self):
+        from rulelab.language.references import participants
+        lexicon = {'orchard':'noun','warden':'noun','painter':'noun','greeted':'verb'}
+        def senses(term):
+            return [(term,lexicon[term],'123',1,'')] if term in lexicon else []
+        with patch.object(reason,'senses',side_effect=senses):
+            sentence = 'A painter greeted the orchard warden and gave him a hat.'
+            self.assertEqual(participants(sentence),(['painter','orchard warden'],'and gave',(1,)))
+            self.assertFalse(ontology.senses('orchard warden'))
