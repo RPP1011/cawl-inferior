@@ -8,7 +8,6 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
 import reason
-import scene
 from rulelab.language import nouns
 from rulelab.relational import ontology
 from solve import Session
@@ -22,7 +21,7 @@ class NounGrammarTests(unittest.TestCase):
         self.assertEqual([r['emits'] for r in trace],[(3,),(0,)])
         self.assertEqual(nouns.singular('pairs of sunglasses'),'pair of sunglasses')
         self.assertEqual(nouns.singular('sheets of paper'),'sheet of paper')
-        self.assertEqual(scene.singular('the field mice'),'field mouse')
+        self.assertEqual(nouns.singular('field mice'),'field mouse')
 
     def test_projection_changes_with_demonstrations(self):
         data = json.loads(Path(nouns.__file__).with_suffix('.json').read_text())
@@ -58,6 +57,9 @@ class NounGrammarTests(unittest.TestCase):
         self.assertIn((0,2,'computer mice'),[r[:3] for r in dictionary_spans('Computer mice.')])
         self.assertFalse(reason.senses('unknownmod mice'))
         self.assertEqual(nouns.singular('potatoes'),'potato')
+        self.assertEqual(nouns.singular('crabs',plural=True),'crab')
+        self.assertEqual(nouns.singular('crabs'),'crabs')
+        self.assertEqual(nouns.singular('pairs of sunglasses',plural=True),'pair of sunglasses')
         s = Session()
         s.submit(dict(world=dict(facts='I see two field mice and a rat. You see two computer mice and a rat.')))
         for agent,target,noun in [('I',3,'field mouse'),('you',1,'computer mouse')]:

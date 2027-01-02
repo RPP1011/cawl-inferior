@@ -67,13 +67,14 @@ def senses(term):
                  for row in _entries(form) if row[1]=='noun')
 
 
-def _entries(key):
+def _entries(key,*,inflected=False):
     fields = """select d.title,w.part,w.offset,w.sense,d.body
                 from docs d join wordnet w on w.entry=d.rowid """
     order = " order by w.sense,w.part,d.title"
-    exact = tuple(db().execute(fields+"where d.title=?"+order,(key,)))
-    if exact:
-        return exact
+    if not inflected:
+        exact = tuple(db().execute(fields+"where d.title=?"+order,(key,)))
+        if exact:
+            return exact
     exceptions = tuple(db().execute(fields+"""join inflections i on d.title=i.lemma
         and w.part=i.part where i.form=?"""+order,(key,)))
     if exceptions or not key.isalpha():

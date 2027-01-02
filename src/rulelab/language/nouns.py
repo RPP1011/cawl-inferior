@@ -80,9 +80,22 @@ def variants(text,lookup,trace=None):
     return tuple(' '.join([*words[:i],lemma,*words[i+1:]]) for lemma in sorted(lemmas))
 
 
-def singular(text):
+def counted_forms(word):
+    # A counted plural can also be an unrelated headword. Ask the existing
+    # dictionary for attested inflections before accepting that literal.
+    from reason import senses, dictionary_available, _entries
+    if dictionary_available():
+        forms = [r for r in _entries(word,inflected=True) if r[1]=='noun']
+        if forms:
+            return forms
+        if word in nouns().forms.lex:
+            return senses(nouns().forms.lex[word][0])
+    return senses(word)
+
+
+def singular(text,*,plural=False):
     from reason import senses
     names = {row[0].casefold() for row in senses(text) if row[1]=='noun'}
-    if not names:
-        names = variants(text,senses)
+    if not names or (plural and names=={text}):
+        names = variants(text,counted_forms if plural else senses)
     return next(iter(names)) if len(names)==1 else text

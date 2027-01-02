@@ -27,7 +27,7 @@ def groups(body):
         if qty>10**12:
             raise ValueError('Quantity exceeds the observation budget.')
         surface = ' '.join(words)
-        result.append(Group(qty,color,singular(surface),surface))
+        result.append(Group(qty,color,singular(surface,plural=qty!=1),surface))
     return tuple(result)
 
 
@@ -66,7 +66,7 @@ def quantity(world,question):
         if parts and parts not in (['objects'],['things'],['items']):
             if any(w in ('and','or','not','except','without','unless','from','only') for w in parts):
                 raise ValueError('Unsupported restriction.')
-            filters.append(('item',op,singular(' '.join(parts))))
+            filters.append(('item',op,singular(' '.join(parts),plural=True)))
     if changes:
         change = re.fullmatch(r'(?:if i |after i )?(?:remove|discard|exclude) (?:all )?(?:the )?(.+?)(?: from [\w ]+)?',changes)
         if not change:

@@ -15,7 +15,7 @@
     ["small garden tools", "tools"]
   ],
   "forms": [
-    ["mice","mouse"], ["wolves","wolf"], ["geese","goose"], ["children","child"],
+    ["people","person"], ["mice","mouse"], ["wolves","wolf"], ["geese","goose"], ["children","child"],
     ["sheep","sheep"], ["fish","fish"], ["feet","foot"], ["teeth","tooth"],
     ["birds","bird"], ["lamps","lamp"], ["dogs","dog"], ["mittens","mitten"],
     ["books","book"], ["trays","tray"], ["trees","tree"], ["gates","gate"],

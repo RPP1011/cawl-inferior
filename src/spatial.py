@@ -5,7 +5,8 @@ import math
 import re
 
 import language
-from scene import DIR, Frame, World, key, singular
+from scene import DIR, Frame, World, key
+from rulelab.language.nouns import singular
 
 
 INSPECT = {"type": "function", "patterns": [], "function": {
@@ -148,8 +149,7 @@ class Grounding:
     def inventory(self, noun, count):
         # Only positive detections are evidence. Missing detections do not prove absence.
         noun = re.sub(r"^(?:any|a few) ", "", key(noun))
-        noun = {"people": "person", "persons": "person"}.get(noun, noun)
-        hits = self.matches(noun) or self.matches(singular(noun))
+        hits = self.matches(noun) or self.matches(singular(noun,plural=True))
         if not hits:
             return None
         if count:
