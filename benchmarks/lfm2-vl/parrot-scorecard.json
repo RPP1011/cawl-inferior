@@ -1,0 +1,90 @@
+{
+  "baseline": "LiquidAI/LFM2-VL-3B",
+  "cawl_revision": "4032d8c2e512abae7180430eab90d266e2db05cf",
+  "results": [
+    {
+      "id": "mmbench_ar",
+      "split": "dev",
+      "unit": "percent",
+      "expected": 4121,
+      "full_split": true,
+      "matches_published": false,
+      "cawl": {
+        "score": 0.0,
+        "scored": 4121,
+        "evidence": "benchmarks/lfm2-vl/parrot-results.jsonl",
+        "protocol_sha256": "6be87cb610b289b733d1e144b7dc549dc2a4762d54a1c43e791182a0d1243b6f"
+      }
+    },
+    {
+      "id": "mmbench_zh",
+      "split": "dev",
+      "unit": "percent",
+      "expected": 4321,
+      "full_split": true,
+      "matches_published": false,
+      "cawl": {
+        "score": 0.0,
+        "scored": 4321,
+        "evidence": "benchmarks/lfm2-vl/parrot-results.jsonl",
+        "protocol_sha256": "6be87cb610b289b733d1e144b7dc549dc2a4762d54a1c43e791182a0d1243b6f"
+      }
+    },
+    {
+      "id": "mmbench_pt",
+      "split": "dev",
+      "unit": "percent",
+      "expected": 4140,
+      "full_split": true,
+      "matches_published": false,
+      "cawl": {
+        "score": 0.0,
+        "scored": 4140,
+        "evidence": "benchmarks/lfm2-vl/parrot-results.jsonl",
+        "protocol_sha256": "6be87cb610b289b733d1e144b7dc549dc2a4762d54a1c43e791182a0d1243b6f"
+      }
+    },
+    {
+      "id": "mmmb_ar",
+      "split": "test",
+      "unit": "percent",
+      "expected": 1980,
+      "full_split": true,
+      "matches_published": false,
+      "cawl": {
+        "score": 0.0,
+        "scored": 1980,
+        "evidence": "benchmarks/lfm2-vl/parrot-results.jsonl",
+        "protocol_sha256": "6be87cb610b289b733d1e144b7dc549dc2a4762d54a1c43e791182a0d1243b6f"
+      }
+    },
+    {
+      "id": "mmmb_zh",
+      "split": "test",
+      "unit": "percent",
+      "expected": 1980,
+      "full_split": true,
+      "matches_published": false,
+      "cawl": {
+        "score": 0.0,
+        "scored": 1980,
+        "evidence": "benchmarks/lfm2-vl/parrot-results.jsonl",
+        "protocol_sha256": "6be87cb610b289b733d1e144b7dc549dc2a4762d54a1c43e791182a0d1243b6f"
+      }
+    },
+    {
+      "id": "mmmb_pt",
+      "split": "test",
+      "unit": "percent",
+      "expected": 1979,
+      "full_split": true,
+      "matches_published": false,
+      "cawl": {
+        "score": 0.0,
+        "scored": 1979,
+        "evidence": "benchmarks/lfm2-vl/parrot-results.jsonl",
+        "protocol_sha256": "6be87cb610b289b733d1e144b7dc549dc2a4762d54a1c43e791182a0d1243b6f"
+      }
+    }
+  ]
+}
