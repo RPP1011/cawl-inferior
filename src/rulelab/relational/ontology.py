@@ -64,3 +64,14 @@ def classifications(nodes,targets):
             if path[-1] in targets:
                 matches.setdefault(path[-1],(rank,path))
     return matches
+
+
+def adjective_neighbors(term):
+    """Synonyms and direct adjective similarity, without transitive drift."""
+    if available():
+        db = reason.db()
+        for start in senses(term,'adj'):
+            for path in paths(db,start,('similar',),1):
+                for word in labels(db,path[-1]):
+                    if word!=term:
+                        yield word,path

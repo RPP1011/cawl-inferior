@@ -109,3 +109,20 @@ class DictionaryTests(unittest.TestCase):
             self.assertEqual(s.submit(dict(text='I see three wun. How many wun do I see?'))['answer'],3)
         for phrase in ('three wun and two glorp','a picture of wun','a box of wun'):
             self.assertIsNone(s.submit(dict(text=f'I see {phrase}. How many quorps do I see?'))['answer'])
+
+    def test_modifier_needs_a_link_and_demonstrated_order(self):
+        from rulelab.language import ordering
+        db = reason.db()
+        db.execute("insert into docs values('old','synthetic','wordnet')")
+        db.execute("insert into wordnet(entry,part,offset,sense) values(last_insert_rowid(),'adj','444',1)")
+        db.execute("insert into wordnet_links(source,relation,target) values('adj:333','similar','adj:444')")
+        query = dict(question='Which has correct adjective order?',
+                     options=['groovy small bike','small groovy bike'])
+        r = Session().submit(query)
+        self.assertEqual(r['answer'],'small groovy bike',r)
+        self.assertIn('groovy > old',[row.get('sense_path') for row in r['derivation']['observations']])
+        original = ordering.precedence
+        with patch.object(ordering,'precedence',lambda c,e:original(c,[s for s in e if 'new' not in s and 'old' not in s])):
+            self.assertIsNone(Session().submit(query)['answer'])
+        with patch('rulelab.relational.ontology.available',return_value=False):
+            self.assertIsNone(Session().submit(query)['answer'])

@@ -126,7 +126,20 @@ def modifier_class(word,classes):
     if (re.fullmatch(solids+r'-?(like|shaped)',word)
             or any(re.match(r'resembling an? '+solids+r'\b',r[4]) for r in entries)):
         return 'shape'
-    raise ValueError('Unknown modifier class.')
+
+
+def modifier_readings(word,classes,alternatives):
+    from rulelab.relational import ontology
+    if known:=modifier_class(word,classes):
+        return dict.fromkeys(alternatives.get(word,(known,)),{})
+    readings = {}
+    for exemplar,path in ontology.adjective_neighbors(word):
+        if exemplar in classes:
+            for label in alternatives.get(exemplar,(classes[exemplar],)):
+                readings.setdefault(label,dict(exemplar=exemplar,**ontology.evidence(path)))
+    if not readings:
+        raise ValueError('Unknown modifier class.')
+    return readings
 
 
 def modifiers(choices):
@@ -148,7 +161,7 @@ def modifiers(choices):
     if not 2<=len(modifiers)<=20 or any(v[-1]!=head or sorted(v[:-1])!=sorted(modifiers)
                                          for v in variants):
         raise ValueError('Expected permutations with one common head.')
-    labels_by_word = {w:alternatives.get(w,(modifier_class(w,classes),)) for w in modifiers}
+    labels_by_word = {w:modifier_readings(w,classes,alternatives) for w in modifiers}
     if sum(len(labels_by_word[w])>1 for w in modifiers)>4:
         raise ValueError('Too many modifier readings.')
     checks = []
@@ -156,6 +169,8 @@ def modifiers(choices):
         readings = []
         for assignment in product(*(labels_by_word[w] for w in words[:-1])):
             labels = inputs.observe(' '.join(words),list(assignment))
+            for row,word,label in zip(inputs.rows[-len(assignment):],words,assignment):
+                row.update(labels_by_word[word][label])
             ranks = op('map',labels,op('index',levels,item(labels)))
             readings.append(op('unchanged by ascending',ranks))
         checks.append(some(*readings))
