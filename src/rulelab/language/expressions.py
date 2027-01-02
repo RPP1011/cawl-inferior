@@ -111,6 +111,9 @@ def compile_request(request):
     if '<path' in text and re.search(r'\b(?:shape|figure|draws|depicts|polygon)\b',t):
         from rulelab.language.paths import identify
         return 'boundary',identify(text)
+    if ' the date ' in t:
+        from rulelab.language.calendar_dates import relative_day
+        return 'relative day',relative_day(t)
     if calc:=arithmetic(text):
         return 'arithmetic',calc
     if 'alphabetical' in t and ':' in text:

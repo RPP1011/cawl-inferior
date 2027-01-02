@@ -118,6 +118,10 @@ def calculate(world,bound):
         return selection(bound.request,value.index(True),**info)
     if program.presentation=='yesno' and type(value) is bool:
         value = 'Yes' if value else 'No'
+    elif program.presentation.startswith('date:') and type(value) is int:
+        from datetime import date
+        pattern = {'mm/dd/yyyy':'%m/%d/%Y','dd/mm/yyyy':'%d/%m/%Y','yyyy-mm-dd':'%Y-%m-%d'}
+        value = date.fromordinal(value).strftime(pattern[program.presentation[5:]])
     elif program.presentation!='text':
         raise ValueError('Unknown presentation.')
     if type(value) is float:

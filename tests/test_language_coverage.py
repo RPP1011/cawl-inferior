@@ -43,3 +43,12 @@ class Coverage(unittest.TestCase):
                             ('M0 0 L1 1 M2 2 L0 0',None),
                             ('M0 0 L2 2 L4 4 Z',None)]:
             self.check(f'What shape is <path d="{path}"/>?',answer)
+
+    def test_calendar(self):
+        self.check('Yesterday was March 1, 2024. What was the date two days ago?', '02/29/2024')
+        self.check('Tomorrow is 2028-01-01. What is the date today in YYYY-MM-DD?', '2027-12-31')
+        self.check('It is 1/31/2001 today. What is the date one week later in DD/MM/YYYY?',
+                   '07/02/2001',['01/02/2001','07/02/2001'])
+        self.check('Today is 2/29/1900. What is the date tomorrow?',None)
+        self.check('Today is 1/1/2000. Today is 1/1/2002. What is the date today?',None)
+        self.check('Today is 3/1/2000. What is the date one year ago?',None)
