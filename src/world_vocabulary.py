@@ -96,6 +96,74 @@ def inspect(world,text,params=(),*,readings=(),flow=None,matched=False,path=()):
                 truncated=len(words)>160 or any(len(w)>96 for w in rows),rows=list(rows.values()))
 
 
+def definitions(report,text):
+    """Project lexical evidence only after computing program and phrase gaps."""
+    from reason import dictionary_available, senses
+    report['dictionary_available'] = dictionary_available()
+    if not report['dictionary_available']:
+        return []
+    text = text.casefold()
+    tokens = list(WORD.finditer(text))[:160]
+    forms = {}
+    at = {}
+
+    def check(start,stop,raw):
+        key = ' '.join(raw.replace('_',' ').split())
+        matches = senses(key)
+        if matches:
+            forms.setdefault(key,(start,stop,matches))
+            for i in range(start,stop):
+                if len(key)>len(at.get(i,'')):
+                    at[i] = key
+
+    # Include punctuation-bearing headwords as written, even at either edge.
+    # Also keep overlapping phrases and the individual component words.
+    if len(text)<=96:
+        check(0,len(tokens),text)
+    for i,token in enumerate(tokens):
+        for end in range(i+1,len(tokens)+1):
+            stop = tokens[end-1].end()
+            if stop-token.start()>71:
+                break
+            check(i,end,text[token.start():stop])
+
+    # A word covered inside a compound can still be unknown elsewhere.
+    covered = {token[0]:at[i] for i,token in enumerate(tokens) if i in at}
+    for i,token in enumerate(tokens):
+        if i not in at:
+            covered.pop(token[0],None)
+    report['program_unknown'] = report['unknown']
+    report['dictionary_only'] = [w for w in report['unknown'] if w in covered]
+    report['unknown'] = [w for w in report['unknown'] if w not in covered]
+    for row in report['rows']:
+        if row['status']=='unknown' and row['word'] in covered:
+            row.update(status='defined',source='WordNet',reading=covered[row['word']])
+    report['defined_terms'] = list(forms)
+    # Round robin across forms before showing the less frequent senses.
+    # Keep the session view within Table.observe's byte and row limits.
+    from json import dumps
+    from world_data import MAX_ROWS
+    rows = []
+    size = 2
+    report['senses_truncated'] = False
+    for i in range(max((len(v[2]) for v in forms.values()),default=0)):
+        for key,(start,stop,matches) in forms.items():
+            if len(matches)<=i:
+                continue
+            title,part,offset,rank,body = matches[i]
+            row = dict(term=key,lemma=title,part=part,synset=part+':'+offset,
+                       rank=rank,start=start,stop=stop,definition=body[:512])
+            if len(body)>512:
+                row['continuation'] = body[512:1024]
+            size += len(dumps(row,ensure_ascii=False).encode())+2
+            if size>65536 or len(rows)>=MAX_ROWS:
+                report['senses_truncated'] = True
+                return rows
+            report['senses_truncated'] |= len(body)>1024
+            rows.append(row)
+    return rows
+
+
 def request(world,text,*,by_phrase=False):
     from world_data import Table
     from world_phrases import report as phrase_report
@@ -103,9 +171,11 @@ def request(world,text,*,by_phrase=False):
         raise ValueError('Provide a nonempty instruction of at most 3000 characters.')
     report = inspect(world,text)
     report.update(phrase_report(world,text,unknown_words=report['unknown']))
+    meanings = definitions(report,text)
     tables = {name:Table.observe(name,records,'program vocabulary')
               for name,records in (('word_coverage',report.pop('rows')),
                                    ('phrase_coverage',report['phrases']))}
+    tables["word_senses"] = Table.observe("word_senses",meanings,"WordNet 3.0")
     state = world.stage(tables=tables)
     return state,dict(source='program vocabulary',
                       answer=report['unresolved_phrases'] if by_phrase else report['unknown'],

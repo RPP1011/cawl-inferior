@@ -1,0 +1,76 @@
+"""An in-memory, synthetic dictionary exercises the real loader and world views."""
+from io import BytesIO
+from pathlib import Path
+import sqlite3
+import sys
+import unittest
+from unittest.mock import patch
+from zipfile import ZipFile
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT/'src'),str(ROOT/'tools')]
+from library import dictionary, PARTS
+from solve import Session
+import reason
+
+
+class DictionaryTests(unittest.TestCase):
+    def setUp(self):
+        db = sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        db.execute('create table docs(title text collate nocase, body text, src text)')
+        names = ['wun','too','thre','forr','quorp','ice_lake']
+        data = {'noun':'111 00 n 06 '+' '.join(n+' 0' for n in names)+' 0 | a synthetic noun\n'
+                       '222 00 n 01 quorp 0 0 | another sense',
+                'adj':'333 00 a 01 groovy(p) 0 0 | a synthetic adjective'}
+        index = {'noun':'\n'.join(n+' n 1 0 1 0 111' for n in names if n!='quorp')+
+                        '\nquorp n 2 0 2 0 222 111',
+                 'adj':'groovy a 1 0 1 0 333'}
+        archive = BytesIO()
+        with ZipFile(archive,'w') as z:
+            z.writestr('wordnet/LICENSE','synthetic')
+            for part in PARTS:
+                z.writestr('wordnet/index.'+part,index.get(part,''))
+                z.writestr('wordnet/data.'+part,data.get(part,''))
+                z.writestr('wordnet/'+part+'.exc','quorpi quorp' if part=='noun' else '')
+        with ZipFile(archive) as z:
+            dictionary(db,z)
+        reason.senses.cache_clear()
+        self.addCleanup(reason.senses.cache_clear)
+        for name,value in [('db',db),('dictionary_available',True)]:
+            mock = patch.object(reason,name,return_value=value)
+            mock.start()
+            self.addCleanup(mock.stop)
+
+    def test_lookup_includes_all_names_senses_and_inflections(self):
+        self.assertEqual([row[2] for row in reason.senses('QUORP')],['222','111'])
+        self.assertEqual(reason.senses('quorpi'),reason.senses('quorp'))
+        self.assertEqual(reason.senses('groovy')[0][1],'adj')
+        self.assertFalse(reason.senses('groovy(p)'))
+        s = Session()
+        r = s.submit({'world':{'vocabulary':'Ice lake. Quorp. Quorpi. Glorp.'}})
+        self.assertEqual(r['answer'],['glorp'])
+        self.assertIn('quorp',r['program_unknown'])
+        self.assertIn('ice lake',r['defined_terms'])
+        self.assertIn('ice',s.submit({'world':{'vocabulary':'Ice lake. Ice.'}})['answer'])
+        self.assertNotIn('ice lake',s.submit({'world':{'vocabulary':'Ice, lake.'}})['defined_terms'])
+        self.assertIn('quorp',s.submit({'world':{'phrases':'quorp'}})['answer'])
+        self.assertEqual(s.submit({'text':'Select rank from word_senses where term = quorp'})['answer'],[1,2])
+        self.assertTrue(s.submit({'world':{'vocabulary':'glorp'}})['unknown'])
+        self.assertFalse(s.world.tables['word_senses'].rows)
+
+    def test_dictionary_is_evidence_only(self):
+        s = Session()
+        r = s.submit({'text':'def tally(xs):\n    """Sum the quorp values.\n    tally([5, 7]) == 12\n    """'})
+        self.assertEqual(r['trace']['encoding']['dictionary_only'],['quorp'])
+        self.assertEqual(len(s.world.tables['synthesis_senses'].rows),2)
+        self.assertNotIn(('quorp',),s.world.relation_grammar().lexicon)
+        for name in ('word_senses','synthesis_senses'):
+            with self.assertRaises(ValueError):
+                s.submit({'world':{'observe':{name:[{'term':'quorp'}]}}})
+
+    def test_dictionary_optional(self):
+        with patch.object(reason,'dictionary_available',return_value=False):
+            r = Session().submit({'world':{'vocabulary':'quorp'}})
+            self.assertFalse(r['dictionary_available'])
+            self.assertEqual(r['answer'],['quorp'])

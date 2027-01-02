@@ -29,6 +29,34 @@ def lookup(term):
     if not (HERE / 'kb' / 'library.db').is_file():
         return []
     return list(db().execute('select title,body,src from docs where title=? order by (src="WordNet") asc limit 7',(term,)))
+
+@functools.lru_cache(maxsize=1)
+def dictionary_available():
+    """Earlier optional libraries lack the sense index."""
+    if not (HERE / 'kb' / 'library.db').is_file():
+        return False
+    return bool(db().execute("select 1 from sqlite_master where type='table' and name='wordnet'").fetchone())
+
+
+@functools.lru_cache(maxsize=16384)
+def senses(term):
+    """Read all dictionary senses, preserving source IDs and within-part ordering."""
+    if not dictionary_available():
+        return ()
+    key = ' '.join(term.casefold().replace('_',' ').split())
+    if not key or len(key)>96:
+        return ()
+    fields = """select d.title,w.part,w.offset,w.sense,d.body
+                from docs d join wordnet w on w.entry=d.rowid """
+    order = " order by w.sense,w.part,d.title"
+    exact = tuple(db().execute(fields+"where d.title=?"+order,(key,)))
+    if exact:
+        return exact
+    # Only inflections attested in the archive can introduce an alias.
+    return tuple(db().execute(fields+"""join inflections i on d.title=i.lemma
+        and w.part=i.part where i.form=?"""+order,(key,)))
+
+
 def entries(s):
     a=words(s)
     if len(a)>15:a=sorted(dict.fromkeys(a),key=len,reverse=True)[:14]

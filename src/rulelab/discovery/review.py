@@ -172,7 +172,7 @@ class Review:
                 for i,v in votes]
 
     def coverage(self,planner,search,path=()):
-        from world_vocabulary import inspect
+        from world_vocabulary import definitions, inspect
         from world_phrases import report as phrase_report
         readings = self.encoding.get('readings',[])
         text = search.text.removeprefix(search.name_words+' ')
@@ -181,10 +181,11 @@ class Review:
                          matched=matched,path=path)
         report.update(phrase_report(planner.world,text,search.params,unknown_words=report['unknown'],flow=self.flow,
                                     matched=matched,attempted='readings' in self.encoding))
+        meanings = definitions(report,text)
         coverage = report.pop('rows')
         intent = {k:v for k,v in self.encoding.items() if k!='readings'}
         self.encoding.update(report)
-        return intent,readings,coverage
+        return intent,readings,coverage,meanings
 
     def finish(self,planner,search,answer):
         original = answer
@@ -199,8 +200,9 @@ class Review:
             preferred = answer = None
         items = sorted(self.items.values(),key=lambda item:-item.support)
         if not preferred and not self.flow and planner.trace and not planner.trace.get('variable'):
-            intent,readings,coverage = self.coverage(planner,search)
+            intent,readings,coverage,meanings = self.coverage(planner,search)
             planner.world = planner.world.stage(tables={
+                'synthesis_senses':Table.observe('synthesis_senses',meanings,'WordNet 3.0'),
                 'synthesis_intent':Table.observe('synthesis_intent',[intent],'python/review'),
                 'synthesis_phrases':Table.observe('synthesis_phrases',self.encoding['phrases'],'python/review'),
                 'synthesis_words':Table.observe('synthesis_words',coverage,'python/review'),
@@ -240,7 +242,7 @@ class Review:
                 loop['revised'] = True
         disagreements = self.distinguish(items,loop.get('active') if loop else None)
         path = search.paths.get(preferred.body,[]) if preferred else []
-        intent,readings,coverage = self.coverage(planner,search,path)
+        intent,readings,coverage,meanings = self.coverage(planner,search,path)
         records = dict(synthesis_hypotheses=rows,synthesis_disagreements=disagreements,
                        synthesis_intent=[intent],synthesis_readings=readings,
                        synthesis_words=coverage,synthesis_phrases=self.encoding['phrases'],
@@ -273,6 +275,7 @@ class Review:
             records['synthesis_goals'] = [goal]
         world = planner.world.stage(tables={
             **{key:Table.observe(key,values,'python/review') for key,values in records.items()},
+            'synthesis_senses':Table.observe('synthesis_senses',meanings,'WordNet 3.0'),
             'synthesis_rounds':Table.observe('synthesis_rounds',loop['rounds'],'python/loop') if loop else None,
             'synthesis_votes':Table.observe('synthesis_votes',loop['votes'],'python/loop') if loop else None})
         trace = planner.trace or dict(function=search.name,examples=len(search.cases),

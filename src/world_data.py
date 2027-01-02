@@ -20,6 +20,7 @@ RESERVED = {*VIEWS, *TRIAL, *PROCEDURE, *LIBRARY, *REPAIR, "broadcasts", "action
             "synthesis_rounds", "synthesis_votes",
             "synthesis_construction", "synthesis_derivation",
             "synthesis_intent", "synthesis_readings",
+            "word_senses", "synthesis_senses",
             "synthesis_words", "word_coverage", "synthesis_phrases", "phrase_coverage",
             "raw_entities","raw_relations","raw_patterns","raw_summary",
             "causal_rules","causal_trials","causal_sites","causal_checks","causal_hypotheses",
