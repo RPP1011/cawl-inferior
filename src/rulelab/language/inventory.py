@@ -6,6 +6,7 @@ from logic import COLORS, num, nums
 from world_program import Plan
 from rulelab.language.perspective import Group, Scope, scope
 from rulelab.language.reading import Bound
+from rulelab.language.roles import roles
 
 
 def singular(word):
@@ -97,8 +98,7 @@ def inventories(world,request,question):
     available = [(i,r) for i,r in enumerate(world.reports) if r.groups]
     if not available:
         return
-    candidates = [(i,r) for i,r in available if (r.scope==requested if requested
-                  else not r.scope.believer)]
+    candidates = [(i,r) for i,r in available if roles().accepts(requested,r.scope)]
     union = False
     if not candidates and requested==Scope('exists'):
         # An observed union can be bounded even without an exhaustive census.
@@ -156,7 +156,7 @@ def overlap(trials):
     if counts and all(type(v) is int for v in counts):
         types = (shape(counts),)
         xs, = arguments(types)
-        flow = Flow(op('record',op('high',xs),op('sum',xs)),types)
+        flow = Flow(op('record',*(op(name,xs) for name in roles().bounds)),types)
         lower,upper = flow.run(counts)
         response['observed_union'] = dict(lower=lower,upper=upper,expression=flow.root.describe())
         response['derivation'] = dict(kind='records',collection='perspectives',counts=counts)

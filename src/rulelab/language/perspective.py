@@ -1,27 +1,19 @@
 """Bind grammatical subjects and the scope of a proposition before reading its content."""
 from dataclasses import dataclass, asdict
-from functools import lru_cache
-import json
-from pathlib import Path
 import re
 
 import language
 from logic import nums
-from rulelab.rewrite import Grammar
+from rulelab.language.roles import Scope, roles
 from world_data import Table
 
 
-@lru_cache(maxsize=1)
 def grammar():
-    examples = json.loads(Path(__file__).with_suffix('.json').read_text())
-    return Grammar([(x.split(),y.split()) for x,y in examples],identity=('robin','sam'))
+    return roles().grammar
 
 
-@dataclass(frozen=True)
-class Scope:
-    predicate: str
-    agent: str = ''
-    believer: str = ''
+def scope(words,notebook=None):
+    return roles().scope(words,notebook)
 
 
 @dataclass(frozen=True)
@@ -56,53 +48,6 @@ def collection(reports):
             paths.append((report.path,))
     table = Table.observe('perspectives',rows,'perspectives')
     return Table(table.origin,table.rows,tuple(paths))
-
-
-def head(words,notebook):
-    """Use RuleLab's induced operators and session lexicon for both facts and questions."""
-    g = grammar()
-    markers = {t for pattern in g.programs for t in pattern if isinstance(t,str)}
-    lex = notebook.g.lex if notebook and notebook.g else {}
-    for width in (3,2):
-        if len(words)<width:
-            continue
-        part = []
-        variables = []
-        for word in words[:width]:
-            if word not in g.lex and word not in markers:
-                alias = lex.get(word,())
-                if len(alias)==1 and alias[0] in g.lex:
-                    word = alias[0]
-                elif word.isalpha() and word not in ('he','she','they','it','we','who','there','not'):
-                    variables.append(word)
-            part.append(word)
-        if len(variables)>1:
-            continue
-        value = g.predict(part,variables=variables)
-        if (value and len(value)==2 and value[0] in ('observes','owns','believes')
-                and value[1] not in ('observes','owns','believes')
-                and ('can' not in part or value[0]=='observes')):
-            return Scope(*value),words[width:]
-
-
-def scope(words,notebook=None):
-    """A belief encloses a proposition. Its subject may differ from the observer."""
-    believer = ''
-    first = head(words,notebook)
-    if first and first[0].predicate=='believes':
-        believer,words = first[0].agent,first[1]
-        if words[:1]==['that']:
-            words = words[1:]
-        first = head(words,notebook)
-    if words[:2] in (['there','is'],['there','are'],['are','there']):
-        return Scope('exists','',believer),words[2:]
-    if first:
-        inner,rest = first
-        if inner.predicate=='believes':
-            raise ValueError('Nested belief requires another scope.')
-        return Scope(inner.predicate,inner.agent,believer),rest
-    if believer:
-        return Scope('asserts','',believer),words
 
 
 def report(line,path,notebook):

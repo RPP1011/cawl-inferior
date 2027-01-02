@@ -1,0 +1,145 @@
+"""Induce projections between utterances, world scopes and supporting evidence."""
+from dataclasses import astuple, dataclass, fields
+from functools import lru_cache
+from itertools import combinations
+import json
+from pathlib import Path
+
+from rulelab.rewrite import Grammar, apply, project
+from rulelab.relational.grammar import Grammar as Relations
+
+
+@dataclass(frozen=True)
+class Scope:
+    predicate: str
+    agent: str = ''
+    believer: str = ''
+
+
+FIELDS = tuple(f.name for f in fields(Scope))
+
+
+def unique(options):
+    if len(options)!=1:
+        raise ValueError('Inconsistent or insufficient contrasts.')
+    return next(iter(options))
+
+
+def arguments(*scopes):
+    return [(value,) for scope in scopes for value in astuple(scope)]
+
+
+def evidence_key(pairs):
+    """Find the unique subset of equal fields separating support from counterexamples."""
+    return unique([key for n in range(len(FIELDS)+1) for key in combinations(FIELDS,n)
+                   if all(matches(a,b,key)==result for a,b,result in pairs)])
+
+
+def matches(a,b,key):
+    return all(getattr(a,k)==getattr(b,k) for k in key)
+
+
+class Roles:
+    def __init__(self,data):
+        # Contrast complete utterances to infer lexical meanings. Actor-free
+        # utterances are ground constructions, with no variable to project.
+        self.fixed = {}
+        self.slots = {}
+        rows = []
+        for text,predicate,*actors in data['heads']:
+            if not any(actors):
+                self.fixed[tuple(text.split())] = Scope(predicate)
+                continue
+            slot = unique([k for k,v in zip(FIELDS[1:],actors) if v])
+            if self.slots.setdefault(predicate,slot)!=slot:
+                raise ValueError('Inconsistent grammatical role.')
+            rows.append((text.split(),(predicate,*filter(bool,actors))))
+        lex = Grammar(rows).lex
+
+        # Learn order over word identities so a marker shared by synonymous
+        # verbs cannot itself acquire their meaning.
+        orders = []
+        self.support = {}
+        for text,*values in data['forms']:
+            rows.append((text.split(),tuple(filter(bool,values))))
+        for words,values in rows:
+            output = [unique([w for w in words if lex.get(w)==(v,)]) for v in values]
+            orders.append((words,output))
+            markers = tuple(w for w in words if w not in lex)
+            self.support.setdefault(markers,set()).add(values[0])
+        self.grammar = Grammar(orders,identity=lex)
+        self.grammar.lex = lex
+        self.markers = {m for markers in self.support for m in markers}
+        self.width = max(map(len,self.grammar.programs))
+
+        # Intersect every program that projects the two observed records to
+        # the demonstrated result. Empty fields are values, not wildcards.
+        self.links = set()
+        candidates = []
+        for text,*target in data['joined']:
+            outer,rest = self.head(text.split())
+            i,inner = unique([(i,p[0]) for i in range(len(rest))
+                              if (p:=self.head(rest[i:])) and not p[1]])
+            self.links.add((outer.predicate,tuple(rest[:i])))
+            candidates.append(set(project(arguments(outer,inner),tuple(target))))
+        self.compose = unique(set.intersection(*candidates))
+        pairs = [(self.read(q),self.read(r),result) for q,r,result in data['support']]
+        self.keys = {mode:evidence_key([(a or Scope(''),b,y) for a,b,y in pairs
+                                        if bool(a)==mode]) for mode in (False,True)}
+        counts,bounds = zip(*data['observed_union'])
+        self.bounds = tuple(unique(Relations.identify(counts,ys)) for ys in zip(*bounds,strict=True))
+
+    def head(self,words,notebook=None):
+        for phrase,value in self.fixed.items():
+            if tuple(words[:len(phrase)])==phrase:
+                return value,words[len(phrase):]
+        g = self.grammar
+        lex = notebook.g.lex if notebook and notebook.g else {}
+        part,variables = [],[]
+        for word in words[:self.width]:
+            if word not in g.lex and word not in self.markers:
+                alias = lex.get(word,())
+                if len(alias)==1 and alias[0] in g.lex:
+                    word = alias[0]
+                elif word.isalpha() and word not in ('he','she','they','it','we','who','there','not'):
+                    variables.append(word)
+            part.append(word)
+        for start,pattern,value in g.actions(g.pieces(part,variables)):
+            if start or len(value)!=2:
+                continue
+            predicate,actor = value
+            supported = self.support[tuple(t for t in pattern if isinstance(t,str))]
+            if (predicate in self.slots and actor not in self.slots
+                    and (len(supported)>1 or predicate in supported)):
+                return Scope(predicate,**{self.slots[predicate]:actor}),words[len(pattern):]
+
+    def scope(self,words,notebook=None):
+        first = self.head(words,notebook)
+        if not first:
+            return
+        outer,rest = first
+        for predicate,link in sorted(self.links,key=lambda x:-len(x[1])):
+            if outer.predicate==predicate and tuple(rest[:len(link)])==link:
+                tail = rest[len(link):]
+                if second:=self.head(tail,notebook):
+                    inner,remainder = second
+                    if any(inner.predicate==p for p,_ in self.links):
+                        raise ValueError('Nested belief requires another scope.')
+                    return Scope(*apply(self.compose,arguments(outer,inner))),remainder
+                return outer,tail
+        return first
+
+    def read(self,text):
+        if text:
+            result,rest = self.scope(text.split())
+            if rest:
+                raise ValueError('Incomplete training scope.')
+            return result
+
+    def accepts(self,query,report):
+        return matches(query or Scope(''),report,self.keys[bool(query)])
+
+
+@lru_cache(maxsize=1)
+def roles():
+    return Roles(json.loads(Path(__file__).with_name('perspective.json').read_text()))

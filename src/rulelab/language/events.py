@@ -67,6 +67,7 @@ def scoped_narrative(world,request,question,plain):
     from dataclasses import replace
     from rulelab.language.reading import Bound
     from rulelab.language.perspective import scope
+    from rulelab.language.roles import roles
     parsed = scope(question.removeprefix('where ').split(),world.notebook)
     if parsed:
         requested,rest = parsed
@@ -75,7 +76,7 @@ def scoped_narrative(world,request,question,plain):
         elif requested.predicate!='observes':
             raise ValueError('Unresolved location question.')
         query = language.query('where is '+' '.join(rest))
-        ids = tuple(i for i,r in enumerate(world.reports) if r.scope==requested and r.events)
+        ids = tuple(i for i,r in enumerate(world.reports) if r.events and roles().accepts(requested,r.scope))
         lines,frames = [],[]
         for i in ids:
             r = world.reports[i]
