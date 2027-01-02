@@ -33,7 +33,11 @@ class Nouns:
     def __init__(self,lessons):
         self.markers = frozenset(lessons['markers'])
         pairs = [(x.split(),[y]) for x,y in lessons['heads']]
-        self.heads = Grammar(pairs,identity={w for x,_ in pairs for w in x}-self.markers)
+        atoms = {w for x,_ in pairs for w in x}-self.markers
+        for phrase,noun in lessons['descriptions']:
+            pairs.append((phrase.split(),[noun]))
+            atoms.add(noun)
+        self.heads = Grammar(pairs,identity=atoms)
         self.forms = Grammar([([x],[y]) for x,y in lessons['forms']])
         if any(self.forms.lex[x]!=(y,) for x,y in lessons['forms']):
             raise ValueError('Conflicting noun forms.')
@@ -44,10 +48,28 @@ class Nouns:
 
     def head(self,words,trace=None):
         # Token positions keep repeated nouns distinct during recursive reduction.
-        slots = [w if w in self.markers else (i,) for i,w in enumerate(words)]
+        slots = [() if w in self.heads.silent else w if w in self.markers else (i,)
+                 for i,w in enumerate(words)]
         result = self.heads.reduce(slots,trace=trace)
         if result and len(result)==1:
             return result[0]
+
+    def mentions(self,words):
+        """Bind complete, attested compounds before their single-word prefixes."""
+        from reason import senses
+        for i,word in enumerate(words[:-1]):
+            if word not in self.heads.silent:
+                continue
+            for end in range(min(i+6,len(words)),i+1,-1):
+                phrase = words[i+1:end]
+                if any(t in self.heads.silent for t in phrase):
+                    continue
+                name = ' '.join(phrase)
+                if len(phrase)>1 and not any(r[1]=='noun' for r in senses(name)):
+                    continue
+                if self.head(words[i:end]) is not None:
+                    yield i,end,name
+                break
 
     def fallback(self,word):
         if word in self.forms.lex:

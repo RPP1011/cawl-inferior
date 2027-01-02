@@ -1,5 +1,10 @@
 {
   "markers": ["of","for","in"],
+  "descriptions": [
+    ["the tutor","tutor"], ["the usher","usher"],
+    ["a farmer","farmer"], ["a guest","guest"],
+    ["an editor","editor"], ["an attendant","attendant"]
+  ],
   "heads": [
     ["river banks", "banks"],
     ["garden tools", "tools"],

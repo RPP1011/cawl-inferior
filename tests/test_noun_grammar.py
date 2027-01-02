@@ -25,6 +25,7 @@ class NounGrammarTests(unittest.TestCase):
 
     def test_projection_changes_with_demonstrations(self):
         data = json.loads(Path(nouns.__file__).with_suffix('.json').read_text())
+        data["descriptions"] = []
         data['heads'] = [['barn doors','barn'],['park benches','park']]
         alternative = nouns.Nouns(data)
         with patch.object(nouns,'nouns',return_value=alternative):
@@ -69,3 +70,33 @@ class NounGrammarTests(unittest.TestCase):
             self.assertIn(noun,[g['item'] for g in r['derivation']['observations']])
         self.assertEqual(s.submit(dict(text='How many field mice do I see?'))['answer'],2)
         self.assertIsNone(s.submit(dict(text='I see two boxes of mice. How many rodents do I see?'))['answer'])
+
+    def test_antecedent_uses_demonstrated_projection(self):
+        from rulelab.language import references
+        q = 'Which person does the pronoun refer to? Sentence: A pilot visited an editor and sent her a hat.'
+        choices = ['the pilot','the editor','Ambiguous']
+        def ask(options):
+            return Session().submit(dict(question=q,options=options))['answer']
+        self.assertEqual(ask(choices),'the editor')
+        self.assertEqual(ask(choices[::-1]),'the editor')
+        data = json.loads(Path(references.__file__).with_suffix('.json').read_text())
+        for words,_,expected in data:
+            if words[-1]=='and sent':
+                expected[:] = [words[0]]
+        with patch.object(references,'antecedents',return_value=references.Antecedents(data)):
+            self.assertEqual(ask(choices),'the pilot')
+        with patch.dict(references.antecedents().grammar.programs,{},clear=True):
+            self.assertIsNone(ask(choices))
+
+    @unittest.skipUnless(ontology.available(),'Requires the optional dictionary')
+    def test_compound_participants_and_scope(self):
+        from rulelab.language.references import participants
+        pair = ['police officer','bus driver']
+        self.assertEqual(participants('A police officer greeted the bus driver and gave her a ticket.'),
+                         (pair,'and gave',(1,)))
+        self.assertEqual(participants('The police officer and a bus driver discussed their routes.'),
+                         (pair,'and',(0,1)))
+        self.assertEqual(participants('The police officer worked with a bus driver and sent her an update.'),
+                         (pair,'and sent',(1,)))
+        with self.assertRaises(ValueError):
+            participants('The police officer greeted a bus driver because she was early.')
