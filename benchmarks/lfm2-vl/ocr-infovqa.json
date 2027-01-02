@@ -1,0 +1,39 @@
+{
+  "count": 2801,
+  "empty_scene": {
+    "answered": 0,
+    "different_answer": 2,
+    "errors": 0,
+    "points": 0
+  },
+  "groups": {
+    "InfographicVQA": {
+      "abstained": 2790,
+      "reader_error": 9,
+      "reference_substring": 1073,
+      "wrong": 2
+    }
+  },
+  "images": 500,
+  "outcomes": {
+    "abstained": 2790,
+    "reader_error": 9,
+    "wrong": 2
+  },
+  "points": 0,
+  "predictions_sha256": "be6749ba9be4caa4baec6289b9daf9798180ec69d87784143364f173b189a244",
+  "protocol_sha256": "4f46ccc8e55ff896736a1ec8bc70b9715dc612740fa9382fc80bbb2dd99b2881",
+  "reader_by_question": {
+    "errors": 9,
+    "nonempty": 2792,
+    "reference_substring": 1073,
+    "truncated": 2097
+  },
+  "routes": {
+    "reader_error": 9,
+    "world": 2792
+  },
+  "scenes_sha256": "068572989facef6eaaf332a499efe16e22bb3000858abf6e7d5958d0b214d7dd",
+  "score": 0.0,
+  "unit": "percent"
+}

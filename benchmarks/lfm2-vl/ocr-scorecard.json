@@ -15,6 +15,20 @@
         "evidence": "benchmarks/lfm2-vl/ocr-ocrbench.json",
         "protocol_sha256": "49f0d48b83f0ad609de03d8602b0719e5e40d0f170e3e788ea479f92f955c74a"
       }
+    },
+    {
+      "id": "infovqa",
+      "split": "val",
+      "unit": "percent",
+      "expected": 2801,
+      "full_split": true,
+      "matches_published": false,
+      "cawl": {
+        "score": 0.0,
+        "scored": 2801,
+        "evidence": "benchmarks/lfm2-vl/ocr-infovqa.json",
+        "protocol_sha256": "4f46ccc8e55ff896736a1ec8bc70b9715dc612740fa9382fc80bbb2dd99b2881"
+      }
     }
   ]
 }
