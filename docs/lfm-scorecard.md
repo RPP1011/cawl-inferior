@@ -42,3 +42,32 @@ Example with **invented values** for the schema only. Replace both revisions, ev
 Set `expected` to the full split size and `scored` to the number graded, including misses. Compute each SHA-256 from the same canonical protocol file, including ordered item IDs, dataset revision, prompts, tool policy and scoring settings. Keep model outputs and revision IDs outside this shared hash. Use `points` for the two raw point scales and `percent` otherwise. Preserve the official metric, including any normalization or F1 calculation.
 
 The tool compares supplied metadata. It cannot authenticate files, reproduce hidden translations or detect a falsely declared full split. Different protocol hashes or an incorrect known split yield `unmatched`. Partial runs and unpaired scores cannot win. Keep the input JSON, protocols and item-level evidence alongside the report for review.
+
+## Cawl's first diagnostic
+
+At `f8a5e44`, Cawl answered **4 of 14,042** public MMLU test questions correctly (0.0285%). The other 14,038 were abstentions. All four successes came from elementary mathematics. The self-contained wheel and an editable install with the local WordNet index and sense links produced identical decisions, routes and grades. The CLI received only the question and its choices, with a fresh session for each question.
+
+The [record](../benchmarks/lfm2-vl/mmlu-diagnostic.json) shows where RuleLab stopped. It classified 13,853 requests as unknown, 72 as incomplete, 88 as events, 22 as records and 7 as Flow calculations. The four correct responses are included in these counts. Improving program search alone will have little effect on questions that never reach a supported interpretation.
+
+This [public zero-shot protocol](../benchmarks/lfm2-vl/mmlu-protocol.json) differs from Liquid's five-shot evaluation. The [scorecard input](../benchmarks/lfm2-vl/diagnostic.json) identifies the target checkpoint and records only Cawl's measurement. It cannot establish a paired win. The solver does not receive subject names, item IDs or answer keys. Each row contributes the selected index, route and grade to the prediction digest.
+
+Use DuckDB in the evaluator environment (tested with 2.0.1). The [runner](../tools/mmlu_diagnostic.py) verifies the input file digest and invokes the source interpreter by default. Pass `--cli /path/to/cawl` to evaluate an installed command.
+
+```sh
+mkdir -p data
+curl -fL https://huggingface.co/datasets/cais/mmlu/resolve/b4f97952bba29f55186343a7693089e4261f3e22/all/test-00000-of-00001.parquet -o data/mmlu-test.parquet
+python3 tools/mmlu_diagnostic.py data/mmlu-test.parquet > data/mmlu-result.json
+cmp data/mmlu-result.json benchmarks/lfm2-vl/mmlu-diagnostic.json
+python3 -BS tools/lfm_scorecard.py benchmarks/lfm2-vl/diagnostic.json
+```
+
+## What needs to improve
+
+| Measured gap or requirement | Next experiment | Control |
+|---|---|---|
+| Language questions rarely produce a grounded interpretation | Teach RuleLab to turn questions and candidate claims into typed relations, retrieve source passages, then check entailment or contradiction against the same world. | Swap a relation or entity, permute the choices and withhold the supporting passage. Track coverage and wrong answers together. |
+| Real images require open-ended object, text and layout recognition | Give the existing scene interface region proposals, OCR spans, coordinates and uncertainty from trained perception components. Let a partial reading request a higher-resolution crop. | On the same development images compare raw pixels, corrected observations and withheld images. [Earlier spatial trials](world-evaluation.md) show why this distinction matters. |
+| Diagrams, quantitative reasoning and multiple images require alignment | Bind units, axes, labels and image identity to the same typed operations used on records. Preserve alternative bindings until evidence resolves them. | Swap legends, units and image order while holding the prompt fixed. |
+| Instructions and multilingual generalization require more than English word lookup | Learn phrase-to-operation mappings from aligned examples and represent answer format constraints explicitly. | Keep entire languages, instruction templates and combinations out of training. Check semantic accuracy and formatting separately. |
+
+Train on independent sources, freeze the interpreter, readers and resources, then evaluate both models on the same unseen examples. Preserve blind tests for capability claims. The public development results above can guide design. They cannot establish generalization on their own.

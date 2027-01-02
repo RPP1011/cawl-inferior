@@ -1,0 +1,20 @@
+{
+  "baseline": "LiquidAI/LFM2-VL-3B",
+  "cawl_revision": "f8a5e44cdadb32908ed41f5c54373d6f79d2d13d",
+  "lfm_revision": "97a81f5c18b73352134099952a4856e2553d42d7",
+  "results": [
+    {
+      "id": "mmlu",
+      "split": "test",
+      "unit": "percent",
+      "full_split": true,
+      "expected": 14042,
+      "cawl": {
+        "score": 0.02848597065945022,
+        "scored": 14042,
+        "evidence": "benchmarks/lfm2-vl/mmlu-diagnostic.json",
+        "protocol_sha256": "b407b456c297a7465ba019659cf8363303f6e54cace648a96135ecf5a586e25b"
+      }
+    }
+  ]
+}
