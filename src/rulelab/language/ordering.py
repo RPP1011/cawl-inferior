@@ -131,11 +131,14 @@ def modifier_class(word,classes):
 
 def modifiers(choices):
     """Check a permutation of the same modifiers against the induced precedence."""
+    from itertools import product
     from pathlib import Path
     import json
+    from rulelab.language.derivation import some
     from logic import COLORS
     data = json.loads(Path(__file__).with_name('modifiers.json').read_text())
     classes = {w:k for k,words in data['classes'].items() for w in words.split()}
+    alternatives = {w:('color',classes[w]) for w in COLORS if w in classes}
     classes.update(dict.fromkeys(COLORS,'color'))
     order = precedence(classes,data['examples'])
     inputs = Inputs()
@@ -145,10 +148,15 @@ def modifiers(choices):
     if not 2<=len(modifiers)<=20 or any(v[-1]!=head or sorted(v[:-1])!=sorted(modifiers)
                                          for v in variants):
         raise ValueError('Expected permutations with one common head.')
-    labels_by_word = {w:modifier_class(w,classes) for w in modifiers}
+    labels_by_word = {w:alternatives.get(w,(modifier_class(w,classes),)) for w in modifiers}
+    if sum(len(labels_by_word[w])>1 for w in modifiers)>4:
+        raise ValueError('Too many modifier readings.')
     checks = []
     for words in variants:
-        labels = inputs.observe(' '.join(words),[labels_by_word[w] for w in words[:-1]])
-        ranks = op('map',labels,op('index',levels,item(labels)))
-        checks.append(op('unchanged by ascending',ranks))
+        readings = []
+        for assignment in product(*(labels_by_word[w] for w in words[:-1])):
+            labels = inputs.observe(' '.join(words),list(assignment))
+            ranks = op('map',labels,op('index',levels,item(labels)))
+            readings.append(op('unchanged by ascending',ranks))
+        checks.append(some(*readings))
     return inputs.finish(op('flags',*checks),'unique')

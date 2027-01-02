@@ -62,3 +62,8 @@ class Coverage(unittest.TestCase):
                 ('No poet is a farmer. Some farmer is a reader. No poet is a reader.',None),
                 ('Ada is a singer. Quinn is a singer.',None)]:
             self.check(f'"{body}" Is the argument valid or invalid?',target)
+
+    def test_ambiguous_material(self):
+        q = 'Which is in adjective order?'
+        self.check(q,'white italian silver ring',['white italian silver ring','italian white silver ring'])
+        self.check(q,None,['silver italian ring','italian silver ring'])
