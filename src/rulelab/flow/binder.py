@@ -1,5 +1,6 @@
 """Compose the shared grammar's readings into one checked expression."""
 from copy import deepcopy
+from itertools import groupby, product
 from dataclasses import dataclass, replace
 from functools import lru_cache
 import json
@@ -8,9 +9,9 @@ import re
 
 from rulelab.flow.expression import (BOUNDS, FILTERS, MAPS, OPS_FLOW, REDUCE, SCANS,
                              Binding, Expr, Flow, Scan)
-from rulelab.relational.algebra import FLAG, NUMBER, UNKNOWN, Program, element, seq
+from rulelab.relational.algebra import FLAG, NUMBER, UNKNOWN, ROWS, SERIES, Program, element, seq
 from rulelab.relational.grammar import HEADS, trained
-from rulelab.composition import apply, compose, item, compositions, connector, OrderLimit
+from rulelab.composition import apply, arguments, compose, item, compositions, connector, OrderLimit
 
 NUMBER_WORDS = 'zero one two three four five six seven eight nine ten'.split()
 
@@ -78,7 +79,7 @@ class Term:
 
     @property
     def predicate(self):
-        return self.op in FILTERS or bool(self.bound)
+        return self.op in FILTERS or (bool(self.bound) and self.op not in ('first','last'))
 
     @property
     def label(self):
@@ -100,27 +101,40 @@ class Term:
         return Expr('not',(y,)) if self.negate else y
 
     def bind(self,x):
-        if self.op in ('first','last'):
+        if self.op in ('first','last') and self.bound:
             return Expr('take' if self.op=='first' else 'tail',(x,self.extent()),
                         binding=self.note('scope '+self.op))
         if self.predicate:
-            if x.type.kind!='sequence':
+            if x.type.kind not in ROWS:
                 return replace(self.test(x),binding=self.note(self.label))
             return apply(x,self.test(item(x)),'keep',binding=self.note(self.label))
-        if self.op in MAPS and x.type.kind in ('sequence','record'):
-            return apply(x,self.op,'map',binding=self.note('map '+self.op))
-        y = (self.program.apply(x) if isinstance(self.program,Program)
-             else Expr(self.op,(x,),program=self.program) if self.program else apply(x,self.op))
+        if isinstance(self.program,Program):
+            y = self.program.apply(x)
+        elif self.program:
+            y = Expr(self.op,(x,),program=self.program)
+        else:
+            # Prefer the whole operand. Lift a scalar or row operation only
+            # when its signature rules out the whole value.
+            try:
+                y = apply(x,self.op)
+            except ValueError:
+                if x.type.kind not in ROWS:
+                    raise
+                return apply(x,self.op,'map',binding=self.note('map '+self.op))
         label = ('state' if y.type.kind=='sequence' else
-                 'reduce' if x.type.kind=='sequence' else 'apply')
+                 'reduce' if x.type.kind in ROWS else 'apply')
         return replace(y,binding=self.note(label+' '+self.op))
 
-    def signature(self):
-        """Transfer attachment by domain and codomain, independent of spelling."""
-        source = seq(FLAG if self.op in ('any','all') else NUMBER)
-        expr = self.bind(argument(0,source))
+    def signature(self,source):
+        """Only compare learned precedence for compatible signatures."""
+        if self.op in ('any','all'):
+            source = seq(FLAG)
+        try:
+            expr = self.bind(argument(0,source))
+        except ValueError:
+            return None
         if expr.op in ('map','filter'):
-            return NUMBER,expr.children[1].type
+            return element(source),expr.children[1].type
         return tuple(c.type for c in expr.children)+(expr.type,)
 
 
@@ -134,7 +148,7 @@ def learn_order(grammar,lessons):
         if row.stop<len(words):
             if row.stop+1!=len(words) or number(words[-1]) is None:
                 raise ValueError('Incomplete order demonstration')
-            t = replace(t,limit=number(words[-1]))
+            t = replace(t,limit=number(words[-1]),bound=('extent',))
         return t
 
     edges = set()
@@ -145,7 +159,7 @@ def learn_order(grammar,lessons):
             try:
                 expr = compose(argument(0,seq(NUMBER)),(first,second))
                 if equal(expr.evaluate((xs,)),target):
-                    matches.append((first.signature(),second.signature()))
+                    matches.append((first.signature(seq(NUMBER)),second.signature(seq(NUMBER))))
             except (ValueError,TypeError,ArithmeticError):
                 continue
         if len(matches)!=1:
@@ -310,7 +324,7 @@ def compile_flows(intent,inputs,result,params=(),*,audit=None,grammar=None):
     try:
         roots = bind(intent,inputs,result,params,audit,grammar or vocabulary()) or ()
         return tuple(Flow(root,tuple(inputs)) for root in roots if result.accepts(root.type)
-                     and {n.value for n in root.walk() if n.op=='argument'}==set(range(len(inputs))))
+                     and {n.value for n in root.walk(free_only=True) if n.op=='argument'}==set(range(len(inputs))))
     except OrderLimit:
         raise
     except ValueError:
@@ -318,10 +332,8 @@ def compile_flows(intent,inputs,result,params=(),*,audit=None,grammar=None):
 
 
 def bind(intent,inputs,result,params,audit,grammar):
-    if (not inputs or len(inputs)>2 or inputs[0].kind!='sequence'
-            or (len(inputs)==2 and inputs[1]!=NUMBER)
-            or (result!=FLAG and element(inputs[0]) not in (NUMBER,UNKNOWN))):
-        return None
+    if not inputs:
+        return ()
     normalized = intent.casefold()
     offsets = list(re.finditer(r'[^\W_]+',normalized))[:160]
     words = tuple(m[0] for m in offsets)
@@ -336,14 +348,34 @@ def bind(intent,inputs,result,params,audit,grammar):
     readings = [r for r in readings if not r.positions & used]
     if len(words)==160 or len(readings)>32 or missing_operand(words,readings,grammar,used):
         return None
-    names = {r.name for r in readings}
-    if result==FLAG:
+    # A span with several learned meanings contributes one at a time.
+    # Never silently prefer the first meaning or apply all of them in turn.
+    spans_of_readings = [tuple(group) for _,group in groupby(readings,key=lambda r:(r.start,r.stop))]
+    roots = []
+    for i,choice in enumerate(product(*spans_of_readings)):
+        if i>=8:
+            raise OrderLimit('Too many lexical readings')
+        try:
+            for root in bind_readings(words,offsets,normalized,choice,inputs,result,params,grammar) or ():
+                if root not in roots:
+                    roots.append(root)
+        except OrderLimit:
+            raise
+        except ValueError:
+            continue
+    return roots
+
+
+def bind_readings(words,offsets,normalized,readings,inputs,result,params,grammar):
+    if not readings:
+        return ()
+    if result==FLAG and (len(inputs)==1 or tuple(inputs[1:])==(NUMBER,)):
         whole = whole_flow(words,offsets,normalized,readings,inputs,params,grammar)
         if whole:
             return (whole,)
-        if element(inputs[0]) not in (NUMBER,UNKNOWN):
-            return None
-    if not names.intersection(FILTERS|MAPS|set(SCANS)|{'digits','first','last'}|grammar.definitions.keys()):
+    if any(w in ('not','never','neither','nor','without') and not any(
+            r.name in FILTERS and r.start==i+1 and w=='not' or i in r.positions
+            for r in readings) for i,w in enumerate(words)):
         return None
     # A shorter reading must not silently absorb a rejected qualifier.
     # Provenance never determines eligibility for the numeric planner.
@@ -377,23 +409,22 @@ def bind(intent,inputs,result,params,audit,grammar):
             term = Term('identity',' '.join(words[r.start:j+1]),(r.start,j+1),
                         bound=definition,limit=limit,evidence=grammar.evidence.get(r.phrase,''))
         elif op in ('first','last'):
-            if r.stop>=len(words):
-                return None
-            arg = words[r.stop]
+            arg = words[r.stop] if r.stop<len(words) else ''
             n = number(arg)
-            if n is None and not (len(params)==2 and params[1].casefold()==arg):
-                return None
-            term = Term(op,r.phrase+' '+arg,(r.start,r.stop+1),limit=n)
+            if n is not None or (len(params)==2 and params[1].casefold()==arg):
+                term = Term(op,r.phrase+' '+arg,(r.start,r.stop+1),limit=n,bound=('extent',))
+            else:
+                term = as_term(r,grammar)
         elif op in FILTERS:
             local_not = r.start>0 and words[r.start-1]=='not'
-            if op=='integer' and r.start<exclude and not local_not:
+            if op=='integer' and len(readings)>1 and r.start<exclude and not local_not:
                 continue
             term = Term(op,r.phrase,(r.start-local_not,r.stop),negate=(r.start>exclude)!=local_not)
         elif op=='digits':
             term = measured(words,r)
             if not term:
                 return None
-        elif op in MAPS|REDUCE|set(SCANS) or isinstance(definition,(Program,Scan)):
+        elif op in OPS_FLOW or isinstance(definition,(Program,Scan)):
             if op=='sum' and r.phrase in ('number of','how many','count','number'):
                 continue
             if op in ('any','all') and result!=FLAG:
@@ -404,10 +435,22 @@ def bind(intent,inputs,result,params,audit,grammar):
         if not term.evidence and r.phrase in grammar.evidence:
             term = replace(term,evidence=grammar.evidence[r.phrase])
         terms.append(term)
-    if not terms or len(terms)>16 or not any(t.predicate or t.op in MAPS|set(SCANS)|{'first','last'} or t.program for t in terms):
+    if not terms or len(terms)>16:
         return None
+    args = arguments(inputs)
+    source = args[0]
+    dynamic = any(t.bound and t.limit is None for t in terms)
+    if dynamic:
+        if tuple(inputs[1:])!=(NUMBER,):
+            return None
+    elif len(args)>1:
+        # Only aggregate homogeneous operands. An unrelated extra parameter
+        # cannot be made relevant by packing it and taking the first element.
+        if len(set(inputs))!=1 or not any(t.op in REDUCE-{'size'}|{'agree','distinct','join','median','flatten','xor'} for t in terms):
+            return None
+        source = Expr('stack',args)
     roots = []
-    for x in compositions(terms,words,grammar,argument(0,inputs[0])):
+    for x in compositions(terms,words,grammar,source):
         if x.type.kind=='sequence' and result.kind=='sequence':
             x = Expr('collect',(x,),binding=Binding('reduce collect','collect','sequence result'))
         roots.append(x)

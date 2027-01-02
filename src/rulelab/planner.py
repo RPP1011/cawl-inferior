@@ -81,7 +81,9 @@ class Planner:
                 response['grounding'] = requirements.trace()
         flow = interpretation.flow
         if flow:
-            chosen = dict(steps=' / '.join(flow.labels))
+            chosen = dict(steps=' / '.join(flow.labels),phrases=[c.phrase for c in flow.clauses if c.phrase])
+            if len(flow.clauses)==1 and len(flow.root.children)==1 and flow.root.children[0].op=='argument':
+                chosen['steps'] = 'input / '+flow.root.op
             response['trace'] = [chosen]
         else:
             options = interpretation.alternatives()

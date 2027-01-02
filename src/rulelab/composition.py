@@ -201,14 +201,14 @@ def connector(words,a,b,grammar):
     return grammar.connectors.get(gap) or grammar.connectors.get(forms)
 
 
-def orders(terms,edges,grammar):
+def orders(terms,edges,grammar,source):
     """Enumerate only orders compatible with learned links and precedence."""
     # A sequencing link joins completed expressions, so it also constrains
     # nonadjacent words in the two subexpressions.
     if 0 in edges:
         i = edges.index(0)+1
-        for left in orders(terms[:i],edges[:i-1],grammar):
-            for right in orders(terms[i:],edges[i:],grammar):
+        for left in orders(terms[:i],edges[:i-1],grammar,source):
+            for right in orders(terms[i:],edges[i:],grammar,source):
                 yield left+right
         return
     # Repetition in descriptions is common. Keep distinct applications
@@ -220,7 +220,19 @@ def orders(terms,edges,grammar):
             key += (i,)
         unique[key] = (i,t)
     nodes = dict(unique.values())
-    signatures = {i:t.signature() for i,t in nodes.items()}
+    # Signatures only constrain precedence. An operand may first need a
+    # projection, so missing type evidence cannot veto the entire path.
+    signatures = {i:t.signature(source.type) for i,t in nodes.items()}
+
+    def precedes(left,right):
+        if left is None or right is None:
+            return False
+        if (left,right) in grammar.precedence:
+            return True
+        # An unannotated element can still match a demonstrated type.
+        def compatible(pattern,actual):
+            return len(pattern)==len(actual) and all(t.accepts(a) for t,a in zip(pattern,actual))
+        return any(compatible(a,left) and compatible(b,right) for a,b in grammar.precedence)
 
     def extend(remaining):
         if not remaining:
@@ -229,7 +241,7 @@ def orders(terms,edges,grammar):
         waiting = {i-1 for i in remaining if i and edges[i-1]==1}
         ready = [i for i in remaining if i not in waiting]
         choices = [i for i in ready if not any(
-            (signatures[j],signatures[i]) in grammar.precedence for j in ready)]
+            j!=i and precedes(signatures[j],signatures[i]) for j in ready)]
         # Keep the existing canonical order of commuting filters.
         if all(nodes[i].predicate for i in choices):
             choices = choices[:1]
@@ -264,7 +276,7 @@ def compositions(terms,words,grammar,source):
                 link = Binding(rule.describe(),'rewrite',' '.join(marker),(j,j+len(marker)))
                 terms[i+second] = replace(target,links=(*target.links,link))
                 break
-    for index,path in enumerate(orders(terms,edges,grammar)):
+    for index,path in enumerate(orders(terms,edges,grammar,source)):
         if index>=8:
             raise OrderLimit('Too many possible operation orders')
         try:

@@ -11,7 +11,7 @@ def encode(intent,params,inputs,result,goal):
     return dict(instruction=intent.strip()[:512],
                 arguments=', '.join(f'{p}={t}' for p,t in zip(params,inputs))[:512],
                 target=str(result)[:180],
-                route='relation' if goal else 'outside flow types')
+                route='relation' if goal else 'flow not attempted')
 
 
 def spans(words,readings):
