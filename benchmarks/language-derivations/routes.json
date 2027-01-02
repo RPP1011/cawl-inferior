@@ -1,0 +1,54 @@
+{
+  "revision": "1466665ba69940c125eda9659b14cddcf3ff0cc8",
+  "suites": {
+    "BBH": {
+      "count": 276,
+      "correct": 137,
+      "routes": {
+        "flow": 127,
+        "unknown": 132,
+        "incomplete": 1,
+        "records": 16
+      },
+      "derivations": {
+        "flow": 127,
+        "abstained": 139,
+        "records": 10
+      },
+      "answered": 137
+    },
+    "bAbI": {
+      "count": 320,
+      "correct": 320,
+      "routes": {
+        "events": 320
+      },
+      "derivations": {
+        "events": 320
+      },
+      "answered": 320
+    },
+    "SICK": {
+      "count": 512,
+      "correct": 411,
+      "routes": {
+        "pair": 512
+      },
+      "derivations": {
+        "flow": 512
+      },
+      "answered": 512
+    },
+    "PAWS": {
+      "count": 512,
+      "correct": 406,
+      "routes": {
+        "pair": 512
+      },
+      "derivations": {
+        "flow": 512
+      },
+      "answered": 512
+    }
+  }
+}

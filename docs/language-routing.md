@@ -1,5 +1,7 @@
 # How a question reaches RuleLab
 
+This report describes revision `8ceddcf`. The [subsequent derivation audit](language-derivations.md) covers removal of the direct answer paths described below.
+
 [Routing audit](../benchmarks/language-routing/routes.json) · [Scores and changed IDs](../benchmarks/language-routing/report.json) · [Behavioral tests](../tests/test_language_gate.py)
 
 The public session and the standalone chat console now enter the [same interpreter](../src/rulelab/interpreter.py). Each request becomes operations that run in [RuleLab execution](../src/rulelab/execution.py). Python synthesis, explicit world programs, action plans and tool continuations have their own operations. A general language request must end with the two queries `bind → resolve`. The executor rejects a partial pair, an appended fallback and the former direct chat operation.

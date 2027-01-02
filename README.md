@@ -29,7 +29,7 @@ RuleLab can [test competing interpretations](docs/sense-trial.md) of a table or 
 
 The [expression audit](docs/decomposition.md) follows 81 former single-primitive programs through RuleLab. It shows how to reuse intermediate results and which operations still rely on specialized code.
 
-The [language routing audit](docs/language-routing.md) follows ordinary questions, choice lists and text pairs through RuleLab. It shows when an ambiguous reading stops the answer and which tasks still use specialized solvers.
+For ordinary language questions, [RuleLab replays the derivation](docs/language-derivations.md) from the request and staged world before publishing an answer. Unsupported questions return `answer: null`. Removing the direct solvers and chat fallbacks reduced BBH from 198 to 137 correct out of 276. The other five original benchmark scores held steady.
 
 Use `python3 -BS tools/trace_request.py` to see the plan alongside the answer. [Inspect a conflict, a recovery and the paired benchmark results](docs/rulelab-plan.md).
 
