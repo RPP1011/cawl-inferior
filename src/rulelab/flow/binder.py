@@ -25,6 +25,8 @@ def vocabulary(*,stock=False):
         grammar.teach(xs,ys,words,operators=OPS_FLOW)
     learn_order(grammar,lessons['order'])
     teach(grammar,lessons['expressions'])
+    from rulelab.flow import infix
+    infix.learn(grammar,lessons['infix'])
     if not stock:
         from rulelab.relational.induction import restore
         grammar.retrieval = json.loads(Path(__file__).with_name('retrieved_lessons.json').read_text())
@@ -416,6 +418,10 @@ def bind(intent,inputs,result,params,audit,grammar):
                 and ((r.start,r.stop) not in measures or r.name=='digits')]
     if len(words)==160 or len(readings)>32 or missing_operand(words,readings,grammar,used):
         return None
+    from rulelab.flow import infix
+    linked = infix.read(normalized,words,offsets,inputs,result,params,grammar,audit)
+    if linked is not None:
+        return linked
     # A span with several learned meanings contributes one at a time.
     # Never silently prefer the first meaning or apply all of them in turn.
     spans_of_readings = [tuple(group) for _,group in groupby(readings,key=lambda r:(r.start,r.stop))]

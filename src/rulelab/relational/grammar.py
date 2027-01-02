@@ -47,6 +47,7 @@ class Grammar:
         self.domains = defaultdict(set)
         self.order_examples = []
         self.connectors = {}
+        self.infix = {}
         self.taught = frozenset()
         self.precedence = set()
         self.evidence = {}

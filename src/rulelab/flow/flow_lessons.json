@@ -24,6 +24,12 @@
   [[[4,4,9],[6,2,1],[5,3,5],[0,0]], [true,false,false,true], ["nondecreasing"]],
   [[[4,4,9],[6,2,1],[5,3,5],[0,0]], [false,true,false,true], ["nonincreasing"]]
 ],
+"infix": [
+  [[[8,2],[7,4]], [4,1.75], ["divided by"]],
+  [[[8,2],[7,4]], [6,3], ["minus"]],
+  [[[8,2],[7,4]], [10,11], ["plus","added to"]],
+  [[[8,2],[7,4]], [16,28], ["multiplied by","times"]]
+],
 "expressions": [
   [[[840],[-57],[0]], [[8,4,0],[5,7],[0]], ["digits","decimal digits","individual digits"]],
   [[[1],[2],[11],[25],[-3]], [false,true,true,false,false], ["prime","primes","primality"]],

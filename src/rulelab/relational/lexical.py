@@ -47,6 +47,29 @@ def anchors(grammar,library):
     return index
 
 
+def gloss_program(body,inputs,grammar):
+    """Interpret a complete definition once, without recursive dictionary expansion."""
+    from rulelab.flow.expression import Flow
+    from rulelab.flow.infix import annotate
+    from rulelab.relational.algebra import NUMBER
+    from reason import senses
+    # The library appends a parenthesized synonym list to a definition.
+    gloss,sep,suffix = body.rpartition(' (')
+    if not (sep and suffix.endswith(')') and senses(suffix[:-1].split(', ')[0])):
+        gloss = body
+    if (len(inputs)!=1 or len(gloss)>240 or not all(c.isalpha() or c.isspace() for c in gloss)):
+        return None
+    audit = {}
+    try:
+        choices = binder.compile_flows(gloss,inputs,NUMBER,grammar=grammar,audit=audit)
+    except binder.OrderLimit:
+        return None
+    if len(choices)!=1 or audit.get('unread') or len(choices[0].clauses)<2:
+        return None
+    # Gloss positions belong to the reference, never to the user's utterance.
+    return Flow(annotate(choices[0].root),tuple(inputs))
+
+
 def proposals(text,params,grammar,inputs):
     from reason import db, dictionary_available
     from world_vocabulary import WORD, dictionary_spans
@@ -76,8 +99,16 @@ def proposals(text,params,grammar,inputs):
         if len(phrase.split())!=length:
             continue
         alternatives = defaultdict(set)
+        if len(matches)>12:
+            continue
         for _,part,offset,_,body in matches:
             sense = part+':'+offset
+            definition = gloss_program(body,inputs,grammar) if part in ('noun','verb') else None
+            if definition:
+                # An explicit reading of the definition represents this sense.
+                # Do not count each synonymous headword as another vote.
+                yield Meaning(phrase,definition.root.describe(),(sense,),(body,),definition)
+                continue
             for lemma,name in index.get(sense,()):
                 alternatives[name].add((sense,lemma))
         for name,links in sorted(alternatives.items()):

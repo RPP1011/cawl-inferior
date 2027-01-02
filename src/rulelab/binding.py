@@ -42,7 +42,7 @@ class Interpretation:
                     expression=self.flow.root.describe()[:512] if self.flow else None)
 
     def alternatives(self):
-        if self.variable:
+        if self.variable or self.encoding['route'] in ('missing operand','incomplete arithmetic'):
             return self.branches
         plans = candidates(self.intent,self.inputs,self.target,self.grammar,
                            requirements=self.requirements,audit=True)
