@@ -29,4 +29,4 @@ The wheel includes the Python runtime, grammar lessons, catalog words and stop l
 * By default the solver returns the original response. With `--trace-plan`, each line has a `plan` array of ordered operations and the original `response`. Invalid input yields an empty plan and a response containing `error`. The process continues.
 * An answer of `null` can indicate insufficient evidence. Inspect `status`, `reason` and any requested clarification. Preserve the distinction between an abstention and a negative answer.
 * Use `--plans PATH` for a dedicated SQLite store for named plans. Ordinary dialogue state lives only in the process.
-* The [session examples](usage.md) cover teaching and reset. [RuleLab's execution notes](rulelab-plan.md) explain how to inspect planner calls in a source checkout.
+* For demonstrations, rejected readings and the effect of withholding a rule, use [world.explain](rule-audit.md). The [session examples](usage.md) cover teaching and reset. [RuleLab's execution notes](rulelab-plan.md) explain how to inspect planner calls in a source checkout.

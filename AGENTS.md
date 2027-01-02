@@ -16,3 +16,13 @@ sha256sum --check --quiet benchmarks/core.sha256
 ```
 
 Add `--trace-plan` to see ordered operations, or use `python3 -BS tools/trace_request.py` for a call trace. For the installed `cawl` command, see [launcher instructions](python/AGENTS.md). Keep tests and examples independent of private data. Report which optional resources and integrations ran when comparing results.
+
+## Find the nearest guide
+
+| Task | Guides |
+|---|---|
+| Launch and maintain the JSON Lines session | [Packaging](python/AGENTS.md) · [Runtime](src/AGENTS.md) |
+| Interpret, plan and inspect a decision | [RuleLab](src/rulelab/AGENTS.md) · [Language](src/rulelab/language/AGENTS.md) · [Relations](src/rulelab/relational/AGENTS.md) |
+| Evaluate and search typed expressions | [Flow](src/rulelab/flow/AGENTS.md) · [Discovery](src/rulelab/discovery/AGENTS.md) |
+| Build semantic resources | [Concepts](src/concepts/AGENTS.md) · [Tools](tools/AGENTS.md) |
+| Check and document changes | [Tests](tests/AGENTS.md) · [Benchmarks](benchmarks/AGENTS.md) · [Docs](docs/AGENTS.md) |
