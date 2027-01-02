@@ -3,7 +3,7 @@ import re
 
 from rulelab.composition import item, literal
 from rulelab.language.derivation import Inputs, every, op
-from rulelab.language.inventory import singular
+from rulelab.language.nouns import singular
 
 
 def references(sentence,choices):

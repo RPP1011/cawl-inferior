@@ -7,14 +7,7 @@ from world_program import Plan
 from rulelab.language.perspective import Group, scope
 from rulelab.language.reading import Bound
 from rulelab.language.roles import roles
-
-
-def singular(word):
-    if word.endswith('ies'):
-        return word[:-3]+'y'
-    if word.endswith(('ses','xes','zes','ches','shes')):
-        return word[:-2]
-    return word[:-1] if word.endswith('s') and not word.endswith(('ss','us','is')) else word
+from rulelab.language.nouns import singular
 
 
 def groups(body):
@@ -33,7 +26,8 @@ def groups(body):
         qty = 0 if count=='no' else num(count)
         if qty>10**12:
             raise ValueError('Quantity exceeds the observation budget.')
-        result.append(Group(qty,color,singular(' '.join(words))))
+        surface = ' '.join(words)
+        result.append(Group(qty,color,singular(surface),surface))
     return tuple(result)
 
 

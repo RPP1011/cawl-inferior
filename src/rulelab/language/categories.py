@@ -16,7 +16,6 @@ def units():
 
 def referent(group):
     """Prefer a lexicalized compound. Otherwise try learned count-unit projections."""
-    from rulelab.language.inventory import singular
     if nodes:=ontology.senses(group.item):
         return group.item,nodes
     qty = str(group.qty)
@@ -24,9 +23,8 @@ def referent(group):
     readings = {}
     for i in range(1,len(words)):
         left,right = ' '.join(words[:i]),' '.join(words[i:])
-        prefix = ' '.join([singular(words[0]),*words[1:i]])
-        for form,noun in [([qty,prefix,right],right),([qty,left,right],left)]:
-            if units().predict(form,variables=(qty,noun))==(qty,noun):
+        for noun in (left,right):
+            if units().predict([qty,left,right],variables=(qty,noun))==(qty,noun):
                 if nodes:=ontology.senses(noun):
                     readings[noun] = nodes
     if len(readings)==1:

@@ -11,6 +11,7 @@ from logic import NUM
 from rulelab.relational.grammar import Grammar, tokens
 from rulelab.flow.expression import BOUNDS
 from rulelab.language.reading import Bound
+from rulelab.language.nouns import singular
 from world_data import Table, scalar, view
 from world_program import Plan, parse_question
 
@@ -185,7 +186,6 @@ def extrema(source,table,words,subject,grammar):
     identity = [c for c in schema(table) if all(isinstance(r.get(c),str) for r in table.rows)]
     if len(identity)!=1:
         return ()
-    from rulelab.language.inventory import singular
     cues = [w for w in words[1:] if w not in LINKS and w not in GENERIC
             and w!=identity[0] and singular(w)!=singular(subject)]
     plans = []
@@ -219,7 +219,6 @@ def programs(world,source,table,question,*,local=False,subject=None):
     if not words or words[0] in LINKS or (not local and words[0]!=source and words[0] not in GENERIC):
         raise ValueError('Unresolved collection.')
     if local and subject and subject not in ('table','data') and words[0] not in GENERIC:
-        from rulelab.language.inventory import singular
         if singular(subject)!=singular(words[0]):
             raise ValueError('Unresolved subject.')
     words = words[1:]
@@ -246,7 +245,6 @@ def ground(world,request):
     if len(stem)>10000:
         return
     try:
-        from rulelab.language.inventory import singular
         sources = {}
         changes = []
         question = stem

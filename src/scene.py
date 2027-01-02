@@ -8,8 +8,8 @@ def key(s):
     s=re.sub(r'^(?:(?:the|a|an|some|their|his|her|my|our|this|that)\s+)+','',s.lower().strip(' \t\r\n.,!?;:。！？；，"“”'))
     return re.sub(r'\s+',' ',s).strip()
 def singular(s):
-    s=key(s)
-    return {'mice':'mouse','wolves':'wolf','geese':'goose','children':'child','sheep':'sheep','fish':'fish'}.get(s,s[:-1] if s.endswith('s') and not s.endswith(('is','us','ss')) else s)
+    from rulelab.language.nouns import singular as noun
+    return noun(key(s))
 def union(*rows):return tuple(sorted(set(itertools.chain.from_iterable(rows))))
 @dataclass(frozen=True)
 class Frame:

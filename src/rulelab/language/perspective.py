@@ -21,6 +21,7 @@ class Group:
     qty: int
     color: str
     item: str
+    surface: str
 
 
 @dataclass(frozen=True)

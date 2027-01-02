@@ -1,0 +1,30 @@
+{
+  "markers": ["of","for","in"],
+  "heads": [
+    ["river banks", "banks"],
+    ["garden tools", "tools"],
+    ["bundles of reeds", "bundles"],
+    ["baskets of plums", "baskets"],
+    ["requests for help", "requests"],
+    ["tickets for trains", "tickets"],
+    ["workers in uniform", "workers"],
+    ["paintings in frames", "paintings"],
+    ["bundles of dried reeds", "bundles"],
+    ["tickets for night trains", "tickets"],
+    ["paintings in oak frames", "paintings"],
+    ["small garden tools", "tools"]
+  ],
+  "forms": [
+    ["mice","mouse"], ["wolves","wolf"], ["geese","goose"], ["children","child"],
+    ["sheep","sheep"], ["fish","fish"], ["feet","foot"], ["teeth","tooth"],
+    ["birds","bird"], ["lamps","lamp"], ["dogs","dog"], ["mittens","mitten"],
+    ["books","book"], ["trays","tray"], ["trees","tree"], ["gates","gate"],
+    ["dresses","dress"], ["classes","class"], ["foxes","fox"], ["taxes","tax"],
+    ["crates","crate"], ["notes","note"], ["shoes","shoe"], ["caves","cave"],
+    ["brushes","brush"], ["wishes","wish"], ["churches","church"], ["benches","bench"],
+    ["buses","bus"], ["gases","gas"], ["roses","rose"], ["horses","horse"],
+    ["buzzes","buzz"], ["quizzes","quiz"], ["cities","city"], ["berries","berry"],
+    ["grass","grass"], ["glass","glass"], ["focus","focus"], ["virus","virus"],
+    ["axis","axis"], ["oasis","oasis"], ["news","news"]
+  ]
+}

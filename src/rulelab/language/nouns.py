@@ -1,0 +1,88 @@
+"""Learn the number-bearing constituent, retaining the rest of the phrase."""
+from collections import Counter, defaultdict
+from functools import lru_cache
+import json
+from pathlib import Path
+
+from rulelab.rewrite import Grammar
+
+
+def endings(forms):
+    """Back off to a demonstrated suffix edit only when two stems support it."""
+    groups = defaultdict(set)
+    for word,base in forms:
+        i = 0
+        while i<min(len(word),len(base)) and word[i]==base[i]:
+            i += 1
+        for start in range(1,len(word)):
+            groups[word[start:]].add((word,word[i:],base[i:]))
+    rules = {}
+    for suffix,rows in groups.items():
+        votes = Counter((a,b) for _,a,b in rows if len(a)<=len(suffix))
+        if not votes:
+            continue
+        edit,support = votes.most_common(1)[0]
+        # Require consensus for a specific ending. A single character can
+        # supply a majority default after the longer exceptions are tried.
+        if support>=2 and (support==len(rows) or (len(suffix)==1 and support*2>sum(votes.values()))):
+            rules[suffix] = edit
+    return rules
+
+
+class Nouns:
+    def __init__(self,lessons):
+        self.markers = frozenset(lessons['markers'])
+        pairs = [(x.split(),[y]) for x,y in lessons['heads']]
+        self.heads = Grammar(pairs,identity={w for x,_ in pairs for w in x}-self.markers)
+        self.forms = Grammar([([x],[y]) for x,y in lessons['forms']])
+        if any(self.forms.lex[x]!=(y,) for x,y in lessons['forms']):
+            raise ValueError('Conflicting noun forms.')
+        self.endings = endings(lessons['forms'])
+        for x,y in pairs:
+            if self.heads.predict(x)!=tuple(y):
+                raise ValueError('Inconsistent noun head demonstrations.')
+
+    def head(self,words,trace=None):
+        # Token positions keep repeated nouns distinct during recursive reduction.
+        slots = [w if w in self.markers else (i,) for i,w in enumerate(words)]
+        result = self.heads.reduce(slots,trace=trace)
+        if result and len(result)==1:
+            return result[0]
+
+    def fallback(self,word):
+        if word in self.forms.lex:
+            return self.forms.lex[word][0]
+        for i in range(1,len(word)):
+            edit = self.endings.get(word[i:])
+            if edit:
+                old,new = edit
+                return word.removesuffix(old)+new
+        return word
+
+
+@lru_cache(maxsize=1)
+def nouns():
+    return Nouns(json.loads(Path(__file__).with_name('nouns.json').read_text()))
+
+
+def variants(text,lookup,trace=None):
+    """Only change the projected head. Never discard an unrecognized modifier."""
+    words = text.split()
+    if len(text)>512 or not 1<=len(words)<=12:
+        return ()
+    i = nouns().head(words,trace)
+    if i is None:
+        return ()
+    head = words[i]
+    lemmas = {row[0].casefold() for row in lookup(head) if row[1]=='noun'}
+    if not lemmas:
+        lemmas = {nouns().fallback(head)}
+    return tuple(' '.join([*words[:i],lemma,*words[i+1:]]) for lemma in sorted(lemmas))
+
+
+def singular(text):
+    from reason import senses
+    names = {row[0].casefold() for row in senses(text) if row[1]=='noun'}
+    if not names:
+        names = variants(text,senses)
+    return next(iter(names)) if len(names)==1 else text

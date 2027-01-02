@@ -57,6 +57,17 @@ def senses(term):
     key = ' '.join(term.casefold().replace('_',' ').split())
     if not key or len(key)>96:
         return ()
+    entries = _entries(key)
+    if entries or ' ' not in key:
+        return entries
+    # Normalize the inflected constituent, then require the complete phrase
+    # to have a dictionary entry. Use the atomic lookup to avoid recursion.
+    from rulelab.language.nouns import variants
+    return tuple(row for form in variants(key,_entries) if form!=key
+                 for row in _entries(form) if row[1]=='noun')
+
+
+def _entries(key):
     fields = """select d.title,w.part,w.offset,w.sense,d.body
                 from docs d join wordnet w on w.entry=d.rowid """
     order = " order by w.sense,w.part,d.title"
