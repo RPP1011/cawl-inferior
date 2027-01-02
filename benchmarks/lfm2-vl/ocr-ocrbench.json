@@ -1,0 +1,70 @@
+{
+  "count": 1000,
+  "empty_scene": {
+    "answered": 0,
+    "different_answer": 0,
+    "errors": 0,
+    "points": 0
+  },
+  "groups": {
+    "Artistic Text Recognition": {
+      "abstained": 50,
+      "reference_substring": 9
+    },
+    "Digit String Recognition": {
+      "abstained": 50,
+      "reference_substring": 0
+    },
+    "Doc-oriented VQA": {
+      "abstained": 200,
+      "reference_substring": 99
+    },
+    "Handwriting Recognition": {
+      "abstained": 50,
+      "reference_substring": 5
+    },
+    "Handwritten Mathematical Expression Recognition": {
+      "abstained": 100,
+      "reference_substring": 0
+    },
+    "Irregular Text Recognition": {
+      "abstained": 50,
+      "reference_substring": 10
+    },
+    "Key Information Extraction": {
+      "abstained": 200,
+      "reference_substring": 87
+    },
+    "Non-Semantic Text Recognition": {
+      "abstained": 50,
+      "reference_substring": 39
+    },
+    "Regular Text Recognition": {
+      "abstained": 50,
+      "reference_substring": 26
+    },
+    "Scene Text-centric VQA": {
+      "abstained": 200,
+      "reference_substring": 30
+    }
+  },
+  "images": 930,
+  "outcomes": {
+    "abstained": 1000
+  },
+  "points": 0,
+  "predictions_sha256": "15fae7068e70a79a652dca9a93a4b11e34c3a7a2545a6cc6b7d43580ca59bce1",
+  "protocol_sha256": "49f0d48b83f0ad609de03d8602b0719e5e40d0f170e3e788ea479f92f955c74a",
+  "reader_by_question": {
+    "errors": 0,
+    "nonempty": 915,
+    "reference_substring": 305,
+    "truncated": 109
+  },
+  "routes": {
+    "world": 1000
+  },
+  "scenes_sha256": "0edb042e9b3c66759ecbe1f70faf5e5a4bdd8bd7af4e0a1450a7c697aeb50cff",
+  "score": 0,
+  "unit": "points"
+}
