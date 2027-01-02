@@ -69,11 +69,12 @@ def hypotheses():
     return out
 
 
-def induce(examples,checks):
+def induce(examples,checks,*,options=None):
     """Held-out observations can veto a unique choice, never break a tie."""
     if len(examples)<2 or not checks or {repr(x) for x,_ in examples}&{repr(x) for x,_ in checks}:
         raise ValueError('Use separate demonstrations and verification inputs.')
-    options = hypotheses()
+    if options is None:
+        options = hypotheses()
     xs,ys = zip(*examples)
     matches = Grammar.identify(xs,ys,{k:v.operator for k,v in options.items()})
     cost = min((options[k].cost for k in matches),default=None)
@@ -189,3 +190,111 @@ def restore(grammar,payload):
         if not isinstance(definition,tuple):
             grammar.domains[name,phrase].add(seq(NUMBER))
         grammar.evidence[phrase] = source
+
+
+@dataclass(frozen=True)
+class Lesson:
+    """Comparable, user-labeled cases for one reading of a phrase in one domain."""
+    paths: tuple
+    samples: tuple
+    status: str = 'collecting'
+    winner: object = None
+
+    def summary(self,phrase,inputs):
+        return dict(phrases=phrase,domain=', '.join(map(str,inputs))[:160],
+                    status=self.status,operation=self.winner.operation if self.winner else '',
+                    examples=len(self.samples)-int(bool(self.winner)),checks=int(bool(self.winner)))
+
+
+def with_lessons(payload,lessons):
+    """Expose pending, verified and withdrawn lessons in the existing grammar views."""
+    rows = {k:list(v) for k,v in payload.items()}
+    for i,((phrase,inputs),lesson) in enumerate(lessons.items()):
+        label = f'session:{i}'
+        rows['evidence'].append(dict(id=label,kind='dictionary',**lesson.summary(phrase,inputs)))
+        if lesson.winner:
+            rows['bindings'].append(dict(phrase=phrase,operation=lesson.winner.operation,
+                                         evidence=label,via=lesson.winner.source))
+    return rows
+
+
+def confirmed(grammar,lessons,inputs):
+    view = grammar.overlay()
+    for (phrase,domain),lesson in lessons.items():
+        if (not lesson.winner or (inputs is not None and tuple(inputs)!=domain)
+                or tokens(phrase) in view.lexicon):
+            continue
+        lesson.winner.install(view)
+        view.confirmed[phrase] = lesson.winner
+    return view
+
+
+def accumulate(old,options,cases,selected):
+    """Hold out the last distinct label. Never use generated probes as supervision."""
+    from rulelab.flow.definitions import operation
+    from rulelab.verification import equal
+    paths = tuple(f.root.describe() for f,m in options)
+    if old and old.paths!=paths:
+        return old  # A different composition is a different experiment.
+    samples = list(old.samples if old else ())
+    for args,y in cases:
+        x, = args
+        for previous,label in samples:
+            if repr(previous)==repr(x):
+                if not equal(y,label):
+                    return Lesson(paths,tuple(samples),'contradicted')
+                break
+        else:
+            if len(samples)>=16 or len(repr((x,y)))>1024:
+                return old
+            samples.append(deepcopy((x,y)))
+    samples = tuple(samples)
+    if len(samples)<3 or all(equal(y,samples[0][1]) for _,y in samples):
+        return Lesson(paths,samples)
+    pool = {path:Hypothesis(operation(f)) for path,(f,_) in zip(paths,options)}
+    status,name,_ = induce(samples[:-1],samples[-1:],options=pool)
+    if status=='verified':
+        if not selected or selected.root.describe()!=name:
+            return Lesson(paths,samples,'unresolved')
+        return Lesson(paths,samples,status,options[paths.index(name)][1])
+    return Lesson(paths,samples,status)
+
+
+def record(world,reading,cases,result,trace):
+    """Stage lexical observations with the pending synthesis record, scoped to this session."""
+    from dataclasses import replace
+    from rulelab.verification import assess
+    from rulelab.relational.search import Candidate
+    trials = [dict(row) for row in reading.trials]
+    lessons = world.word_lessons.copy()
+    flows = (reading.flow,) if reading.flow else tuple(c.program for c in reading.branches)
+    options = tuple(zip(flows,reading.meanings))
+    supported = True
+    for flow,m in options:
+        if not cases:
+            continue
+        verdict = assess(flow.run,cases,variable='meaning',branch=Candidate(flow,1.,(),()))
+        for row in trials:
+            if row['phrase']==m.phrase and row['operation']==m.operation:
+                row.update(checks=verdict['checks'],verification=verdict['status'])
+        key = (m.phrase,reading.inputs)
+        if reading.confirmed and verdict['status']=='contradicted':
+            lessons[key] = replace(lessons[key],status='contradicted',winner=None)
+        if verdict['status']=='unresolved':
+            supported = False
+    if (cases and options and supported and len(reading.inputs)==1 and not reading.taught
+            and len({m.phrase for _,m in options})==1 and 'unknown' not in str(reading.inputs)):
+        key = (options[0][1].phrase,reading.inputs)
+        old = lessons.get(key)
+        if not reading.confirmed and (not old or old.status!='contradicted') and (old or len(lessons)<32):
+            updated = accumulate(old,options,cases,result)
+            if updated:
+                lessons[key] = updated
+        if key in lessons:
+            trace['rulelab']['lesson'] = lessons[key].summary(*key)
+    trace['rulelab']['meanings'] = trials
+    table = Table.observe('synthesis_meanings',trials,'dictionary interpretation')
+    state = world.stage(tables={'synthesis_meanings':table})
+    state.word_lessons = lessons
+    trace['revision'] = state.revision
+    return state

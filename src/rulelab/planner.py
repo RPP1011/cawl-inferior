@@ -59,7 +59,7 @@ class Planner:
 
     def bind(self, intent, inputs, target, *, params=(), allow_flow=True):
         return bind(self.world.notebook,intent,inputs,target,params=params,
-                    constructions=self.world.constructions,allow_flow=allow_flow)
+                    constructions=self.world.constructions,allow_flow=allow_flow,lessons=self.world.word_lessons)
 
     def relation(self, spec):
         columns,response = self.world.relation_inputs(spec)
@@ -156,6 +156,14 @@ class Planner:
         trace = self.diagnostic[1] if self.diagnostic else self.trace
         if trace is not None:
             trace['rulelab'] = reading.describe()
+            if reading.trials:
+                from rulelab.relational.induction import record
+                state = self.diagnostic[0] if self.diagnostic else self.world
+                state = record(state,reading,search.cases,result,trace)
+                if self.diagnostic:
+                    self.diagnostic = state,trace
+                else:
+                    self.world = state
             if result:
                 trace['rulelab']['expression'] = result.root.describe()[:512]
             if reading.flow and '0' in review.checks:
@@ -307,7 +315,7 @@ class Planner:
         tables.update(synthesis_hypotheses=None,synthesis_disagreements=None,
                       synthesis_obligations=None,synthesis_states=None,
                       synthesis_rounds=None,synthesis_votes=None,
-                      synthesis_intent=None,synthesis_readings=None,synthesis_words=None,synthesis_phrases=None,
+                      synthesis_intent=None,synthesis_meanings=None,synthesis_senses=None,synthesis_readings=None,synthesis_words=None,synthesis_phrases=None,
                       synthesis_derivation=None,synthesis_construction=Table.observe(
                           'synthesis_construction',[search.construction.summary()],'python/synthesis'))
         self.world = self.world.stage(tables=tables)

@@ -50,6 +50,7 @@ class SharedWorld(Grounding):
         self.models = {}
         self.watches = {}
         self.raw_batch = None
+        self.word_lessons = {}
         self.operator_policy = None
         self.constructions = None
         self.plan_fences = {}
@@ -71,6 +72,7 @@ class SharedWorld(Grounding):
         state.models = self.models
         state.watches = self.watches
         state.raw_batch = self.raw_batch
+        state.word_lessons = self.word_lessons
         state.operator_policy = self.operator_policy
         state.constructions = self.constructions
         state.plan_fences = self.plan_fences.copy()
@@ -249,7 +251,7 @@ class SharedWorld(Grounding):
 
     def relation_grammar(self):
         from rulelab.binding import grammar_for
-        return grammar_for(self.notebook)
+        return grammar_for(self.notebook,lessons=self.word_lessons)
 
     def relation_inputs(self,spec):
         """Read a validated projection without interpreting the instruction."""

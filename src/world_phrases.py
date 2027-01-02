@@ -40,7 +40,8 @@ def candidates(world,words):
     local = world.tables.get('operator_history')
     extra = defaultdict(set)
     grammar = world.relation_grammar()
-    if world.notebook.g:
+    if world.notebook.g or grammar.confirmed:
+        width = max(width,grammar.width)
         for phrase in grammar.lexicon.keys()-vocabulary().lexicon.keys():
             extra[phrase].update(('rulelab',name) for name in grammar.lexicon[phrase])
         for phrase in grammar.connectors.keys()-vocabulary().connectors.keys():

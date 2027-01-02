@@ -39,6 +39,11 @@ def inspect(world,text,params=(),*,readings=(),flow=None,matched=False,path=()):
     local = policy_words(world.operator_policy) if world.operator_policy else ()
     aliases = world.notebook.g.lex if world.notebook.g else ()
     connectors = {w for form in world.relation_grammar().connectors for w in form} if aliases else set()
+    confirmed = set()
+    if world.word_lessons:
+        grammar = world.relation_grammar()
+        confirmed = {w for row in grammar.read(tuple(words[:160])) if row.phrase in grammar.confirmed
+                     for w in row.phrase.split()}
     arguments = {w for name in params for w in WORD.findall(name.casefold())}
     # Only report cues from the actual selected expression. A cue is evidence
     # of a heuristic match, not a learned meaning or an executable obligation.
@@ -61,6 +66,8 @@ def inspect(world,text,params=(),*,readings=(),flow=None,matched=False,path=()):
         source = known.get(word)
         if word in frames.attributes:
             source = 'comparison'
+        elif word in confirmed:
+            source = 'verified phrase'
         elif word in local:
             source = 'session operator'
         elif word in aliases:

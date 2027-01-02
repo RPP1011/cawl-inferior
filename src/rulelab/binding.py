@@ -9,8 +9,12 @@ from rulelab.relational.search import Candidate, candidates
 from rulelab.construction import encode
 
 
-def grammar_for(notebook):
-    return binder.vocabulary().for_session(notebook)
+def grammar_for(notebook,inputs=None,lessons=None):
+    grammar = binder.vocabulary().for_session(notebook)
+    if lessons:
+        from rulelab.relational.induction import confirmed
+        grammar = confirmed(grammar,lessons,inputs)
+    return grammar
 
 
 @dataclass(frozen=True)
@@ -29,8 +33,12 @@ class Interpretation:
     trials: tuple = ()
 
     def needs_examples(self):
-        return bool(self.meanings and not self.variable
+        return bool(self.meanings and not self.variable and not self.confirmed
                     and all(not m.definition and len(m.anchors)<2 for m in self.meanings))
+
+    @property
+    def confirmed(self):
+        return bool(self.meanings and all(self.grammar.confirmed.get(m.phrase)==m for m in self.meanings))
 
     def describe(self):
         route = 'relation' if self.requirements else 'flow' if self.flow or self.variable else 'search'
@@ -52,9 +60,9 @@ class Interpretation:
         return [p for p in plans if set(self.taught).issubset(p.evidence)]
 
 
-def bind(notebook,intent,inputs,target,*,params=(),constructions=None,allow_flow=True):
+def bind(notebook,intent,inputs,target,*,params=(),constructions=None,allow_flow=True,lessons=None):
     """Read domain constraints first. They apply even when no Flow can be built."""
-    grammar = grammar_for(notebook)
+    grammar = grammar_for(notebook,inputs,lessons)
     goal = read_goal(intent,inputs,target,grammar,constructions=constructions,params=params)
     encoding = encode(intent,params,inputs,target,goal)
     flow = None
@@ -85,6 +93,10 @@ def bind(notebook,intent,inputs,target,*,params=(),constructions=None,allow_flow
                 branches = tuple(Candidate(f,1.,tuple(c.phrase for c in f.readings if c.phrase),
                                            (*inputs,f.root.type),binding=f.root.describe()[:512])
                                  for f in flows)
+    if flow and grammar.confirmed and not meanings:
+        meanings = tuple(dict.fromkeys(grammar.confirmed[r.phrase] for r in flow.readings
+                                       if r.phrase in grammar.confirmed))
+        trials = tuple(m.row('confirmed') for m in meanings)
     taught = ()
     if grammar.taught:
         readings = flow.readings if flow else grammar.read(tokens(intent)[:160])

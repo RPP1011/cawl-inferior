@@ -202,6 +202,7 @@ class Review:
         if not preferred and not self.flow and planner.trace and not planner.trace.get('variable'):
             intent,readings,coverage,meanings = self.coverage(planner,search)
             planner.world = planner.world.stage(tables={
+                'synthesis_meanings':None,
                 'synthesis_senses':Table.observe('synthesis_senses',meanings,'WordNet 3.0'),
                 'synthesis_intent':Table.observe('synthesis_intent',[intent],'python/review'),
                 'synthesis_phrases':Table.observe('synthesis_phrases',self.encoding['phrases'],'python/review'),
@@ -275,6 +276,7 @@ class Review:
             records['synthesis_goals'] = [goal]
         world = planner.world.stage(tables={
             **{key:Table.observe(key,values,'python/review') for key,values in records.items()},
+            'synthesis_meanings':None,
             'synthesis_senses':Table.observe('synthesis_senses',meanings,'WordNet 3.0'),
             'synthesis_rounds':Table.observe('synthesis_rounds',loop['rounds'],'python/loop') if loop else None,
             'synthesis_votes':Table.observe('synthesis_votes',loop['votes'],'python/loop') if loop else None})

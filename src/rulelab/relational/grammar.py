@@ -48,6 +48,7 @@ class Grammar:
         self.order_examples = []
         self.connectors = {}
         self.infix = {}
+        self.confirmed = {}
         self.taught = frozenset()
         self.precedence = set()
         self.evidence = {}
@@ -137,6 +138,7 @@ class Grammar:
         view.domains = self.domains.copy()
         view.evidence = self.evidence.copy()
         view.definitions = self.definitions.copy()
+        view.confirmed = self.confirmed.copy()
         view.connectors = self.connectors.copy()
         return view
 
