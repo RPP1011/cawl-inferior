@@ -67,9 +67,9 @@ def demonstrations(grammar,pattern):
                        input=' '.join(words),target=' '.join(target))
 
 
-def projection(audit,family,grammar,pattern,words,emits):
+def projection(audit,family,grammar,pattern,words,emits,*,key=None):
     slots = ' '.join(mark([t]) if isinstance(t,int) else t for t in pattern)
-    audit.observe(rule_id(family,pattern),slots,mark(grammar.programs[pattern]),
+    audit.observe(key or rule_id(family,pattern),slots,mark(grammar.programs[pattern]),
                   demonstrations(grammar,pattern),' '.join(words),' '.join(emits),
                   priority=grammar.priority[pattern])
 

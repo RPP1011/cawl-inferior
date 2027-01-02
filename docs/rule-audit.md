@@ -60,3 +60,15 @@ Each collection supports the usual [world programs](world-programs.md). Use `{"w
 * The trace covers noun heads, quantity units, antecedents, perspective projections and support, and sense selection and exclusion. Other operations can contribute to the derivation. A zero count means the request used no instrumented rule. Existing observations are held fixed. Include an observation in the question text to inspect how it was read.
 * Ordinary requests do not append cases. Diagnostic collections are read-only, excluded from implicit table selection and cleared on a new world revision or reset. The latest 16 cases fit subject to 512 rows and 64 KiB per collection. Older cases expire as whole units.
 * Use up to 512 characters of text, up to 512 characters of JSON-encoded choices, and at most 16 distinct instrumented rules per question. If one case exceeds a collection limit or replay fails verification, the session keeps its previous evidence.
+
+## Inspect a rule you taught
+
+```jsonl
+{"teach":[["dax","R"],["zup","B"],["dax twice","R R"]]}
+{"world":{"explain":{"run":"zup twice"}}}
+{"world":{"collection":"rule_examples"}}
+{"world":{"collection":"rule_applications"}}
+{"run":"zup twice"}
+```
+
+This uses the same notebook prediction as a standalone `run`. The third lesson teaches the projection `$1 $1`. Its example points to `/rules/2`. The command produces `B B`, becomes unknown when the projection is withheld, and still produces `B B` afterward. The replay removes the projection from a private copy of the notebook grammar. Lexical entries remain fixed. A notebook rule number is local to the current grammar revision. The trace covers reductions returned by the notebook. If it requests clarification, it publishes no reductions.

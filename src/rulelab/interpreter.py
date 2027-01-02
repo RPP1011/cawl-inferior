@@ -90,12 +90,12 @@ def world_steps(world,data):
             steps.extend(language_steps(read(command['question'],'world',command.get('options',()),grammar)))
     elif 'explain' in data:
         spec = data['explain']
-        if (not isinstance(spec,dict) or spec.keys()-{'text','options'}
-                or not isinstance(spec.get('text'),str) or not spec['text'].strip()
-                or len(spec['text'])>512):
-            raise ValueError('Explain a short language question with optional choices.')
-        request = (dict(question=spec['text'],options=spec['options']) if 'options' in spec
-                   else dict(text=spec['text']))
+        if not isinstance(spec,dict) or set(spec) not in ({'text'},{'text','options'},{'run'}):
+            raise ValueError('Explain a language question with optional choices or a notebook run.')
+        prompt = spec.get('text',spec.get('run'))
+        if not isinstance(prompt,str) or not prompt.strip() or len(prompt)>512:
+            raise ValueError('Use a short nonempty prompt for rule inspection.')
+        request = (dict(question=prompt,options=spec['options']) if 'options' in spec else spec)
         steps.extend((Query('explain',request),Mutation('record_rules')))
     elif 'program' in data:
         steps.extend(program_steps(data['program'],controls))

@@ -81,6 +81,26 @@ class RuleAudit(unittest.TestCase):
         self.assertEqual({r['decision'] for r in candidates},{'accepted','rejected'})
         self.assertTrue(all(r['failed'] for r in candidates if r['decision']=='rejected'))
 
+    def test_notebook_uses_live_rules_and_preserves_the_original(self):
+        request = {'world':{'explain':{'run':'zup twice'}}}
+        with self.assertRaises(ValueError):
+            self.s.submit(request)
+        with self.assertRaises(ValueError):
+            self.s.submit({'world':{'explain':{'run':'zup twice','options':['B','R']}}})
+        self.s.submit({'teach':[['dax','R'],['zup','B'],['dax twice','R R']]})
+        grammar = self.s.notebook.g
+        reply = self.s.submit(request)
+        effect, = reply.pop('explanation')['effects']
+        self.assertEqual((effect['answer'],effect['alternative'],effect['changed']),('B B',None,True))
+        self.assertEqual(reply,self.s.submit({'run':'zup twice'}))
+        self.assertIs(self.s.notebook.g,grammar)
+        self.assertEqual(self.rows('rule_catalog')[0]['expression'],'$1 $1')
+        self.assertEqual(self.rows('rule_examples')[0]['source'],'/rules/2')
+        self.assertEqual(self.rows('rule_applications')[0]['output'],'B B')
+        self.s.submit({'teach':[['dax','R'],['zup','B'],['dax twice','R R R']]})
+        self.assertFalse(self.s.world.rule_audit)
+        self.assertEqual(self.s.submit(request)['answer'],'B B B')
+
     def test_history_is_bounded_and_expires_with_evidence(self):
         self.explain(COINS)
         for i in range(MAX_CASES):
