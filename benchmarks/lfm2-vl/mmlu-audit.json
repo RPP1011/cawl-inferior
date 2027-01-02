@@ -1,0 +1,352 @@
+{
+  "breakdown": [
+    {
+      "count": 85,
+      "operation": "",
+      "outcome": "abstain",
+      "programs": 1,
+      "reason": "No supported result for the bound operations.",
+      "route": "events"
+    },
+    {
+      "count": 3,
+      "operation": "",
+      "outcome": "abstain",
+      "programs": 1,
+      "reason": "No unique choice matches the computed answer.",
+      "route": "events"
+    },
+    {
+      "count": 4,
+      "operation": "arithmetic",
+      "outcome": "correct",
+      "programs": 1,
+      "reason": "",
+      "route": "flow"
+    },
+    {
+      "count": 2,
+      "operation": "arithmetic",
+      "outcome": "abstain",
+      "programs": 1,
+      "reason": "No unique choice matches the computed answer.",
+      "route": "flow"
+    },
+    {
+      "count": 1,
+      "operation": "ordering",
+      "outcome": "abstain",
+      "programs": 1,
+      "reason": "No unique choice matches the computed answer.",
+      "route": "flow"
+    },
+    {
+      "count": 72,
+      "operation": "",
+      "outcome": "abstain",
+      "programs": 0,
+      "reason": "Incomplete or unsupported operands.",
+      "route": "incomplete"
+    },
+    {
+      "count": 20,
+      "operation": "",
+      "outcome": "abstain",
+      "programs": 0,
+      "reason": "Incomplete scoped observation.",
+      "route": "records"
+    },
+    {
+      "count": 1,
+      "operation": "",
+      "outcome": "abstain",
+      "programs": 0,
+      "reason": "Unresolved scope or qualifier.",
+      "route": "records"
+    },
+    {
+      "count": 1,
+      "operation": "",
+      "outcome": "abstain",
+      "programs": 0,
+      "reason": "Unsupported list introduction.",
+      "route": "records"
+    },
+    {
+      "count": 13853,
+      "operation": "",
+      "outcome": "abstain",
+      "programs": 0,
+      "reason": "No grounded interpretation.",
+      "route": "unknown"
+    }
+  ],
+  "cli_direct_matches": 14042,
+  "count": 14042,
+  "dataset_sha256": "74a41822ce7d3def56e1682f958469c04642a5336a5ce912fa375fdb90fb25d7",
+  "development_cases": {
+    "250": {
+      "called": [
+        "rulelab.language.events.narrative",
+        "rulelab.language.expressions.compile_request",
+        "rulelab.language.records.ground"
+      ],
+      "original": {
+        "operation": "",
+        "programs": 0,
+        "reason": "No grounded interpretation.",
+        "route": "unknown",
+        "stage": "no_program"
+      },
+      "outcome": "abstain",
+      "separate_wiki_query": {
+        "answer": "Jupiter",
+        "appears_in_options": true,
+        "snapshot": "20231101.simple",
+        "url": "https://simple.wikipedia.org/wiki/Great%20Red%20Spot"
+      }
+    },
+    "2084": {
+      "called": [
+        "rulelab.language.events.narrative",
+        "rulelab.language.expressions.compile_request",
+        "rulelab.language.records.ground"
+      ],
+      "change": "prefix",
+      "control": {
+        "expression": "-(**(+(arg1, arg2), arg3), arg4)",
+        "index": 0,
+        "operation": "arithmetic",
+        "programs": 1,
+        "reason": "",
+        "route": "flow",
+        "stage": "selected",
+        "value": "7"
+      },
+      "control_grade": "correct",
+      "original": {
+        "operation": "",
+        "programs": 0,
+        "reason": "No grounded interpretation.",
+        "route": "unknown",
+        "stage": "no_program"
+      },
+      "outcome": "abstain"
+    },
+    "2087": {
+      "called": [
+        "rulelab.language.expressions.compile_request",
+        "rulelab.language.reading.choose",
+        "rulelab.language.records.ground"
+      ],
+      "change": "minus",
+      "control": {
+        "expression": "+(negate(arg1), negate(arg2))",
+        "index": 0,
+        "operation": "arithmetic",
+        "programs": 1,
+        "reason": "",
+        "route": "flow",
+        "stage": "selected",
+        "value": -7
+      },
+      "control_grade": "correct",
+      "original": {
+        "expression": "+(negate(arg1), negate(arg2))",
+        "operation": "arithmetic",
+        "programs": 1,
+        "reason": "No unique choice matches the computed answer.",
+        "route": "flow",
+        "stage": "unmatched_value",
+        "value": -7
+      },
+      "outcome": "abstain"
+    },
+    "2096": {
+      "called": [
+        "rulelab.language.expressions.compile_request",
+        "rulelab.language.reading.choose",
+        "rulelab.language.records.ground"
+      ],
+      "change": "notation",
+      "control": {
+        "expression": "/(arg1, arg2)",
+        "index": 1,
+        "operation": "arithmetic",
+        "programs": 1,
+        "reason": "",
+        "route": "flow",
+        "stage": "selected",
+        "value": "15.375"
+      },
+      "control_grade": "correct",
+      "original": {
+        "expression": "/(arg1, arg2)",
+        "operation": "arithmetic",
+        "programs": 1,
+        "reason": "No unique choice matches the computed answer.",
+        "route": "flow",
+        "stage": "unmatched_value",
+        "value": "15.375"
+      },
+      "outcome": "abstain"
+    },
+    "2112": {
+      "called": [
+        "rulelab.language.expressions.compile_request",
+        "rulelab.language.reading.choose",
+        "rulelab.language.records.ground"
+      ],
+      "original": {
+        "expression": "+(/(arg1, arg2), arg3)",
+        "index": 2,
+        "operation": "arithmetic",
+        "programs": 1,
+        "reason": "",
+        "route": "flow",
+        "stage": "selected",
+        "value": "20"
+      },
+      "outcome": "correct"
+    },
+    "2130": {
+      "called": [
+        "rulelab.language.records.ground"
+      ],
+      "original": {
+        "operation": "",
+        "programs": 0,
+        "reason": "Incomplete scoped observation.",
+        "route": "records",
+        "stage": "no_program"
+      },
+      "outcome": "abstain",
+      "reports": []
+    },
+    "2144": {
+      "called": [
+        "rulelab.language.events.narrative",
+        "rulelab.language.expressions.compile_request",
+        "rulelab.language.records.ground"
+      ],
+      "original": {
+        "frames": [
+          "take",
+          "take"
+        ],
+        "operation": "",
+        "programs": 1,
+        "query": [
+          "winner",
+          "order",
+          "1"
+        ],
+        "reason": "No supported result for the bound operations.",
+        "route": "events",
+        "stage": "no_supported_result"
+      },
+      "outcome": "abstain"
+    },
+    "2302": {
+      "called": [
+        "reason.senses",
+        "rulelab.language.records.ground"
+      ],
+      "change": "provided_expression",
+      "control": {
+        "expression": "-(arg1, arg2)",
+        "index": 0,
+        "operation": "arithmetic",
+        "programs": 1,
+        "reason": "",
+        "route": "flow",
+        "stage": "selected",
+        "value": 158
+      },
+      "control_grade": "correct",
+      "original": {
+        "operation": "",
+        "programs": 0,
+        "reason": "Unresolved scope or qualifier.",
+        "route": "records",
+        "stage": "no_program"
+      },
+      "outcome": "abstain",
+      "reports": [
+        {
+          "agent": "samantha",
+          "predicate": "owns",
+          "quantities": [
+            342
+          ]
+        },
+        {
+          "agent": "perry",
+          "predicate": "owns",
+          "quantities": [
+            184
+          ]
+        }
+      ]
+    },
+    "3449": {
+      "called": [
+        "rulelab.language.events.narrative",
+        "rulelab.language.expressions.compile_request",
+        "rulelab.language.records.ground"
+      ],
+      "original": {
+        "operation": "",
+        "programs": 0,
+        "reason": "No grounded interpretation.",
+        "route": "unknown",
+        "stage": "no_program"
+      },
+      "outcome": "abstain"
+    }
+  },
+  "exception_origins": {
+    "rulelab.language.calendar_dates.relative_day ValueError": 26,
+    "rulelab.language.events.Narrative.execute ValueError": 85,
+    "rulelab.language.expressions.movement ValueError": 1,
+    "rulelab.language.expressions.testimony ValueError": 1,
+    "rulelab.language.features.compatibility AttributeError": 1,
+    "rulelab.language.implication.entailment.<locals>.statement ValueError": 15,
+    "rulelab.language.inventory.quantity ValueError": 1,
+    "rulelab.language.ordering.exchanges ValueError": 28,
+    "rulelab.language.perspective.report ValueError": 21
+  },
+  "left_rotation": {
+    "consistent": 14042,
+    "outcomes": {
+      "abstain": 14038,
+      "correct": 4
+    }
+  },
+  "outcomes": {
+    "abstain": 14038,
+    "correct": 4
+  },
+  "predictions_sha256": "e369caae226b47034e50ae063ae512370a8efcd6ce8db0c23c8a582a8de43d4b",
+  "reproduces_baseline": true,
+  "requests_entering_function": {
+    "concepts.memory.Memory.pair": 0,
+    "reason.choose": 0,
+    "reason.lookup": 0,
+    "reason.senses": 10,
+    "rulelab.language.comparison.compare": 0,
+    "rulelab.language.events.ledger": 289,
+    "rulelab.language.events.narrative": 13941,
+    "rulelab.language.expressions.compile_request": 14020,
+    "rulelab.language.reading.choose": 10,
+    "rulelab.language.records.ground": 14042,
+    "science.query": 0,
+    "wiki.search": 0
+  },
+  "stages": {
+    "no_program": 13947,
+    "no_supported_result": 85,
+    "selected": 4,
+    "unmatched_value": 6
+  }
+}
