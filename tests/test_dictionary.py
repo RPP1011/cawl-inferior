@@ -20,7 +20,7 @@ class DictionaryTests(unittest.TestCase):
         self.addCleanup(db.close)
         db.execute('create table docs(title text collate nocase, body text, src text)')
         names = ['wun','too','thre','forr','quorp','ice_lake']
-        data = {'noun':'111 00 n 06 '+' '.join(n+' 0' for n in names)+' 0 | a synthetic noun\n'
+        data = {'noun':'111 00 n 06 '+' '.join(n+' 0' for n in names)+' 2 @ 222 n 0000 @ 111 n 0101 | a synthetic noun\n'
                        '222 00 n 01 quorp 0 0 | another sense',
                 'adj':'333 00 a 01 groovy(p) 0 0 | a synthetic adjective'}
         index = {'noun':'\n'.join(n+' n 1 0 1 0 111' for n in names if n!='quorp')+
@@ -41,6 +41,14 @@ class DictionaryTests(unittest.TestCase):
             mock = patch.object(reason,name,return_value=value)
             mock.start()
             self.addCleanup(mock.stop)
+
+    def test_only_sense_wide_links_are_indexed(self):
+        from rulelab.relational.ontology import paths,available,labels
+        self.assertTrue(available())
+        self.assertEqual(paths(reason.db(),'noun:111'),
+                         (('noun:111',),('noun:111','noun:222')))
+        self.assertEqual(labels(reason.db(),'noun:222'),('quorp',))
+        self.assertEqual(reason.db().execute("select count(*) from wordnet_links").fetchone(),(1,))
 
     def test_lookup_includes_all_names_senses_and_inflections(self):
         self.assertEqual([row[2] for row in reason.senses('QUORP')],['222','111'])

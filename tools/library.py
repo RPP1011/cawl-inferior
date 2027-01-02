@@ -8,6 +8,36 @@ from zipfile import ZipFile
 PARTS = ("noun", "adj", "verb", "adv")
 
 
+def relations(db, archive):
+    """Index semantic pointers without treating lexical pointers as sense-wide facts."""
+    parts = dict(n='noun', a='adj', s='adj', v='verb', r='adv')
+    types = {'@':'kind', '@i':'instance', '&':'similar', ';c':'domain'}
+    def rows():
+        for part in PARTS:
+            for line in archive.read('wordnet/data.'+part).decode().splitlines():
+                if not line[0].isdigit():
+                    continue
+                fields = line.partition('|')[0].split()
+                start = 4+2*int(fields[3],16)
+                for i in range(start+1,start+1+4*int(fields[start]),4):
+                    code,target,pos,scope = fields[i:i+4]
+                    if scope=='0000' and code in types:
+                        yield part+':'+fields[0],types[code],parts[pos]+':'+target
+
+    with db:
+        if not db.in_transaction:
+            db.execute('begin')
+        db.execute("""create table wordnet_links(
+            source text, relation text, target text,
+            primary key(source,relation,target)) without rowid""")
+        db.executemany('insert into wordnet_links values (?,?,?)',rows())
+        db.execute('create index sense_lookup on wordnet(part,offset)')
+        if db.execute("""with nodes as (select part||':'||offset as id from wordnet)
+                      select source from wordnet_links where source not in nodes
+                      or target not in nodes limit 1""").fetchone():
+            raise ValueError('Dictionary and relation endpoints do not match.')
+
+
 def dictionary(db, archive):
     """Index every lemma and retain the part of speech and source sense ID."""
     db.executescript("""
@@ -54,7 +84,7 @@ def dictionary(db, archive):
             for base in bases:
                 db.execute("insert or ignore into inflections values (?,?,?)",
                            (form.replace("_"," "),part,base.replace("_"," ")))
-    db.commit()
+    relations(db,archive)
 
 
 def articles(db, path):
