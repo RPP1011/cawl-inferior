@@ -47,6 +47,7 @@ class Bound:
     reason: str = ''
     changes: tuple = ()
     operation: str = ''
+    reports: tuple = ()
 
 
 def bind(world,request):
@@ -163,6 +164,9 @@ def execute(world,bound):
         return abstain(bound.reason or 'No grounded interpretation.')
     else:
         raise ValueError('Unknown language interpretation.')
+    if bound.reports or (bound.route=='records' and bound.reason and world.reports):
+        result['perspective'] = dict(selected=list(bound.reports),
+                                     reports=[r.describe() for r in world.reports])
     if r.grammar:
         result = dict(result,grammar=r.grammar)
     return result
@@ -190,7 +194,8 @@ def verify(world,request,result):
     if result['answer'] is None:
         if 'index' in result:
             raise ValueError('An abstention cannot select an option.')
-        return
+        if 'observed_union' not in result:
+            return
     scratch = copy(world)
     scratch.tables = world.tables.copy()
     reading = bind(scratch,request)

@@ -1,20 +1,11 @@
-"""Represent a counted inventory as observations and a sum over the retained groups."""
+"""Select a report before compiling a quantity or positional query."""
+from dataclasses import asdict
 import re
 
 from logic import COLORS, num, nums
-from world_data import Table
 from world_program import Plan
-
-
-def groups(description):
-    for phrase in re.split(r',\s*(?:and\s+)?|\s+and\s+',description):
-        words = phrase.strip().split()
-        if not words:
-            continue
-        for i,word in enumerate(words):
-            if word in COLORS and i and i+1<len(words):
-                yield num(words[i-1]),word,' '.join(words[i+1:])
-                break
+from rulelab.language.perspective import Group, Scope, scope
+from rulelab.language.reading import Bound
 
 
 def singular(word):
@@ -25,79 +16,175 @@ def singular(word):
     return word[:-1] if word.endswith('s') and not word.endswith(('ss','us','is')) else word
 
 
-def inventory(text,source):
-    before,sep,question = text.lower().partition('.')
-    if not sep or 'how many' not in question or not any(c in before.split() for c in COLORS):
+def groups(body):
+    """A counted noun phrase can have a color and a multiword head."""
+    result = []
+    for part in re.split(r',\s*(?:and\s+)?|\s+and\s+',body):
+        words = part.split()
+        if len(words)<2 or not (words[0] in nums or words[0].isdigit() or words[0]=='no'):
+            return ()
+        count = words.pop(0)
+        color = words.pop(0) if words[0] in COLORS else ''
+        if not words or len(words)>5 or any(not re.fullmatch(r'[^\W\d_][\w-]*',w)
+                or w in ('but','except','or','not','if','then','with','in','on','at','from',
+                         'more','less','than','only','to','each','is','are') for w in words):
+            return ()
+        qty = 0 if count=='no' else num(count)
+        if qty>10**12:
+            raise ValueError('Quantity exceeds the observation budget.')
+        result.append(Group(qty,color,singular(' '.join(words))))
+    return tuple(result)
+
+
+def quantity(world,question):
+    """Split the counted description from its governing predicate and optional exclusion."""
+    changes = ''
+    if ',' in question:
+        changes,question = question.rsplit(',',1)
+        question = question.strip()
+    words = question.split()
+    size = next((r for r in world.relation_grammar().read(tuple(words))
+                 if r.start==0 and r.name=='size'),None)
+    if not size:
         return
-    if 'left of' in question or 'right of' in question:
-        return  # relative position is a separate operation
-    if not re.search(r'\b(?:there (?:is|are)|i (?:see|have))\b',before):
-        return
-    rows = observations(before)
-    if not rows:
-        return
-    changes,_,goal = question.partition('how many')
+    words = words[size.stop:]
+    requested = None
+    for i in range(len(words)):
+        if parsed:=scope(words[i:],world.notebook):
+            requested,rest = parsed
+            if rest or requested.predicate=='asserts':
+                raise ValueError('Unresolved scope or qualifier.')
+            words = words[:i]
+            break
+    else:
+        if 'remain' in words:
+            i = words.index('remain')
+            if words[i+1:] not in ([],['on','it'],['there']):
+                raise ValueError('Unresolved remainder.')
+            words = words[:i]
+        elif words[-2:]==['are','left']:
+            words = words[:-2]
     filters = []
-    def attributes(phrase,op):
-        words = phrase.split()
-        if words and words[0] in COLORS:
-            filters.append(('color',op,words.pop(0)))
-        if words and words[0] not in ('objects','things','items'):
-            name = singular(' '.join(words))
-            if not any(row['item']==name for row in rows):
-                raise ValueError('Unresolved object type.')
-            filters.append(('item',op,name))
-    if changes.strip():
-        change = re.fullmatch(r'\s*(?:if i |after i )?(?:remove|discard|exclude) (?:all )?(?:the )?(.+?)(?: from [\w ]+)?[, ]*',changes)
+    def attributes(parts,op):
+        if parts and parts[0] in COLORS:
+            filters.append(('color',op,parts.pop(0)))
+        if parts and parts not in (['objects'],['things'],['items']):
+            if any(w in ('and','or','not','except','without','unless','from','only') for w in parts):
+                raise ValueError('Unsupported restriction.')
+            filters.append(('item',op,singular(' '.join(parts))))
+    if changes:
+        change = re.fullmatch(r'(?:if i |after i )?(?:remove|discard|exclude) (?:all )?(?:the )?(.+?)(?: from [\w ]+)?',changes)
         if not change:
             raise ValueError('Unresolved inventory change.')
-        attributes(change[1],'!=')
+        attributes(change[1].split(),'!=')
         if len(filters)!=1:
             raise ValueError('Expected one exclusion.')
-    query = goal.strip(' ?')
-    if not query or re.search(r'\b(?:and|or|except|unless|if|not|without|above|below|than)\b',query):
-        raise ValueError('Unresolved inventory qualifier.')
-    target = re.split(r'\s+(?:are|remain|do|will)\b',query)[0]
-    attributes(target,'=')
-    return Table.observe(source,rows,'inventory'),Plan(source,tuple(filters),'sum','qty')
+    attributes(words,'=')
+    return requested,tuple(filters)
 
 
-def observations(before):
-    start = re.split(r'\b(?:there (?:is|are)|(?:i|you) (?:see|have))\b|:',before)[-1].strip()
-    items = list(groups(start))
-    if not items:
+def inventories(world,request,question):
+    # Positional expressions use the very same scope selection as reductions.
+    position = positional(question,world.notebook)
+    if position:
+        requested,query = position
+        filters = ()
+    else:
+        parsed = quantity(world,question)
+        if not parsed:
+            return
+        requested,filters = parsed
+    available = [(i,r) for i,r in enumerate(world.reports) if r.groups]
+    if not available:
         return
-    rows = [dict(qty=q,color=c,item=singular(w)) for q,c,w in items]
-    # Do not silently omit an unparsed group.
-    parts = re.split(r',\s*(?:and\s+)?|\s+and\s+',start.strip())
-    if len(parts)!=len(rows) or any(not p.strip() or not (
-            p.split()[0].isdigit() or p.split()[0] in nums) for p in parts):
-        raise ValueError('Incomplete inventory.')
-    return rows
+    candidates = [(i,r) for i,r in available if (r.scope==requested if requested
+                  else not r.scope.believer)]
+    union = False
+    if not candidates and requested==Scope('exists'):
+        # An observed union can be bounded even without an exhaustive census.
+        candidates = [(i,r) for i,r in available if r.scope.predicate=='observes'
+                      and not r.scope.believer]
+        union = True
+    ids = tuple(i for i,r in candidates)
+    if not candidates:
+        return Bound(request,'records',reason='No report for the requested perspective.')
+    if len(candidates)>8:
+        raise ValueError('Specify a narrower perspective.')
+    if position:
+        if len(candidates)!=1 or union:
+            raise ValueError('Position requires one ordered report.')
+        program = relative(query,candidates[0][1])
+        return Bound(request,'flow',(program,),operation='position',reports=ids)
+    plans = []
+    for i,r in candidates:
+        for field,_,value in filters:
+            if field=='item' and not any(g.item==value for g in r.groups):
+                raise ValueError('Unresolved object type.')
+            if field=='color' and any(not g.color for g in r.groups):
+                raise ValueError('Missing color information.')
+        # Compile the requested roles into ordinary world filters. Repeated
+        # reports from the same perspective remain separate possible readings.
+        selection = ()
+        if requested or len(world.reports)>1:
+            selection = tuple((k,'=',v) for k,v in asdict(r.scope).items())
+            if sum(other.scope==r.scope for other in world.reports)>1:
+                selection += (('report','=',i),)
+        plans.append(Plan('perspectives',selection+filters,'sum','qty'))
+    if not requested and len(candidates)>1:
+        union = all(r.scope.predicate=='observes' for _,r in candidates)
+    return Bound(request,'records',tuple(plans),operation='union' if union else '',
+                 reports=ids,reason='Several reports match. Specify the perspective.' if len(plans)>1 else '')
 
 
-def relative(text):
+def overlap(trials):
+    """Bounds for distinct observed items. A question about reality may include unseen items."""
+    from rulelab.language.derivation import op
+    from rulelab.flow.expression import Flow
+    from rulelab.composition import arguments
+    from rulelab.relational.algebra import shape
+    counts = [t['answer'] for t in trials]
+    response = dict(source='world',answer=None,status='ambiguous',interpretations=trials,
+                    reason='Observation overlap and coverage are unknown.')
+    if counts and all(type(v) is int for v in counts):
+        types = (shape(counts),)
+        xs, = arguments(types)
+        flow = Flow(op('record',op('high',xs),op('sum',xs)),types)
+        lower,upper = flow.run(counts)
+        response['observed_union'] = dict(lower=lower,upper=upper,expression=flow.root.describe())
+        response['derivation'] = dict(kind='records',collection='perspectives',counts=counts)
+    return response
+
+
+def positional(query,notebook):
+    count = re.fullmatch(r'how many (?:(non-)?(\w+) )?(?:things|objects|items) '
+                         r'(?:(.+?) )?(?:to the )?(left|right) of (?:the )?(.+)',query)
+    attribute = re.fullmatch(r'what (?:is the colou?r of|colou?r is) (?:the )?(.+)',query)
+    compare = re.fullmatch(r'is (?:the )?(.+) (\w+)',query)
+    if compare and compare[2] not in COLORS:
+        return
+    if not (count or attribute or compare):
+        return
+    requested = None
+    if count and count[3] and count[3] not in ('are','are there','to the'):
+        parsed = scope(count[3].split(),notebook)
+        if not parsed or parsed[1]:
+            raise ValueError('Unsupported positional scope.')
+        requested = parsed[0]
+    return requested,(count,attribute,compare)
+
+
+def relative(query,report):
     """Select by identity or position in an ordered inventory of single items."""
     from rulelab.composition import literal, item
     from rulelab.language.derivation import Inputs, op, every
     from rulelab.language.expressions import lookup
-
-    before,sep,question = text.partition('.')
-    if not sep or not set(before.split()).intersection(COLORS):
-        return
-    query = question.strip(' ?')
-    count = re.fullmatch(r'how many (?:(non-)?(\w+) )?(?:things|objects|items) '
-                         r'(?:do you see |are (?:there )?)?(?:to the )?(left|right) of (?:the )?(.+)',query)
-    attribute = re.fullmatch(r'what (?:is the colou?r of|colou?r is) (?:the )?(.+)',query)
-    compare = re.fullmatch(r'is (?:the )?(.+) (\w+)',query)
-    if not (count or attribute or compare):
-        return
-    rows = observations(before)
-    if not rows or any(r['qty']!=1 for r in rows):
-        raise ValueError('Expected individual objects.')
+    count,attribute,compare = query
+    rows = [asdict(g) for g in report.groups]
+    if not rows or any(r['qty']!=1 or not r['color'] for r in rows):
+        raise ValueError('Expected individual objects of known color.')
     inputs = Inputs()
     colors = inputs.observe('color',[r['color'] for r in rows])
-    target = count[4] if count else (attribute or compare)[1]
+    target = count[5] if count else (attribute or compare)[1]
     far = re.fullmatch(r'(?:object|thing|item) (?:furthest|farthest) from (?:the )?(.+)',target)
     if far:
         target = far[1]
@@ -109,7 +196,7 @@ def relative(text):
     if count:
         positions = op('range',literal(0),op('size',colors))
         i = item(positions)
-        tests = [op('<' if count[3]=='left' else '>',i,index)]
+        tests = [op('<' if count[4]=='left' else '>',i,index)]
         if count[2]:
             color = op('==',lookup(colors,i),inputs.observe('color qualifier',count[2]))
             tests.append(op('not',color) if count[1] else color)

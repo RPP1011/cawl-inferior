@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 import language
-from logic import COLORS, num, nums
+from logic import nums
 from rulelab.rewrite import Grammar
 from world_data import Table
 
@@ -58,33 +58,42 @@ def collection(reports):
     return Table(table.origin,table.rows,tuple(paths))
 
 
-def head(words):
-    """The learned rewrite exchanges subject and predicate, including in questions."""
+def head(words,notebook):
+    """Use RuleLab's induced operators and session lexicon for both facts and questions."""
     g = grammar()
+    markers = {t for pattern in g.programs for t in pattern if isinstance(t,str)}
+    lex = notebook.g.lex if notebook and notebook.g else {}
     for width in (3,2):
-        part = words[:width]
-        if len(part)!=width:
+        if len(words)<width:
             continue
-        who = part[1] if part[0] in ('can','do','does') else part[0]
-        if not re.fullmatch(r'[^\W\d_][\w-]*',who) or who in ('he','she','they','it','we','who','there'):
+        part = []
+        variables = []
+        for word in words[:width]:
+            if word not in g.lex and word not in markers:
+                alias = lex.get(word,())
+                if len(alias)==1 and alias[0] in g.lex:
+                    word = alias[0]
+                elif word.isalpha() and word not in ('he','she','they','it','we','who','there','not'):
+                    variables.append(word)
+            part.append(word)
+        if len(variables)>1:
             continue
-        if width==3 and not (part[0] in ('can','do','does') or part[1]=='can'):
-            continue
-        value = g.predict(part,variables=(who,))
+        value = g.predict(part,variables=variables)
         if (value and len(value)==2 and value[0] in ('observes','owns','believes')
+                and value[1] not in ('observes','owns','believes')
                 and ('can' not in part or value[0]=='observes')):
             return Scope(*value),words[width:]
 
 
-def scope(words):
+def scope(words,notebook=None):
     """A belief encloses a proposition. Its subject may differ from the observer."""
     believer = ''
-    first = head(words)
+    first = head(words,notebook)
     if first and first[0].predicate=='believes':
         believer,words = first[0].agent,first[1]
         if words[:1]==['that']:
             words = words[1:]
-        first = head(words)
+        first = head(words,notebook)
     if words[:2] in (['there','is'],['there','are'],['are','there']):
         return Scope('exists','',believer),words[2:]
     if first:
@@ -96,31 +105,12 @@ def scope(words):
         return Scope('asserts','',believer),words
 
 
-def groups(body):
-    from rulelab.language.inventory import singular
-    result = []
-    for part in re.split(r',\s*(?:and\s+)?|\s+and\s+',body):
-        words = part.split()
-        if len(words)<2 or not (words[0] in nums or words[0].isdigit() or words[0]=='no'):
-            return ()
-        count = words.pop(0)
-        color = words.pop(0) if words[0] in COLORS else ''
-        if not words or len(words)>5 or any(not re.fullmatch(r'[^\W\d_][\w-]*',w)
-                or w in ('but','except','or','not','if','then','with','in','on','at','from',
-                         'more','less','than','only','of','to','each','is','are') for w in words):
-            return ()
-        qty = 0 if count=='no' else num(count)
-        if qty>10**12:
-            raise ValueError('Quantity exceeds the observation budget.')
-        result.append(Group(qty,color,singular(' '.join(words))))
-    return tuple(result)
-
-
-def report(line,path):
+def report(line,path,notebook):
+    from rulelab.language.inventory import groups
     text = language.clean(line)
     # A leading location or list introduction belongs to the report, not the subject.
     text = re.sub(r'^(?:on|in|at) [^,]+,\s*','',text)
-    parsed = scope(text.split())
+    parsed = scope(text.split(),notebook)
     if not parsed:
         return
     context,rest = parsed
@@ -144,16 +134,58 @@ def report(line,path):
     raise ValueError('Incomplete scoped observation.')
 
 
-def reports(line,path):
+def reports(line,path,notebook=None):
     """Split coordinated clauses only when the next group has its own subject and verb."""
     parts = re.split(r'\s+(?:and|while|but)\s+(?=[\w-]+ (?:can )?\w+\b)',line,flags=re.I)
     clauses = [parts[0]]
     for part in parts[1:]:
-        if scope(part.lower().split()) and part.lower().split()[0] not in nums:
+        if part.lower().split()[0] not in nums and scope(part.lower().split(),notebook):
             clauses.append(part)
         else:
             clauses[-1] += ' and '+part
-    parsed = tuple(report(part,path) for part in clauses)
+    parsed = tuple(report(part,path,notebook) for part in clauses)
     if any(parsed) and not all(parsed):
         raise ValueError('Incomplete coordinated observation.')
     return parsed if all(parsed) else ()
+
+
+def ground_reports(world,request):
+    """Use a private snapshot for prose and the same view for durable world facts."""
+    from rulelab.language.events import scoped_narrative
+    from rulelab.language.inventory import inventories
+    from rulelab.language.reading import Bound
+    lines = language.clauses(request.stem)
+    if not lines or len(lines)>240:
+        return
+    question = language.clean(lines.pop())
+    if not lines and not world.reports:
+        return
+    # Existing grammars own the query. A report can restrict its inputs only.
+    query = language.query(question)
+    event = question.startswith('where ') and (query or scope(question.split()[1:],world.notebook))
+    size = any(r.name=='size' and r.start==0 for r in
+               world.relation_grammar().read(tuple(question.rsplit(',',1)[-1].split())))
+    if not event and not size and not question.startswith(('is ','what ')):
+        return
+    plain,local = [],[]
+    for i,line in enumerate(lines):
+        claims = reports(line,f'/input/{i}',world.notebook)
+        if claims:
+            local.extend(claims)
+        else:
+            plain.append(line)
+    if not local and (lines or not world.reports):
+        return
+    if local and all(r.scope==Scope('owns',r.scope.agent) for r in local) and (
+            plain or not size):
+        return  # preserve the event and quantity readers for transfers
+    world.reports += tuple(local)
+    collection(world.reports)
+    if event:
+        return scoped_narrative(world,request,question,plain)
+    if plain:
+        raise ValueError('Unresolved statement alongside a scoped report.')
+    if reading:=inventories(world,request,question):
+        return reading
+    if local:
+        return Bound(request,'records',reason='Unresolved query over scoped observations.')

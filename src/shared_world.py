@@ -106,9 +106,12 @@ class SharedWorld(Grounding):
         for i, fact in enumerate(self.facts):
             path = f"/facts/{i}"
             text = language.clean(fact)
-            if claims:=reports(fact,path):
+            if claims:=reports(fact,path,self.notebook):
                 scoped.extend(claims)
-                continue
+                # Preserve grounded custody events when a statement also lists quantities.
+                if not (len(claims)==1 and claims[0].scope.predicate=='owns'
+                        and not claims[0].scope.believer and language.event(text)):
+                    continue
             match = LEGEND.fullmatch(text)
             if match:
                 marker, place = map(_name, match.groups())

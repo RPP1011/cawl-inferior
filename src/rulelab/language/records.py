@@ -266,11 +266,6 @@ def ground(world,request):
             source = selected[0] if selected else next(iter(sources))
             plans = programs(world,source,world.tables[source],question,local=True,subject=sources[source])
             return Bound(request,'records',plans,changes=tuple(changes))
-        from rulelab.language.inventory import inventory
-        groups = inventory(stem,LOCAL)
-        if groups:
-            world.tables[LOCAL],plan = groups
-            return Bound(request,'records',(plan,))
         names = set(world.tables)
         words = WORD.findall(stem.casefold())
         named = names.intersection(words)
@@ -284,6 +279,9 @@ def ground(world,request):
             if plan and (plan.source in names or words[0]=='select' or 'where' in words
                          or 'from' in words or 'in' in words):
                 return Bound(request,'records',(plan,))
+        from rulelab.language.perspective import ground_reports
+        if not named and (reading:=ground_reports(world,request)):
+            return reading
         if not names or not words:
             return
         if not named and not GENERIC.intersection(words):
@@ -315,6 +313,9 @@ def decide(world,bound):
         raise ValueError('Expected a record plan.')
     trials = [plan.run(world) if isinstance(plan,Extreme) else world.compute(plan)
               for plan in bound.programs]
+    if bound.operation=='union':
+        from rulelab.language.inventory import overlap
+        return overlap(trials)
     if len(trials)!=1:
         return dict(source='world',answer=None,status='ambiguous' if trials else 'unknown',
                     reason=bound.reason or 'Specify the collection or field.',interpretations=trials)
@@ -322,8 +323,8 @@ def decide(world,bound):
     if result['status']=='computed':
         source = result['program']['from']
         result['derivation'] = dict(kind='records',collection=source)
-        table = world.tables.get(source)
-        if table and table.origin in ('inline','inventory'):
+        table = view(world,source) if source=='perspectives' else world.tables.get(source)
+        if table and table.origin in ('inline','perspectives'):
             result['derivation']['observations'] = list(table.rows)
     if bound.changes:
         result['changes'] = list(bound.changes)

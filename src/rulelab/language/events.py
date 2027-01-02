@@ -60,3 +60,35 @@ def ledger(text):
         term = inputs.observe(f'{e.op} {e.owner} {e.item}',int(e.value))
         root = term if not i else op('+' if e.op=='in' else '-',root,term)
     return inputs.finish(root)
+
+
+def scoped_narrative(world,request,question,plain):
+    """Replay only location events licensed by the requested mental context."""
+    from dataclasses import replace
+    from rulelab.language.reading import Bound
+    from rulelab.language.perspective import scope
+    parsed = scope(question.removeprefix('where ').split(),world.notebook)
+    if parsed:
+        requested,rest = parsed
+        if requested.predicate=='asserts' and rest[-1:]==['is']:
+            rest = rest[:-1]
+        elif requested.predicate!='observes':
+            raise ValueError('Unresolved location question.')
+        query = language.query('where is '+' '.join(rest))
+        ids = tuple(i for i,r in enumerate(world.reports) if r.scope==requested and r.events)
+        lines,frames = [],[]
+        for i in ids:
+            r = world.reports[i]
+            lines.append(r.source)
+            frames.extend(replace(f,line=len(lines),origins=(len(lines),)) for f in r.events)
+    else:
+        if not plain and world.facts:
+            return  # the staged world already holds its unqualified events
+        program = narrative('\n'.join([*plain,question]))
+        if not program:
+            raise ValueError('No unqualified evidence for the query.')
+        return Bound(request,'events',(program,),operation='location')
+    if not query or not frames:
+        raise ValueError('No events in the requested perspective.')
+    program = Narrative((*lines,question),tuple(frames),query)
+    return Bound(request,'events',(program,),reports=ids,operation='location')

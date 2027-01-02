@@ -123,6 +123,3 @@ def compile_request(request):
         return 'assignment',exchanges(text)
     if 'arranged' in t and 'fixed order' in t and ':' in text and request.choices:
         return 'constraints',arrangement(text,request.choices)
-    from rulelab.language.inventory import relative
-    if query:=relative(t):
-        return 'position',query
