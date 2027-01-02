@@ -128,3 +128,16 @@ class DictionaryTests(unittest.TestCase):
             self.assertIsNone(Session().submit(query)['answer'])
         with patch('rulelab.relational.ontology.available',return_value=False):
             self.assertIsNone(Session().submit(query)['answer'])
+
+    def test_shared_definition_cannot_prove_or_rule_out_membership(self):
+        db = reason.db()
+        db.execute("update docs set body='a quorp made of wun' where title='quorp'")
+        db.execute("delete from wordnet where part='noun' and offset='111' and entry in "
+                   "(select rowid from docs where title='quorp')")
+        db.execute("insert into docs values('glorp','something made of wun','WordNet')")
+        db.execute("insert into wordnet(entry,part,offset,sense) values(last_insert_rowid(),'noun','555',1)")
+        s = Session()
+        self.assertIsNone(s.submit(dict(text='I have a glorp. How many quorps do I have?'))['answer'])
+        r = s.submit(dict(text='I have two too and a glorp. How many quorps do I have?'))
+        self.assertIsNone(r['answer'],r)
+        self.assertIn('Cannot exclude',r['reason'])

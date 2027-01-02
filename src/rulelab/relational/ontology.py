@@ -75,3 +75,15 @@ def adjective_neighbors(term):
                 for word in labels(db,path[-1]):
                     if word!=term:
                         yield word,path
+
+
+def definition_overlap(noun,target,sense):
+    """A shared noun in definitions weakens an exclusion. It cannot prove membership."""
+    def terms(word,only=None):
+        for _,pos,offset,_,body in reason.senses(word):
+            if pos=='noun' and (only is None or 'noun:'+offset==only):
+                yield from reason.words(body.partition(' (')[0].partition(';')[0])
+    left,right = set(terms(noun)),set(terms(target,sense))
+    # Check dictionary lemmas rather than substring matches or free stems.
+    anchors = {node for term in right for node in senses(term)}
+    return next((term for term in sorted(left) if anchors.intersection(senses(term))),None)

@@ -44,6 +44,7 @@ def classify(world,candidates,target):
     for i,report in candidates:
         readings = set()
         literal = False
+        excluded = []
         for group in report.groups:
             if group.item==target:
                 facts[i,group.item] = dict(category=target)
@@ -58,8 +59,11 @@ def classify(world,candidates,target):
             matches = ontology.classifications(nodes,targets)
             fact = dict(referent=noun,category='')
             if matches:
-                if len(matches)!=1:
-                    raise ValueError('Ambiguous category sense.')
+                if len(matches)>1:
+                    # Prefer a reading only if both nouns agree in their first sense.
+                    if targets[0] not in matches or matches[targets[0]][0]!=1:
+                        raise ValueError('Ambiguous category sense.')
+                    matches = {targets[0]:matches[targets[0]]}
                 sense,(rank,path) = next(iter(matches.items()))
                 # A distant ancestor of a secondary sense is weak evidence.
                 if rank>1 and len(path)>4:
@@ -67,9 +71,16 @@ def classify(world,candidates,target):
                 inferred = True
                 readings.add(sense)
                 fact.update(category=target,sense_rank=rank,**ontology.evidence(path))
+            else:
+                excluded.append(noun)
             facts[i,group.item] = fact
         if len(readings)>1:
             raise ValueError('Conflicting category senses.')
+        if readings:
+            sense, = readings
+            for noun in excluded:
+                if term:=ontology.definition_overlap(noun,target,sense):
+                    raise ValueError(f'Cannot exclude {noun}. Definitions share {term}.')
         if literal or readings:
             selected.append((i,report))
     if not selected:
