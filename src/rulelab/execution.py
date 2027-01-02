@@ -100,9 +100,12 @@ class Execution:
                     reading.route=='flow' and reading.operation=='arithmetic')):
                 response = self.session._offer(args)
             if response is not None:
+                if response.get('source') not in ('tool_call','clarify-tool') or (
+                        response['source']=='tool_call' and response.get('answer') is not None):
+                    raise ValueError('A tool offer cannot supply a language answer.')
                 self.language = None
                 return response
-            response = language.resolve(self.language.world,reading)
+            response = self.language.resolve(reading)
             self.language = None
             language.verify(world,self.request,response)
             self.session.chat.trace = [response.get('derivation',response.get('reason'))]

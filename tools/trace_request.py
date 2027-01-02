@@ -10,8 +10,8 @@ from solve import Session
 
 WATCH = {
     "rulelab.interpreter": {"interpret"}, "rulelab.execution": {"query", "mutate"},
-    "rulelab.planner": {"bind", "relation", "synthesize", "interpret"},
-    "rulelab.language.reading": {"bind", "resolve", "verify", "choose"},
+    "rulelab.planner": {"bind", "relation", "synthesize", "interpret", "resolve"},
+    "rulelab.language.reading": {"bind", "execute", "verify", "choose"},
     "rulelab.language.records": {"ground", "decide"},
     "rulelab.language.derivation": {"execute"},
     "rulelab.language.events": {"execute"},

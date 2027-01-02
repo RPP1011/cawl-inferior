@@ -108,6 +108,8 @@ def calculate(world,bound):
         raise ValueError('Expected a typed calculation.')
     value,proof = program.execute(world)
     info = dict(source='logic',operator=bound.operation,derivation=proof)
+    if value is None:
+        return dict(info,answer=None,status='unknown',reason='Missing or ambiguous reference.')
     if program.presentation=='unique':
         if (type(value) is not list or len(value)!=len(bound.request.choices)
                 or not all(type(v) is bool for v in value) or value.count(True)!=1):
@@ -122,9 +124,11 @@ def calculate(world,bound):
     return present(bound.request,value,**info)
 
 
-def _execute(world,bound):
+def execute(world,bound):
     """Closed execution boundary. No solver receives authority to supply a final answer."""
     from rulelab.language.events import Narrative
+    if type(bound) is not Bound:
+        raise ValueError('Expected a bound language query.')
     r = bound.request
     if bound.route=='pair':
         from rulelab.language.comparison import compare
@@ -179,10 +183,6 @@ def choose(request,value,source,**evidence):
     return selection(request,i,**result)
 
 
-def resolve(world,bound):
-    return _execute(world,bound)
-
-
 def verify(world,request,result):
     """Rebuild from the staged input, never from supplied answer fields or proof tags."""
     from copy import copy
@@ -198,7 +198,7 @@ def verify(world,request,result):
                      'events':'events'}.get(reading.route)
     if not expected_kind or result.get('derivation',{}).get('kind')!=expected_kind:
         raise ValueError('Missing language derivation.')
-    replay = _execute(scratch,reading)
+    replay = execute(scratch,reading)
     # Compare the wire types as well as the values (False, 0 and 0.0 differ).
     def canonical(data):
         return json.dumps(data,sort_keys=True,allow_nan=False)
@@ -217,7 +217,7 @@ def counterfactual(world,story,question,remove):
         state = copy(world)
         state.tables = world.tables.copy()
         request = read(text,'understand')
-        result = resolve(state,bind(state,request))
+        result = execute(state,bind(state,request))
         verify(world,request,result)
         return result
     a,b = run([]),run(remove)

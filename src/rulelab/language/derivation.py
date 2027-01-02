@@ -15,12 +15,16 @@ class Calculation:
     def execute(self, world):
         # A private snapshot is supplied by Execution. Never read a user table as
         # the compiler's evidence, or leave temporary operands in the session.
+        if type(self.flow) is not Flow or type(self.table) is not Table:
+            raise ValueError('Expected a Flow over observed records.')
         name = 'language_operands'
         world.tables[name] = self.table
         rows = world.tables[name].rows
+        columns = [[] for _ in self.flow.inputs]
+        for row in rows:
+            columns[row['slot']].append(row['value'])
         values = []
-        for slot,t in enumerate(self.flow.inputs):
-            cells = [r['value'] for r in rows if r['slot']==slot]
+        for t,cells in zip(self.flow.inputs,columns):
             if t.kind=='sequence':
                 value = cells
             else:

@@ -320,7 +320,11 @@ def decide(world,bound):
                     reason=bound.reason or 'Specify the collection or field.',interpretations=trials)
     result, = trials
     if result['status']=='computed':
-        result['derivation'] = dict(kind='records',collection=result['program']['from'])
+        source = result['program']['from']
+        result['derivation'] = dict(kind='records',collection=source)
+        table = world.tables.get(source)
+        if table and table.origin in ('inline','inventory'):
+            result['derivation']['observations'] = list(table.rows)
     if bound.changes:
         result['changes'] = list(bound.changes)
     if result['status']!='computed' or not request.choices:

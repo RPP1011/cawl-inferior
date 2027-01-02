@@ -66,6 +66,10 @@ class Planner:
         from rulelab.language.reading import bind
         return bind(self.world,request)
 
+    def resolve(self,reading):
+        from rulelab.language.reading import execute
+        return execute(self.world,reading)
+
     def relation(self, spec):
         columns,response = self.world.relation_inputs(spec)
         if columns is None:
