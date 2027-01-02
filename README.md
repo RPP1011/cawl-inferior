@@ -35,7 +35,7 @@ For ordinary language questions, [RuleLab replays the derivation](docs/language-
 
 The [nested perspective trace](docs/recursive-scopes.md) shows how two additional demonstrations taught RuleLab to preserve the order in “Ken thinks Jae believes Zoe thinks…” The previous set rose to 39/43. On 41 new questions the score rose from 12 to 38.
 
-[The BBH recovery audit](docs/language-recovery.md) traces all 61 earlier losses. RuleLab recovered 38 and reached 192/276 on that sample. Across all 6,511 questions the latest development run scored 4,203 correct, with 64 wrong answers and 2,244 abstentions.
+[The BBH recovery audit](docs/language-recovery.md) traces all 61 earlier losses. RuleLab recovered 38 and reached 192/276 on that sample. The [WordNet and learned rules trial](docs/wordnet-rules.md) then raised the full BBH development score from 4,203 to 4,358 correct out of 6,511. Wrong answers stayed at 64 and abstentions fell to 2,089.
 
 Use `python3 -BS tools/trace_request.py` to see the plan alongside the answer. [Inspect a conflict, a recovery and the paired benchmark results](docs/rulelab-plan.md).
 

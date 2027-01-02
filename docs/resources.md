@@ -18,7 +18,7 @@ python3 tools/resources.py dictionary
 python3 tools/dictionary_audit.py data/wordnet.zip
 ```
 
-Both build profiles use the same `src/kb/library.db`. The dictionary profile refuses to overwrite an existing database. To retain Wikipedia or upgrade an earlier combined index, use the full library profile below. Restart Cawl after installing a database. The [audit and paired trial](typed-binding.md) explain which terms are defined, which phrases have learned operations and how to query the evidence.
+Both build profiles use the same `src/kb/library.db`. The dictionary profile refuses to overwrite an existing database. Fresh builds include the WordNet sense links. To add them to an existing local dictionary or combined index that has the wordnet table, run `python3 tools/resources.py relations data` with the pinned archive in `data/`. This preserves Wikipedia and checks the sense IDs. It rejects symlinks and already upgraded databases. For older libraries without a sense index, use the full library profile below. Restart Cawl after installing a database. The [audit and paired trial](typed-binding.md) explain which terms are defined, which phrases have learned operations and how to query the evidence.
 
 ## Build the library
 
