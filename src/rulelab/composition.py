@@ -255,7 +255,7 @@ class OrderLimit(ValueError):
     """A prefix of the possible orders cannot establish a unique answer."""
 
 
-def compositions(terms,words,grammar,source):
+def compositions(terms,words,grammar,source,*,target=None):
     """Compose in dependency order. Each application checks the actual input type."""
     terms = list(terms)
     edges = []
@@ -266,7 +266,7 @@ def compositions(terms,words,grammar,source):
             continue
         first,second = rule.order()
         edges.append(first)
-        target = terms[i+second]
+        consumer = terms[i+second]
         # Keep only the marker's own words in phrase coverage, excluding
         # surrounding nouns, articles and the implicit link of a slice.
         marker = tuple(' '.join(rule.marker).split())
@@ -274,13 +274,33 @@ def compositions(terms,words,grammar,source):
         for j in range(start,end-len(marker)+1):
             if words[j:j+len(marker)]==marker:
                 link = Binding(rule.describe(),'rewrite',' '.join(marker),(j,j+len(marker)))
-                terms[i+second] = replace(target,links=(*target.links,link))
+                terms[i+second] = replace(consumer,links=(*consumer.links,link))
                 break
+    paths = []
     for index,path in enumerate(orders(terms,edges,grammar,source)):
         if index>=8:
             raise OrderLimit('Too many possible operation orders')
+        paths.append(path)
+    matched = False
+    for path in paths:
         try:
             x = compose(source,path)
         except ValueError:
-            continue
-        yield x
+            x = None
+        if x is not None and (target is None or target.accepts(x.type)):
+            matched = True
+            yield x
+    if matched or target is None:
+        return
+    for path in paths:
+        # An operation like size may accept both a table and each row.
+        # Try one alternative lift only if the ordinary path cannot finish.
+        for i,t in enumerate(path):
+            if t.predicate or t.slice_input or t.program:
+                continue
+            try:
+                lifted = compose(source,(*path[:i],replace(t,lift=True),*path[i+1:]))
+            except ValueError:
+                continue
+            if target.accepts(lifted.type):
+                yield lifted

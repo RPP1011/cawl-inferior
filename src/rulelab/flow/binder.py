@@ -10,7 +10,7 @@ import re
 from rulelab.flow.expression import (BOUNDS, FILTERS, MAPS, OPS_FLOW, REDUCE, SCANS,
                              Binding, Expr, Flow, Scan)
 from rulelab.relational.algebra import FLAG, NUMBER, UNKNOWN, ROWS, SERIES, Program, element, seq
-from rulelab.relational.grammar import HEADS, trained
+from rulelab.relational.grammar import CONTEXT, HEADS, trained
 from rulelab.composition import apply, arguments, compose, item, compositions, connector, OrderLimit
 
 NUMBER_WORDS = 'zero one two three four five six seven eight nine ten'.split()
@@ -73,13 +73,15 @@ class Term:
     negate: bool = False
     bound: tuple = ()
     limit: int | None = None
+    slice_input: bool = False
+    lift: bool = False
     program: Program | Scan | None = None
     evidence: str = ''
     links: tuple = ()
 
     @property
     def predicate(self):
-        return self.op in FILTERS or (bool(self.bound) and self.op not in ('first','last'))
+        return self.op in FILTERS or bool(self.bound)
 
     @property
     def label(self):
@@ -101,9 +103,17 @@ class Term:
         return Expr('not',(y,)) if self.negate else y
 
     def bind(self,x):
-        if self.op in ('first','last') and self.bound:
+        if self.op=='size' and x.op=='map':
+            raise ValueError('Counting mapped values discards the projection')
+        if self.lift:
+            if x.type.kind not in ROWS:
+                raise ValueError('Lifting requires rows')
+            return apply(x,self.op,'map',binding=self.note('map '+self.op))
+        if self.slice_input:
             return Expr('take' if self.op=='first' else 'tail',(x,self.extent()),
                         binding=self.note('scope '+self.op))
+        if self.op in ('low','high') and x.type.kind in ROWS and element(x.type).kind in ROWS:
+            raise ValueError('A collection of rows needs a comparison key or projection')
         if self.predicate:
             if x.type.kind not in ROWS:
                 return replace(self.test(x),binding=self.note(self.label))
@@ -148,7 +158,7 @@ def learn_order(grammar,lessons):
         if row.stop<len(words):
             if row.stop+1!=len(words) or number(words[-1]) is None:
                 raise ValueError('Incomplete order demonstration')
-            t = replace(t,limit=number(words[-1]),bound=('extent',))
+            t = replace(t,limit=number(words[-1]),slice_input=True)
         return t
 
     edges = set()
@@ -321,10 +331,22 @@ def compile_flow(intent,inputs,result,params=(),*,audit=None,grammar=None):
 
 def compile_flows(intent,inputs,result,params=(),*,audit=None,grammar=None):
     """Only expose closed, result-compatible plans to the verifier."""
+    if audit is None:
+        audit = {}
     try:
         roots = bind(intent,inputs,result,params,audit,grammar or vocabulary()) or ()
-        return tuple(Flow(root,tuple(inputs)) for root in roots if result.accepts(root.type)
-                     and {n.value for n in root.walk(free_only=True) if n.op=='argument'}==set(range(len(inputs))))
+        unique = {}
+        for root in roots:
+            if not result.accepts(root.type):
+                continue
+            if {n.value for n in root.walk(free_only=True) if n.op=='argument'}!=set(range(len(inputs))):
+                continue
+            # Distinct phrase spans may describe exactly the same program.
+            unique.setdefault(root.describe(),Flow(root,tuple(inputs)))
+        if audit.get('unread') and len(unique)>1:
+            audit['route'] = 'incomplete flow'
+            return ()
+        return tuple(unique.values())
     except OrderLimit:
         raise
     except ValueError:
@@ -351,18 +373,36 @@ def bind(intent,inputs,result,params,audit,grammar):
     # A span with several learned meanings contributes one at a time.
     # Never silently prefer the first meaning or apply all of them in turn.
     spans_of_readings = [tuple(group) for _,group in groupby(readings,key=lambda r:(r.start,r.stop))]
+    covered = {i for r in readings for i in r.positions}
+    context = HEADS | CONTEXT | {'python'} | {p.casefold() for p in params}
+    for left,right in zip(spans_of_readings,spans_of_readings[1:]):
+        start,end = left[0].stop,right[0].start
+        if words[start:end] in grammar.connectors:
+            covered.update(range(start,end))
+    gaps = [w for i,w in enumerate(words) if i not in covered and w not in context and number(w) is None]
+    if audit is not None:
+        audit['unread'] = ' '.join(gaps[:16])[:192]
     roots = []
-    for i,choice in enumerate(product(*spans_of_readings)):
-        if i>=8:
-            raise OrderLimit('Too many lexical readings')
-        try:
-            for root in bind_readings(words,offsets,normalized,choice,inputs,result,params,grammar) or ():
-                if root not in roots:
-                    roots.append(root)
-        except OrderLimit:
+    try:
+        for i,choice in enumerate(product(*spans_of_readings)):
+            if i>=8:
+                raise OrderLimit('Too many lexical readings')
+            try:
+                for root in bind_readings(words,offsets,normalized,choice,inputs,result,params,grammar) or ():
+                    if root not in roots:
+                        roots.append(root)
+            except OrderLimit:
+                raise
+            except ValueError:
+                continue
+    except OrderLimit:
+        if not gaps:
             raise
-        except ValueError:
-            continue
+        # A partial reading is insufficient to require the user to pick
+        # an order. Preserve its spans and let bounded discovery continue.
+        if audit is not None:
+            audit['route'] = 'incomplete flow'
+        return ()
     return roots
 
 
@@ -370,15 +410,20 @@ def bind_readings(words,offsets,normalized,readings,inputs,result,params,grammar
     if not readings:
         return ()
     if result==FLAG and (len(inputs)==1 or tuple(inputs[1:])==(NUMBER,)):
-        whole = whole_flow(words,offsets,normalized,readings,inputs,params,grammar)
-        if whole:
+        try:
+            whole = whole_flow(words,offsets,normalized,readings,inputs,params,grammar)
+        except OrderLimit:
+            raise
+        except ValueError:
+            whole = None
+        if whole and (len(inputs)==1 or any(
+                n.op=='argument' and n.value==1 for n in whole.walk(free_only=True))):
             return (whole,)
     if any(w in ('not','never','neither','nor','without') and not any(
             r.name in FILTERS and r.start==i+1 and w=='not' or i in r.positions
             for r in readings) for i,w in enumerate(words)):
         return None
     # A shorter reading must not silently absorb a rejected qualifier.
-    # Provenance never determines eligibility for the numeric planner.
     for r in readings:
         for phrase in grammar.unresolved:
             if len(phrase)>r.stop-r.start and any(words[i:i+len(phrase)]==phrase
@@ -412,7 +457,7 @@ def bind_readings(words,offsets,normalized,readings,inputs,result,params,grammar
             arg = words[r.stop] if r.stop<len(words) else ''
             n = number(arg)
             if n is not None or (len(params)==2 and params[1].casefold()==arg):
-                term = Term(op,r.phrase+' '+arg,(r.start,r.stop+1),limit=n,bound=('extent',))
+                term = Term(op,r.phrase+' '+arg,(r.start,r.stop+1),limit=n,slice_input=True)
             else:
                 term = as_term(r,grammar)
         elif op in FILTERS:
@@ -439,7 +484,7 @@ def bind_readings(words,offsets,normalized,readings,inputs,result,params,grammar
         return None
     args = arguments(inputs)
     source = args[0]
-    dynamic = any(t.bound and t.limit is None for t in terms)
+    dynamic = any((t.bound or t.slice_input) and t.limit is None for t in terms)
     if dynamic:
         if tuple(inputs[1:])!=(NUMBER,):
             return None
@@ -450,7 +495,7 @@ def bind_readings(words,offsets,normalized,readings,inputs,result,params,grammar
             return None
         source = Expr('stack',args)
     roots = []
-    for x in compositions(terms,words,grammar,source):
+    for x in compositions(terms,words,grammar,source,target=result):
         if x.type.kind=='sequence' and result.kind=='sequence':
             x = Expr('collect',(x,),binding=Binding('reduce collect','collect','sequence result'))
         roots.append(x)

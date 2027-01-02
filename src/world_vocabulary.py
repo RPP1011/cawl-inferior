@@ -6,14 +6,10 @@ import re
 from rulelab.discovery.ranking import trained
 from rulelab.relational.constructions import learned
 from rulelab.flow.binder import BOUNDS,NUMBER_WORDS,vocabulary
-from rulelab.relational.grammar import TYPES
+from rulelab.relational.grammar import CONTEXT, TYPES
 
 WORD = re.compile(r'[^\W_]+')
 # These tokens are excluded from the shortlist, but retained in the table.
-CONTEXT = frozenset("""a an the of from in for to with by at on as is its are was were be
-    this that it what which you your has have given write function input output
-    return returns should must will would can if then otherwise and or but s re ve ll
-    true false none do does there when where whose each""".split())
 SYNTAX = frozenset(w.casefold() for w in keyword.kwlist) | {'python'}
 
 
