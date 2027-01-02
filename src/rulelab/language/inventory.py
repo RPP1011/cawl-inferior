@@ -105,6 +105,14 @@ def inventories(world,request,question):
         candidates = [(i,r) for i,r in available if r.scope.predicate=='observes'
                       and not r.scope.believer]
         union = True
+    # Restrict by the requested subject before deciding whether several
+    # reports compete. An unrelated earlier report is not a zero count.
+    subjects = [v for field,relation,v in filters if field=='item' and relation=='=']
+    if subjects and candidates:
+        candidates = [(i,r) for i,r in candidates
+                      if all(any(g.item==s for g in r.groups) for s in subjects)]
+        if not candidates:
+            raise ValueError('Unresolved object type.')
     ids = tuple(i for i,r in candidates)
     if not candidates:
         return Bound(request,'records',reason='No report for the requested perspective.')

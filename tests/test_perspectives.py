@@ -123,3 +123,11 @@ class Perspectives(unittest.TestCase):
             r = self.ask(facts+'How many things do '+who+' see to the left of the hat?')
             self.assertEqual(r['answer'],n)
             self.assertEqual(r['derivation']['kind'],'flow')
+
+    def test_unrelated_reports_from_one_observer_do_not_compete(self):
+        self.world(facts='You see five books. You see seven pens.')
+        self.assertEqual(self.ask('How many pens do you see?')['answer'],7)
+        self.assertEqual(self.ask('How many books do you see?')['answer'],5)
+        self.assertIsNone(self.ask('How many rulers do you see?')['answer'])
+        self.world(facts='You see nine pens.')
+        self.assertEqual(self.ask('How many pens do you see?')['status'],'ambiguous')
