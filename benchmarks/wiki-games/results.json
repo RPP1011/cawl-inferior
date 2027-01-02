@@ -1,0 +1,345 @@
+{
+  "snapshot": "20231101.simple",
+  "games": {
+    "Tic-tac-toe": {
+      "article": {
+        "url": "https://simple.wikipedia.org/wiki/Tic-tac-toe",
+        "page": 830076,
+        "parts": 2,
+        "sha256": "e0b6aabcac9e0890824d9bd7dad328e140bca1f99899fce4334a8266b085c7e4"
+      },
+      "request": "Make a playable Python game called Tic-tac-toe.",
+      "offered": {
+        "text": "Make a playable Python game called Tic-tac-toe.",
+        "source": "clarify",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ],
+        "answer": "Could you give me an example or a more specific question?"
+      },
+      "question": "How do you play Tic-tac-toe?",
+      "answer": "Joshua",
+      "ranked": [
+        "WarGames",
+        "Minimax",
+        "Test Card F",
+        "Tic",
+        "Play"
+      ],
+      "title_rank": null,
+      "after_qa": {
+        "source": "clarify",
+        "answer": "Could you give me an example or a more specific question?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ]
+      },
+      "explicit": {
+        "text": "Search for Tic-tac-toe",
+        "source": "tool_call",
+        "plan": [],
+        "call": {
+          "name": "search",
+          "arguments": "{\"query\": \"Tic-tac-toe\"}"
+        },
+        "response": "tool_result",
+        "discovery": {
+          "status": "observed",
+          "revision": 1,
+          "relations": 0
+        },
+        "returned_article": "Tic-tac-toe",
+        "echoed": true,
+        "after_return": [
+          {
+            "kind": "mutation",
+            "op": "observe"
+          }
+        ]
+      },
+      "actions": [],
+      "models": [],
+      "after_article": {
+        "source": "clarify",
+        "answer": "Could you give me an example or a more specific question?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ]
+      },
+      "inline": {
+        "source": "clarify-long",
+        "answer": "What is the main claim you would like me to address?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ]
+      }
+    },
+    "Nim": {
+      "article": {
+        "url": "https://simple.wikipedia.org/wiki/Nim",
+        "page": 3693,
+        "parts": 2,
+        "sha256": "0cd7cae47844d27b349ca69d70c401e97216ad4ff883ead69973223f76357a17"
+      },
+      "request": "Make a playable Python game called Nim.",
+      "offered": {
+        "text": "Make a playable Python game called Nim.",
+        "source": "clarify",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ],
+        "answer": "Could you give me an example or a more specific question?"
+      },
+      "question": "How do you play Nim?",
+      "answer": "If",
+      "ranked": [
+        "Nim",
+        "Nim",
+        "Cassette 50",
+        "Combinatorial game theory",
+        "Play"
+      ],
+      "title_rank": 1,
+      "after_qa": {
+        "source": "clarify",
+        "answer": "Could you give me an example or a more specific question?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ]
+      },
+      "explicit": {
+        "text": "Search for Nim",
+        "source": "tool_call",
+        "plan": [],
+        "call": {
+          "name": "search",
+          "arguments": "{\"query\": \"Nim\"}"
+        },
+        "response": "tool_result",
+        "discovery": {
+          "status": "observed",
+          "revision": 1,
+          "relations": 0
+        },
+        "returned_article": "Nim",
+        "echoed": true,
+        "after_return": [
+          {
+            "kind": "mutation",
+            "op": "observe"
+          }
+        ]
+      },
+      "actions": [],
+      "models": [],
+      "after_article": {
+        "source": "clarify",
+        "answer": "Could you give me an example or a more specific question?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ]
+      },
+      "inline": {
+        "source": "clarify-long",
+        "answer": "What is the main claim you would like me to address?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ]
+      }
+    },
+    "Rock–paper–scissors": {
+      "article": {
+        "url": "https://simple.wikipedia.org/wiki/Rock%E2%80%93paper%E2%80%93scissors",
+        "page": 43240,
+        "parts": 6,
+        "sha256": "d91eeec5bf0ad08984bc8acb03526799bfecc8339d13d49a416c1e666dbb488b"
+      },
+      "request": "Make a playable Python game called Rock–paper–scissors.",
+      "offered": {
+        "text": "Make a playable Python game called Rock–paper–scissors.",
+        "source": "clarify",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ],
+        "answer": "Could you give me an example or a more specific question?"
+      },
+      "question": "How do you play Rock–paper–scissors?",
+      "answer": "Minimax",
+      "ranked": [
+        "Minimax",
+        "Rock–paper–scissors",
+        "Scissors",
+        "Paper",
+        "Rock–paper–scissors"
+      ],
+      "title_rank": 2,
+      "after_qa": {
+        "source": "clarify",
+        "answer": "Could you give me an example or a more specific question?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ]
+      },
+      "explicit": {
+        "text": "Search for Rock–paper–scissors",
+        "source": "tool_call",
+        "plan": [],
+        "call": {
+          "name": "search",
+          "arguments": "{\"query\": \"Rock–paper–scissors\"}"
+        },
+        "response": "tool_result",
+        "discovery": {
+          "status": "observed",
+          "revision": 1,
+          "relations": 0
+        },
+        "returned_article": "Rock–paper–scissors",
+        "echoed": true,
+        "after_return": [
+          {
+            "kind": "mutation",
+            "op": "observe"
+          }
+        ]
+      },
+      "actions": [],
+      "models": [],
+      "after_article": {
+        "source": "clarify",
+        "answer": "Could you give me an example or a more specific question?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ]
+      },
+      "inline": {
+        "source": "clarify-long",
+        "answer": "What is the main claim you would like me to address?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ]
+      }
+    },
+    "Go Fish": {
+      "article": {
+        "url": "https://simple.wikipedia.org/wiki/Go%20Fish",
+        "page": 38094,
+        "parts": 3,
+        "sha256": "29740122877d60b429d596ca103572d02e98f0f8118575bb39f4a1c68d4be519"
+      },
+      "request": "Make a playable Python game called Go Fish.",
+      "offered": {
+        "text": "Make a playable Python game called Go Fish.",
+        "source": "clarify",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ],
+        "answer": "Could you give me an example or a more specific question?"
+      },
+      "question": "How do you play Go Fish?",
+      "answer": "Stanton",
+      "ranked": [
+        "Finding Nemo",
+        "Go Fish",
+        "Pingu",
+        "Mario's Game Gallery",
+        "Samuel Sebastian Wesley"
+      ],
+      "title_rank": 2,
+      "after_qa": {
+        "source": "clarify",
+        "answer": "Could you give me an example or a more specific question?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ]
+      },
+      "explicit": {
+        "text": "Search for Go Fish",
+        "source": "tool_call",
+        "plan": [],
+        "call": {
+          "name": "search",
+          "arguments": "{\"query\": \"Go Fish\"}"
+        },
+        "response": "tool_result",
+        "discovery": {
+          "status": "observed",
+          "revision": 1,
+          "relations": 0
+        },
+        "returned_article": "Go Fish",
+        "echoed": true,
+        "after_return": [
+          {
+            "kind": "mutation",
+            "op": "observe"
+          }
+        ]
+      },
+      "actions": [],
+      "models": [],
+      "after_article": {
+        "source": "clarify",
+        "answer": "Could you give me an example or a more specific question?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ]
+      },
+      "inline": {
+        "source": "clarify-long",
+        "answer": "What is the main claim you would like me to address?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -62,6 +62,8 @@ The chart shows the [original BBH, bAbI, SCAN, SICK, PAWS and HumanEval samples]
 
 [Check how the frozen planner transferred to MBPP+](docs/mbpp-plus.md).
 
+[Follow four Python game requests from lookup to play tests](benchmarks/game_generation/README.md) and [compare retrieval with full Wikipedia articles](benchmarks/wiki-games/README.md).
+
 [Teach Cawl how to rank Python operations and inspect the measured gains](docs/operator-learning.md).
 
 [See how Cawl reached 89/164 HumanEval and 84/164 HumanEval+ passes, including transfer checks](docs/humaneval-growth.md).
