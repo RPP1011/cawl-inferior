@@ -30,6 +30,9 @@ INPUTS = {
 }
 
 
+INPUTS["dictionary"] = {"wordnet.zip": INPUTS["library"]["wordnet.zip"]}
+
+
 def run(*command, **kwargs):
     subprocess.run(
         command,
@@ -110,8 +113,9 @@ if __name__ == "__main__":
         with path.open("rb") as f:
             if hashlib.file_digest(f, "sha256").hexdigest() != expected:
                 raise SystemExit(f"Unexpected digest for {path}. See docs/resources.md")
-    if args.profile == "library":
-        run(sys.executable, "-B", ROOT / "tools/library.py", data)
+    if args.profile in ("dictionary", "library"):
+        flags = ["--dictionary-only"] if args.profile == "dictionary" else []
+        run(sys.executable, "-B", ROOT / "tools/library.py", data, *flags)
     elif args.profile == "science":
         science(data)
     else:
