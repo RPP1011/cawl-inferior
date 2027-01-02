@@ -1,0 +1,25 @@
+{
+  "count": 152,
+  "dataset_sha256": "74a41822ce7d3def56e1682f958469c04642a5336a5ce912fa375fdb90fb25d7",
+  "lookup_candidate_only": {
+    "correct": 3,
+    "no_unique_match": 149
+  },
+  "ordinary": {
+    "abstain": 152
+  },
+  "repeated": {
+    "abstain": 152
+  },
+  "selected_indices_sha256": "f81ec7e30536bef74f3c6af982468879ec80fa8d0dc7c4953e130084130aa42e",
+  "snapshot": "wikipedia/20231101.simple",
+  "stats": {
+    "only_distractor_mentioned": 4,
+    "only_reference_mentioned": 9,
+    "reference_mentioned": 12,
+    "response_changed": 2,
+    "with_candidate": 151,
+    "with_evidence": 151
+  },
+  "subject": "astronomy"
+}

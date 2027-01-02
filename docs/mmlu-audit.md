@@ -53,3 +53,17 @@ python3 -BS -m unittest discover -s tests -p 'test_mmlu*.py'
 ```
 
 Omit `--wiki` without the optional index. That removes the separate astronomy result. The [tests](../tests/test_mmlu_audit.py) use synthetic requests and the checked-in aggregate record. The solver receives questions and options only. Labels, row offsets and modified requests stay in the evaluator. No task-specific inference or training changes were made.
+
+## Does a Wikipedia lookup close the gap?
+
+The Great Red Spot example motivated a [follow-up control](../tools/mmlu_retrieval_control.py) on all 152 astronomy items. This is an exploratory test on a subject selected after inspecting the failures. It has no effect on the MMLU score.
+
+For each item, the runner started a fresh session, asked the ordinary multiple-choice question, sent the same question without choices through `wiki.question`, then repeated the original multiple-choice request. The [results](../benchmarks/lfm2-vl/mmlu-retrieval-control.json) separate three observations.
+
+* The normal path abstained **152 times before and 152 times after retrieval**. Two response records changed, but no final answer changed.
+* The lookup produced evidence and a candidate on 151 questions. Three top candidates matched a unique choice after case and whitespace normalization. All three were correct. The other 149 had no unique match.
+* On 12 questions a retained passage contained the correct choice verbatim as a whole phrase. Nine contained that choice alone among the four strings. Four other questions contained only a distractor. A mention can occur in a negation or an irrelevant passage. The test also misses synonyms and paraphrases.
+
+The lookup can retrieve useful evidence. The presence of a table of passages in the world does not tell the interpreter which relation to verify. For the planet question, the missing step is to interpret the query as asking for a planet that hosts the specified feature, then check which candidate the passage supports. The lookup's own top candidate is only a hypothesis. The card comparison instead has both operands in the world and lacks the operation. These failures call for different tests.
+
+With the same MMLU input and local [Wikipedia index](wikipedia.md), reproduce the control using `python3 tools/mmlu_retrieval_control.py data/mmlu-test.parquet`.
