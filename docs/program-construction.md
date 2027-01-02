@@ -10,6 +10,8 @@ Run `python3 -BS src/solve.py`. Send these requests in one session.
 
 All the words pass the word check. The phrase check returns `["running average", "less than or equal to"]`. Cawl has learned `rolling maximum` as `running_high`. It only recognizes `average` inside the first phrase and `less than` and `equal` inside the second one.
 
+For ambiguous requests, [compare predictions and supply an example](sense-trial.md). The session exposes dictionary proposals in `synthesis_meanings`, their checks in `grammar_evidence` and verified lessons in `grammar_bindings`.
+
 ## Inspect the actual program interpretation
 
 ```jsonl

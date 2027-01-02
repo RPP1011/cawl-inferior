@@ -2,6 +2,8 @@
 
 [Dictionary audit](../benchmarks/typed-binding/dictionary.json) · [Paired scores, expressions and remaining words](../benchmarks/typed-binding/results.json) · [Build instructions](resources.md#build-and-audit-the-english-dictionary)
 
+This report describes the initial coverage experiment. The [follow-up trial](sense-trial.md) uses dictionary senses to propose typed interpretations and tests them against examples.
+
 ## What does it mean to know a word?
 
 Cawl can look up **147,306 of 147,306 distinct English headwords in WordNet 3.0**. These comprise 83,118 entries without spaces and 64,188 multiword entries. The dictionary provides 206,941 links to 117,659 distinct senses. A word can have several senses, and several words can name the same sense.

@@ -25,6 +25,8 @@ RuleLab first checks the expression supplied by the grammar. When it needs more 
 
 [Typed binding and vocabulary coverage](docs/typed-binding.md) shows how RuleLab reads operations over different input types, what changed on HumanEval+ and MBPP+, and how to inspect all senses of an English word or phrase. The [optional dictionary](docs/resources.md) covers 147,306 WordNet headwords.
 
+RuleLab can [test competing interpretations](docs/sense-trial.md) of a table or Python request. Inspect the predictions, label a distinguishing input and see how a phrase enters or leaves the session grammar.
+
 The [expression audit](docs/decomposition.md) follows 81 former single-primitive programs through RuleLab. It shows how to reuse intermediate results and which operations still rely on specialized code.
 
 Use `python3 -BS tools/trace_request.py` to see the plan alongside the answer. [Inspect a conflict, a recovery and the paired benchmark results](docs/rulelab-plan.md).
