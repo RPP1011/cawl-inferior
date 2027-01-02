@@ -62,6 +62,14 @@ class Planner:
         return bind(self.world.notebook,intent,inputs,target,params=params,
                     constructions=self.world.constructions,allow_flow=allow_flow,lessons=self.world.word_lessons)
 
+    def interpret(self,request):
+        from rulelab.language.reading import bind
+        return bind(self.world,request)
+
+    def resolve(self,reading,chat):
+        from rulelab.language.reading import resolve
+        return resolve(self.world,reading,chat)
+
     def relation(self, spec):
         columns,response = self.world.relation_inputs(spec)
         if columns is None:

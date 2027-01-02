@@ -219,13 +219,3 @@ def dispatch(q,opts):
         def err(o):
             a=[order[w] for w in o.lower().split() if w in order];return sum(x>y for x,y in itertools.combinations(a,2))
         return min(opts,key=err)
-def solve(text):
-    t=text.split('\nGive only the final answer')[0].strip()
-    opts=re.findall(r'^\([A-Z]\)\s*(.+)$',t,re.M)
-    q=t.split('\nOptions:')[0].strip()
-    try:
-        x=dispatch(q,opts)
-        if x is None:return
-        if re.fullmatch(r'\([A-Z]\)',str(x)):return x
-        return match(x,opts) or str(x)
-    except (ValueError,KeyError,IndexError,TypeError,SyntaxError,ArithmeticError,StopIteration,AttributeError,RecursionError):return

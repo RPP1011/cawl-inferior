@@ -6,6 +6,7 @@ import re
 
 from rulelab.python import infer_header, literal, name_words
 from rulelab.relational.algebra import common, shape
+from rulelab.language.reading import pair, read
 from spatial import _name
 from world_data import RESERVED
 from world_program import parse_question
@@ -80,7 +81,10 @@ def world_steps(world,data):
                     not data.get('clear') and program.source in world.tables or
                     isinstance(data.get('observe'),dict) and program.source in data['observe']):
                 return (*steps,*program_steps(program,controls,grammar))
-        steps.append(Query('question',(command,grammar)))
+        if 'start' in command:
+            steps.append(Query('walk',(command,grammar)))
+        else:
+            steps.extend(language_steps(read(command['question'],'world',command.get('options',()),grammar)))
     elif 'program' in data:
         steps.extend(program_steps(data['program'],controls))
     elif 'learn' in data:
@@ -140,6 +144,10 @@ def answer_probe(world,parsed):
     return name,params,header,types,name_words(name)+' '+instruction,[*previous,probe],out_type
 
 
+def language_steps(request):
+    return Query('bind',request), Query('resolve')
+
+
 def text_steps(world,data):
     passes,law,beam = data.get('passes',0),data.get('invariant'),data.get('beam')
     if beam is not None and (type(beam) is not int or not 1<=beam<=16 or not passes):
@@ -167,13 +175,27 @@ def text_steps(world,data):
             request = request[0],answer_probe(world,request[1])
         config = dict(passes=passes,law=law,beam=beam)
         return (Query('synthesize',(t,*request,config)),Mutation('record_synthesis'))
-    if (world.facts or world.scene) and len(text)<=1200 and t.endswith('?'):
-        return (Query('question',(dict(question=text),None)),Query('chat_if_unknown',text))
-    return (Query('chat',text),)
+    return language_steps(read(text))
 
 
 def interpret(world,data):
-    """Return the operations in execution order. Only the host handles tools and resets."""
+    """Return the operations in execution order, including host continuations."""
+    if 'context' in data:
+        return (Mutation('context',data),)
+    if 'tool_call_id' in data or data.get('role')=='tool':
+        return (Mutation('receive',data),)
+    if 'remember' in data and 'tools' not in data:
+        raise ValueError('Use remember with a tool request.')
+    if 'terminal' in data:
+        if data.keys()-{'terminal','reset','discover'} or type(data.get('discover',False)) is not bool:
+            raise ValueError('Use terminal independently of other requests.')
+        return (Mutation('terminal',data),)
+    if 'tools' in data:
+        if (data.keys()-{'text','tools','reset','remember','discover'}
+                or type(data.get('discover',False)) is not bool
+                or ('remember' in data and data.get('discover'))):
+            raise ValueError('Offer tools with a text request only.')
+        return (Mutation('offer',data),)
     # These existing requests are single operations. A named plan can also
     # be inspected without advancing it or requesting a new observation.
     for key in ('wiki','plan','procedure','reproduce','teach_operator','experiment','repair'):
@@ -198,8 +220,12 @@ def interpret(world,data):
                     Query('run_if_accepted',data['run']))
         kind = Mutation if data.keys() & {'pool','reply','teach','stories'} else Query
         return (kind('notebook',data),)
+    if 'compare' in data:
+        if data.keys()-{'compare','reset'}:
+            raise ValueError('Use compare independently.')
+        return language_steps(pair(data['compare']))
     if 'understand' in data:
-        return (Query('understand',data['understand']),)
+        return language_steps(read(data['understand'],'understand'))
     if 'story' in data:
         return (Query('story',data),)
     if 'teach_action' in data:
@@ -209,5 +235,5 @@ def interpret(world,data):
     if 'examples' in data:
         return (Query('examples',data),)
     if 'options' in data:
-        return (Query('options',data),)
-    return ()
+        return language_steps(read(data['question'],'options',data['options']))
+    return (Query('reset'),) if data.get('reset') else ()

@@ -15,10 +15,13 @@ class Execution:
         self.result = None
         self.pending = None
         self.turn = None
+        self.language = None
         self.plan_store = session.plan_store
 
     def query(self,op,args):
         world = self.world
+        if op=='reset':
+            return dict(reset=True)
         if op=='relation':
             planner = Planner(world)
             response = planner.relation(args)
@@ -46,7 +49,7 @@ class Execution:
             return dict(response,grammar=grammar) if grammar else response
         if op=='unresolved':
             return args
-        if op=='question':
+        if op=='walk':
             # Spatial inference uses a scratch list of proof steps.
             command,grammar = args
             response = copy(world).respond(None,**command)
@@ -81,18 +84,26 @@ class Execution:
             if self.result['accepted']:
                 return dict(self.result,**world.notebook.predict(args))
             return self.result
-        if op=='understand':
-            return unified.solve(args) or dict(answer=None)
+        if op=='bind':
+            # An interpretation can introduce request-local facts, never session writes.
+            self.language = Planner(copy(world))
+            self.language.world.tables = world.tables.copy()
+            self.reading = self.language.interpret(args)
+            return None
+        if op=='resolve':
+            if self.language is None:
+                raise ValueError('Resolve requires an interpreted request.')
+            reading = self.reading
+            response = self.language.resolve(reading,self.session.chat)
+            self.language = None
+            if reading.route=='open':
+                self.turn = reading.request.text,response['answer'],response['source']
+            return response
         if op=='story':
             return unified.compare(args['story'],args['question'],args.get('remove',[]))
         if op=='teach_action':
             import discover
             return discover.demo(args.get('observed'),args['teach_action'])
-        if op in ('chat','chat_if_unknown'):
-            if op=='chat_if_unknown' and self.result.get('answer') is not None:
-                return self.result
-            answer,source = self.session.chat.dialogue(args)
-            return dict(answer=answer,source=source)
         if op=='scene':
             import spatial
             return spatial.request(self.session,args)
@@ -114,14 +125,6 @@ class Execution:
             if model.invented and model.invented[0][1][0]=='number' and not model.primary:
                 out['formula']=formula(model.invented[0][1][1],[f'x{i+1}' for i in range(n)])
             return out
-        if op=='options':
-            import ranker,reason
-            d = args
-            q,v=d['question'],d['options']
-            if not isinstance(q,str) or not isinstance(v,list) or len(q)>10000 or not 2<=len(v)<=36 or any(not isinstance(t,str) or len(t)>2000 for t in v):raise ValueError('Check question and options')
-            scores,src,_=ranker.rank(q,v)
-            i=reason.predict(q,v,scores)
-            return dict(answer=v[i],index=i,source=src)
         raise ValueError('Unknown RuleLab query.')
 
     def mutate(self,op,args):
@@ -189,7 +192,35 @@ class Execution:
             return dict(source='repair',answer=patch or None,trace=trace)
         raise ValueError('Unknown RuleLab mutation.')
 
+    def host(self,step):
+        """Protocol effects own their transaction. Nested requests must interpret again."""
+        session, data = self.session, step.args
+        if step.op=='context':
+            from in_context import request
+            result = request(session,data)
+        elif step.op=='terminal':
+            import file_workflow
+            result = file_workflow.start(session,data['terminal'],discover=data.get('discover',False))
+        elif step.op=='receive':
+            result = session._receive(data)
+        else:
+            result = session._offer(data)
+            if result is None:
+                return session.submit({'text':data['text']})
+        if not session.last_plan:
+            session.last_plan = describe((step,))
+        return result
+
     def run(self,steps):
+        steps = tuple(steps)
+        if len(steps)==1 and isinstance(steps[0],Mutation) and steps[0].op in (
+                'context','terminal','receive','offer'):
+            return self.host(steps[0])
+        if any(s.op in ('bind','resolve') for s in steps):
+            if ([s.op for s in steps[-2:]]!=['bind','resolve']
+                    or any(not isinstance(s,Query) for s in steps[-2:])
+                    or any(s.op!='observe' for s in steps[:-2])):
+                raise ValueError('A language query requires one terminal bind and resolve pair.')
         for step in steps:
             if isinstance(step,Query):
                 self.result = self.query(step.op,step.args)
@@ -200,8 +231,11 @@ class Execution:
         if self.result is None or self.pending is not None:
             raise ValueError('Incomplete RuleLab plan.')
         if self.turn:
-            self.session.chat.trace = []
+            if self.result['source'] in ('code','clarify-code'):
+                self.session.chat.trace = []
             self.result['answer'],self.result['source'] = self.session.chat.record(*self.turn)
         self.session.world = self.world
         self.session.last_plan = describe(steps)
+        if hasattr(self,'reading'):
+            self.session.last_plan[-1]['route'] = self.reading.route
         return self.result

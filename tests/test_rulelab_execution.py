@@ -52,7 +52,7 @@ class ExecutionTests(unittest.TestCase):
 
     def test_program_and_rewrite_share_the_same_query(self):
         question = 'Sum v from signals'
-        self.assertEqual(interpret(self.s.world,{'text':question})[0].op,'chat')
+        self.assertEqual([s.op for s in interpret(self.s.world,{'text':question})],['bind','resolve'])
         self.s.submit({'world':{'observe':VALUES}})
         self.s.submit({'teach':[['zal',question]]})
         steps = interpret(self.s.world,{'text':question})
