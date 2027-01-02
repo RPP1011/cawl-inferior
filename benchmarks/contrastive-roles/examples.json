@@ -1,0 +1,73 @@
+[
+  ["competing witnesses", "Tari thinks that Cora sees five otters. Nils believes Cora sees eight otters. Cora sees three otters.", [
+    ["How many otters does Cora see?", 3],
+    ["How many otters does Nils think Cora sees?", 8],
+    ["How many otters does Tari believe Cora sees?", 5],
+    ["How many otters does Cora think Nils sees?", null]
+  ]],
+  ["reversed witnesses", "Cora sees three otters. Nils believes Cora sees eight otters. Tari thinks that Cora sees five otters.", [
+    ["How many otters does Tari believe Cora sees?", 5],
+    ["How many otters does Nils think Cora sees?", 8],
+    ["How many otters does Cora see?", 3]
+  ]],
+  ["same subject, different relationships", "Mira believes Jo owns six medals. Mira thinks Jo sees nine medals. Jo owns two medals. Jo sees eight medals.", [
+    ["How many medals does Mira believe Jo sees?", 9],
+    ["How many medals does Mira think Jo owns?", 6],
+    ["How many medals does Jo have?", 2],
+    ["How many medals does Jo observe?", 8]
+  ]],
+  ["role reversal", "You believe I own seven looms. I think you own four looms. You have ten looms.", [
+    ["How many looms do I believe you have?", 4],
+    ["How many looms do you think I have?", 7],
+    ["How many looms do you own?", 10],
+    ["How many looms do I own?", null]
+  ]],
+  ["incomplete census", "Pia sees five pups. I see seven pups. You see three pups. Timo owns sixteen pups. Timo thinks there are twelve pups. I believe Pia sees nine pups.", [
+    ["How many pups are there?", null, [7,15]],
+    ["How many pups does Timo think there are?", 12],
+    ["How many pups do I think Pia sees?", 9],
+    ["How many pups does Timo see?", null]
+  ]],
+  ["census supplied", "Pia sees five pups. I see seven pups. You see three pups. There are thirteen pups. Timo thinks there are twelve pups.", [
+    ["How many pups are there?", 13],
+    ["How many pups does Timo believe there are?", 12],
+    ["How many pups can Pia see?", 5]
+  ]],
+  ["locations through another witness", "Zed thinks May sees the raft at the dock. May sees the raft at the cove. The raft is at the beach.", [
+    ["Where does Zed think May sees the raft?", "dock"],
+    ["Where does May see the raft?", "cove"],
+    ["Where is the raft?", "beach"],
+    ["Where does May think Zed sees the raft?", null]
+  ]],
+  ["different observers, one belief holder", "Ena thinks I see four blue drums and two red drums. Ena believes you see one blue drum and six red drums.", [
+    ["How many blue drums does Ena think you see?", 1],
+    ["How many drums does Ena believe I see?", 6],
+    ["How many red drums does Ena think I see?", 2],
+    ["How many drums do you see?", null]
+  ]],
+  ["spatial disagreement", "I think you see a green fan, a brown bag and a red cup. You see a red cup, a green fan and a brown bag.", [
+    ["How many things do I believe you see to the left of the bag?", "1"],
+    ["How many things do you see to the left of the bag?", "2"]
+  ]],
+  ["temporary vocabulary", "I reckon you glimpse ten herons. You glimpse four herons.", [
+    ["How many herons do you glimpse?", 4],
+    ["How many herons do I reckon you glimpse?", 10],
+    ["How many herons do you reckon I glimpse?", null]
+  ], [["reckon","think"],["glimpse","see"]]],
+  ["conflicting records", "Di believes I see five shields. Di thinks I see two shields. I see four shields.", [
+    ["How many shields does Di believe I see?", null],
+    ["How many shields do I see?", 4]
+  ]],
+  ["two levels of belief", "Rui thinks Cleo believes I see four shells. I see eight shells.", [
+    ["How many shells does Rui think Cleo believes I see?", 4],
+    ["How many shells do I see?", 8]
+  ]],
+  ["reported viewpoint", "Bea said, “I see two balloons.” I see five balloons.", [
+    ["How many balloons did Bea say she saw?", 2],
+    ["How many balloons do I see?", 5]
+  ]],
+  ["belief revision", "Noel used to believe I owned three horses. Now Noel thinks I own five horses.", [
+    ["How many horses did Noel previously think I owned?", 3],
+    ["How many horses does Noel now think I own?", 5]
+  ]]
+]
