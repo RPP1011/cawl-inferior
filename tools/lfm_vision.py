@@ -1,7 +1,7 @@
 """Run Cawl on public image splits. No language model or external judge required."""
 import argparse
 import ast
-from collections import Counter
+from collections import Counter, defaultdict
 import hashlib
 import json
 from pathlib import Path
@@ -141,10 +141,22 @@ def grade(name, row, choices, prediction):
     return 'correct' if norm(prediction) == norm(truth) else 'wrong'
 
 
+def choice_control(question, choices, value):
+    """Replay presentation only, leaving the original prediction untouched."""
+    from rulelab.language.reading import choose, read
+    if value is None:
+        return None
+    if isinstance(value,str) and value.isascii() and value.isdigit() and len(value) < 10:
+        value = int(value)
+    return choose(read(question,'options',choices),value,source='diagnostic')['answer']
+
+
 def evaluate(name, paths, reader, *, scene_only=False):
     outcomes, routes, binary = Counter(), Counter(), Counter()
     decisions = hashlib.sha256()
     ignored = 0
+    by_question = defaultdict(list)
+    choice_results = Counter()
     for path in paths:
         for row in rows(path):
             if name == 'mm_ifeval' and row['infer_type'] != 'main':
@@ -155,12 +167,24 @@ def evaluate(name, paths, reader, *, scene_only=False):
             grade_key = grade(name, row, choices, value)
             outcomes[grade_key] += 1
             routes[route] += 1
+            if choices:
+                selected = choice_control(question, choices, value)
+                projected = grade(name, row, choices, selected)
+                choice_results[projected] += 1
+                if name == 'mmbench_en':
+                    by_question[row['index']%1_000_000].append((grade_key,projected))
             if name == 'pope':
                 binary[norm(row['answer'])+'_'+('missing' if value is None else norm(value))] += 1
             decisions.update((json.dumps([value,route,grade_key])+'\n').encode())
         print(name, path.name, outcomes.total(), file=sys.stderr, flush=True)
     result = dict(count=outcomes.total(), routes=routes, outcomes=outcomes,
                   decisions_sha256=decisions.hexdigest())
+    if choice_results:
+        result['presentation_control'] = choice_results
+    if by_question:
+        result['groups'] = dict(count=len(by_question), **{
+            label:sum(all(pair[i]=='correct' for pair in group) for group in by_question.values())
+            for i,label in enumerate(('correct','control_correct'))})
     if ignored:
         result['auxiliary_rows'] = ignored
     if binary:

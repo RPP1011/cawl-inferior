@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
-from lfm_vision import blank, grade, infer, pixels, prompt
+from lfm_vision import blank, choice_control, grade, infer, pixels, prompt
 
 
 class VisionTrial(unittest.TestCase):
@@ -37,6 +37,11 @@ class VisionTrial(unittest.TestCase):
         self.assertEqual(grade('seedbench', {'answer':0}, options, 'red'), 'correct')
         self.assertEqual(grade('pope', {'answer':'no'}, [], None), 'abstain')
         self.assertEqual(grade('mm_ifeval', {}, [], 'yes'), 'unjudged')
+
+    def test_diagnostic_projection_requires_a_unique_option(self):
+        self.assertEqual(choice_control('How many?', ['one','two'],'1'), 'one')
+        self.assertIsNone(choice_control('How many?', ['one','1'],'1'))
+        self.assertIsNone(choice_control('How many?', ['one','two'],None))
 
     def test_multimodal_instruction_prompt_excludes_judge_fields(self):
         row = dict(messages='[{"role":"user","question":"Answer briefly."}]',
