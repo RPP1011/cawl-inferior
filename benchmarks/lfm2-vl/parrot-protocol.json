@@ -1,0 +1,45 @@
+{
+  "repo": "ATH-MaaS/Parrot-dataset",
+  "revision": "e5e49062fb70c57d38571174c5f952030a15a166",
+  "files": [
+    {
+      "id": "mmbench_ar",
+      "path": "mmbench/mmbench_dev_ar.tsv",
+      "sha256": "1fb84ba49f8671302847d2994a8dc7055e94c0ea93b3db12e8df04921ed5acc4"
+    },
+    {
+      "id": "mmbench_zh",
+      "path": "mmbench/mmbench_dev_cn.tsv",
+      "sha256": "dee03487768b3a776ff70051f943d854c2663c00800f859434eec474c5367dd5"
+    },
+    {
+      "id": "mmbench_pt",
+      "path": "mmbench/mmbench_dev_pt.tsv",
+      "sha256": "9327e30afba87721787b18233e1597116ba3c6ad9e625f6616e73171e0556ce0"
+    },
+    {
+      "id": "mmmb_ar",
+      "path": "mmmb/mmmb_ar.tsv",
+      "sha256": "1e7fd72c7a9dc0f5cc43f478ef53cb7fd43a98272eaf569d8414b8d7c7dc21b0"
+    },
+    {
+      "id": "mmmb_zh",
+      "path": "mmmb/mmmb_cn.tsv",
+      "sha256": "81e953afdcfff8b8b645a2d9a05720f94160afd2f0a24615e46577c0ea16b851"
+    },
+    {
+      "id": "mmmb_pt",
+      "path": "mmmb/mmmb_pt.tsv",
+      "sha256": "f21cf26e2f7d82236b3d00b1ee1968fe1b9d0180a25da0b50077f8c415bc7d55"
+    }
+  ],
+  "scope": "Independent public translations. Equivalence to Liquid's nine-language translations is unverified.",
+  "detector": {
+    "name": "OpenCV NanoDet 416x416",
+    "sha256": "4b82da9944b88577175ee23a459dce2e26e6e4be573def65b1055dc2d9720186"
+  },
+  "image_path": "lfm_vision.Reader followed by lfm_vision.infer, fresh solve.Session per row, cache keyed by image bytes",
+  "order": "Every TSV row in file order, including rotated choices",
+  "prompt": "Optional nonempty hint, newline, original question. Supply actual A through E options in column order, skipping absent and nan placeholders.",
+  "grading": "Exact answer text equality to the keyed option. Count abstentions and invalid requests as misses. Report percent per row."
+}
