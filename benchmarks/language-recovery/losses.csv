@@ -1,0 +1,62 @@
+item,old_answer,old_method,old_choice_order_stable,before_reason,current_answer,current_derivation,current_choice_order_stable,evidence_or_gap
+causal_judgement/125,No,binary polarity fallback,,No grounded interpretation.,,,,No supported causal model for this narrative
+causal_judgement/150,No,binary polarity fallback,,No grounded interpretation.,,,,No supported causal model for this narrative
+causal_judgement/60,No,binary polarity fallback,,No grounded interpretation.,,,,No supported causal model for this narrative
+date_understanding/24,(A),date parser and calendar shifts,True,No grounded interpretation.,(A),relative day,True,"02/01/1987, today, yesterday"
+date_understanding/241,(A),date parser and calendar shifts,True,No grounded interpretation.,(A),relative day,True,"4/19/1969, today, yesterday"
+date_understanding/81,(E),date parser and calendar shifts,True,No grounded interpretation.,(E),relative day,True,"sep 9, 1909, today, yesterday"
+date_understanding/97,(E),date parser and calendar shifts,True,No grounded interpretation.,(E),relative day,True,"11/12/2019, tomorrow, today"
+disambiguation_qa/54,(C),lexical option ranking,True,No grounded interpretation.,(C),reference,True,"participants, candidate"
+disambiguation_qa/92,(C),lexical option ranking,True,No grounded interpretation.,(C),reference,True,"participants, candidate"
+formal_fallacies/2,invalid,implication reachability with invalid on failed search,,No grounded interpretation.,invalid,entailment,,"ingredient of liquid eyeliner, ingredient of mango lip butter, ingredient of bc eye cream 15 ml"
+formal_fallacies/201,invalid,implication reachability with invalid on failed search,,No grounded interpretation.,invalid,entailment,,"supporter of club atlético de madrid, member of rsc anderlecht, devotee of aek larnaca fc, opponent to fenerbahçe sk"
+formal_fallacies/204,invalid,implication reachability with invalid on failed search,,No grounded interpretation.,invalid,entailment,,"schoolmate of reyes, stepbrother of joan"
+formal_fallacies/205,invalid,implication reachability with invalid on failed search,,No grounded interpretation.,invalid,entailment,,"close friend of matilde, granddaughter of ida, close friend of geraldine"
+formal_fallacies/49,invalid,implication reachability with invalid on failed search,,No grounded interpretation.,invalid,entailment,,"critic of kilmarnock fc, ex-supporter of getafe cf, friend of r charleroi sc"
+geometric_shapes/11,(J),SVG command counts and diagonal heuristic,True,No grounded interpretation.,(J),boundary,True,"vertex x, vertex y, number of sides, polygon name"
+geometric_shapes/143,(B),SVG command counts and diagonal heuristic,True,No grounded interpretation.,(B),boundary,True,"vertex x, vertex y, number of sides, polygon name"
+geometric_shapes/15,(I),SVG command counts and diagonal heuristic,True,No grounded interpretation.,(I),boundary,True,"vertex x, vertex y, arc radius, large arc, sweep"
+geometric_shapes/201,(G),SVG command counts and diagonal heuristic,True,No grounded interpretation.,(G),boundary,True,"vertex x, vertex y, number of sides, polygon name"
+geometric_shapes/231,(J),SVG command counts and diagonal heuristic,True,No grounded interpretation.,(J),boundary,True,"vertex x, vertex y, number of sides, polygon name"
+geometric_shapes/25,(D),SVG command counts and diagonal heuristic,True,No grounded interpretation.,(D),boundary,True,"vertex x, vertex y"
+geometric_shapes/32,(I),SVG command counts and diagonal heuristic,True,No grounded interpretation.,(I),boundary,True,"vertex x, vertex y, arc radius, large arc, sweep"
+geometric_shapes/57,(B),SVG command counts and diagonal heuristic,True,No grounded interpretation.,(B),boundary,True,"vertex x, vertex y, number of sides, polygon name"
+geometric_shapes/83,(J),SVG command counts and diagonal heuristic,True,No grounded interpretation.,(J),boundary,True,"vertex x, vertex y, number of sides, polygon name"
+geometric_shapes/94,(G),SVG command counts and diagonal heuristic,True,No grounded interpretation.,(G),boundary,True,"vertex x, vertex y, number of sides, polygon name"
+hyperbaton/10,(A),minimum adjective rank inversions,True,No grounded interpretation.,(A),precedence,True,"modifier precedence, good pyramidal grey indian cloth computer, good pyramidal cloth indian grey computer"
+hyperbaton/128,(B),minimum adjective rank inversions,True,No grounded interpretation.,(B),precedence,True,"modifier precedence, square massive sweater, massive square sweater"
+hyperbaton/15,(A),minimum adjective rank inversions,True,No grounded interpretation.,(A),precedence,True,"modifier precedence, enormous yellow egyptian driving computer, driving yellow enormous egyptian computer"
+hyperbaton/183,(A),minimum adjective rank inversions,True,No grounded interpretation.,(A),precedence,True,"modifier precedence, terrible normal-size circular red fiberglass baby, red normal-size circular fiberglass terrible baby"
+hyperbaton/238,(B),minimum adjective rank inversions,True,No grounded interpretation.,(B),precedence,True,"modifier precedence, turkish rectangular large knife, large rectangular turkish knife"
+hyperbaton/244,(A),minimum adjective rank inversions,True,No grounded interpretation.,(A),precedence,True,"modifier precedence, mysterious medium-size old prismlike red vietnamese silver sock, silver red vietnamese prismlike mysterious old medium-size sock"
+hyperbaton/32,(B),minimum adjective rank inversions,True,No grounded interpretation.,(B),precedence,True,"modifier precedence, american triangular computer, triangular american computer"
+hyperbaton/53,(A),minimum adjective rank inversions,True,No grounded interpretation.,(A),precedence,True,"modifier precedence, repulsive large new rectangular red rubber whittling sweater, red rubber repulsive new rectangular whittling large sweater"
+hyperbaton/78,(B),minimum adjective rank inversions,True,No grounded interpretation.,(B),precedence,True,"modifier precedence, old purple congolese rectangular sweater, old rectangular purple congolese sweater"
+movie_recommendation/104,(A),article term overlap with zero for missing entries,False,No grounded interpretation.,,,,Incomplete article coverage
+movie_recommendation/130,(B),article term overlap with zero for missing entries,True,No grounded interpretation.,,,,Incomplete article coverage
+movie_recommendation/175,(A),article term overlap with zero for missing entries,True,No grounded interpretation.,,,,Incomplete article coverage
+movie_recommendation/2,(C),article term overlap with zero for missing entries,True,No grounded interpretation.,,,,Incomplete article coverage
+movie_recommendation/32,(C),article term overlap with zero for missing entries,True,No grounded interpretation.,,,,Incomplete article coverage
+movie_recommendation/88,(A),article term overlap with zero for missing entries,True,No grounded interpretation.,,,,Incomplete article coverage
+ruin_names/148,(A),word lookup and sentiment scores,False,No grounded interpretation.,,,,"No unique dictionary-supported substitution [False, False, False, False]"
+ruin_names/178,(A),word lookup and sentiment scores,True,No grounded interpretation.,(A),lexical contrast,True,"source tokens, edited tokens, parts of speech: mile, lemmas: mile, parts of speech: milk, lemmas: milk, parts of speech: green, lemmas: green, parts of speech: geen, lemmas: geen, parts of speech: gdreen, lemmas: gdreen"
+ruin_names/197,(A),word lookup and sentiment scores,False,No grounded interpretation.,,,,"No unique dictionary-supported substitution [True, False, True, False]"
+ruin_names/23,(B),word lookup and sentiment scores,False,No grounded interpretation.,,,,"No unique dictionary-supported substitution [False, True, True, False]"
+ruin_names/239,(A),word lookup and sentiment scores,True,No grounded interpretation.,(A),lexical contrast,True,"source tokens, edited tokens, parts of speech: wind, lemmas: wind, parts of speech: wino, lemmas: wino, parts of speech: wicd, lemmas: wicd"
+ruin_names/66,(A),word lookup and sentiment scores,False,No grounded interpretation.,(A),lexical contrast,True,"source tokens, edited tokens, parts of speech: apes, lemmas: apes, parts of speech: ales, lemmas: ales, parts of speech: ape, lemmas: ape, parts of speech: apoes, lemmas: apoes, parts of speech: planet, lemmas: planet, parts of speech: plrnet, lemmas: plrnet"
+ruin_names/76,(C),word lookup and sentiment scores,True,No grounded interpretation.,(C),lexical contrast,True,"source tokens, edited tokens, parts of speech: depeche, lemmas: depeche, parts of speech: depecxhe, lemmas: depecxhe, parts of speech: mode, lemmas: mode, parts of speech: hmode, lemmas: hmode, parts of speech: mole, lemmas: mole, parts of speech: gmode, lemmas: gmode"
+ruin_names/79,(B),word lookup and sentiment scores,True,No grounded interpretation.,(B),lexical contrast,True,"source tokens, edited tokens, parts of speech: runner, lemmas: runner, parts of speech: runyner, lemmas: runyner, parts of speech: ruiner, lemmas: ruiner, parts of speech: runnegr, lemmas: runnegr, parts of speech: blade, lemmas: blade, parts of speech: bulade, lemmas: bulade"
+ruin_names/86,(A),word lookup and sentiment scores,True,No grounded interpretation.,(A),lexical contrast,True,"source tokens, edited tokens, parts of speech: farm, lemmas: farm, parts of speech: fart, lemmas: fart, parts of speech: animal, lemmas: animal, parts of speech: anidal, lemmas: anidal, parts of speech: fagm, lemmas: fagm"
+salient_translation_error_detection/19,(D),"number, polarity and capitalized token differences",True,No grounded interpretation.,(D),alignment,True,"source numbers, target numbers, source name, target name, common names, attribute"
+salient_translation_error_detection/210,(D),"number, polarity and capitalized token differences",True,No grounded interpretation.,(D),alignment,True,"source numbers, target numbers, source name, target name, common names, attribute"
+snarks/106,(A),sentiment variation and cue words,False,No grounded interpretation.,,,,No grounded intent or contextual contrast
+snarks/48,(A),sentiment variation and cue words,False,No grounded interpretation.,,,,No grounded intent or contextual contrast
+snarks/49,(A),sentiment variation and cue words,False,No grounded interpretation.,,,,No grounded intent or contextual contrast
+snarks/7,(A),sentiment variation and cue words,False,No grounded interpretation.,,,,No grounded intent or contextual contrast
+sports_understanding/107,Yes,binary polarity fallback,,No grounded interpretation.,,,,Missing biography or activity domain
+sports_understanding/109,Yes,binary polarity fallback,,No grounded interpretation.,,,,Missing biography or activity domain
+sports_understanding/112,Yes,binary polarity fallback,,No grounded interpretation.,,,,Missing biography or activity domain
+sports_understanding/142,Yes,binary polarity fallback,,No grounded interpretation.,,,,Missing biography or activity domain
+sports_understanding/48,Yes,binary polarity fallback,,No grounded interpretation.,,,,Missing biography or activity domain
+sports_understanding/61,Yes,binary polarity fallback,,No grounded interpretation.,,,,Missing biography or activity domain
+sports_understanding/98,Yes,binary polarity fallback,,No grounded interpretation.,,,,Missing biography or activity domain
