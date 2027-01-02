@@ -1,0 +1,16 @@
+{
+  "dataset": "echo840/OCRBench",
+  "revision": "92a54bd1384387c178d5a07140a2d85e0a3d12e1",
+  "config": "default",
+  "split": "test",
+  "expected": 1000,
+  "unit": "points",
+  "files": {
+    "data/test-00000-of-00001.parquet": "d9cc9f488e5310143d8d89956c19d0bdfd71e7089025da5202643f73720df7f5"
+  },
+  "order": "Parquet row ordinal from zero, in listed shard order",
+  "prompt": "Verbatim question, single image, fresh session, no choices or demonstrations",
+  "reader": "tools/vision.decode then tools/diagram_readers.labels, Tesseract 5.5.0 eng psm 11, at most 64 positioned lines, no supplied OCR",
+  "metric": "One point if any reference occurs in the answer. Trim and replace newlines with spaces. Handwritten mathematical expressions ignore spaces and preserve case. Other categories ignore case. Abstentions and errors score zero.",
+  "scorer_reference": "https://github.com/open-compass/VLMEvalKit/blob/23775071d16249248852bddd14bd3eda151db992/vlmeval/dataset/image_vqa.py#L537"
+}
