@@ -1,0 +1,38 @@
+{
+  "model": "LiquidAI/LFM2-VL-3B",
+  "sources": {
+    "card": "https://huggingface.co/LiquidAI/LFM2-VL-3B#-performance",
+    "launch": "https://www.liquid.ai/blog/lfm2-vl-3b-a-new-efficient-vision-language-for-the-edge",
+    "table9": "https://arxiv.org/html/2511.23404v1#S5.T9",
+    "table16": "https://arxiv.org/html/2511.23404v1#A4.T16"
+  },
+  "vision": {
+    "mmstar": {"published": 57.73},
+    "mmbench_en": {"published": 79.81, "split": "dev"},
+    "realworldqa": {"published": 71.37},
+    "mme": {"published": 2050.90, "unit": "points", "maximum": 2800, "source": "launch"},
+    "seedbench": {"published": 76.55},
+    "pope": {"published": 89.01},
+    "mmmu": {"published": 45.33, "split": "val"},
+    "mathvista": {"published": 62.20},
+    "blink": {"published": 51.03},
+    "infovqa": {"published": 67.37, "split": "val"},
+    "ocrbench": {"published": 822, "unit": "points", "maximum": 1000},
+    "mm_ifeval": {"published": 51.83}
+  },
+  "language": {
+    "mmlu": {"published": 62.70},
+    "mmmlu": {"published": 53.37},
+    "gpqa": {"published": 30, "source": "launch", "approximate": true}
+  },
+  "translated": {
+    "mmbench": {
+      "split": "dev", "mean": 75.84,
+      "languages": {"ar": 73.16, "zh": 74.37, "fr": 77.14, "de": 78.18, "it": 77.14, "ja": 74.98, "ko": 74.46, "pt": 76.36, "es": 76.80}
+    },
+    "mmmb": {
+      "mean": 81.52,
+      "languages": {"ar": 81.31, "zh": 80.40, "fr": 82.63, "de": 82.63, "it": 82.22, "ja": 80.71, "ko": 80.86, "pt": 81.06, "es": 81.87}
+    }
+  }
+}
