@@ -35,6 +35,8 @@ For ordinary language questions, [RuleLab replays the derivation](docs/language-
 
 The [nested perspective trace](docs/recursive-scopes.md) shows how two additional demonstrations taught RuleLab to preserve the order in “Ken thinks Jae believes Zoe thinks…” The previous set rose to 39/43. On 41 new questions the score rose from 12 to 38.
 
+[The BBH recovery audit](docs/language-recovery.md) traces all 61 earlier losses. RuleLab recovered 38 and reached 192/276 on that sample. Across all 6,511 questions the latest development run scored 4,203 correct, with 64 wrong answers and 2,244 abstentions.
+
 Use `python3 -BS tools/trace_request.py` to see the plan alongside the answer. [Inspect a conflict, a recovery and the paired benchmark results](docs/rulelab-plan.md).
 
 When a request leaves the grouping of positions or the order of operations open, RuleLab can [compare competing interpretations](docs/interpretations.md). It keeps each prediction in `synthesis_plans`. If several readings fit the examples, Cawl can propose an input that distinguishes them and use your answer in the same session.
