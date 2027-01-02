@@ -39,6 +39,8 @@ The [nested perspective trace](docs/recursive-scopes.md) shows how two additiona
 
 [Learning sense selection](docs/sense-policy.md) replaced three handwritten category decisions with predicates learned from contrasts. All 6,511 BBH answers stayed unchanged. Both versions passed 27 of 36 fresh probes, including only 3 of 8 deliberate ambiguities.
 
+[Composing noun phrases](docs/noun-grammar.md) shows how learned head and antecedent projections handle “field mice” and “pairs of sunglasses”. BBH rose to 4,363 correct, with 66 wrong and 2,082 abstentions. The follow-up probes exposed a partial participant match behind one correct answer.
+
 Use `python3 -BS tools/trace_request.py` to see the plan alongside the answer. [Inspect a conflict, a recovery and the paired benchmark results](docs/rulelab-plan.md).
 
 When a request leaves the grouping of positions or the order of operations open, RuleLab can [compare competing interpretations](docs/interpretations.md). It keeps each prediction in `synthesis_plans`. If several readings fit the examples, Cawl can propose an input that distinguishes them and use your answer in the same session.

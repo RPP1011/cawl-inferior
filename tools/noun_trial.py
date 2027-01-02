@@ -9,6 +9,7 @@ import sys
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
+HERE = ROOT/'benchmarks/noun-grammar'
 
 
 def run(engine,ablate):
@@ -44,6 +45,8 @@ def run(engine,ablate):
             reason.senses.cache_clear()
             result[mode] = [ask(*row) for row in samples]
             if mode=='enabled':
+                holdout = json.loads((HERE/'holdout.json').read_text())
+                result['holdout'] = [ask(*row) for row in holdout]
                 result['prior'] = [ask(t,q,[],y) for t,q,y in read('sense-policy')]
                 result['prior'].extend(ask(*row) for row in read('wordnet-rules'))
     return result
@@ -72,6 +75,21 @@ def summary(folder,arms):
                               if original[k]['answer']!=v['answer']},
                      prior_changes={i:changes(x,y) for i,(x,y) in
                                     enumerate(zip(previous,probes['prior'],strict=True)) if x['answer']!=y['answer']})
+        # The two entity choices in these authored probes name the intended
+        # spans. Compare after inference only, never during participant binding.
+        for subset,filename in (('enabled','probes'),('holdout','holdout')):
+            if subset not in probes:
+                continue
+            questions = json.loads((HERE/(filename+'.json')).read_text())
+            partial = []
+            for i,(r,(topic,_,options,expected)) in enumerate(zip(probes[subset],questions,strict=True)):
+                if topic!='reference' or expected is None or not r['correct']:
+                    continue
+                expected_names = {x.removeprefix('the ') for x in options if x!='Ambiguous'}
+                names = {row['value'] for row in r['trace']['observations'] if row['field']=='participants'}
+                if names!=expected_names:
+                    partial.append(i)
+            entry[subset+'_partial_names'] = partial
         for name,rows in probes.items():
             if name=='revision':
                 continue
