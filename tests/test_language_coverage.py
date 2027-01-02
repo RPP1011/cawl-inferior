@@ -52,3 +52,13 @@ class Coverage(unittest.TestCase):
         self.check('Today is 2/29/1900. What is the date tomorrow?',None)
         self.check('Today is 1/1/2000. Today is 1/1/2002. What is the date today?',None)
         self.check('Today is 3/1/2000. What is the date one year ago?',None)
+
+    def test_countermodels(self):
+        for body,target in [
+                ('Every dancer is a swimmer. Every swimmer is a singer. Thus, every dancer is a singer.','valid'),
+                ('Every dancer is a swimmer. Hence, every swimmer is a dancer.','invalid'),
+                ('No baker is a cook. Pip is a cook. Therefore, Pip is not a baker.','valid'),
+                ('Being a cat is sufficient for being furry. Tiz is furry. Tiz is a cat.','invalid'),
+                ('No poet is a farmer. Some farmer is a reader. No poet is a reader.',None),
+                ('Ada is a singer. Quinn is a singer.',None)]:
+            self.check(f'"{body}" Is the argument valid or invalid?',target)
