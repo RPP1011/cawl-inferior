@@ -44,7 +44,9 @@
     ["i think you see", "observes", "listener", "speaker"],
     ["you think i see", "observes", "speaker", "listener"],
     ["i believe that omar has", "owns", "omar", "speaker"],
-    ["lena thinks that there are", "exists", "", "lena"]
+    ["lena thinks that there are", "exists", "", "lena"],
+    ["omar believes lena thinks", "asserts", "", "omar > lena"],
+    ["lena thinks that omar believes", "asserts", "", "lena > omar"]
   ],
   "support": [
     ["i see", "i observe", true],

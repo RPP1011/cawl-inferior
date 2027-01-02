@@ -25,8 +25,23 @@ def unique(options):
     return next(iter(options))
 
 
+# Keep the existing scalar world columns. Each name is a single lexical atom.
+SEPARATOR = ' > '
+
+
 def arguments(*scopes):
-    return [(value,) for scope in scopes for value in astuple(scope)]
+    return [tuple(value.split(SEPARATOR)) if value else ()
+            for scope in scopes for value in astuple(scope)]
+
+
+def projections(examples):
+    """Induce each output column from whole argument sequences. An absent
+    argument contributes nothing but must still reproduce the target exactly."""
+    for column in range(len(FIELDS)):
+        candidates = {program for args,target in examples
+                      for program in project(args,target[column])}
+        yield unique([p for p in candidates
+                      if all(apply(p,args)==target[column] for args,target in examples)])
 
 
 def evidence_key(pairs):
@@ -74,19 +89,20 @@ class Roles:
         self.markers = {m for markers in self.support for m in markers}
         self.width = max(map(len,self.grammar.programs))
 
-        # Intersect every program that projects the two observed records to
-        # the demonstrated result. Empty fields are values, not wildcards.
+        # Learn both the licensed transitions and how they combine records.
         self.links = set()
-        candidates = []
+        self.transitions = set()
+        examples = []
         for text,*target in data['joined']:
             outer,rest = self.head(text.split())
             i,inner = unique([(i,p[0]) for i in range(len(rest))
                               if (p:=self.head(rest[i:])) and not p[1]])
             self.links.add((outer.predicate,tuple(rest[:i])))
-            candidates.append(set(project(arguments(outer,inner),tuple(target))))
-        if not candidates:
+            self.transitions.add((outer.predicate,inner.predicate))
+            examples.append((arguments(outer,inner),arguments(Scope(*target))))
+        if not examples:
             raise ValueError('Missing composition examples.')
-        self.compose = unique(set.intersection(*candidates))
+        self.compose = tuple(projections(examples))
         for text,*target in data['heads']+data['forms']+data['joined']:
             if self.read(text)!=Scope(*target):
                 raise ValueError('Scope does not reproduce its demonstration.')
@@ -133,17 +149,28 @@ class Roles:
         first = self.head(words,notebook)
         if not first:
             return
-        outer,rest = first
-        for predicate,link in sorted(self.links,key=lambda x:-len(x[1])):
-            if outer.predicate==predicate and tuple(rest[:len(link)])==link:
-                tail = rest[len(link):]
-                if second:=self.head(tail,notebook):
-                    inner,remainder = second
-                    if any(inner.predicate==p for p,_ in self.links):
-                        raise ValueError('Nested belief requires another scope.')
-                    return Scope(*apply(self.compose,arguments(outer,inner))),remainder
-                return outer,tail
-        return first
+        # Consume heads before reducing from the innermost clause out.
+        # Validate each adjacent pair before any reduction hides a head.
+        current,rest = first
+        stack = []
+        while True:
+            link = max((m for p,m in self.links if current.predicate==p
+                        and tuple(rest[:len(m)])==m),key=len,default=None)
+            if link is None:
+                break
+            rest = rest[len(link):]
+            second = self.head(rest,notebook)
+            if not second:
+                break
+            inner,rest = second
+            if (current.predicate,inner.predicate) not in self.transitions:
+                raise ValueError('Undemonstrated scope transition.')
+            stack.append(current)
+            current = inner
+        for outer in reversed(stack):
+            args = arguments(outer,current)
+            current = Scope(*(SEPARATOR.join(apply(p,args)) for p in self.compose))
+        return current,rest
 
     def read(self,text):
         if text:

@@ -67,6 +67,27 @@ class Learning(unittest.TestCase):
         with self.assertRaises(ValueError):
             Roles(self.data)
 
+    def test_path_order_follows_contrasts_and_extends_to_longer_chains(self):
+        text = 'does kim think that bo believes that kim thinks jo believes you see'
+        actual = roles.roles().read(text)
+        self.assertEqual(actual,Scope('observes','listener','kim > bo > kim > jo'))
+        for row in self.data['joined']:
+            row[3] = ' > '.join(reversed(row[3].split(' > ')))
+        reversed_roles = Roles(self.data)
+        self.assertEqual(reversed_roles.read(text),Scope('observes','listener','jo > kim > bo > kim'))
+
+    def test_absent_transition_cannot_discard_a_believer(self):
+        self.data['joined'] = [row for row in self.data['joined'] if ' > ' not in row[3]]
+        model = Roles(self.data)
+        self.assertEqual(model.read('kim thinks jo owns'),Scope('owns','jo','kim'))
+        with self.assertRaisesRegex(ValueError,'transition'):
+            model.read('kim thinks bo thinks jo owns')
+
+    def test_inconsistent_path_order_cannot_be_learned(self):
+        self.data['joined'][-1][3] = self.data['joined'][-2][3]
+        with self.assertRaisesRegex(ValueError,'contrasts'):
+            Roles(self.data)
+
     def test_marker_restrictions_are_learned(self):
         self.assertIsNone(roles.roles().scope('can bo own'.split()))
         self.data['forms'].append(['can i own','owns','speaker',''])

@@ -45,8 +45,32 @@ class Perspectives(unittest.TestCase):
         self.world(facts='You see four crows.')
         before = self.session.world
         with self.assertRaises(ValueError):
-            self.world(facts='I think you believe there are five crows.')
+            self.world(facts='I think you believe there are.')
         self.assertIs(self.session.world,before)
+
+    def test_nested_scope_is_preserved_in_world_and_program(self):
+        result = self.world(facts='I think you believe there are five crows. '
+                            'You think I believe there are two crows. There are ten crows.',
+                            collection='perspectives')
+        self.assertEqual([r['believer'] for r in result['rows']],
+                         ['speaker > listener','listener > speaker',''])
+        for fragment,n in [('do I think you believe there are',5),
+                           ('do you believe I think there are',2),('are there',10),
+                           ('do I believe there are',None),('do you believe there are',None)]:
+            q = 'How many crows '+fragment+'?'
+            self.assertEqual(self.ask(q)['answer'],n)
+            self.assertEqual(self.world(question=q)['answer'],n)
+        answer = self.ask('How many crows do I think you believe there are?')
+        self.assertIn(['believer','=','speaker > listener'],answer['program']['where'])
+        self.assertEqual(answer['perspective']['selected'],[0])
+
+    def test_nested_locations_stay_out_of_direct_state(self):
+        self.world(facts='I believe you think the vase is in the shed. '
+                         'You think the vase is in the office. The vase is in the hall.')
+        self.assertEqual(self.ask('Where do I think you believe the vase is?')['answer'],'shed')
+        self.assertEqual(self.ask('Where do you believe the vase is?')['answer'],'office')
+        self.assertEqual(self.ask('Where is the vase?')['answer'],'hall')
+        self.assertEqual(self.world(inspect=True)['state']['location'],{'vase':'hall'})
 
     def test_role_does_not_depend_on_mention_order(self):
         for facts in ['I see three apples. You see two apples.',
