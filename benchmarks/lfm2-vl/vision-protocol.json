@@ -1,0 +1,11 @@
+{
+  "engine": "d932bfb7c29e836a03c1e16220f62d9e0bd64b50",
+  "files": "benchmarks/lfm2-vl/vision-files.json",
+  "host": "tools/vision.py Photos, OpenCV 5.1.0, one thread per reader, original 416 pixel NanoDet input, original 0.35 confidence and 0.6 NMS thresholds",
+  "detector_sha256": "4b82da9944b88577175ee23a459dce2e26e6e4be573def65b1055dc2d9720186",
+  "order": "listed Parquet shard order, all rows in file order except MM-IFEval where only the 400 main instructions are evaluated",
+  "input": "Fresh Cawl session. Observe world.scene then submit question/options when supplied separately, otherwise submit text. Include hints. No hidden labels, captions, explanations, task IDs or solver tools. Multiple image inputs are unsupported and counted as misses.",
+  "grading": "Case-folded whitespace-normalized exact match against option text or answer. Abstentions, unsupported inputs and errors count as misses. MMBench requires correctness for every rotation in an index group. No external judge.",
+  "controls": "Empty scene, direct scene API on POPE, and post-hoc unique option selection on returned values with separate choices. Control outputs do not change the main score.",
+  "sizes": {"realworldqa":765,"mmstar":1500,"pope":9000,"mme":2374,"seedbench":14233,"mmbench_en":4377,"mathvista":1000,"blink":1901,"mmmu":900,"mm_ifeval":400}
+}

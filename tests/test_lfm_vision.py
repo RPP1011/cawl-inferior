@@ -48,3 +48,31 @@ class VisionTrial(unittest.TestCase):
                    constraints='private',answer='private',media=[{'bytes':b'x'}])
         self.assertEqual(prompt('mm_ifeval',row),('Answer briefly.',[]))
         self.assertEqual(pixels(row), [b'x'])
+
+
+class VisionRecords(unittest.TestCase):
+    def test_complete_inputs_and_exclusive_outcomes(self):
+        import json
+        from lfm_vision import FILES, digest
+        folder = FILES.parent
+        protocol = folder/'vision-protocol.json'
+        sizes = json.loads(protocol.read_text())['sizes']
+        records = json.loads((folder/'vision-results.json').read_text())
+        inputs = json.loads((folder/'vision-scorecard.json').read_text())
+        self.assertEqual(set(sizes), set(json.loads(FILES.read_text())))
+        self.assertEqual(set(sizes), {s['id'] for s in inputs['results']})
+        for entry in inputs['results']:
+            name = entry['id']
+            self.assertFalse(entry['matches_published'])
+            self.assertEqual(entry['cawl']['protocol_sha256'],digest(protocol))
+            for condition in ('main','empty'):
+                r = records[condition][name]
+                self.assertEqual(r['count'], sizes[name])
+                self.assertEqual(sum(r['outcomes'].values()), r['count'])
+                self.assertEqual(sum(r['routes'].values()), r['count'])
+            main = records['main'][name]
+            sample = main.get('groups', main['outcomes'])
+            size = sample.get('count',main['count'])
+            self.assertEqual(entry['expected'], size)
+            self.assertEqual(entry['cawl']['score'],100*sample.get('correct',0)/size)
+        self.assertEqual(records['direct']['pope']['count'],sizes['pope'])

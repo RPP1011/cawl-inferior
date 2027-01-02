@@ -1,0 +1,300 @@
+{
+  "direct": {
+    "pope": {
+      "confusion": {
+        "no_missing": 4372,
+        "no_yes": 128,
+        "yes_missing": 2331,
+        "yes_yes": 2169
+      },
+      "count": 9000,
+      "decisions_sha256": "b79c4489bea9a494bbb15abb30f681023f48c6a7f762b0cac09bf5fdbb84490e",
+      "outcomes": {
+        "abstain": 6703,
+        "correct": 2169,
+        "wrong": 128
+      },
+      "routes": {
+        "scene": 9000
+      }
+    }
+  },
+  "empty": {
+    "blink": {
+      "count": 1901,
+      "decisions_sha256": "a36735d49c8e783f8283d570dc208919af849f6c1478e1a3a529f28d95368b57",
+      "outcomes": {
+        "abstain": 1901
+      },
+      "routes": {
+        "unsupported_images": 1108,
+        "world": 793
+      }
+    },
+    "mathvista": {
+      "count": 1000,
+      "decisions_sha256": "593af39b6ef9dbbca922b3807c4b4a31b3ce174822ce20fd8b1f06bf98ad5163",
+      "outcomes": {
+        "abstain": 1000
+      },
+      "routes": {
+        "records": 1,
+        "unknown": 339,
+        "world": 660
+      }
+    },
+    "mm_ifeval": {
+      "auxiliary_rows": 287,
+      "count": 400,
+      "decisions_sha256": "e0489bcdde324dcd86b624dd76f832148e19df0aad4cba2f8af9284e1b65fa24",
+      "outcomes": {
+        "abstain": 400
+      },
+      "routes": {
+        "records": 2,
+        "unknown": 347,
+        "world": 51
+      }
+    },
+    "mmbench_en": {
+      "count": 4377,
+      "decisions_sha256": "93d7304471e7bc34ae67133733d227b614529c48c16ed7369b9dfeac7b9c464b",
+      "outcomes": {
+        "abstain": 4377
+      },
+      "routes": {
+        "records": 9,
+        "unknown": 364,
+        "world": 4004
+      }
+    },
+    "mme": {
+      "count": 2374,
+      "decisions_sha256": "dc298b71271c961e6244aecbffe8270752a97cc20c0376b8db1286320fbdd44f",
+      "outcomes": {
+        "abstain": 2374
+      },
+      "routes": {
+        "unknown": 2374
+      }
+    },
+    "mmmu": {
+      "count": 900,
+      "decisions_sha256": "551677de563692e1d14f793fccf67cd5df157eb0c2660ddce0c9576079c0132e",
+      "outcomes": {
+        "abstain": 900
+      },
+      "routes": {
+        "incomplete": 1,
+        "unknown": 551,
+        "unsupported_images": 43,
+        "world": 305
+      }
+    },
+    "mmstar": {
+      "count": 1500,
+      "decisions_sha256": "f8167b0865b710c67c0aed18c732bb2a1cf9775f8ee13abe0dceecf74a142f80",
+      "outcomes": {
+        "abstain": 1500
+      },
+      "routes": {
+        "incomplete": 4,
+        "unknown": 1489,
+        "world": 7
+      }
+    },
+    "pope": {
+      "confusion": {
+        "no_missing": 4500,
+        "yes_missing": 4500
+      },
+      "count": 9000,
+      "decisions_sha256": "120764f50ee2c3b73c92692bbe60898cdcea2592b34ee056e48f03d20a27bd27",
+      "outcomes": {
+        "abstain": 9000
+      },
+      "routes": {
+        "world": 9000
+      }
+    },
+    "realworldqa": {
+      "count": 765,
+      "decisions_sha256": "5ca8734adc69e173f197f81fe1d890a0ba4eb6ec563b8bee47b9e65c877f074b",
+      "outcomes": {
+        "abstain": 765
+      },
+      "routes": {
+        "unknown": 335,
+        "world": 430
+      }
+    },
+    "seedbench": {
+      "count": 14233,
+      "decisions_sha256": "7e7760f8385a7f9a5516085274f5d84bf33f18df88be90a32a65d57e2f4fd4bf",
+      "outcomes": {
+        "abstain": 14233
+      },
+      "routes": {
+        "records": 5,
+        "unknown": 4,
+        "world": 14224
+      }
+    }
+  },
+  "main": {
+    "blink": {
+      "count": 1901,
+      "decisions_sha256": "06c981104e76971ec0c5d25c434a3c386867e22979992f82355ab8baa2c972cc",
+      "outcomes": {
+        "abstain": 1899,
+        "correct": 1,
+        "wrong": 1
+      },
+      "presentation_control": {
+        "abstain": 1899,
+        "correct": 1,
+        "wrong": 1
+      },
+      "routes": {
+        "unsupported_images": 1108,
+        "world": 793
+      }
+    },
+    "mathvista": {
+      "count": 1000,
+      "decisions_sha256": "d1ddc7c0f222745d2995c98ca348797563f4bf33b6ba8d910b3f95ec4edbcb52",
+      "outcomes": {
+        "abstain": 999,
+        "wrong": 1
+      },
+      "presentation_control": {
+        "abstain": 540
+      },
+      "routes": {
+        "records": 1,
+        "unknown": 339,
+        "world": 660
+      }
+    },
+    "mm_ifeval": {
+      "auxiliary_rows": 287,
+      "count": 400,
+      "decisions_sha256": "e0489bcdde324dcd86b624dd76f832148e19df0aad4cba2f8af9284e1b65fa24",
+      "outcomes": {
+        "abstain": 400
+      },
+      "routes": {
+        "records": 2,
+        "unknown": 347,
+        "world": 51
+      }
+    },
+    "mmbench_en": {
+      "count": 4377,
+      "decisions_sha256": "7b5f78f77f91dc0631a4b19160e90233b313b9dc6a091d102d994b6d02e6238d",
+      "groups": {
+        "control_correct": 5,
+        "correct": 1,
+        "count": 1176
+      },
+      "outcomes": {
+        "abstain": 4333,
+        "correct": 4,
+        "wrong": 40
+      },
+      "presentation_control": {
+        "abstain": 4349,
+        "correct": 20,
+        "wrong": 8
+      },
+      "routes": {
+        "records": 9,
+        "unknown": 364,
+        "world": 4004
+      }
+    },
+    "mme": {
+      "count": 2374,
+      "decisions_sha256": "dc298b71271c961e6244aecbffe8270752a97cc20c0376b8db1286320fbdd44f",
+      "outcomes": {
+        "abstain": 2374
+      },
+      "routes": {
+        "unknown": 2374
+      }
+    },
+    "mmmu": {
+      "count": 900,
+      "decisions_sha256": "551677de563692e1d14f793fccf67cd5df157eb0c2660ddce0c9576079c0132e",
+      "outcomes": {
+        "abstain": 900
+      },
+      "presentation_control": {
+        "abstain": 847
+      },
+      "routes": {
+        "incomplete": 1,
+        "unknown": 551,
+        "unsupported_images": 43,
+        "world": 305
+      }
+    },
+    "mmstar": {
+      "count": 1500,
+      "decisions_sha256": "f8167b0865b710c67c0aed18c732bb2a1cf9775f8ee13abe0dceecf74a142f80",
+      "outcomes": {
+        "abstain": 1500
+      },
+      "routes": {
+        "incomplete": 4,
+        "unknown": 1489,
+        "world": 7
+      }
+    },
+    "pope": {
+      "confusion": {
+        "no_missing": 4500,
+        "yes_missing": 4500
+      },
+      "count": 9000,
+      "decisions_sha256": "120764f50ee2c3b73c92692bbe60898cdcea2592b34ee056e48f03d20a27bd27",
+      "outcomes": {
+        "abstain": 9000
+      },
+      "routes": {
+        "world": 9000
+      }
+    },
+    "realworldqa": {
+      "count": 765,
+      "decisions_sha256": "8e5af7f42f3b496e93c0160290eb6bb48a35058a76a5c4010a7f52ff48e1f9db",
+      "outcomes": {
+        "abstain": 762,
+        "wrong": 3
+      },
+      "routes": {
+        "unknown": 335,
+        "world": 430
+      }
+    },
+    "seedbench": {
+      "count": 14233,
+      "decisions_sha256": "6f1789fcc63113511c9f6bed630443a0a9155148113d1bffbe0215f66f9597de",
+      "outcomes": {
+        "abstain": 13858,
+        "correct": 77,
+        "wrong": 298
+      },
+      "presentation_control": {
+        "abstain": 13903,
+        "correct": 187,
+        "wrong": 143
+      },
+      "routes": {
+        "records": 5,
+        "unknown": 4,
+        "world": 14224
+      }
+    }
+  }
+}

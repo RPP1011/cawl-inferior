@@ -1,0 +1,146 @@
+{
+  "baseline": "LiquidAI/LFM2-VL-3B",
+  "cawl_revision": "d932bfb7c29e836a03c1e16220f62d9e0bd64b50",
+  "results": [
+    {
+      "id": "pope",
+      "split": "test",
+      "unit": "percent",
+      "full_split": true,
+      "expected": 9000,
+      "cawl": {
+        "score": 0.0,
+        "scored": 9000,
+        "evidence": "benchmarks/lfm2-vl/vision-results.json",
+        "protocol_sha256": "68b6997719967ea76d959b862e34d9366ae0ef0cd1cd23c1b12975e433fa6461"
+      },
+      "matches_published": false
+    },
+    {
+      "id": "mmstar",
+      "split": "val",
+      "unit": "percent",
+      "full_split": true,
+      "expected": 1500,
+      "cawl": {
+        "score": 0.0,
+        "scored": 1500,
+        "evidence": "benchmarks/lfm2-vl/vision-results.json",
+        "protocol_sha256": "68b6997719967ea76d959b862e34d9366ae0ef0cd1cd23c1b12975e433fa6461"
+      },
+      "matches_published": false
+    },
+    {
+      "id": "mathvista",
+      "split": "testmini",
+      "unit": "percent",
+      "full_split": true,
+      "expected": 1000,
+      "cawl": {
+        "score": 0.0,
+        "scored": 1000,
+        "evidence": "benchmarks/lfm2-vl/vision-results.json",
+        "protocol_sha256": "68b6997719967ea76d959b862e34d9366ae0ef0cd1cd23c1b12975e433fa6461"
+      },
+      "matches_published": false
+    },
+    {
+      "id": "mm_ifeval",
+      "split": "test",
+      "unit": "percent",
+      "full_split": true,
+      "expected": 400,
+      "cawl": {
+        "score": 0.0,
+        "scored": 400,
+        "evidence": "benchmarks/lfm2-vl/vision-results.json",
+        "protocol_sha256": "68b6997719967ea76d959b862e34d9366ae0ef0cd1cd23c1b12975e433fa6461"
+      },
+      "matches_published": false
+    },
+    {
+      "id": "realworldqa",
+      "split": "test",
+      "unit": "percent",
+      "full_split": true,
+      "expected": 765,
+      "cawl": {
+        "score": 0.0,
+        "scored": 765,
+        "evidence": "benchmarks/lfm2-vl/vision-results.json",
+        "protocol_sha256": "68b6997719967ea76d959b862e34d9366ae0ef0cd1cd23c1b12975e433fa6461"
+      },
+      "matches_published": false
+    },
+    {
+      "id": "mmbench_en",
+      "split": "dev",
+      "unit": "percent",
+      "full_split": true,
+      "expected": 1176,
+      "cawl": {
+        "score": 0.08503401360544217,
+        "scored": 1176,
+        "evidence": "benchmarks/lfm2-vl/vision-results.json",
+        "protocol_sha256": "68b6997719967ea76d959b862e34d9366ae0ef0cd1cd23c1b12975e433fa6461"
+      },
+      "matches_published": false
+    },
+    {
+      "id": "mmmu",
+      "split": "val",
+      "unit": "percent",
+      "full_split": true,
+      "expected": 900,
+      "cawl": {
+        "score": 0.0,
+        "scored": 900,
+        "evidence": "benchmarks/lfm2-vl/vision-results.json",
+        "protocol_sha256": "68b6997719967ea76d959b862e34d9366ae0ef0cd1cd23c1b12975e433fa6461"
+      },
+      "matches_published": false
+    },
+    {
+      "id": "mme",
+      "split": "test",
+      "unit": "points",
+      "full_split": true,
+      "expected": 2374,
+      "cawl": {
+        "score": 0.0,
+        "scored": 2374,
+        "evidence": "benchmarks/lfm2-vl/vision-results.json",
+        "protocol_sha256": "68b6997719967ea76d959b862e34d9366ae0ef0cd1cd23c1b12975e433fa6461"
+      },
+      "matches_published": false
+    },
+    {
+      "id": "blink",
+      "split": "val",
+      "unit": "percent",
+      "full_split": true,
+      "expected": 1901,
+      "cawl": {
+        "score": 0.052603892688058915,
+        "scored": 1901,
+        "evidence": "benchmarks/lfm2-vl/vision-results.json",
+        "protocol_sha256": "68b6997719967ea76d959b862e34d9366ae0ef0cd1cd23c1b12975e433fa6461"
+      },
+      "matches_published": false
+    },
+    {
+      "id": "seedbench",
+      "split": "test",
+      "unit": "percent",
+      "full_split": true,
+      "expected": 14233,
+      "cawl": {
+        "score": 0.5409962762593972,
+        "scored": 14233,
+        "evidence": "benchmarks/lfm2-vl/vision-results.json",
+        "protocol_sha256": "68b6997719967ea76d959b862e34d9366ae0ef0cd1cd23c1b12975e433fa6461"
+      },
+      "matches_published": false
+    }
+  ]
+}
