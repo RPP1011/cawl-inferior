@@ -1,6 +1,7 @@
 {
   "Cinder Ribbon": {
     "swap": "AD",
+    "changes": {"D": "lost", "DWD": "lost", "DWDA": "lost"},
     "examples": {"WDDSA": "won", "A": "lost"},
     "tests": {
       "": "playing", "D": "playing", "DA": "lost", "SSS": "lost",
@@ -9,6 +10,7 @@
   },
   "Cloud Post": {
     "swap": "AD",
+    "changes": {"AA": "won", "AAA": "won", "DD": "playing", "ADADDD": "playing", "DDDDD": "lost", "AAAD": "won"},
     "examples": {"DADD": "won", "ADAAA": "lost"},
     "tests": {
       "": "playing", "D": "playing", "AA": "playing", "AAA": "lost",
@@ -17,6 +19,7 @@
   },
   "Tic-tac-toe": {
     "swap": "12",
+    "changes": {"213549": "playing"},
     "examples": {"14253": "won", "142576": "lost"},
     "tests": {
       "": "playing", "11": "playing", "12": "playing", "15293": "won",
@@ -25,6 +28,7 @@
   },
   "Drift Orchard": {
     "swap": "AD",
+    "changes": {"AS": "playing"},
     "examples": {"DASD": "won", "DD": "lost"},
     "tests": {
       "": "playing", "A": "playing", "S": "lost", "AS": "lost",

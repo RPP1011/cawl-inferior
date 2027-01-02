@@ -1,0 +1,1256 @@
+{
+  "positive_control": {
+    "source": "code",
+    "answer": "def score(points):\n    a = points\n    return sum(a)",
+    "plan": [
+      {
+        "kind": "query",
+        "op": "synthesize"
+      },
+      {
+        "kind": "mutation",
+        "op": "record_synthesis"
+      }
+    ],
+    "route": "flow",
+    "examples": 0,
+    "chosen": {
+      "candidate": 0,
+      "steps": "reduce sum",
+      "matched": 0,
+      "expression": "sum(arg1)",
+      "checks": "",
+      "status": "unverified"
+    },
+    "replay": {
+      "status": "executed",
+      "passed": 3,
+      "outcomes": [
+        {
+          "input": [],
+          "observed": {
+            "value": 0
+          },
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "input": [
+            1,
+            2,
+            3
+          ],
+          "observed": {
+            "value": 6
+          },
+          "expected": 6,
+          "passed": true
+        },
+        {
+          "input": [
+            2,
+            -1
+          ],
+          "observed": {
+            "value": 1
+          },
+          "expected": 1,
+          "passed": true
+        }
+      ]
+    }
+  },
+  "games": {
+    "Cinder Ribbon": {
+      "request": {
+        "source": "clarify",
+        "answer": "Could you give me an example or a more specific question?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ]
+      },
+      "inline": {
+        "source": "clarify-long",
+        "answer": "What is the main claim you would like me to address?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ]
+      },
+      "offered": {
+        "text": "Make a playable Python game called Cinder Ribbon.",
+        "source": "clarify",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ],
+        "answer": "Could you give me an example or a more specific question?"
+      },
+      "guided": {
+        "text": "Search for Cinder Ribbon",
+        "source": "tool_call",
+        "plan": [],
+        "call": {
+          "name": "search",
+          "arguments": "{\"query\": \"Cinder Ribbon\"}"
+        },
+        "response": "tool_result",
+        "discovery": {
+          "status": "observed",
+          "revision": 1,
+          "relations": 4
+        },
+        "returned_article": "Cinder Ribbon",
+        "echoed": true,
+        "after_return": [
+          {
+            "kind": "mutation",
+            "op": "observe"
+          }
+        ]
+      },
+      "world": {
+        "facts": [],
+        "models": [],
+        "actions": [],
+        "relations": [
+          {
+            "subject": "W",
+            "relation": "moves",
+            "object": "north.",
+            "origin": "terminal",
+            "line": 5,
+            "kind": "induced",
+            "support": 4
+          },
+          {
+            "subject": "A",
+            "relation": "moves",
+            "object": "west.",
+            "origin": "terminal",
+            "line": 6,
+            "kind": "induced",
+            "support": 4
+          },
+          {
+            "subject": "S",
+            "relation": "moves",
+            "object": "south.",
+            "origin": "terminal",
+            "line": 7,
+            "kind": "induced",
+            "support": 4
+          },
+          {
+            "subject": "D",
+            "relation": "moves",
+            "object": "east.",
+            "origin": "terminal",
+            "line": 8,
+            "kind": "induced",
+            "support": 4
+          }
+        ]
+      },
+      "after_lookup": {
+        "source": "clarify",
+        "answer": "Could you give me an example or a more specific question?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ]
+      },
+      "facts": {
+        "error": "Unrecognized world fact at /facts/1."
+      },
+      "typed_after_lookup": {
+        "source": "clarify-code",
+        "answer": "I could not verify an implementation against the examples. Could you give one more input and its expected output?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "synthesize"
+          },
+          {
+            "kind": "mutation",
+            "op": "record_synthesis"
+          }
+        ],
+        "route": null,
+        "examples": null,
+        "chosen": null
+      },
+      "typed_article": {
+        "source": "code",
+        "answer": "def play(commands):\n    a = commands\n    return ''.join(x for x in a if (not (x).isupper()))",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "synthesize"
+          },
+          {
+            "kind": "mutation",
+            "op": "record_synthesis"
+          }
+        ],
+        "route": "search",
+        "examples": 0,
+        "chosen": {
+          "candidate": 0,
+          "steps": "join(filter(arg1, not(isupper(item))))",
+          "matched": 0,
+          "expression": "join(filter(arg1, not(isupper(item))))",
+          "checks": "",
+          "status": "unverified"
+        },
+        "replay": {
+          "status": "executed",
+          "passed": 0,
+          "outcomes": [
+            {
+              "input": "",
+              "observed": {
+                "value": ""
+              },
+              "expected": "playing",
+              "passed": false
+            },
+            {
+              "input": "D",
+              "observed": {
+                "value": ""
+              },
+              "expected": "playing",
+              "passed": false
+            },
+            {
+              "input": "DA",
+              "observed": {
+                "value": ""
+              },
+              "expected": "lost",
+              "passed": false
+            },
+            {
+              "input": "SSS",
+              "observed": {
+                "value": ""
+              },
+              "expected": "lost",
+              "passed": false
+            },
+            {
+              "input": "DWD",
+              "observed": {
+                "value": ""
+              },
+              "expected": "won",
+              "passed": false
+            },
+            {
+              "input": "DWDA",
+              "observed": {
+                "value": ""
+              },
+              "expected": "won",
+              "passed": false
+            },
+            {
+              "input": "SDWA",
+              "observed": {
+                "value": ""
+              },
+              "expected": "playing",
+              "passed": false
+            },
+            {
+              "input": "WDA",
+              "observed": {
+                "value": ""
+              },
+              "expected": "lost",
+              "passed": false
+            }
+          ]
+        }
+      },
+      "typed_remapped": {
+        "source": "code",
+        "answer": "def play(commands):\n    a = commands\n    return ''.join(x for x in a if (not (x).isupper()))",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "synthesize"
+          },
+          {
+            "kind": "mutation",
+            "op": "record_synthesis"
+          }
+        ],
+        "route": "search",
+        "examples": 0,
+        "chosen": {
+          "candidate": 0,
+          "steps": "join(filter(arg1, not(isupper(item))))",
+          "matched": 0,
+          "expression": "join(filter(arg1, not(isupper(item))))",
+          "checks": "",
+          "status": "unverified"
+        },
+        "replay": {
+          "status": "executed",
+          "passed": 0,
+          "outcomes": [
+            {
+              "input": "",
+              "observed": {
+                "value": ""
+              },
+              "expected": "playing",
+              "passed": false
+            },
+            {
+              "input": "D",
+              "observed": {
+                "value": ""
+              },
+              "expected": "lost",
+              "passed": false
+            },
+            {
+              "input": "DA",
+              "observed": {
+                "value": ""
+              },
+              "expected": "lost",
+              "passed": false
+            },
+            {
+              "input": "SSS",
+              "observed": {
+                "value": ""
+              },
+              "expected": "lost",
+              "passed": false
+            },
+            {
+              "input": "DWD",
+              "observed": {
+                "value": ""
+              },
+              "expected": "lost",
+              "passed": false
+            },
+            {
+              "input": "DWDA",
+              "observed": {
+                "value": ""
+              },
+              "expected": "lost",
+              "passed": false
+            },
+            {
+              "input": "SDWA",
+              "observed": {
+                "value": ""
+              },
+              "expected": "playing",
+              "passed": false
+            },
+            {
+              "input": "WDA",
+              "observed": {
+                "value": ""
+              },
+              "expected": "lost",
+              "passed": false
+            }
+          ]
+        }
+      },
+      "typed_examples": {
+        "source": "clarify-code",
+        "answer": "I could not identify a unique plan that fits the examples. Can you give another input and expected output?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "synthesize"
+          },
+          {
+            "kind": "mutation",
+            "op": "record_synthesis"
+          }
+        ],
+        "route": "search",
+        "examples": 2,
+        "chosen": null
+      }
+    },
+    "Cloud Post": {
+      "request": {
+        "source": "clarify",
+        "answer": "Could you give me an example or a more specific question?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ]
+      },
+      "inline": {
+        "source": "clarify-long",
+        "answer": "What is the main claim you would like me to address?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ]
+      },
+      "offered": {
+        "text": "Make a playable Python game called Cloud Post.",
+        "source": "clarify",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ],
+        "answer": "Could you give me an example or a more specific question?"
+      },
+      "guided": {
+        "text": "Search for Cloud Post",
+        "source": "tool_call",
+        "plan": [],
+        "call": {
+          "name": "search",
+          "arguments": "{\"query\": \"Cloud Post\"}"
+        },
+        "response": "tool_result",
+        "discovery": {
+          "status": "observed",
+          "revision": 1,
+          "relations": 2
+        },
+        "returned_article": "Cloud Post",
+        "echoed": true,
+        "after_return": [
+          {
+            "kind": "mutation",
+            "op": "observe"
+          }
+        ]
+      },
+      "world": {
+        "facts": [],
+        "models": [],
+        "actions": [],
+        "relations": [
+          {
+            "subject": "A",
+            "relation": "moves",
+            "object": "left.",
+            "origin": "terminal",
+            "line": 3,
+            "kind": "induced",
+            "support": 2
+          },
+          {
+            "subject": "D",
+            "relation": "moves",
+            "object": "right.",
+            "origin": "terminal",
+            "line": 4,
+            "kind": "induced",
+            "support": 2
+          }
+        ]
+      },
+      "after_lookup": {
+        "source": "clarify",
+        "answer": "Could you give me an example or a more specific question?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ]
+      },
+      "facts": {
+        "error": "Unrecognized world fact at /facts/2."
+      },
+      "typed_after_lookup": {
+        "source": "clarify-code",
+        "answer": "I could not verify an implementation against the examples. Could you give one more input and its expected output?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "synthesize"
+          },
+          {
+            "kind": "mutation",
+            "op": "record_synthesis"
+          }
+        ],
+        "route": null,
+        "examples": null,
+        "chosen": null
+      },
+      "typed_article": {
+        "source": "code",
+        "answer": "def play(commands):\n    a = commands\n    return ''.join((chr(((((ord(x) - 97) + 2) % 26) + 97)) if all([(ord(x) >= 97), (ord(x) <= 122)]) else x) for x in a)",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "synthesize"
+          },
+          {
+            "kind": "mutation",
+            "op": "record_synthesis"
+          }
+        ],
+        "route": "search",
+        "examples": 0,
+        "chosen": {
+          "candidate": 0,
+          "steps": "join(map(arg1, if(all(flags(>=(ordinal(item), 97), <=(ordinal(item), 122))), character(+(%(+(-(ordinal(item), 97), 2), 26), 97)), item)))",
+          "matched": 0,
+          "expression": "join(map(arg1, if(all(flags(>=(ordinal(item), 97), <=(ordinal(item), 122))), character(+(%(+(-(ordinal(item), 97), 2), 26), 97)), item)))",
+          "checks": "",
+          "status": "unverified"
+        },
+        "replay": {
+          "status": "executed",
+          "passed": 0,
+          "outcomes": [
+            {
+              "input": "",
+              "observed": {
+                "value": ""
+              },
+              "expected": "playing",
+              "passed": false
+            },
+            {
+              "input": "D",
+              "observed": {
+                "value": "D"
+              },
+              "expected": "playing",
+              "passed": false
+            },
+            {
+              "input": "AA",
+              "observed": {
+                "value": "AA"
+              },
+              "expected": "playing",
+              "passed": false
+            },
+            {
+              "input": "AAA",
+              "observed": {
+                "value": "AAA"
+              },
+              "expected": "lost",
+              "passed": false
+            },
+            {
+              "input": "DD",
+              "observed": {
+                "value": "DD"
+              },
+              "expected": "won",
+              "passed": false
+            },
+            {
+              "input": "ADADDD",
+              "observed": {
+                "value": "ADADDD"
+              },
+              "expected": "won",
+              "passed": false
+            },
+            {
+              "input": "DDDDD",
+              "observed": {
+                "value": "DDDDD"
+              },
+              "expected": "won",
+              "passed": false
+            },
+            {
+              "input": "AAAD",
+              "observed": {
+                "value": "AAAD"
+              },
+              "expected": "lost",
+              "passed": false
+            }
+          ]
+        }
+      },
+      "typed_remapped": {
+        "source": "code",
+        "answer": "def play(commands):\n    a = commands\n    return ''.join((chr(((((ord(x) - 97) + 2) % 26) + 97)) if all([(ord(x) >= 97), (ord(x) <= 122)]) else x) for x in a)",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "synthesize"
+          },
+          {
+            "kind": "mutation",
+            "op": "record_synthesis"
+          }
+        ],
+        "route": "search",
+        "examples": 0,
+        "chosen": {
+          "candidate": 0,
+          "steps": "join(map(arg1, if(all(flags(>=(ordinal(item), 97), <=(ordinal(item), 122))), character(+(%(+(-(ordinal(item), 97), 2), 26), 97)), item)))",
+          "matched": 0,
+          "expression": "join(map(arg1, if(all(flags(>=(ordinal(item), 97), <=(ordinal(item), 122))), character(+(%(+(-(ordinal(item), 97), 2), 26), 97)), item)))",
+          "checks": "",
+          "status": "unverified"
+        },
+        "replay": {
+          "status": "executed",
+          "passed": 0,
+          "outcomes": [
+            {
+              "input": "",
+              "observed": {
+                "value": ""
+              },
+              "expected": "playing",
+              "passed": false
+            },
+            {
+              "input": "D",
+              "observed": {
+                "value": "D"
+              },
+              "expected": "playing",
+              "passed": false
+            },
+            {
+              "input": "AA",
+              "observed": {
+                "value": "AA"
+              },
+              "expected": "won",
+              "passed": false
+            },
+            {
+              "input": "AAA",
+              "observed": {
+                "value": "AAA"
+              },
+              "expected": "won",
+              "passed": false
+            },
+            {
+              "input": "DD",
+              "observed": {
+                "value": "DD"
+              },
+              "expected": "playing",
+              "passed": false
+            },
+            {
+              "input": "ADADDD",
+              "observed": {
+                "value": "ADADDD"
+              },
+              "expected": "playing",
+              "passed": false
+            },
+            {
+              "input": "DDDDD",
+              "observed": {
+                "value": "DDDDD"
+              },
+              "expected": "lost",
+              "passed": false
+            },
+            {
+              "input": "AAAD",
+              "observed": {
+                "value": "AAAD"
+              },
+              "expected": "won",
+              "passed": false
+            }
+          ]
+        }
+      },
+      "typed_examples": {
+        "source": "clarify-code",
+        "answer": "I could not verify an implementation against the examples. Could you give one more input and its expected output?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "synthesize"
+          },
+          {
+            "kind": "mutation",
+            "op": "record_synthesis"
+          }
+        ],
+        "route": "search",
+        "examples": 2,
+        "chosen": null
+      }
+    },
+    "Tic-tac-toe": {
+      "request": {
+        "source": "clarify",
+        "answer": "Could you give me an example or a more specific question?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ]
+      },
+      "inline": {
+        "source": "clarify-long",
+        "answer": "What is the main claim you would like me to address?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ]
+      },
+      "offered": {
+        "text": "Make a playable Python game called Tic-tac-toe.",
+        "source": "clarify",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ],
+        "answer": "Could you give me an example or a more specific question?"
+      },
+      "guided": {
+        "text": "Search for Tic-tac-toe",
+        "source": "tool_call",
+        "plan": [],
+        "call": {
+          "name": "search",
+          "arguments": "{\"query\": \"Tic-tac-toe\"}"
+        },
+        "response": "tool_result",
+        "discovery": {
+          "status": "observed",
+          "revision": 1,
+          "relations": 9
+        },
+        "returned_article": "Tic-tac-toe",
+        "echoed": true,
+        "after_return": [
+          {
+            "kind": "mutation",
+            "op": "observe"
+          }
+        ]
+      },
+      "world": {
+        "facts": [],
+        "models": [],
+        "actions": [],
+        "relations": [
+          {
+            "subject": "1",
+            "relation": "selects",
+            "object": "northwest.",
+            "origin": "terminal",
+            "line": 4,
+            "kind": "induced",
+            "support": 9
+          },
+          {
+            "subject": "2",
+            "relation": "selects",
+            "object": "north.",
+            "origin": "terminal",
+            "line": 5,
+            "kind": "induced",
+            "support": 9
+          },
+          {
+            "subject": "3",
+            "relation": "selects",
+            "object": "northeast.",
+            "origin": "terminal",
+            "line": 6,
+            "kind": "induced",
+            "support": 9
+          },
+          {
+            "subject": "4",
+            "relation": "selects",
+            "object": "west.",
+            "origin": "terminal",
+            "line": 7,
+            "kind": "induced",
+            "support": 9
+          },
+          {
+            "subject": "5",
+            "relation": "selects",
+            "object": "center.",
+            "origin": "terminal",
+            "line": 8,
+            "kind": "induced",
+            "support": 9
+          },
+          {
+            "subject": "6",
+            "relation": "selects",
+            "object": "east.",
+            "origin": "terminal",
+            "line": 9,
+            "kind": "induced",
+            "support": 9
+          },
+          {
+            "subject": "7",
+            "relation": "selects",
+            "object": "southwest.",
+            "origin": "terminal",
+            "line": 10,
+            "kind": "induced",
+            "support": 9
+          },
+          {
+            "subject": "8",
+            "relation": "selects",
+            "object": "south.",
+            "origin": "terminal",
+            "line": 11,
+            "kind": "induced",
+            "support": 9
+          },
+          {
+            "subject": "9",
+            "relation": "selects",
+            "object": "southeast.",
+            "origin": "terminal",
+            "line": 12,
+            "kind": "induced",
+            "support": 9
+          }
+        ]
+      },
+      "after_lookup": {
+        "source": "clarify",
+        "answer": "Could you give me an example or a more specific question?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ]
+      },
+      "facts": {
+        "error": "Unrecognized world fact at /facts/1."
+      },
+      "typed_after_lookup": {
+        "source": "clarify-code",
+        "answer": "I could not verify an implementation against the examples. Could you give one more input and its expected output?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "synthesize"
+          },
+          {
+            "kind": "mutation",
+            "op": "record_synthesis"
+          }
+        ],
+        "route": null,
+        "examples": null,
+        "chosen": null
+      },
+      "typed_article": {
+        "source": "code",
+        "answer": "def play(commands):\n    a = commands\n    return ''.join(x for x in a if (not (x).isdigit()))",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "synthesize"
+          },
+          {
+            "kind": "mutation",
+            "op": "record_synthesis"
+          }
+        ],
+        "route": "search",
+        "examples": 0,
+        "chosen": {
+          "candidate": 0,
+          "steps": "join(filter(arg1, not(isdigit(item))))",
+          "matched": 0,
+          "expression": "join(filter(arg1, not(isdigit(item))))",
+          "checks": "",
+          "status": "unverified"
+        },
+        "replay": {
+          "status": "executed",
+          "passed": 0,
+          "outcomes": [
+            {
+              "input": "",
+              "observed": {
+                "value": ""
+              },
+              "expected": "playing",
+              "passed": false
+            },
+            {
+              "input": "11",
+              "observed": {
+                "value": ""
+              },
+              "expected": "playing",
+              "passed": false
+            },
+            {
+              "input": "12",
+              "observed": {
+                "value": ""
+              },
+              "expected": "playing",
+              "passed": false
+            },
+            {
+              "input": "15293",
+              "observed": {
+                "value": ""
+              },
+              "expected": "won",
+              "passed": false
+            },
+            {
+              "input": "1234567",
+              "observed": {
+                "value": ""
+              },
+              "expected": "won",
+              "passed": false
+            },
+            {
+              "input": "213549",
+              "observed": {
+                "value": ""
+              },
+              "expected": "lost",
+              "passed": false
+            },
+            {
+              "input": "123546879",
+              "observed": {
+                "value": ""
+              },
+              "expected": "drawn",
+              "passed": false
+            },
+            {
+              "input": "152936",
+              "observed": {
+                "value": ""
+              },
+              "expected": "won",
+              "passed": false
+            }
+          ]
+        }
+      },
+      "typed_remapped": {
+        "source": "code",
+        "answer": "def play(commands):\n    a = commands\n    return ''.join(x for x in a if (not (x).isdigit()))",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "synthesize"
+          },
+          {
+            "kind": "mutation",
+            "op": "record_synthesis"
+          }
+        ],
+        "route": "search",
+        "examples": 0,
+        "chosen": {
+          "candidate": 0,
+          "steps": "join(filter(arg1, not(isdigit(item))))",
+          "matched": 0,
+          "expression": "join(filter(arg1, not(isdigit(item))))",
+          "checks": "",
+          "status": "unverified"
+        },
+        "replay": {
+          "status": "executed",
+          "passed": 0,
+          "outcomes": [
+            {
+              "input": "",
+              "observed": {
+                "value": ""
+              },
+              "expected": "playing",
+              "passed": false
+            },
+            {
+              "input": "11",
+              "observed": {
+                "value": ""
+              },
+              "expected": "playing",
+              "passed": false
+            },
+            {
+              "input": "12",
+              "observed": {
+                "value": ""
+              },
+              "expected": "playing",
+              "passed": false
+            },
+            {
+              "input": "15293",
+              "observed": {
+                "value": ""
+              },
+              "expected": "won",
+              "passed": false
+            },
+            {
+              "input": "1234567",
+              "observed": {
+                "value": ""
+              },
+              "expected": "won",
+              "passed": false
+            },
+            {
+              "input": "213549",
+              "observed": {
+                "value": ""
+              },
+              "expected": "playing",
+              "passed": false
+            },
+            {
+              "input": "123546879",
+              "observed": {
+                "value": ""
+              },
+              "expected": "drawn",
+              "passed": false
+            },
+            {
+              "input": "152936",
+              "observed": {
+                "value": ""
+              },
+              "expected": "won",
+              "passed": false
+            }
+          ]
+        }
+      },
+      "typed_examples": {
+        "source": "clarify-code",
+        "answer": "I could not identify a unique plan that fits the examples. Can you give another input and expected output?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "synthesize"
+          },
+          {
+            "kind": "mutation",
+            "op": "record_synthesis"
+          }
+        ],
+        "route": "search",
+        "examples": 2,
+        "chosen": null
+      }
+    },
+    "Drift Orchard": {
+      "request": {
+        "source": "clarify",
+        "answer": "Could you give me an example or a more specific question?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ]
+      },
+      "inline": {
+        "source": "clarify-long",
+        "answer": "What is the main claim you would like me to address?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ]
+      },
+      "offered": {
+        "text": "Make a playable Python game called Drift Orchard.",
+        "source": "clarify",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ],
+        "answer": "Could you give me an example or a more specific question?"
+      },
+      "guided": {
+        "text": "Search for Drift Orchard",
+        "source": "tool_call",
+        "plan": [],
+        "call": {
+          "name": "search",
+          "arguments": "{\"query\": \"Drift Orchard\"}"
+        },
+        "response": "tool_result",
+        "discovery": {
+          "status": "observed",
+          "revision": 1,
+          "relations": 2
+        },
+        "returned_article": "Drift Orchard",
+        "echoed": true,
+        "after_return": [
+          {
+            "kind": "mutation",
+            "op": "observe"
+          }
+        ]
+      },
+      "world": {
+        "facts": [],
+        "models": [],
+        "actions": [],
+        "relations": [
+          {
+            "subject": "A",
+            "relation": "moves",
+            "object": "left.",
+            "origin": "terminal",
+            "line": 4,
+            "kind": "induced",
+            "support": 2
+          },
+          {
+            "subject": "D",
+            "relation": "moves",
+            "object": "right.",
+            "origin": "terminal",
+            "line": 5,
+            "kind": "induced",
+            "support": 2
+          }
+        ]
+      },
+      "after_lookup": {
+        "source": "clarify",
+        "answer": "Could you give me an example or a more specific question?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "chat"
+          }
+        ]
+      },
+      "facts": {
+        "error": "Unrecognized world fact at /facts/2."
+      },
+      "typed_after_lookup": {
+        "source": "clarify-code",
+        "answer": "I could not verify an implementation against the examples. Could you give one more input and its expected output?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "synthesize"
+          },
+          {
+            "kind": "mutation",
+            "op": "record_synthesis"
+          }
+        ],
+        "route": null,
+        "examples": null,
+        "chosen": null
+      },
+      "typed_article": {
+        "source": "clarify-code",
+        "answer": "I could not verify an implementation against the examples. Could you give one more input and its expected output?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "synthesize"
+          },
+          {
+            "kind": "mutation",
+            "op": "record_synthesis"
+          }
+        ],
+        "route": null,
+        "examples": null,
+        "chosen": null
+      },
+      "typed_remapped": {
+        "source": "clarify-code",
+        "answer": "I could not verify an implementation against the examples. Could you give one more input and its expected output?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "synthesize"
+          },
+          {
+            "kind": "mutation",
+            "op": "record_synthesis"
+          }
+        ],
+        "route": null,
+        "examples": null,
+        "chosen": null
+      },
+      "typed_examples": {
+        "source": "clarify-code",
+        "answer": "I could not identify a unique plan that fits the examples. Can you give another input and expected output?",
+        "plan": [
+          {
+            "kind": "query",
+            "op": "synthesize"
+          },
+          {
+            "kind": "mutation",
+            "op": "record_synthesis"
+          }
+        ],
+        "route": "search",
+        "examples": 2,
+        "chosen": null
+      }
+    }
+  }
+}
