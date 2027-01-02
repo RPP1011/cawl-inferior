@@ -46,3 +46,52 @@ class BindingDomains(unittest.TestCase):
         self.assertEqual(audit['route'],'incomplete flow')
         self.assertEqual(audit['unread'],'unknownword')
         self.assertTrue(len(compile_flows('square cube',(NUMBER,),NUMBER))>1)
+
+
+class ExpressionLessons(unittest.TestCase):
+    def test_recombine_and_rebind(self):
+        for phrase,values,expected in [
+            ('smallest prime and return product of digits',([61,27,43],),12),
+            ('sum of individual digits',(-95,),14),
+            ('any not prime',([3,4],),True),
+            ('any perfect square',([-4,9,28],),True),
+            ('median of bit lengths',([3,6,5],),3),
+            ('maximum of set bits',([3,7,1],),3),
+            ('digit count',(-710,),3),
+            ('digits',(-710,),[7,1,0]),
+            ('duplicates',([0,0],),True),
+            ('duplicates',([],),False),
+            ('remove duplicates',([2,3,2],),[2,3]),
+            ('distinct count',(['a','a','v'],),2),
+            ('trim then swap case',('  ooK ',),'OOk'),
+            ('replace then uppercase',('saba','a','i'),'SIBI'),
+            ('join with',(['sun','rain'],'/'),'sun/rain'),
+            ('round to',(1.826,2),1.83),
+            ('membership',([17,23],17),True)]:
+            with self.subTest(phrase=phrase):
+                flow = compile_flow(phrase,tuple(map(shape,values)),shape(expected))
+                self.assertIsNotNone(flow)
+                self.assertEqual(flow.run(*values),expected)
+                self.assertTrue(all(not n.primitive for n in flow.root.walk()))
+                self.assertTrue(flow.obligations())
+                self.assertTrue(flow.python('abc'))
+
+    def test_grounded_definition_is_compositional(self):
+        from rulelab.flow.definitions import teach
+        from rulelab.flow.binder import vocabulary
+        from copy import deepcopy
+        grammar = deepcopy(vocabulary())
+        teach(grammar,[([[1],[4],[8],[11]], [False,False,False,True], ['canopy'])])
+        flow = compile_flow('sum of canopy',(seq(NUMBER),),NUMBER,grammar=grammar)
+        self.assertEqual(flow.run([8,9,11,13]),24)
+        self.assertIn('range',flow.root.describe())
+        self.assertNotIn(('canopy',),vocabulary().lexicon)
+        with self.assertRaises(ValueError):
+            teach(grammar,[([[2]], [True], ['insufficient'])])
+        self.assertNotIn(('insufficient',),grammar.lexicon)
+
+    def test_invalid_bindings(self):
+        self.assertIsNone(compile_flow('membership',(seq(TEXT),NUMBER),FLAG))
+        self.assertIsNone(compile_flow('replace',(TEXT,TEXT),TEXT))
+        self.assertIsNone(compile_flow('replace',(TEXT,NUMBER,TEXT),TEXT))
+        self.assertIsNone(compile_flow('prime',(TEXT,),FLAG))
