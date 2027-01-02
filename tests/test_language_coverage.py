@@ -31,3 +31,15 @@ class Coverage(unittest.TestCase):
         self.check(q,None,['small huge desk','huge small desk'])
         self.check(q,None,['new large desk','large new chair'])
         self.check(q,None,['glorp small chair','small glorp chair'])
+
+    def test_paths(self):
+        for path,answer in [('M0 0 L 2 0 L2 1 L0 1 Z','rectangle'),
+                            ('M0,1 L1,0 L0,-3 L-1,0 z','kite'),
+                            ('M0 0 L2 0 L2 2 L1 1 L0 2 Z','pentagon'),
+                            ('M0 0 L4 0 A4 4 0 0 1 0 4 L0 0','sector'),
+                            ('M0 0 L0 7','line'),
+                            ('M0 0 L0 7 L4 3',None),
+                            ('M0 0 L1 1 L1 0 L0 1 Z',None),
+                            ('M0 0 L1 1 M2 2 L0 0',None),
+                            ('M0 0 L2 2 L4 4 Z',None)]:
+            self.check(f'What shape is <path d="{path}"/>?',answer)
