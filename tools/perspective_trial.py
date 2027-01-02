@@ -11,19 +11,23 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def trial(engine,data,ablate):
+def trial(engine,data,ablate,examples=None,no_links=False):
     sys.path.insert(0,str(engine/'tools'))
     import replay
     if replay.ROOT!=engine or Path(sys.modules['solve'].__file__).resolve()!=engine/'src/solve.py':
         raise ValueError('Mixed engines.')
     rev = subprocess.check_output(['git','-C',engine,'rev-parse','HEAD'],text=True).strip()
     subprocess.run(['git','-C',engine,'diff','--quiet','HEAD','--','src','tools/replay.py'],check=True)
-    samples = json.loads((ROOT/'benchmarks/perspectives/examples.json').read_text())
+    samples = json.loads((examples or ROOT/'benchmarks/perspectives/examples.json').read_text())
     report = dict(revision=rev,disable_role_rewrites=ablate)
     scope = nullcontext()
     if ablate:
         from rulelab.language.perspective import grammar
         scope = patch.dict(grammar().programs,{},clear=True)
+    elif no_links:
+        from rulelab.language.roles import roles
+        scope = patch.object(roles(),'links',set())
+        report['disable_links'] = True
     details = []
     with scope:
         for domain,facts,questions,*lessons in samples:
@@ -43,7 +47,7 @@ def trial(engine,data,ablate):
                                     reason=reply.get('reason'),bounds=observed if bounds else None))
     report['fresh'] = dict(count=len(details),correct=sum(r['correct'] for r in details),
                            answered=sum(r['answer'] is not None for r in details),cases=details)
-    if ablate:
+    if ablate or no_links:
         return report
     import headline_trial
     for name,source,run in [('BBH','bbh',replay.bbh),('bAbI','babi.tar.gz',replay.babi)]:
@@ -76,6 +80,11 @@ def compare(folder):
     before,current,ablate = runs.values()
     if ablate['revision']!=current['revision'] or not ablate['disable_role_rewrites']:
         raise ValueError('Wrong ablation.')
+    if (folder/'no_links.json').is_file():
+        run = json.loads((folder/'no_links.json').read_text())
+        if run['revision']!=current['revision'] or not run.get('disable_links'):
+            raise ValueError('Wrong link ablation.')
+        runs['no_links'] = run
     report = dict(revisions={a:v['revision'] for a,v in runs.items()},fresh={})
     for name in ('BBH','bAbI'):
         old,new = before[name]['outcomes'],current[name]['outcomes']
@@ -84,13 +93,24 @@ def compare(folder):
         report[name] = dict(count=len(new),before=sum(old.values()),current=sum(new.values()),
                             routes=current[name]['routes'],gained=[k for k in new if new[k]>old[k]],
                             lost=[k for k in new if new[k]<old[k]])
+    def questions(run):
+        return [(x['domain'],x['question'],x['expected']) for x in run['fresh']['cases']]
     for arm,run in runs.items():
+        if questions(run)!=questions(current):
+            raise ValueError('Different perspective probes.')
         cases = run['fresh']['cases']
         report['fresh'][arm] = dict(count=len(cases),correct=sum(x['correct'] for x in cases),
             answered=sum(x['answer'] is not None for x in cases),
             answered_correctly=sum(x['answer'] is not None and x['correct'] for x in cases),
             required_abstentions=sum(x['expected'] is None for x in cases),
             correct_abstentions=sum(x['expected'] is None and x['correct'] for x in cases))
+    if 'no_links' in runs:
+        def changed(a,b):
+            return [[x['domain'],x['question']] for x,y in zip(a['fresh']['cases'],b['fresh']['cases'])
+                    if x['correct'] and not y['correct']]
+        report['paired'] = dict(gained=changed(current,before),lost=changed(before,current),
+                                lost_without_links=changed(current,runs['no_links']),
+                                gained_without_links=changed(runs['no_links'],current))
     report['misses'] = [x for x in current['fresh']['cases'] if not x['correct']]
     return report
 
@@ -100,12 +120,15 @@ if __name__=='__main__':
     parser.add_argument('engine',type=Path,nargs='?')
     parser.add_argument('input',type=Path,nargs='?')
     parser.add_argument('--report',type=Path)
-    parser.add_argument('--ablate',action='store_true')
+    parser.add_argument('--examples',type=Path)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--ablate',action='store_true')
+    group.add_argument('--no-links',action='store_true')
     args = parser.parse_args()
     if args.report:
         result = compare(args.report)
     elif args.engine and args.input:
-        result = trial(args.engine.resolve(),args.input,args.ablate)
+        result = trial(args.engine.resolve(),args.input,args.ablate,args.examples,args.no_links)
     else:
         parser.error('Supply engine and input directories or --report RESULTS.')
     print(json.dumps(result,indent=2,sort_keys=True))
