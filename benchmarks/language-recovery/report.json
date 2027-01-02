@@ -1,4 +1,34 @@
 {
+  "combined": {
+    "before": {
+      "correct": 3253,
+      "count": 6511,
+      "errors": 0,
+      "unknown": 3256,
+      "wrong": 2
+    },
+    "current": {
+      "correct": 3953,
+      "count": 6511,
+      "errors": 0,
+      "unknown": 2494,
+      "wrong": 64
+    },
+    "final": {
+      "correct": 4203,
+      "count": 6511,
+      "errors": 0,
+      "unknown": 2244,
+      "wrong": 64
+    },
+    "old": {
+      "correct": 4990,
+      "count": 6511,
+      "errors": 0,
+      "unknown": 352,
+      "wrong": 1169
+    }
+  },
   "development": {
     "by_task": {
       "boolean_expressions": {
@@ -588,6 +618,20 @@
       "salient_translation_error_detection/210"
     ],
     "lost": [],
+    "reversal": {
+      "before": {
+        "changed": 0,
+        "tested": 102
+      },
+      "current": {
+        "changed": 0,
+        "tested": 144
+      },
+      "old": {
+        "changed": 23,
+        "tested": 190
+      }
+    },
     "summary": {
       "before": {
         "correct": 138,
@@ -611,6 +655,21 @@
         "wrong": 64
       }
     }
+  },
+  "follow_up": {
+    "changed_by_task": {
+      "dyck_languages": 250
+    },
+    "gained": 250,
+    "lost": 0,
+    "remaining": {
+      "correct": 4011,
+      "count": 6235,
+      "errors": 0,
+      "unknown": 2160,
+      "wrong": 64
+    },
+    "revision": "15d4110eed68f14289e60bc7ae97d7cfc28f975d"
   },
   "history": {
     "lost": 61,

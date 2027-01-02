@@ -116,6 +116,25 @@ def audit(folder,out):
             correct_answers=sum(v['correct'] and v['expected'] is not None for v in cases),
             order_sensitive=[v['id'] for v in cases if not v['stable']],
             missed=[v['id'] for v in cases if not v['correct']])
+    # The full replay exposed a task absent from the 276-item development
+    # sample. Keep this post-inspection iteration separate from transfer.
+    final = read(folder/'final-full.json')
+    rest = read(folder/'final-remaining.json')
+    if (final['revision']!=rest['revision'] or final['cases']!=current
+            or final['probes']!=full['current']['probes'] or other['current'].keys()!=rest['cases'].keys()):
+        raise ValueError('Check the follow-up comparison.')
+    changes = {k for k,r in rest['cases'].items() if other['current'][k]!=r}
+    if len(other['current'])!=6235:
+        raise ValueError('Incomplete BBH remainder.')
+    report['follow_up'] = dict(revision=final['revision'],
+        changed_by_task=dict(Counter(k.split('/')[0] for k in changes)),
+        gained=sum(rest['cases'][k]['correct'] and not other['current'][k]['correct'] for k in changes),
+        lost=sum(other['current'][k]['correct'] and not rest['cases'][k]['correct'] for k in changes),
+        remaining=stats(rest['cases']))
+    report['combined'] = {arm:stats({**data[arm],**other[arm]}) for arm in names}
+    report['combined']['final'] = stats({**current,**rest['cases']})
+    report['development']['reversal'] = {arm:dict(tested=sum('stable' in row for row in rows.values()),
+        changed=sum(row.get('stable') is False for row in rows.values())) for arm,rows in data.items()}
     (out/'report.json').write_text(json.dumps(report,sort_keys=True,indent=2)+'\n')
 
 
