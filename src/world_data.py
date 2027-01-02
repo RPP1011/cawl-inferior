@@ -7,7 +7,7 @@ import re
 
 NAME = re.compile(r"[a-z][a-z0-9_]{0,47}")
 PROGRESS = ("plans", "plan_steps", "plan_events", "plan_dependencies", "plan_questions", "plan_rules")
-VIEWS = ("objects", "events", "entities", "places", "rules", "feedback", *PROGRESS)
+VIEWS = ("perspectives", "objects", "events", "entities", "places", "rules", "feedback", *PROGRESS)
 TRIAL = {"cases", "contracts", "executions", "checks", "branches"}
 PROCEDURE = {"procedure_steps", "procedure_links", "procedure_inputs"}
 LIBRARY = {"libraries", "imports", "apis", "api_calls", "dependencies"}
@@ -80,6 +80,11 @@ class Table:
 
 def view(world, name):
     """Derive rows on demand. A scene replacement cannot leave stale coordinates."""
+    if name == "perspectives":
+        from rulelab.language.perspective import collection
+        if not world.reports:
+            raise Unknown("No scoped observations.")
+        return collection(world.reports)
     if name in PROGRESS:
         from plan_progress import projection
         return projection(world,name)

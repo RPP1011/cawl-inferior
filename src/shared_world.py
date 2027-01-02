@@ -101,10 +101,14 @@ class SharedWorld(Grounding):
         return self.stage(tables={name: table})
 
     def _interpret(self):
-        lines, paths = [], []
+        from rulelab.language.perspective import reports
+        lines, paths, scoped = [], [], []
         for i, fact in enumerate(self.facts):
             path = f"/facts/{i}"
             text = language.clean(fact)
+            if claims:=reports(fact,path):
+                scoped.extend(claims)
+                continue
             match = LEGEND.fullmatch(text)
             if match:
                 marker, place = map(_name, match.groups())
@@ -115,6 +119,9 @@ class SharedWorld(Grounding):
                 lines.append(re.sub(r"\b(is|was) (?:currently|now) ", r"\1 ", text))
                 paths.append(path)
 
+        self.reports = tuple(scoped)
+        if self.reports:
+            world_data.view(self,'perspectives')  # enforce the ordinary table budget
         # Remap the parser's one-based line numbers after removing the legend.
         events, missed = language.parse(lines)
         if missed:

@@ -1,0 +1,18 @@
+[
+  ["i", "speaker"], ["you", "listener"],
+  ["see", "observes"], ["sees", "observes"], ["saw", "observes"],
+  ["observe", "observes"], ["observes", "observes"],
+  ["have", "owns"], ["has", "owns"], ["own", "owns"], ["owns", "owns"],
+  ["think", "believes"], ["thinks", "believes"],
+  ["believe", "believes"], ["believes", "believes"],
+  ["i see", "observes speaker"],
+  ["you have", "owns listener"],
+  ["i think", "believes speaker"],
+  ["do you see", "observes listener"],
+  ["do i own", "owns speaker"],
+  ["does robin believe", "believes robin"],
+  ["does sam see", "observes sam"],
+  ["i can see", "observes speaker"],
+  ["can you see", "observes listener"],
+  ["can i own", "owns speaker"]
+]
