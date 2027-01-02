@@ -98,7 +98,6 @@ def classify(request):
 def resolve(world,bound,chat):
     """Execute the bound query once, keeping the supporting readings visible."""
     from rulelab import unified
-    from rulelab.language import proposals
     import special, reason
     r = bound.request
     if bound.route=="records":
@@ -144,6 +143,7 @@ def resolve(world,bound,chat):
         else:
             result = dict(answer='No' if reason.polarity(r.stem)<0 else 'Yes',source='binary')
     elif bound.route=='open':
+        from rulelab.language import proposals
         chat.trace = []
         answer,source = proposals.propose(chat,r)
         result = dict(answer=answer,source=source)

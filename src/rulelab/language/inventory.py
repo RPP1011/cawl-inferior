@@ -20,7 +20,9 @@ def groups(description):
 def singular(word):
     if word.endswith('ies'):
         return word[:-3]+'y'
-    return word[:-1] if word.endswith('s') and not word.endswith('ss') else word
+    if word.endswith(('ses','xes','zes','ches','shes')):
+        return word[:-2]
+    return word[:-1] if word.endswith('s') and not word.endswith(('ss','us','is')) else word
 
 
 def inventory(text,source):
@@ -59,6 +61,9 @@ def inventory(text,source):
         attributes(change[1],'!=')
         if len(filters)!=1:
             raise ValueError('Expected one exclusion.')
-    target = re.split(r'\s+(?:are|remain|do|will)\b',goal.strip(' ?'))[0]
+    query = goal.strip(' ?')
+    if not query or re.search(r'\b(?:and|or|except|unless|if|not|without|above|below|than)\b',query):
+        raise ValueError('Unresolved inventory qualifier.')
+    target = re.split(r'\s+(?:are|remain|do|will)\b',query)[0]
     attributes(target,'=')
     return Table.observe(source,rows,'inventory'),Plan(source,tuple(filters),'sum','qty')

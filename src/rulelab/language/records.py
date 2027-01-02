@@ -47,12 +47,15 @@ def inline(stem,source):
     if len(set(names))!=len(names):
         raise ValueError('Conflicting columns.')
     pattern = re.compile(r'([\w-]+)'+(r'\s*,\s*('+NUMBER+')')*(len(names)-1)+r'(?=\s|[.;]|$)')
+    def record(row):
+        values = [float(x) if '.' in x else int(x) for x in row.groups()[1:]]
+        return dict(zip(names,[row[1],*values]))
     rows = []
     pos = match.start()
+    separator = re.compile(r'[\s;]*')
     while m:=pattern.match(stem,pos):
-        values = [float(x) if '.' in x else int(x) for x in m.groups()[1:]]
-        rows.append(dict(zip(names,[m[1],*values])))
-        pos = re.compile(r'[\s;]*').match(stem,m.end()).end()
+        rows.append(record(m))
+        pos = separator.match(stem,m.end()).end()
     if not rows or ROW_START.match(stem,pos):
         raise ValueError('Incomplete record.')
     tail = stem[pos:].lstrip(' .\n')
@@ -72,8 +75,9 @@ def inline(stem,source):
         row = pattern.match(data)
         if not row:
             raise ValueError('Incomplete inserted row.')
-        values = [float(x) if '.' in x else int(x) for x in row.groups()[1:]]
-        entry = dict(zip(names,[row[1],*values]))
+        if verbs.intersection({'no','not','never','unless','if'}):
+            raise ValueError('Unresolved conditional update.')
+        entry = record(row)
         rows.append(entry)
         edits.append(dict(op='insert',row=entry))
         tail = data[row.end():].lstrip(' .\n')
@@ -214,6 +218,10 @@ def programs(world,source,table,question,*,local=False,subject=None):
         words = words[1:]
     if not words or words[0] in LINKS or (not local and words[0]!=source and words[0] not in GENERIC):
         raise ValueError('Unresolved collection.')
+    if local and subject and subject not in ('table','data') and words[0] not in GENERIC:
+        from rulelab.language.inventory import singular
+        if singular(subject)!=singular(words[0]):
+            raise ValueError('Unresolved subject.')
     words = words[1:]
     if words[:1]==['in'] and words[1:2]==[source]:
         words = words[2:]
@@ -283,7 +291,10 @@ def ground(world,request):
         if named and words[0] not in ('how','which','who','what','count','select','sum','min','max'):
             if not any(r.start==0 for r in world.relation_grammar().read(tuple(words))):
                 return
-        sources = sorted(named or names)
+        from world_data import RESERVED
+        sources = sorted(named or names-RESERVED)
+        if not sources:
+            return
         if len(sources)>8:
             raise ValueError('Specify a collection.')
         plans = []
