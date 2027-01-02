@@ -33,6 +33,8 @@ For ordinary language questions, [RuleLab replays the derivation](docs/language-
 
 [Perspective in the shared world](docs/perspectives.md) shows how RuleLab distinguishes direct observations, beliefs and explicit counts. The subsequent BBH run scored 138/276 with all 137 previous successes retained. The [contrastive role experiment](docs/contrastive-roles.md) replaced single-word definitions and several hand-selected semantic rules with labeled demonstrations. BBH stayed at 138/276 and both versions scored 37/43 on new perspective questions.
 
+The [nested perspective trace](docs/recursive-scopes.md) shows how two additional demonstrations taught RuleLab to preserve the order in “Ken thinks Jae believes Zoe thinks…” The previous set rose to 39/43. On 41 new questions the score rose from 12 to 38.
+
 Use `python3 -BS tools/trace_request.py` to see the plan alongside the answer. [Inspect a conflict, a recovery and the paired benchmark results](docs/rulelab-plan.md).
 
 When a request leaves the grouping of positions or the order of operations open, RuleLab can [compare competing interpretations](docs/interpretations.md). It keeps each prediction in `synthesis_plans`. If several readings fit the examples, Cawl can propose an input that distinguishes them and use your answer in the same session.

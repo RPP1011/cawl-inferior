@@ -2,6 +2,8 @@
 
 [Lessons](../src/rulelab/language/perspective.json) · [Learner](../src/rulelab/language/roles.py) · [Counterfactual tests](../tests/test_role_learning.py) · [Full trace](../benchmarks/contrastive-roles/trace.json)
 
+The [next experiment](recursive-scopes.md) adds support for nested beliefs. This page records the earlier version at `1e7683c`.
+
 The role learner uses 61 supervised demonstrations. It learns once, on first use, from the bundled file. Evaluation and answer verification share the same cached grammar. No test question, answer or benchmark identifier enters training.
 
 ## One held-out example
