@@ -27,6 +27,26 @@ class SensePolicy(unittest.TestCase):
         self.assertTrue(changed.run(7,3,4,1))
         self.assertFalse(changed.run(7,3,5,1))
 
+    def test_independent_contrasts_for_competing_senses(self):
+        for omit in (('chicken',),('trout',),('chicken','trout')):
+            data = lessons()['select']
+            data['examples'] = [r for r in data['examples'] if r[0] not in omit]
+            if len(omit)==1:
+                self.assertEqual(senses.learn('select',data).root,senses.policy('select').root)
+            else:
+                with self.assertRaisesRegex(ValueError,'ambiguous'):
+                    senses.learn('select',data)
+
+    def test_exclusion_contrasts_change_the_decision(self):
+        data = lessons()['exclude']
+        for row in data['examples']:
+            if row[0] in ('shrub','axe'):
+                row[2] = True
+        changed = senses.learn('exclude',data)
+        self.assertFalse(senses.policy('exclude').run(1,5,1))
+        self.assertTrue(changed.run(1,5,1))
+        self.assertFalse(changed.run(2,5,1))
+
     def test_missing_contrasts_and_unavailable_policy(self):
         data = lessons()['select']
         data['examples'] = []
