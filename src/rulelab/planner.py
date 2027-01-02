@@ -80,6 +80,15 @@ class Planner:
             if requirements.bindings:
                 response['grounding'] = requirements.trace()
         flow = interpretation.flow
+        if interpretation.encoding.get('unread') and not requirements:
+            # The table name and column names can account for unknown nouns.
+            # With no labeled examples we cannot justify dropping other gaps.
+            from rulelab.relational.grammar import tokens
+            labels = set(tokens(' '.join((spec['from'],*spec['fields']))))
+            missing = set(interpretation.encoding['unread'].split())-labels
+            if missing:
+                response['rulelab']['unresolved'] = sorted(missing)
+                return dict(response,reason='Incomplete interpretation of the request.')
         if interpretation.needs_examples():
             return dict(response,reason='The dictionary reading needs a labeled example.')
         if flow:

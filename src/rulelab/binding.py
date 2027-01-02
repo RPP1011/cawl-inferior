@@ -34,11 +34,12 @@ class Interpretation:
 
     def needs_examples(self):
         return bool(self.meanings and not self.variable and not self.confirmed
-                    and all(not m.definition and len(m.anchors)<2 for m in self.meanings))
+                    and any(m.source=='synonym' and len(m.anchors)<2 for m in self.meanings[0]))
 
     @property
     def confirmed(self):
-        return bool(self.meanings and all(self.grammar.confirmed.get(m.phrase)==m for m in self.meanings))
+        return bool(self.meanings and all(self.grammar.confirmed.get(m.phrase)==m
+                                          for group in self.meanings for m in group))
 
     def describe(self):
         route = 'relation' if self.requirements else 'flow' if self.flow or self.variable else 'search'
@@ -94,9 +95,10 @@ def bind(notebook,intent,inputs,target,*,params=(),constructions=None,allow_flow
                                            (*inputs,f.root.type),binding=f.root.describe()[:512])
                                  for f in flows)
     if flow and grammar.confirmed and not meanings:
-        meanings = tuple(dict.fromkeys(grammar.confirmed[r.phrase] for r in flow.readings
+        verified = tuple(dict.fromkeys(grammar.confirmed[r.phrase] for r in flow.readings
                                        if r.phrase in grammar.confirmed))
-        trials = tuple(m.row('confirmed') for m in meanings)
+        meanings = (verified,) if verified else ()
+        trials = tuple(m.row('confirmed') for m in verified)
     taught = ()
     if grammar.taught:
         readings = flow.readings if flow else grammar.read(tokens(intent)[:160])

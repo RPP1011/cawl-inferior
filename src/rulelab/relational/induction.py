@@ -268,7 +268,8 @@ def record(world,reading,cases,result,trace):
     trials = [dict(row) for row in reading.trials]
     lessons = world.word_lessons.copy()
     flows = (reading.flow,) if reading.flow else tuple(c.program for c in reading.branches)
-    options = tuple(zip(flows,reading.meanings))
+    # Never attribute a joint success to individual gaps.
+    options = tuple((flow,group[0]) for flow,group in zip(flows,reading.meanings) if len(group)==1)
     supported = True
     for flow,m in options:
         if not cases:

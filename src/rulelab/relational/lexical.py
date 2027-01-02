@@ -2,6 +2,7 @@
 from collections import defaultdict
 from dataclasses import dataclass
 from functools import lru_cache
+from itertools import product
 
 from rulelab.flow import binder
 from rulelab.relational.grammar import tokens
@@ -14,9 +15,12 @@ class Meaning:
     synsets: tuple
     anchors: tuple
     definition: object = None
+    inflected: bool = False
 
     @property
     def source(self):
+        if self.inflected:
+            return 'inflection'
         return 'definition' if self.definition else 'synonym'
 
     def install(self,grammar):
@@ -40,7 +44,8 @@ def anchors(grammar,library):
     index = defaultdict(set)
     for form,names in grammar.lexicon.items():
         for lemma,part,offset,_,_ in senses(' '.join(form)):
-            if part in ('verb','noun'):
+            # Inflecting an anchor backwards can introduce unrelated base forms.
+            if lemma.casefold()==' '.join(form) and part in ('verb','noun'):
                 for name in names:
                     if name in binder.OPS_FLOW or name in grammar.definitions:
                         index[part+':'+offset].add((lemma.casefold(),name))
@@ -70,69 +75,86 @@ def gloss_program(body,inputs,grammar):
     return Flow(annotate(choices[0].root),tuple(inputs))
 
 
+def meanings(phrase,matches,inputs,grammar,index):
+    alternatives = defaultdict(set)
+    for lemma,part,offset,_,body in matches:
+        sense = part+':'+offset
+        definition = gloss_program(body,inputs,grammar) if part in ('noun','verb') else None
+        if definition:
+            # A complete definition represents this sense, including its aliases.
+            yield Meaning(phrase,definition.root.describe(),(sense,),(body,),definition)
+            continue
+        for anchor,name in index.get(sense,()):
+            alternatives[name].add((sense,anchor,anchor==lemma.casefold()))
+    for name,links in sorted(alternatives.items()):
+        yield Meaning(phrase,name,tuple(sorted({s for s,_,_ in links})),
+                      tuple(sorted({w for _,w,_ in links})),inflected=any(v for _,_,v in links))
+
+
 def proposals(text,params,grammar,inputs):
+    """Keep longest non-overlapping spans. Report partial evidence without executing it."""
     from reason import db, dictionary_available
     from world_vocabulary import WORD, dictionary_spans
     if not dictionary_available():
-        return
+        return [],False
     words = tuple(WORD.findall(text.casefold()))
     readings = list(grammar.read(words))
     missing = binder.gaps(words,readings,grammar,params)
-    if not missing or max(missing)-min(missing)>=6:
-        return
     occupied = {i for r in readings for i in r.positions}
     protected = grammar.unresolved | grammar.connectors.keys()
-    spans = {}
+    slots = {}
     for i,j,phrase,matches in dictionary_spans(text):
         form = words[i:j]
-        if (i<=min(missing) and max(missing)<j and not occupied.intersection(range(i,j))
+        if (missing.intersection(range(i,j)) and not occupied.intersection(range(i,j))
                 and j-i<=6 and form==tokens(phrase) and phrase==' '.join(form)
                 and form not in protected and not set(form).intersection(params)):
-            spans[phrase] = matches
-    if not spans:
-        return
-    # Respect complete phrases. An unrelated sense of a shorter head cannot
-    # explain a longer, attested compound.
-    length = max(len(p.split()) for p in spans)
+            slots[i,j] = phrase,matches
     index = anchors(binder.vocabulary(),db())
-    for phrase,matches in spans.items():
-        if len(phrase.split())!=length:
+    groups = {}
+    for i,j in sorted(slots,key=lambda pair:(pair[0]-pair[1],pair[0])):
+        if occupied.intersection(range(i,j)):
             continue
-        alternatives = defaultdict(set)
+        occupied.update(range(i,j))
+        phrase,matches = slots[i,j]
         if len(matches)>12:
             continue
-        for _,part,offset,_,body in matches:
-            sense = part+':'+offset
-            definition = gloss_program(body,inputs,grammar) if part in ('noun','verb') else None
-            if definition:
-                # An explicit reading of the definition represents this sense.
-                # Do not count each synonymous headword as another vote.
-                yield Meaning(phrase,definition.root.describe(),(sense,),(body,),definition)
-                continue
-            for lemma,name in index.get(sense,()):
-                alternatives[name].add((sense,lemma))
-        for name,links in sorted(alternatives.items()):
-            yield Meaning(phrase,name,tuple(sorted({s for s,_ in links})),
-                          tuple(sorted({lemma for _,lemma in links})))
+        if phrase not in groups:
+            groups[phrase] = tuple(meanings(phrase,matches,inputs,grammar,index))
+        if groups[phrase]:
+            missing.difference_update(range(i,j))
+    return [group for group in groups.values() if group],not missing
 
 
 def resolve(text,inputs,target,params,grammar):
     """Ask the ordinary binder to re-read the original instruction for each proposal."""
-    rows,accepted = [],{}
-    for i,meaning in enumerate(proposals(text,params,grammar,inputs)):
-        if i>=8:
-            # A prefix cannot establish a unique interpretation.
-            return (),[dict(row,status='budget') for row in rows]
+    groups,complete = proposals(text,params,grammar,inputs)
+    if not groups:
+        return (),()
+    count = 1
+    for group in groups:
+        count *= len(group)
+    candidates = [m for group in groups for m in group]
+    if not complete or len(groups)>3 or count>8:
+        # A partial instruction or a prefix of a search cannot justify an answer.
+        status = 'budget' if complete else 'incomplete context'
+        return (),[m.row(status) for m in candidates[:8]]
+    accepted = {}
+    eligible = set()
+    for combination in product(*groups):
         view = grammar.overlay()
-        meaning.install(view)
+        for m in combination:
+            m.install(view)
         audit = {}
         try:
             flows = binder.compile_flows(text,inputs,target,params,audit=audit,grammar=view)
         except binder.OrderLimit:
-            return (),[meaning.row('order limit')]
-        valid = [f for f in flows if not audit.get('unread') and any(
-            r.phrase==meaning.phrase and r.op==meaning.operation for r in f.readings)]
-        rows.append(meaning.row('eligible' if valid else 'rejected by binder'))
-        for flow in valid:
-            accepted.setdefault(flow.root.describe(),(flow,meaning,audit))
+            return (),[m.row('order limit') for m in candidates]
+        for flow in flows:
+            if audit.get('unread') or not all(any(
+                    r.phrase==m.phrase and r.op==m.operation for r in flow.readings)
+                    for m in combination):
+                continue
+            eligible.update(combination)
+            accepted.setdefault(flow.root.describe(),(flow,combination,audit))
+    rows = [m.row('eligible' if m in eligible else 'rejected by binder') for m in candidates]
     return tuple(accepted.values()),rows
