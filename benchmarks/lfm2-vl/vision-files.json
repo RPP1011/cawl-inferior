@@ -1,0 +1,387 @@
+{
+  "realworldqa": {
+    "repo": "xai-org/RealworldQA",
+    "split": "test",
+    "files": [
+      [
+        "default",
+        "0000.parquet",
+        "2cf29e308a34e0255f23520796fc04445a01b8baab18686f1a4b3c3943f695b2"
+      ],
+      [
+        "default",
+        "0001.parquet",
+        "dac5b9f7cfb947a4865ea3424abfbdb3449d09e0a0b911a787cdc930cefefdc0"
+      ]
+    ]
+  },
+  "mmstar": {
+    "repo": "Lin-Chen/MMStar",
+    "split": "val",
+    "files": [
+      [
+        "val",
+        "0000.parquet",
+        "29afd74b0134cfab083a8909b5358577ab18fd41c1e612031577cfb3635531c2"
+      ]
+    ]
+  },
+  "pope": {
+    "repo": "lmms-lab-encoder/POPE",
+    "split": "test",
+    "files": [
+      [
+        "default",
+        "0000.parquet",
+        "38851606d0e9f473c69dd45e3b018286842070473f168f7fa1c82e4c5086f116"
+      ],
+      [
+        "default",
+        "0001.parquet",
+        "6800d7e0d43c7f7eb3e560faee8dd247ac35003f2d43955a29f66ef0dfb2aaa2"
+      ],
+      [
+        "default",
+        "0002.parquet",
+        "f973337fbd2d114aaeeb9b96499b554df17d46654be3ff25aa14d3282c2a9d9a"
+      ]
+    ]
+  },
+  "mme": {
+    "repo": "lmms-lab-encoder/MME",
+    "split": "test",
+    "files": [
+      [
+        "default",
+        "0000.parquet",
+        "1563fd59c8049dbbabe211a049c38b2e20a6d58da94a75c90cfc937d1f6c52e3"
+      ],
+      [
+        "default",
+        "0001.parquet",
+        "3623728c0c98807cc7eef9cbd10dfa18c21654321c4b02b7b19bc8e6fc86d830"
+      ],
+      [
+        "default",
+        "0002.parquet",
+        "c169d85bdf84e21b005170698217e96380bef172e8bd7432fc75ddce51dcaabe"
+      ],
+      [
+        "default",
+        "0003.parquet",
+        "aec84886b2bb6dd7bffc94eb3bbca9319e0671f3ee989a08e0758bc2de6c67f6"
+      ]
+    ]
+  },
+  "seedbench": {
+    "repo": "HuggingFaceM4/SEED",
+    "split": "test",
+    "files": [
+      [
+        "default",
+        "0000.parquet",
+        "ba3c8579e9264a2a7339998713e1c13b00cd09c8f9aac8da459d44626ae7332f"
+      ],
+      [
+        "default",
+        "0001.parquet",
+        "cf6ceea915915dbc4492dd2ec009f830c3fdf45e77904db95048c4e1ffd07c96"
+      ],
+      [
+        "default",
+        "0002.parquet",
+        "3ee9a1bc12e5a54cb568bfb693332042fb3a5e5874b3ed2044a7cdc0e47c7c92"
+      ],
+      [
+        "default",
+        "0003.parquet",
+        "015862b37f8b2e87b448a19dd28f1715e7382e791e337eb0eb1735498aa044a2"
+      ],
+      [
+        "default",
+        "0004.parquet",
+        "b586c994ddfbf74415caa3ad3dee2412faed1cf353afa2f093da65f8d3980d37"
+      ],
+      [
+        "default",
+        "0005.parquet",
+        "3a55c9da4845c5315c16b1403090e229706fdb16cac605b6ca5997471a683635"
+      ],
+      [
+        "default",
+        "0006.parquet",
+        "b6946e2b18df92f4a7480184e96242c4872593cca8a77db6a31a91e494b35bd1"
+      ],
+      [
+        "default",
+        "0007.parquet",
+        "7151cc076d622acdbd9094703b1886653b0241d17996e39f9c476bd9567acc83"
+      ]
+    ]
+  },
+  "mmbench_en": {
+    "repo": "lmms-lab/MMBench_EN",
+    "split": "dev",
+    "files": [
+      [
+        "default",
+        "0000.parquet",
+        "b0921dfe2f567a655529c4dcc328003c678b8a25100c9a1ee0d77e4e3f909a21"
+      ]
+    ]
+  },
+  "mathvista": {
+    "repo": "AI4Math/MathVista",
+    "split": "testmini",
+    "files": [
+      [
+        "default",
+        "0000.parquet",
+        "373f6c0b412a9be2cec36711cee724e03f4c5db6908f3c13db903aa9694d4f2d"
+      ]
+    ]
+  },
+  "blink": {
+    "repo": "BLINK-Benchmark/BLINK",
+    "split": "val",
+    "files": [
+      [
+        "Art_Style",
+        "0000.parquet",
+        "9400707b7d0e54809146f0f6e9eec058803bef7f50b58b7d21c75b95b90e37d4"
+      ],
+      [
+        "Counting",
+        "0000.parquet",
+        "7404d7b8e3c4a97a9ab5015739ad3b76a505bbe073286c8c3412f60f4d2b13e5"
+      ],
+      [
+        "Forensic_Detection",
+        "0000.parquet",
+        "48499d694cfffe81fa1eac3dcb1a84804d30cee8ffb501d7ff7020d8c20dd00c"
+      ],
+      [
+        "Functional_Correspondence",
+        "0000.parquet",
+        "fa3b85a94002be63939088627224d53bca84b20efcebb2cfa95fd246004514c1"
+      ],
+      [
+        "IQ_Test",
+        "0000.parquet",
+        "5753ee46f95354f5d3207ff51df6cb0a70a3ffd63114e80718ab465a3997ca61"
+      ],
+      [
+        "Jigsaw",
+        "0000.parquet",
+        "cf6ae1c48389667e0c245e56c48479f86e9f0bc1f5d33f0559da5fc2f37b671f"
+      ],
+      [
+        "Multi-view_Reasoning",
+        "0000.parquet",
+        "f4e81718f844747bce372bcf046ffe207f82a1ea8b7ce308655c11f536114e19"
+      ],
+      [
+        "Object_Localization",
+        "0000.parquet",
+        "cce5f661cc5c6ddde12d37c2a70e4f7dc4f18e613a5e647d6f5ae35c05799532"
+      ],
+      [
+        "Relative_Depth",
+        "0000.parquet",
+        "4cd1d5840a2f9e3ad86b310865bd44a29555344b0c6b67b36f9ab1c1029a4d1a"
+      ],
+      [
+        "Relative_Reflectance",
+        "0000.parquet",
+        "f6d6a7605b50f7283b09b4a2f98f7552bacd6a256ad61e6ecafa12e49b38e3ca"
+      ],
+      [
+        "Semantic_Correspondence",
+        "0000.parquet",
+        "83b9882aca27f740e32d8973c2454e8b78203d3958d189cb5a5fe00a34b88e05"
+      ],
+      [
+        "Spatial_Relation",
+        "0000.parquet",
+        "7ce3f778ac870af32151eb8a71512c203314404bd0d903f3bff6c80ff89322c2"
+      ],
+      [
+        "Visual_Correspondence",
+        "0000.parquet",
+        "c7c54374f3016df3781d306890c8921ed04ef5b8abd3fa404c6560b2f503d827"
+      ],
+      [
+        "Visual_Similarity",
+        "0000.parquet",
+        "15857cd004055977c2486e39523a913762e9e6551603bc57b5bc097a70d19aa0"
+      ]
+    ]
+  },
+  "mmmu": {
+    "repo": "MMMU/MMMU",
+    "split": "validation",
+    "files": [
+      [
+        "Accounting",
+        "0000.parquet",
+        "f1bedfc8ad70d24f8c1daa50a309d9b3b88ea14caea60299b648c69049fa870f"
+      ],
+      [
+        "Agriculture",
+        "0000.parquet",
+        "f95765c549ebaeedd89c14bfe39d1deefcb9ec6b8b082f5945ffc547f2c4e20c"
+      ],
+      [
+        "Architecture_and_Engineering",
+        "0000.parquet",
+        "09792c72c949565ba9378366562818d9687eba5b4f6fc3e84482a8862cf4dd9c"
+      ],
+      [
+        "Art",
+        "0000.parquet",
+        "d86be1080d7a33a76e9b98f0df0d7ebacbd37b1c29927bbf592489cc4b996c57"
+      ],
+      [
+        "Art_Theory",
+        "0000.parquet",
+        "ba4e709ace78695df3b2ed8859e7cfb36e3cd9c60abd5a0fade9800653b695d6"
+      ],
+      [
+        "Basic_Medical_Science",
+        "0000.parquet",
+        "577102f6f742471a947a82579df0ffa8b7bfd1b10dc2eadbf90f9ea5ff0cddd4"
+      ],
+      [
+        "Biology",
+        "0000.parquet",
+        "644e5b10eb90689a0e41a7c738526113551f59ab5e66c44a870e6bca52d39e08"
+      ],
+      [
+        "Chemistry",
+        "0000.parquet",
+        "ff62af1b99c6f60d2b2228bf438152d9e44c06e42455d5eb5e229954aa95b00b"
+      ],
+      [
+        "Clinical_Medicine",
+        "0000.parquet",
+        "2c3d29a6c838e279974731ea92fa459e15107f9213970a9a4f9312c1f102bd58"
+      ],
+      [
+        "Computer_Science",
+        "0000.parquet",
+        "73c8ef8ba23a050b85c524363614801cdc73db36ad7a7348643006766da037f5"
+      ],
+      [
+        "Design",
+        "0000.parquet",
+        "c69b48ecde9ad80bb8b530dec4da99ae051b17f90abefd2b98230313580c5b7f"
+      ],
+      [
+        "Diagnostics_and_Laboratory_Medicine",
+        "0000.parquet",
+        "cefb7363510a05284dd8a0b12cb7cc7f20843c65d6b7101eefe3929d4061a592"
+      ],
+      [
+        "Economics",
+        "0000.parquet",
+        "1a6b0ef6edf3eb76f2fae37cbff28d6723eec4bd94d4b3d6e676aa4ea924d95b"
+      ],
+      [
+        "Electronics",
+        "0000.parquet",
+        "558d6970c95c9961c63da8b1ebd7a885524059a83838fa67e6be8c6522a536ba"
+      ],
+      [
+        "Energy_and_Power",
+        "0000.parquet",
+        "46f8d320be746b990145c4e2bf6b88fc493f0e8e322759ee2a9e2fcc8ee404b5"
+      ],
+      [
+        "Finance",
+        "0000.parquet",
+        "75c773f16c39b60ff7ff2ad8dd9fc82986418cc4bee9864c10ec4098adefc555"
+      ],
+      [
+        "Geography",
+        "0000.parquet",
+        "536505f8dc6199713effcd7cf9b8ae2da2325e51ec17d0fcfabc75956965701c"
+      ],
+      [
+        "History",
+        "0000.parquet",
+        "fe6ba5fa13133d43afbd63abfe75b49ac45c5de566ac896fbc370cb1492c8f82"
+      ],
+      [
+        "Literature",
+        "0000.parquet",
+        "3ad02815b3af320c574b254c7a2134f31288a360c0168035ee051c8946cb8b1b"
+      ],
+      [
+        "Manage",
+        "0000.parquet",
+        "838ecee5c3c9708b3fb70e414b83bfee35725814290908a853b24d06bbd832fe"
+      ],
+      [
+        "Marketing",
+        "0000.parquet",
+        "0b4854d8a509e8e0f401255d5788fd83e489e4d5d5207826856dcffa1157feb2"
+      ],
+      [
+        "Materials",
+        "0000.parquet",
+        "6881364f70c6911f0610005ad5aaf10f4394a7f578ead566e528b574da534e54"
+      ],
+      [
+        "Math",
+        "0000.parquet",
+        "ebe73665a3b1db2bfd33ae67a00efcf86b6d817463a12d995e30716d69aae8e7"
+      ],
+      [
+        "Mechanical_Engineering",
+        "0000.parquet",
+        "8381e04c04dc8e0b3a21404e251a1fc2deb52d3f5b2485e5e8bc99e4907d21d7"
+      ],
+      [
+        "Music",
+        "0000.parquet",
+        "132f8e3965276788f1b5388c39565d5475b8eb61af3142522be446e9a131af8f"
+      ],
+      [
+        "Pharmacy",
+        "0000.parquet",
+        "93bc3de041d8f69b9e7cd29886ad68f26ac5b11bdf221cabb5f84b8b8d8ca6a9"
+      ],
+      [
+        "Physics",
+        "0000.parquet",
+        "649a7c85ae9f1aa0762059eca0c082e3862f669f07a1283c36ada31def2c391d"
+      ],
+      [
+        "Psychology",
+        "0000.parquet",
+        "16101fe448e07ce654d95b5ef5793988fb6e7f5fe42b94575c33c9ffbd4ad919"
+      ],
+      [
+        "Public_Health",
+        "0000.parquet",
+        "c8525f7af4a47ffd3c2959816147911203782c8e1116267f4e6e54026ef0f923"
+      ],
+      [
+        "Sociology",
+        "0000.parquet",
+        "a38e31036b6cfb6df82c069f2715b8df0158969405e86a08c1732c334638ac32"
+      ]
+    ]
+  },
+  "mm_ifeval": {
+    "repo": "mm-eval/MM-IFEval",
+    "split": "test",
+    "files": [
+      [
+        "default",
+        "0000.parquet",
+        "68623661c7b2faeb893f5a680fdec26849c064376ce8b2935876182f1aee2a59"
+      ]
+    ]
+  }
+}
