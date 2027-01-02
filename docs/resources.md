@@ -9,6 +9,17 @@ The offline [demo](../demo.py) needs only Python. These optional builds reproduc
 | `captions.zip` | [Karpathy caption splits](https://cs.stanford.edu/people/karpathy/deepimagesent/caption_datasets.zip) | COCO training descriptions only |
 | `ARC.zip` | [AI2 ARC V1, February 2018](https://ai2-public-datasets.s3.amazonaws.com/arc/ARC-V1-Feb2018.zip) | Background sentences only |
 
+## Build and audit the English dictionary
+
+For vocabulary inspection alone, put the pinned `wordnet.zip` in `data/` and run the following from a fresh checkout with Python 3.11 or later and SQLite FTS5.
+
+```sh
+python3 tools/resources.py dictionary
+python3 tools/dictionary_audit.py data/wordnet.zip
+```
+
+Both build profiles use the same `src/kb/library.db`. The dictionary profile refuses to overwrite an existing database. To retain Wikipedia or upgrade an earlier combined index, use the full library profile below. Restart Cawl after installing a database. The [audit and paired trial](typed-binding.md) explain which terms are defined, which phrases have learned operations and how to query the evidence.
+
 ## Build the library
 
 Use a Python environment with DuckDB installed and SQLite compiled with FTS5. Run this step before building semantic tables.
@@ -18,7 +29,7 @@ python3 -m pip install duckdb
 python3 tools/resources.py library
 ```
 
-The reference build contains 241,787 Wikipedia excerpts and 199,586 WordNet entries.
+The full build contains 241,787 Wikipedia excerpts and 206,941 WordNet entries. Each dictionary entry connects a headword to one sense. The original WordNet notice is stored in the database's `licenses` table.
 
 ## Learn semantic tables
 
