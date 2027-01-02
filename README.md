@@ -29,6 +29,8 @@ RuleLab can [test competing interpretations](docs/sense-trial.md) of a table or 
 
 The [expression audit](docs/decomposition.md) follows 81 former single-primitive programs through RuleLab. It shows how to reuse intermediate results and which operations still rely on specialized code.
 
+The [language routing audit](docs/language-routing.md) follows ordinary questions, choice lists and text pairs through RuleLab. It shows when an ambiguous reading stops the answer and which tasks still use specialized solvers.
+
 Use `python3 -BS tools/trace_request.py` to see the plan alongside the answer. [Inspect a conflict, a recovery and the paired benchmark results](docs/rulelab-plan.md).
 
 When a request leaves the grouping of positions or the order of operations open, RuleLab can [compare competing interpretations](docs/interpretations.md). It keeps each prediction in `synthesis_plans`. If several readings fit the examples, Cawl can propose an input that distinguishes them and use your answer in the same session.
