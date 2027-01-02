@@ -117,3 +117,12 @@ class Coverage(unittest.TestCase):
             self.check(q,'Sky',['Sky','Ocean'])
             self.check(q,None,['Sky','Void'])
             self.check(q,None,['Sky','Nest'])
+
+    def test_balanced_prefix(self):
+        self.check('Complete the brackets: ([]{<','>})')
+        self.check('Close the delimiters: [ { ( ) <','> } ]')
+        self.check('Is this sequence balanced: <[(())]>?', 'Yes')
+        self.check('Is this sequence balanced: ([)]?', 'No')
+        self.check('Finish the braces: (](',None)
+        self.check('Complete the brackets: ](',None)
+        self.check('Complete the sequence: ((x',None)

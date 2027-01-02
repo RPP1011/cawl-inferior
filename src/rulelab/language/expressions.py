@@ -135,6 +135,8 @@ def compile_request(request):
     if ' the date ' in t:
         from rulelab.language.calendar_dates import relative_day
         return 'relative day',relative_day(t)
+    if delimiters:=delimiter_reading(t):
+        return 'paired symbols',delimiters
     if calc:=arithmetic(text):
         return 'arithmetic',calc
     if 'alphabetical' in t and ':' in text:
@@ -152,3 +154,40 @@ def compile_request(request):
         return 'assignment',exchanges(text)
     if 'arranged' in t and 'fixed order' in t and ':' in text and request.choices:
         return 'constraints',arrangement(text,request.choices)
+
+
+def delimiter_reading(text):
+    """Use a rolling record of position, pending closures and prefix validity."""
+    from rulelab.composition import bind_value
+    from rulelab.flow.expression import Expr
+    m = re.fullmatch(r'([^()\[\]{}<>]+?)([()\[\]{}<>\s]+)\??',text)
+    if not m:
+        return
+    instruction,sequence = m.groups()
+    check = bool(re.search(r'\b(?:is|are)\b.*\b(?:balanced|valid|properly closed)\b',instruction))
+    if not check and not re.search(r'\b(?:complete|close|finish|balance)\b',instruction):
+        return
+    if not re.search(r'\b(?:brackets?|parenthes[ie]s|delimiters?|braces?|sequence)\b',instruction):
+        return
+    inputs = Inputs()
+    symbols = inputs.observe('symbols',''.join(sequence.split()))
+    opening = inputs.observe('openers','([{<')
+    closing = inputs.observe('closers',')]}>')
+    zero,one = literal(0),literal(1)
+    seed = op('stack',op('record',zero,literal(''),Expr('boolean',value=True)))
+    previous = op('first',Expr('item',declared=seed.type))
+    index,pending,valid = (op(k,previous) for k in ('first','second','last'))
+    token = lookup(symbols,index)
+    push = op('contains',opening,token)
+    expected = lookup(closing,op('index',opening,token))
+    remaining = op('if',push,op('concat',expected,pending),op('after',pending,one))
+    matched = some(push,op('==',token,op('before',pending,one)))
+    step = op('record',op('+',index,one),remaining,every(valid,matched))
+    states = op('roll',seed,op('+',op('size',symbols),one),step)
+    def result(final):
+        valid,pending = op('last',final),op('second',final)
+        if check:
+            return every(valid,op('==',op('size',pending),zero))
+        joiner = literal(' ' if ' ' in sequence.strip() else '')
+        return op('if',valid,op('join_by',pending,joiner),Expr('missing'))
+    return inputs.finish(bind_value(op('last',states),result),'yesno' if check else 'text')
