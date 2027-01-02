@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from rulelab.rewrite import Grammar
+from rulelab import inspection
 
 
 def endings(forms):
@@ -38,6 +39,9 @@ class Nouns:
             pairs.append((phrase.split(),[noun]))
             atoms.add(noun)
         self.heads = Grammar(pairs,identity=atoms)
+        self.heads.lessons = [(f'nouns.json#/{key}/{i}',phrase.split(),[noun])
+                              for key in ('heads','descriptions')
+                              for i,(phrase,noun) in enumerate(lessons[key])]
         self.forms = Grammar([([x],[y]) for x,y in lessons['forms']])
         if any(self.forms.lex[x]!=(y,) for x,y in lessons['forms']):
             raise ValueError('Conflicting noun forms.')
@@ -50,7 +54,7 @@ class Nouns:
         # Token positions keep repeated nouns distinct during recursive reduction.
         slots = [() if w in self.heads.silent else w if w in self.markers else (i,)
                  for i,w in enumerate(words)]
-        result = self.heads.reduce(slots,trace=trace)
+        result = inspection.reduce('noun',self.heads,slots,words,words,trace)
         if result and len(result)==1:
             return result[0]
 

@@ -5,13 +5,16 @@ from pathlib import Path
 
 from rulelab.relational import ontology, senses
 from rulelab.rewrite import Grammar
+from rulelab import inspection
 from world_data import Table
 
 
 @lru_cache(maxsize=1)
 def units():
     examples = json.loads(Path(__file__).with_name('units.json').read_text())
-    return Grammar(examples,identity={w for _,y in examples for w in y})
+    grammar = Grammar(examples,identity={w for _,y in examples for w in y})
+    grammar.lessons = [(f'units.json#/{i}',x,y) for i,(x,y) in enumerate(examples)]
+    return grammar
 
 
 def referent(group):
@@ -24,7 +27,10 @@ def referent(group):
     for i in range(1,len(words)):
         left,right = ' '.join(words[:i]),' '.join(words[i:])
         for noun in (left,right):
-            if units().predict([qty,left,right],variables=(qty,noun))==(qty,noun):
+            words = [qty,left,right]
+            grammar = units()
+            slots = grammar.pieces(words,(qty,noun))
+            if inspection.reduce('unit',grammar,slots,words)==(qty,noun):
                 if nodes:=ontology.senses(noun):
                     readings[noun] = nodes
     if len(readings)==1:
@@ -57,7 +63,7 @@ def classify(world,candidates,target):
             matches = ontology.classifications(nodes,targets)
             fact = dict(referent=noun,category='')
             if matches:
-                readings.add(senses.select(matches,targets,fact))
+                readings.add(senses.select(matches,targets,fact,target))
                 inferred = True
                 fact.update(category=target)
             else:

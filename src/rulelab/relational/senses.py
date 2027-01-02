@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from rulelab.relational import ontology
+from rulelab import inspection
 from rulelab.relational.predicates import predicate
 
 
@@ -34,16 +35,46 @@ def learn(name,lessons):
     return predicate(*(list(observations(name,lessons[k])) for k in ('examples','checks')))
 
 
+@lru_cache(maxsize=1)
+def lessons():
+    return json.loads(Path(__file__).with_name('sense_lessons.json').read_text())
+
+
 @lru_cache(maxsize=2)
 def policy(name):
-    lessons = json.loads(Path(__file__).with_name('sense_lessons.json').read_text())
-    return learn(name,lessons[name])
+    return learn(name,lessons()[name])
 
 
-def select(matches,targets,fact):
+def demonstrations(name):
+    for split,rows in lessons()[name].items():
+        for i,(noun,target,label,features) in enumerate(rows):
+            yield dict(source=f'sense_lessons.json#/{name}/{split}/{i}',split=split,
+                       input=f'{noun} -> {target}',target=label,features=json.dumps(features))
+
+
+def decide(name,rule,args,noun,target,sense):
+    audit = inspection.current.get()
+    key = 'sense.'+name
+    if audit and audit.without==key:
+        raise ValueError(f'Withheld {key}.')
+    result = rule.run(*args)
+    if audit and audit.record:
+        fields = ('source_rank target_rank distance candidate_count' if name=='select' else
+                  'source_senses target_senses definition_overlap')
+        root = rule.root
+        clauses = root.children[0].children if root.op=='all' else (root,)
+        failed = [c.describe() for c in clauses if not c.evaluate(args)]
+        audit.observe(key,fields,root.describe(),demonstrations(name),
+                      f'{noun} -> {target}',result,synset=sense,features=json.dumps(args),
+                      failed=' & '.join(failed))
+    return result
+
+
+def select(matches,targets,fact,target=''):
     rule = policy('select')
     rows = candidates(matches,targets)
-    winners = [sense for sense,row in zip(matches,rows) if rule.run(*row,len(rows))]
+    winners = [sense for sense,row in zip(matches,rows)
+               if decide('select',rule,(*row,len(rows)),fact['referent'],target,sense)]
     if len(winners)!=1:
         raise ValueError(f'Ambiguous category for {fact["referent"]}. '
                          f'{len(winners)} of {len(rows)} senses supported. '
@@ -59,7 +90,7 @@ def select(matches,targets,fact):
 def exclude(noun,target,sense,fact):
     rule = policy('exclude')
     values,term = exclusion(noun,target,sense)
-    if not rule.run(*values):
+    if not decide('exclude',rule,values,noun,target,sense):
         reason = f'Definitions share {term}.' if term else 'Insufficient evidence.'
         raise ValueError(f'Cannot exclude {noun}. {reason}')
     fact.update(exclusion_inputs=json.dumps(values),exclusion_rule=rule.root.describe())

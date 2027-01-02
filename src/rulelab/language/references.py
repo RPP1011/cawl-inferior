@@ -9,6 +9,7 @@ from rulelab.language.derivation import Inputs, every, op
 from rulelab.language.expressions import lookup
 from rulelab.language.nouns import nouns, singular
 from rulelab.rewrite import Grammar
+from rulelab import inspection
 
 
 class Antecedents:
@@ -18,6 +19,7 @@ class Antecedents:
         # A linking phrase occupies a single slot between or after them.
         atoms = {name for _,_,names in examples for name in names}
         self.grammar = Grammar([(x,y) for x,_,y in examples],identity=atoms)
+        self.grammar.lessons = [(f'references.json#/{i}',x,y) for i,(x,_,y) in enumerate(examples)]
         self.terms = {}
         self.forms = {}
         for words,pronoun,expected in examples:
@@ -27,7 +29,7 @@ class Antecedents:
             if position not in (1,2) or self.grammar.predict(words)!=tuple(expected):
                 raise ValueError('Inconsistent antecedent contrasts.')
 
-    def projections(self,link,tail):
+    def projections(self,link,tail,labels=('first','second')):
         for marker,position in self.terms.items():
             cue = marker.split()
             if position==1:
@@ -43,7 +45,9 @@ class Antecedents:
                     continue
             slots = [(0,),(1,)]
             slots.insert(position,marker)
-            if reading:=self.grammar.reduce(slots):
+            words = list(labels)
+            words.insert(position,marker)
+            if reading:=inspection.reduce('reference',self.grammar,slots,words,labels):
                 yield marker,reading
 
 
@@ -64,7 +68,7 @@ def participants(sentence):
     for start,stop,other in mentions[1:]:
         if end>=start or subject==other:
             continue
-        for marker,order in antecedents().projections(words[end:start],words[stop:]):
+        for marker,order in antecedents().projections(words[end:start],words[stop:],(subject,other)):
             if len(order)>1 and any(singular(v)!=v for v in (subject,other)):
                 continue
             readings.append(([subject,other],marker,order))

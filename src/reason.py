@@ -1,6 +1,7 @@
 """Pure rules over input text and optional human-readable reference works."""
 import math, re, sqlite3, functools, itertools, collections, hashlib
 from pathlib import Path
+from rulelab import inspection
 HERE=Path(__file__).resolve().parent
 STOP=set("""a about above after again against all also among an and any are as at away be because been before being below between both but by can could did do does doing down during each few find for from further gave get gets give given go going had has have having he her here hers herself him himself his how i if in into is it its itself just kind know like made make many might most much must my of off on once one only or other our out over own people person same say she should so some such take than that the their theirs them themselves then there these they thing this those through to too two under up us use used using very want was we were what when where which while who why will with would you your yours following example best likely probably may still more less different cause answer question true false correct statements statement something called happens happen describes first next new based known means makes often way where usually type able result describe name need need someone become common good found world sometimes generally place another""".split())
 @functools.lru_cache(maxsize=40000)
@@ -49,8 +50,15 @@ INFLECTIONS = {
 }
 
 
-@functools.lru_cache(maxsize=16384)
 def senses(term):
+    # A compound lookup can itself apply learned projections. Trace it on
+    # every replay without reading or publishing a cached interpretation.
+    if inspection.current.get() is not None and ('_' in term or len(term.split())>1):
+        return _senses(term)
+    return _cached_senses(term)
+
+
+def _senses(term):
     """Read all dictionary senses, preserving source IDs and within-part ordering."""
     if not dictionary_available():
         return ()
@@ -65,6 +73,11 @@ def senses(term):
     from rulelab.language.nouns import variants
     return tuple(row for form in variants(key,_entries) if form!=key
                  for row in _entries(form) if row[1]=='noun')
+
+
+_cached_senses = functools.lru_cache(maxsize=16384)(_senses)
+senses.cache_clear = _cached_senses.cache_clear
+senses.cache_info = _cached_senses.cache_info
 
 
 def _entries(key,*,inflected=False):

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from rulelab.rewrite import Grammar, apply, project
+from rulelab import inspection
 from rulelab.relational.grammar import Grammar as Relations
 
 
@@ -56,6 +57,7 @@ def matches(a,b,key):
 
 class Roles:
     def __init__(self,data):
+        self.lessons = None
         # Contrast complete utterances to infer lexical meanings. Actor-free
         # utterances are ground constructions, with no variable to project.
         self.fixed = {}
@@ -121,6 +123,13 @@ class Roles:
         counts,bounds = zip(*data['observed_union'])
         self.bounds = tuple(unique(Relations.identify(counts,ys)) for ys in zip(*bounds,strict=True))
 
+        # Install origins after validating training contrasts. A diagnostic
+        # intervention must never affect the singleton grammar being learned.
+        self.grammar.lessons = [(f'perspective.json#/{key}/{i}',text.split(),tuple(filter(bool,values)))
+                                for key in ('heads','forms')
+                                for i,(text,*values) in enumerate(data[key]) if any(values[1:])]
+        self.lessons = data
+
     def head(self,words,notebook=None):
         for phrase,value in self.fixed.items():
             if tuple(words[:len(phrase)])==phrase:
@@ -143,6 +152,11 @@ class Roles:
             supported = self.support[tuple(t for t in pattern if isinstance(t,str))]
             if (predicate in self.slots and predicate not in variables and actor not in self.slots
                     and (len(supported)>1 or predicate in supported)):
+                if (audit:=inspection.current.get()) and self.lessons is not None:
+                    if audit.without==inspection.rule_id('scope',pattern):
+                        continue
+                    if audit.record:
+                        inspection.projection(audit,'scope',g,pattern,words[:len(pattern)],value)
                 return Scope(predicate,**{self.slots[predicate]:actor}),words[len(pattern):]
 
     def scope(self,words,notebook=None):
@@ -169,7 +183,21 @@ class Roles:
             current = inner
         for outer in reversed(stack):
             args = arguments(outer,current)
+            inner = current
             current = Scope(*(SEPARATOR.join(apply(p,args)) for p in self.compose))
+            if (audit:=inspection.current.get()) and self.lessons is not None:
+                if audit.without=='scope.compose':
+                    raise ValueError('Withheld scope.compose.')
+                if audit.record:
+                    names = [f'{side}.{field}' for side in ('outer','inner') for field in FIELDS]
+                    expression = ', '.join(
+                        field+'='+SEPARATOR.join(names[i] for i in program)
+                        for field,program in zip(FIELDS,self.compose))
+                    rows = (dict(source=f'perspective.json#/joined/{i}',split='examples',
+                                 input=text,target=str(Scope(*values)))
+                            for i,(text,*values) in enumerate(self.lessons['joined']))
+                    audit.observe('scope.compose','outer inner',expression,rows,
+                                  f'{outer} + {inner}',str(current))
         return current,rest
 
     def read(self,text):
@@ -183,7 +211,21 @@ class Roles:
         return (query is None or query==self.fallback) and matches(self.prototype,report,self.bound_key)
 
     def accepts(self,query,report):
-        return matches(query or Scope(''),report,self.keys[bool(query)])
+        keys = self.keys[bool(query)]
+        requested = query or Scope('')
+        result = matches(requested,report,keys)
+        if (audit:=inspection.current.get()) and self.lessons is not None:
+            name = 'scope.support' if query else 'scope.implicit'
+            if audit.without==name:
+                return False
+            if audit.record:
+                rows = (dict(source=f'perspective.json#/support/{i}',split='examples',
+                             input=f'{q} | {r}',target=y)
+                        for i,(q,r,y) in enumerate(self.lessons['support']) if bool(q)==bool(query))
+                failed = [k for k in keys if getattr(requested,k)!=getattr(report,k)]
+                audit.observe(name,'query | report','equal('+', '.join(keys)+')',rows,
+                              f'{requested} | {report}',result,failed=', '.join(failed))
+        return result
 
 
 @lru_cache(maxsize=1)
